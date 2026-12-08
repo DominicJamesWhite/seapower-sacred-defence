@@ -202,11 +202,29 @@ Buying from several suppliers is safer but costs more. Each missile type needs i
 
 - **Control of the sea is the power to destroy.** A side controls an area of sea while it can destroy what enters it. Ships in the area count. So do strike aircraft that can reach it, shore missiles in range, submarines and mines. Sailing into an area does not take control of it. Removing the enemy's means to strike there does.
 - Each day, for each area, the model works out the damage each side could do to a ship that entered it, after the other side's defences. An area is controlled by one side only when the other's threat there is close to nothing. Otherwise it is contested.
-- The attacker has a war aim, such as taking an island, closing a port or reopening a strait. Every aim needs control of some area of sea for some time. A landing needs control of the waters around the island. A blockade needs control of the waters off the defender's ports.
+- The attacker has a war aim, and a plan its navy follows to reach it. Every plan needs control of some area of sea for some time.
 - Outside pressure builds each day of the war until a ceasefire is forced.
 - After a ceasefire both sides rearm, and the war resumes.
 - The attacker wins by meeting its aim. The defender wins by making the attacker give up first.
 - Losing the war ends the campaign as a loss.
+
+### War aims
+
+Most naval wars of the 20th century were limited. The attacker wanted a better deal, not total victory, and the war ended in talks once one side judged that more fighting would cost more than it could gain. The aims come from those wars:
+
+| Aim | Examples | What the attacker's navy must do |
+|---|---|---|
+| Take territory: an island, an enclave or a coastal province | Goa 1961, the Paracels 1974, the Falklands 1982 | Control the waters around it, land troops and keep them supplied |
+| Take back lost territory | Britain in 1982, Egypt in 1973 | The same, against a defender already dug in |
+| Force a concession: a change of policy, talks or a border deal | Cuba 1962, Haiphong 1972, the Cod Wars | Do enough damage, or pose enough threat, to change the other side's sums |
+| Change the government | Suez 1956, Grenada 1983 | Land in strength near the capital, quickly |
+| Protect a people or an ally | Cyprus 1974, Bangladesh 1971 | Land, and cut the enemy's sea links to the area |
+| Ruin the enemy's economy | The First World War blockade, the Tanker War | A long campaign against trade and oil exports |
+| Punish, or assert a right | The Gulf of Sidra 1986, Praying Mantis 1988 | Strike hard and visibly, or sail where the enemy says no one may |
+
+A hegemon's aims are mostly forcing a concession, punishing or asserting a right. Each needs a quick, visible win. A small nation's neighbour more often wants territory, or the economy of a rival.
+
+The aim and the plan are separate. The aim is what the attacker wants. The plan is how its navy tries to get it: land, blockade, strike, or wear down. A neighbour that wants a border deal might blockade, or might seize an island to bargain with.
 
 ### Score
 
