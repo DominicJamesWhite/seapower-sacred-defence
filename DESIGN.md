@@ -91,6 +91,37 @@ After the battle, losses, damage and missiles spent carry back to the map, and t
 
 Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.
 
+## Scouting
+
+A side must find a fleet before it can attack it from beyond its own ships' radar. Long-range weapons are useless without someone to find the target. A Silkworm battery can reach 50 nm, but its radar sees far less.
+
+Each day, each side's scouts search the zones within their reach:
+
+- patrol aircraft, such as the P-3, Nimrod and Il-38, which search far and wide but are easy prey for fighters
+- radar aircraft, such as the E-2 and E-3, which see far but do not hunt submarines
+- helicopters from ships, which search near their own fleet
+- submarines and ships, which report what they meet
+- shore radars
+
+A fleet that is not found cannot be struck by aircraft or batteries. It can still fight ships that meet it in the same zone.
+
+## Air power
+
+In this era, aircraft decided naval wars as much as ships did. The two great navies built their air power in opposite ways, and the game makes that a choice.
+
+- **Land-based naval aviation**, as in the Soviet Union. Regiments of bombers fly from shore bases with large anti-ship missiles. They attack together, so that dozens of missiles arrive at once and swamp the target's defences. It costs far less than carriers, but it only reaches as far as its bases allow.
+- **Carrier air wings**, as in the United States. A carrier brings fighters, attack aircraft and radar aircraft wherever it sails. It works anywhere in the world. But a carrier costs billions, and it needs escorts to protect it.
+- **Small air forces**, as in most small nations. Land-based jets and helicopters fly from home, close to the fight. Argentina's Super Étendards carried the Exocet that sank HMS Sheffield.
+
+How it works:
+
+- **Airbases** stand on the coast. They can be bought, defended by anti-air missile sites, and attacked. A **carrier** is an airbase that moves with its fleet.
+- **Squadrons** are the unit, not single aircraft. Each has a role: strike, fighter, patrol, radar or helicopter. Each has a range from its base.
+- **An air strike** goes to a zone within range. Enemy fighters meet it first, then the fleet's anti-air missiles. The aircraft that get through fire their missiles. Every aircraft lost costs money.
+- **Fighters** protect a zone or a fleet. They shoot down strikes and patrol aircraft.
+
+This gives the two sides different problems. The small nation's airbases sit next to the strait, so its aircraft are strong there. The hegemon fights far from home, so it needs carriers, or bases borrowed from allies.
+
 ## Money and building
 
 Every item has:
@@ -250,6 +281,8 @@ The game's story campaigns, such as the 1982 South Atlantic campaign, show newsp
 - mine laying and mine variety, as far as one mine type allows
 
 ## Open questions
+
+- Can a small nation ever buy an aircraft carrier, or should carriers be for the hegemon only?
 
 - How long do missiles take to arrive after an order? A shore launcher takes 1 to 12 months, but only if its missiles are already in stock. Missile delivery times are not yet researched.
 

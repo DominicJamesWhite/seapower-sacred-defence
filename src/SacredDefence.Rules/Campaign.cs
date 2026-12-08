@@ -407,8 +407,10 @@ public class Campaign
                 Rearm(side, u);
             }
 
+        // The attacker holds the goal while its warships are there and nothing of the player's can still fight there:
+        // a surface ship, or a battery or submarine with weapons left.
         bool holding = Neighbour.Afloat.Any(u => u.Zone == Theatre.Goal && u.Item.IsSurface && !u.Item.IsSweeper)
-                       && !Player.Afloat.Any(u => u.Zone == Theatre.Goal && u.Item.IsSurface);
+                       && !Player.Afloat.Any(u => u.Zone == Theatre.Goal && (u.Item.IsSurface || u.RoundsOf(WeaponClass.AntiShip) > 0));
         GoalDaysHeld = holding ? GoalDaysHeld + 1 : 0;
         Will -= Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2);
         Pressure += 1.0 / Tuning.DaysToCeasefire;
