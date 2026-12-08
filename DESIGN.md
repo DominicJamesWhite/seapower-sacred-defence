@@ -76,7 +76,20 @@ Each theatre changes what is worth buying. Mines pay off in the Baltic but not i
 ## Time
 
 - In peacetime, each turn is one month.
-- In wartime, each turn is one day. Battles happen in Sea Power when forces meet.
+- In wartime, each turn is one day.
+
+## Battles
+
+In wartime, each theatre is a map of sea zones linked together. Ports, airbases and shore batteries sit on the coast. Each day, every fleet moves between zones, under the player's orders or the enemy's plans.
+
+When two hostile fleets come within Sea Power's range of each other, the clock stops and a battle starts. The player chooses to:
+
+- **play it in Sea Power,** with the ships, damage and missiles each side has at that moment, or
+- **let the game resolve it,** using the auto-resolve.
+
+After the battle, losses, damage and missiles spent carry back to the map, and the days run on.
+
+Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.
 
 ## Money and building
 
@@ -240,7 +253,8 @@ The game's story campaigns, such as the 1982 South Atlantic campaign, show newsp
 
 - How long do missiles take to arrive after an order? A shore launcher takes 1 to 12 months, but only if its missiles are already in stock. Missile delivery times are not yet researched.
 
-- Which battles does the player fight, and which does the game resolve automatically? A long war may hold 20 or more encounters.
+- How many battles does a war hold, and how many will a player want to fight? A long war may hold 20 or more.
+- How far apart do two fleets need to be before a battle starts?
 - Do shore batteries fire on their own in a mission?
 - How far ahead of a war should the turn switch from months to days?
 - How much of the enemy's cost estimate should the player ever see?
