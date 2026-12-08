@@ -27,6 +27,8 @@ class Strategy
             Buys = { ["submarine"] = 1 } },
         new Strategy { Name = "balanced", Description = "buys a mix of frigates, boats, submarines and batteries",
             Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1 } },
+        new Strategy { Name = "air", Description = "buys fighters, strike and patrol aircraft and anti-air sites, with a few boats",
+            Buys = { ["fighter"] = 3, ["strike"] = 3, ["patrol"] = 1, ["samsite"] = 1, ["boat"] = 1 } },
     };
 
     /// <summary>Spends down to a reserve of six months' running costs, up to three orders a month.</summary>
@@ -37,7 +39,7 @@ class Strategy
         for (int n = 0; n < 3; n++)
         {
             double money = c.Player.Treasury - reserve;
-            var options = c.Catalogue.Where(i => Buys.ContainsKey(i.Kind) && i.Price <= money && c.Player.WillSell(i)).ToList();
+            var options = c.Catalogue.Where(i => Buys.ContainsKey(i.Kind) && i.CanOrder && i.Price <= money && c.Player.WillSell(i)).ToList();
             if (options.Count == 0) return;
             Item pick;
             if (Biggest) pick = options.OrderByDescending(i => i.Price).First();
@@ -55,11 +57,12 @@ class Strategy
         }
     }
 
-    /// <summary>Places forces: batteries and submarines in the narrows, surface ships where the strategy says, mines in the narrows.</summary>
+    /// <summary>Places forces: shore sites and submarines in the narrows, surface ships where the strategy says, mines in the narrows.
+    /// Aircraft stay at the airbase.</summary>
     public void Deploy(Campaign c)
     {
         c.Player.MineZone = c.Theatre.Goal;
-        foreach (var u in c.Player.Afloat)
-            c.Station(u, u.Item.IsBattery || u.Item.IsSubmarine ? c.Theatre.Goal : SurfaceZone);
+        foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
+            c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Goal : SurfaceZone);
     }
 }

@@ -10,7 +10,8 @@ public class Item
 {
     public string Key;
     public string Name;
-    /// <summary>boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.</summary>
+    /// <summary>At sea: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.
+    /// In the air: strike, fighter, patrol, aew or helicopter. On land: samsite, radar or airbase.</summary>
     public string Kind;
     public string Supplier;
     public int BuildMonths;
@@ -25,6 +26,14 @@ public class Item
     public Dictionary<WeaponClass, double> RoundPrice = new Dictionary<WeaponClass, double>();
     /// <summary>Range of its longest radar that can see ships, in km, as the game gives it. 0 if it has none.</summary>
     public double SurfaceRadarKm;
+    /// <summary>Range of its longest radar that can see aircraft, in km, as the game gives it. 0 if it has none.</summary>
+    public double AirRadarKm;
+    /// <summary>An aircraft's range at cruise speed, in km, as the game gives it.</summary>
+    public double CruiseRangeKm;
+    /// <summary>An aircraft whose anti-ship weapons are bombs, so it must fly over its target.</summary>
+    public bool Overfly;
+    /// <summary>Aircraft in the air arm's basic unit, or 0 if no size was found. The enemy orders in units this size.</summary>
+    public int UnitSize;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 
@@ -33,7 +42,17 @@ public class Item
     public bool IsMinefield => Kind == "minefield";
     public bool IsSweeper => Kind == "sweeper";
     /// <summary>Surface ships, including boats and sweepers.</summary>
-    public bool IsSurface => !IsSubmarine && !IsBattery && !IsMinefield;
+    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser";
+    public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
+    public bool IsSamSite => Kind == "samsite";
+    public bool IsRadarSite => Kind == "radar";
+    /// <summary>Things that stand on the coast: shore batteries, anti-air sites and radars.</summary>
+    public bool IsShore => IsBattery || IsSamSite || IsRadarSite;
+    /// <summary>Whether it can be ordered: it needs a sourced or marked build time.</summary>
+    public bool CanOrder => BuildMonths > 0;
+
+    /// <summary>How far it flies to attack or search and still come home, in km.</summary>
+    public double RadiusKm => CruiseRangeKm * Tuning.RadiusShareOfRange;
 
     public int LoadOf(WeaponClass c) => Load.TryGetValue(c, out var n) ? n : 0;
     public double WarheadOf(WeaponClass c) => Warhead.TryGetValue(c, out var w) ? w : 0;

@@ -16,7 +16,8 @@ static class CatalogueFile
         var items = new List<Item>();
         foreach (var e in doc.RootElement.EnumerateArray())
         {
-            if (e.GetProperty("price").ValueKind == JsonValueKind.Null || e.GetProperty("build_months").ValueKind == JsonValueKind.Null)
+            // Unpriced items are left out. Items with no build time stay, for starting forces, but cannot be ordered.
+            if (e.GetProperty("price").ValueKind == JsonValueKind.Null)
                 continue;
             var item = new Item
             {
@@ -24,10 +25,14 @@ static class CatalogueFile
                 Name = e.GetProperty("name").GetString(),
                 Kind = e.GetProperty("kind").GetString(),
                 Supplier = e.GetProperty("supplier").GetString(),
-                BuildMonths = e.GetProperty("build_months").GetInt32(),
+                BuildMonths = e.GetProperty("build_months").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("build_months").GetInt32(),
                 Price = e.GetProperty("price").GetDouble(),
                 Displacement = e.GetProperty("displacement").GetDouble(),
                 SurfaceRadarKm = e.GetProperty("surface_radar_km").GetDouble(),
+                AirRadarKm = e.GetProperty("air_radar_km").GetDouble(),
+                CruiseRangeKm = e.GetProperty("cruise_range_km").GetDouble(),
+                Overfly = e.GetProperty("overfly").GetBoolean(),
+                UnitSize = e.GetProperty("unit_size").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("unit_size").GetInt32(),
                 Guessed = e.GetProperty("guessed").EnumerateArray().Select(g => g.GetString()).ToList(),
             };
             foreach (var (name, cls) in new[] { ("antiship", WeaponClass.AntiShip), ("antiair", WeaponClass.AntiAir), ("antisub", WeaponClass.AntiSub) })

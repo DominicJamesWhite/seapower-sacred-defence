@@ -106,6 +106,10 @@ CLASSES = ("antiship", "antiair", "antisub")
 # dates are not published, so this comes from Western ships: the median over the first hull of 13 orders
 # (Kaman class, Leander, Amazon, Sheffield and Kidd) is 11.5 months, from 3 to 19. A modelling assumption.
 ORDER_TO_KEEL_MONTHS = 12
+# The year an aircraft's dated weapons resolve to, when its loadout gives no date of its own. A modelling choice
+# in the middle of the 1960-1985 era, towards its end so that the era's main missiles are in service.
+LOADOUT_YEAR = 1980
+AIR_KINDS = ("strike", "fighter", "patrol", "aew", "helicopter")
 # A minefield in the model is this many of the game's one contact mine, priced as sea_mine in costs.csv.
 MINES_PER_FIELD = 50
 
@@ -153,7 +157,7 @@ def read_ini(path):
 
 
 def unit_ini(key):
-    for folder in ("vessels", "land_units"):
+    for folder in ("vessels", "land_units", "aircraft"):
         path = DATA / folder / f"{key}.ini"
         if path.exists():
             return folder, read_ini(path)
@@ -198,7 +202,13 @@ def surface_radar_km(sections):
     return best
 
 
-def weapon_class(ammo, submarine):
+def ammo_type(ammo):
+    """The game's Type of a round: Missile, Bomb, Torpedo and so on."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    return read_ini(path).get("General", {}).get("Type", "") if path.exists() else ""
+
+
+def weapon_class(ammo, submarine, aircraft=False):
     path = DATA / "ammunition" / f"{ammo}.ini"
     if not path.exists():
         return None, 0.0
@@ -208,9 +218,71 @@ def weapon_class(ammo, submarine):
     power = float(sections.get("WarheadData", {}).get("Power", "0") or 0)
     if kind == "Torpedo" and submarine:
         return "antiship", power
-    if kind in ("Missile", "Torpedo", "ASROC"):
+    if kind in ("Missile", "Torpedo", "ASROC") or (aircraft and kind == "Bomb" and target == "ASuW"):
         return {"ASuW": "antiship", "AAW": "antiair", "ASW": "antisub"}.get(target), power
     return None, power
+
+
+def loadout_rounds(sections, loadout):
+    """What an aircraft carries in one of its stock loadouts, with dated weapons resolved as the game does."""
+    systems = sections.get("WeaponSystems", {})
+    year = int(systems.get(f"LoadoutDate_{loadout}", LOADOUT_YEAR))
+    counts = collections.Counter()
+    for name, section in sections.items():
+        m = re.fullmatch(r"WeaponSystem(\d+)" + re.escape(loadout), name)
+        if not m:
+            continue
+        base = sections.get("WeaponSystem" + m.group(1), {})
+        for key, value in section.items():
+            if not re.fullmatch(r"Station\d+", key):
+                continue
+            parts = [p.strip() for p in value.split("|")]
+            ammo = parts[0]
+            if ammo.startswith("DateBased_"):
+                ammo = _dated(systems.get(ammo, ""), year)
+            if not ammo:
+                continue
+            # A station on a multiple rack carries one round for each position the rack lists.
+            positions = [x for x in re.split(r"[,|;]", base.get(parts[1] + "Positions", "")) if x.strip()] if len(parts) > 1 else []
+            counts[ammo] += max(1, len(positions) // 3)
+    if not counts and not any(re.fullmatch(r"WeaponSystem\d+" + re.escape(loadout), n) for n in sections):
+        raise KeyError(f"no loadout {loadout}")
+    return counts
+
+
+def _dated(spec, year):
+    """The weapon a dated list gives for a year: '0,usn_agm-84a|1983,usn_agm-84c' gives agm-84a before 1983."""
+    chosen = ""
+    for entry in spec.split("|"):
+        if "," not in entry:
+            continue
+        since, ammo = entry.split(",", 1)
+        if int(re.sub(r"\D", "", since) or 0) <= year:
+            chosen = ammo.strip()
+    return chosen
+
+
+def cruise_range_km(sections):
+    """The game's cruise range for an aircraft, in km. Helicopters give a plain range in nautical miles instead."""
+    perf = sections.get("Performance", {})
+    cruise = perf.get("SpeedAndRange_Cruise", "")
+    if "," not in cruise:
+        return float(re.sub(r"[^\d.]", "", sections.get("Physics", {}).get("MaxRange", "0")) or 0) * 1.852
+    distance = float(cruise.split(",")[1])
+    return distance if perf.get("RangeUnits", "").strip().lower() == "km" else distance * 1.852
+
+
+def air_radar_km(sections):
+    """The longest range of any radar the unit carries that can see aircraft, in km, as the game gives it."""
+    surface_radar_km(sections)
+    best = 0.0
+    for name, system in sections.items():
+        if not re.fullmatch(r"SensorSystem\d+", name) or system.get("Type") != "Radar":
+            continue
+        sensor = _SENSORS.get(system.get("SystemName", ""), {})
+        if sensor.get("Role") in ("Air", "AirAndSurface"):
+            best = max(best, float(re.sub(r"[^\d.]", "", sensor.get("MaxRange", "0")) or 0))
+    return best
 
 
 def _guesses(key, item, sections, guessed):
@@ -257,24 +329,47 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
-                "surface_radar_km": 0.0,
+                "surface_radar_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
                 "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
         folder, sections = unit_ini(key)
         submarine = "_ss" in key
+        aircraft = item["kind"] in AIR_KINDS
+        count = int(item.get("count") or 1)
         load = {c: 0 for c in CLASSES}
         power = {c: 0.0 for c in CLASSES}
+        reload = {c: 0.0 for c in CLASSES}
         armament = 0.0
-        for ammo, count in rounds(sections).items():
-            cls, warhead = weapon_class(ammo, submarine)
-            dollars = weapon_price(ammo, weapons)
-            if cls:
-                load[cls] += count
-                power[cls] += count * warhead
-                if dollars is None:
-                    problems.append(f"{key}: no price for {ammo}")
-            armament += count * (dollars or 0.0)
+        overfly = False
+        # A ship or site carries one set of rounds. An aircraft carries the largest load of each class across its
+        # stock loadouts, since it flies whichever its mission needs; its price includes its costliest loadout.
+        carried = [rounds(sections)] if not aircraft else [loadout_rounds(sections, l) for l in item["loadouts"].split("+") if l]
+        for counts in carried:
+            this = {c: [0, 0.0, 0.0] for c in CLASSES}
+            cost, bombs, missiles = 0.0, 0, 0
+            for ammo, n in counts.items():
+                cls, warhead = weapon_class(ammo, submarine, aircraft)
+                dollars = weapon_price(ammo, weapons)
+                if cls:
+                    this[cls][0] += n * count
+                    this[cls][1] += n * count * warhead
+                    this[cls][2] += n * count * (dollars or 0.0)
+                    if dollars is None:
+                        problems.append(f"{key}: no price for {ammo}")
+                    if cls == "antiship":
+                        if ammo_type(ammo) == "Bomb":
+                            bombs += n
+                        else:
+                            missiles += n
+                cost += n * count * (dollars or 0.0)
+            armament = max(armament, cost)
+            for c in CLASSES:
+                n, w, d = this[c]
+                if n > load[c]:
+                    load[c], power[c], reload[c] = n, w, d / n
+            if bombs and not missiles:
+                overfly = True
         hull = units.get(key)
         if hull is None:
             problems.append(f"{key}: no price")
@@ -293,9 +388,13 @@ def main():
             "displacement": displacement,
             "load": load,
             "warhead": {c: round(power[c] / load[c], 1) if load[c] else 0 for c in CLASSES},
-            "reload": {c: round(_reload_cost(key, c, sections, weapons, submarine), 3) for c in CLASSES},
+            "reload": {c: round(reload[c], 3) for c in CLASSES},
             "guessed": sorted(_guesses(key, item, sections, guessed)),
             "surface_radar_km": surface_radar_km(sections),
+            "air_radar_km": air_radar_km(sections),
+            "cruise_range_km": round(cruise_range_km(sections)) if aircraft else 0,
+            "overfly": overfly,
+            "unit_size": int(item["unit_size"]) if item.get("unit_size") else None,
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
@@ -306,16 +405,6 @@ def main():
         print("CHECK:", p)
     print(f"\nWrote {OUT}")
 
-
-def _reload_cost(key, cls, sections, weapons, submarine):
-    """Average price of one round of a weapon class: what firing one costs."""
-    total = count = 0
-    for ammo, n in rounds(sections).items():
-        c, _ = weapon_class(ammo, submarine)
-        if c == cls:
-            total += n * (weapon_price(ammo, weapons) or 0.0)
-            count += n
-    return total / count if count else 0.0
 
 
 if __name__ == "__main__":

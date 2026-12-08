@@ -1,15 +1,24 @@
 # What a navy can buy in the model.
 # key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
-# kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.
+# kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield at sea;
+#   strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
 # supplier: the nation that sells it.
-# build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md.
+# build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md, and
+#   tools/research/build-times-aircraft.md for aircraft. An aircraft's time is a normal order from a running production line:
+#   not aircraft taken from stock, and not orders placed while the type was still being designed, where there is a choice.
+#   Where the source gives a range, the middle of it. Where it gives only "under 12", 12.
 #   order: from order or contract to service.
 #   keel: from keel-laying to service. tools/catalogue.py adds the months between order and keel-laying.
 #   assumed: no source found; a modelling choice.
 #   guess: no source found; a best guess to make the item buyable.
+#   An empty build time means none was found yet: the item can be in a starting force but cannot be ordered.
 # A battery's time is for the launcher. Its missiles must already be in stock.
+# count: game units one item stands for, when the price is for a group. Empty means 1.
+# loadouts: for aircraft, the game's own stock loadouts it flies, joined by +. Nothing else is fitted.
+# unit_size: aircraft in the air arm's basic unit, from tools/research/unit-sizes.md. The enemy orders in units of this size.
+#   Empty means no size was found.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
-key,name,kind,supplier,build_months,measure
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order
@@ -45,3 +54,48 @@ pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order
 wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order
 wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order
 minefield,50 contact mines,minefield,Local,1,assumed
+wp_tu-16k,Tu-16K missile bomber,strike,USSR,12,order,,Strike,11
+wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10
+wp_su-24a,Su-24 strike aircraft,strike,USSR,22,order,,AntiShip,
+usn_a-6e,A-6E Intruder,strike,USA,,,,AntiShipHeavy,10
+usn_a-7e,A-7E Corsair II,strike,USA,19,order,,Strike,12
+ara_a-4q,A-4 Skyhawk (second-hand),strike,USA,,,,Strike,8
+raaf_f-111c,F-111C,strike,USA,59,order,,AntiShip,
+fr_super_etendard,Super Étendard,strike,France,27,order,,AntiShip,12
+raf_gr1,Tornado GR1,strike,UK,34,order,,AntiShip,
+rn_frs1,Sea Harrier FRS1,strike,UK,38,order,,Strike+AirToAir,8
+jasdf_f-1,Mitsubishi F-1,strike,Japan,27,order,,AntiShip,18
+pla_h-6d,H-6D missile bomber,strike,China,12,order,,AntiShip,
+pla_q-5,Q-5 attack aircraft,strike,China,32,order,,Strike,
+wp_mig-17,MiG-17,fighter,USSR,,,,Default,
+wp_mig-21,MiG-21,fighter,USSR,7,order,,Default,
+wp_mig-23ms,MiG-23MS,fighter,USSR,8,order,,Default,
+usn_f-14a,F-14A Tomcat,fighter,USA,24,order,,Default,12
+usaf_f-4e,F-4E Phantom II,fighter,USA,25,order,,Default,12
+usaf_f-5e,F-5E Tiger II,fighter,USA,38,order,,Default,
+fr_mirage_iii,Mirage III,fighter,France,25,order,,Default,
+pla_j-5,J-5 fighter,fighter,China,,,,Default,
+pla_j-7c,J-7 fighter,fighter,China,33,order,,Default,
+usn_p-3c,P-3C Orion,patrol,USA,35,order,,AntiShip+ASW,9
+usn_s-3a,S-3A Viking,patrol,USA,54,order,,ASW,10
+rn_nimrod_mr2,Nimrod MR2,patrol,UK,44,order,,AntiShip+ASW,
+wp_il-38,Il-38 patrol aircraft,patrol,USSR,,,,ASW,
+wp_tu-142m,Tu-142M patrol aircraft,patrol,USSR,32,order,,ASW,
+wp_tu-95rt,Tu-95RT scout,patrol,USSR,,,,Recon,
+usn_e-2c,E-2C Hawkeye,aew,USA,,,,Default,4
+usaf_e-3a,E-3A Sentry,aew,USA,38,order,,Default,
+fr_sa-321,Super Frelon,helicopter,France,10,order,,AntiShipPrecision+ASWKiller,
+rn_lynx_has2,Lynx,helicopter,UK,31,order,,AntiShip_UK+ASW,
+rn_sea_king_has5,Sea King,helicopter,UK,,,,ASW,9
+usn_sh-3h,SH-3H Sea King,helicopter,USA,42,order,,ASW,6
+wp_mi-14,Mi-14 helicopter,helicopter,USSR,,,,ASW,
+wp_ka-27,Ka-27 helicopter,helicopter,USSR,18,order,,ASW,
+wp_sam_site_sa-2,SA-2 site,samsite,USSR,,,,,
+wp_sam_site_sa-3,SA-3 site,samsite,USSR,,,,,
+wp_sa-6_launcher,SA-6 battery,samsite,USSR,,,4,,
+usa_mim-23_launcher,Hawk battery,samsite,USA,,,6,,
+raf_rapier_launcher,Rapier fire unit,samsite,UK,,,,,
+fr_sam_roland_launcher,Roland fire unit,samsite,France,,,,,
+usa_radar_tps-43,TPS-43 radar,radar,USA,,,,,
+wp_cross_slot,Cross Slot radar,radar,USSR,,,,,
+nato_small_airbase,Airbase,airbase,Local,,,,,

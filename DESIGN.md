@@ -116,9 +116,12 @@ In this era, aircraft decided naval wars as much as ships did. The two great nav
 How it works:
 
 - **Airbases** stand on the coast. They can be bought, defended by anti-air missile sites, and attacked. A **carrier** is an airbase that moves with its fleet.
-- **Squadrons** are the unit, not single aircraft. Each has a role: strike, fighter, patrol, radar or helicopter. Each has a range from its base.
-- **An air strike** goes to a zone within range. Enemy fighters meet it first, then the fleet's anti-air missiles. The aircraft that get through fire their missiles. Every aircraft lost costs money.
-- **Fighters** protect a zone or a fleet. They shoot down strikes and patrol aircraft.
+- **Aircraft are bought by the airframe**, in any number. Each type has a role: strike, fighter, patrol, radar or helicopter. It carries only the game's own stock loadouts for that type. The enemy orders in its air arm's real unit size, such as 10 Tu-22Ms or 12 F-14s.
+- **Range** comes from the game's cruise range for the type. An aircraft reaches any zone within about a third of it.
+- **Patrol aircraft** search one zone each a day. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
+- **An air strike** goes to the most valuable zone its side has found. Escorts fight the enemy's fighters first. The surviving enemy fighters then attack the strike. Anti-air sites fire at every attacker. Ships fire only at aircraft that must fly over them to drop bombs, because missile carriers launch from further out. The missiles that are launched then meet the ships' defences, as in a sea battle.
+- **Fighters** patrol over their side's most valuable ships, or over its coast. Without warning from a radar aircraft, a ground radar or a ship's air-search radar, a patrolling fighter often misses the raid.
+- **Every aircraft lost costs its price**, and every missile fired costs money to replace.
 
 This gives the two sides different problems. The small nation's airbases sit next to the strait, so its aircraft are strong there. The hegemon fights far from home, so it needs carriers, or bases borrowed from allies.
 

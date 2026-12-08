@@ -139,7 +139,7 @@ static class Play
         {
             string guess = i.Guessed.Count > 0 ? "  (guessed: " + string.Join(", ", i.Guessed) + ")" : "";
             string refuse = c.Player.WillSell(i) ? "" : "  REFUSES";
-            Console.WriteLine($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{i.BuildMonths,8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
+            Console.WriteLine($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
         }
     }
 

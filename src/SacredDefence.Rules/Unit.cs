@@ -5,7 +5,7 @@ namespace SacredDefence;
 
 public enum Crew { Full, Reduced, Reserve }
 
-/// <summary>One ship, submarine or shore battery in service.</summary>
+/// <summary>One ship, submarine, aircraft or shore site in service.</summary>
 public class Unit
 {
     public int Id;
@@ -35,8 +35,8 @@ public class Unit
 
     public string Name => $"{Item.Name} {Id}";
 
-    public double HitPoints => Item.IsBattery
-        ? Tuning.BatteryHitPoints
+    public double HitPoints => Item.IsAircraft ? 1
+        : Item.IsShore ? Tuning.BatteryHitPoints
         : Tuning.HitPointsBase + Item.Displacement / Tuning.TonnesPerHitPoint;
 
     /// <summary>Share of its strength left, from 1 when undamaged to 0 when sunk.</summary>

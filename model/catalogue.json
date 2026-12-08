@@ -27,7 +27,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 74.0
+  "surface_radar_km": 74.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_ptg_osa2",
@@ -55,7 +59,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 74.0
+  "surface_radar_km": 74.0,
+  "air_radar_km": 22.2,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "ir_ptg_combattante_II",
@@ -83,7 +91,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 86.0
+  "surface_radar_km": 86.0,
+  "air_radar_km": 86.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "fgs_ptg_tiger",
@@ -111,7 +123,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 46.0
+  "surface_radar_km": 46.0,
+  "air_radar_km": 46.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "ins_ptg_saar_4",
@@ -139,7 +155,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 111.1
+  "surface_radar_km": 111.1,
+  "air_radar_km": 111.1,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "plan_ptg_type_021",
@@ -169,7 +189,11 @@
   "guessed": [
    "build_months"
   ],
-  "surface_radar_km": 74.0
+  "surface_radar_km": 74.0,
+  "air_radar_km": 37.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_ss_foxtrot",
@@ -197,7 +221,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 25.0
+  "surface_radar_km": 25.0,
+  "air_radar_km": 25.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "plan_ss_romeo",
@@ -227,7 +255,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 50.0
+  "surface_radar_km": 50.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "fr_ss_daphne",
@@ -255,7 +287,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 46.0
+  "surface_radar_km": 46.0,
+  "air_radar_km": 46.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "rn_ss_oberon",
@@ -283,7 +319,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 60.0
+  "surface_radar_km": 60.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "fgs_ss_type_209-1200",
@@ -311,7 +351,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 80.0
+  "surface_radar_km": 80.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_ss_kilo",
@@ -339,7 +383,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 37.0
+  "surface_radar_km": 37.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_msc_adjutant",
@@ -367,7 +415,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 32.0
+  "surface_radar_km": 32.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_mso_aggressive",
@@ -395,7 +447,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 32.0
+  "surface_radar_km": 32.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_msc_T43",
@@ -425,7 +481,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 32.0
+  "surface_radar_km": 32.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "plan_ff_jianghu1",
@@ -453,7 +513,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 150.0
+  "surface_radar_km": 150.0,
+  "air_radar_km": 150.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_skr_petya2",
@@ -481,7 +545,11 @@
    "antisub": 0.941
   },
   "guessed": [],
-  "surface_radar_km": 277.0
+  "surface_radar_km": 277.0,
+  "air_radar_km": 277.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "rn_ff_leander",
@@ -509,7 +577,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 85.0
+  "surface_radar_km": 85.0,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "rn_ff_amazon",
@@ -537,7 +609,11 @@
    "antisub": 0.536
   },
   "guessed": [],
-  "surface_radar_km": 60.0
+  "surface_radar_km": 60.0,
+  "air_radar_km": 270.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_ff_knox_84",
@@ -565,7 +641,11 @@
    "antisub": 0.793
   },
   "guessed": [],
-  "surface_radar_km": 407.4
+  "surface_radar_km": 407.4,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_skr_krivak1",
@@ -593,7 +673,11 @@
    "antisub": 1.899
   },
   "guessed": [],
-  "surface_radar_km": 300.0
+  "surface_radar_km": 300.0,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_ffg_oliver_hazard_perry",
@@ -621,7 +705,11 @@
    "antisub": 0.627
   },
   "guessed": [],
-  "surface_radar_km": 89.0
+  "surface_radar_km": 89.0,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_bpk_kashin",
@@ -649,7 +737,11 @@
    "antisub": 0.678
   },
   "guessed": [],
-  "surface_radar_km": 370.0
+  "surface_radar_km": 370.0,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "plan_dd_luda1",
@@ -677,7 +769,11 @@
    "antisub": 0.0
   },
   "guessed": [],
-  "surface_radar_km": 150.0
+  "surface_radar_km": 150.0,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "rn_ddg_sheffield",
@@ -705,7 +801,11 @@
    "antisub": 0.536
   },
   "guessed": [],
-  "surface_radar_km": 75.0
+  "surface_radar_km": 75.0,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_dd_spruance",
@@ -733,7 +833,11 @@
    "antisub": 0.91
   },
   "guessed": [],
-  "surface_radar_km": 407.4
+  "surface_radar_km": 407.4,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_ddg_kidd",
@@ -761,7 +865,11 @@
    "antisub": 0.863
   },
   "guessed": [],
-  "surface_radar_km": 400.0
+  "surface_radar_km": 400.0,
+  "air_radar_km": 400.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_rkr_kresta1",
@@ -789,7 +897,11 @@
    "antisub": 0.678
   },
   "guessed": [],
-  "surface_radar_km": 500.0
+  "surface_radar_km": 500.0,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_bpk_kara",
@@ -817,7 +929,11 @@
    "antisub": 0.678
   },
   "guessed": [],
-  "surface_radar_km": 300.0
+  "surface_radar_km": 300.0,
+  "air_radar_km": 500.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "usn_cg_ticonderoga",
@@ -845,7 +961,11 @@
    "antisub": 0.889
   },
   "guessed": [],
-  "surface_radar_km": 463.0
+  "surface_radar_km": 463.0,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "arg_itb_exocet",
@@ -875,7 +995,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 0.0
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "pla_hy-2_launcher",
@@ -906,7 +1030,11 @@
    "price",
    "weapon price"
   ],
-  "surface_radar_km": 0.0
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_silkworm_launcher",
@@ -936,7 +1064,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 0.0
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "wp_asc_rubezh",
@@ -966,7 +1098,11 @@
   "guessed": [
    "price"
   ],
-  "surface_radar_km": 140.0
+  "surface_radar_km": 140.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  },
  {
   "key": "minefield",
@@ -994,8 +1130,1464 @@
    "antisub": 0
   },
   "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
   "guessed": [
    "build_months"
   ]
+ },
+ {
+  "key": "wp_tu-16k",
+  "name": "Tu-16K missile bomber",
+  "kind": "strike",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 8.72,
+  "armament": 0.0,
+  "price": 8.72,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 95.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 324.0,
+  "air_radar_km": 324.0,
+  "cruise_range_km": 7201,
+  "overfly": false,
+  "unit_size": 11
+ },
+ {
+  "key": "wp_tu-22m2",
+  "name": "Tu-22M2 missile bomber",
+  "kind": "strike",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 114.71,
+  "armament": 7.53,
+  "price": 122.24,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 93.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 3.764,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 445.0,
+  "air_radar_km": 18.0,
+  "cruise_range_km": 5100,
+  "overfly": false,
+  "unit_size": 10
+ },
+ {
+  "key": "wp_su-24a",
+  "name": "Su-24 strike aircraft",
+  "kind": "strike",
+  "supplier": "USSR",
+  "build_months": 22,
+  "hull": 33.18,
+  "armament": 0.65,
+  "price": 33.84,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 46.7,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.109,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 150.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 2500,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usn_a-6e",
+  "name": "A-6E Intruder",
+  "kind": "strike",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 71.33,
+  "armament": 11.59,
+  "price": 82.92,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 277.8,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 3960,
+  "overfly": false,
+  "unit_size": 10
+ },
+ {
+  "key": "usn_a-7e",
+  "name": "A-7E Corsair II",
+  "kind": "strike",
+  "supplier": "USA",
+  "build_months": 19,
+  "hull": 26.67,
+  "armament": 0.48,
+  "price": 27.15,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 10,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 28.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.208,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 92.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 3680,
+  "overfly": true,
+  "unit_size": 12
+ },
+ {
+  "key": "ara_a-4q",
+  "name": "A-4 Skyhawk (second-hand)",
+  "kind": "strike",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 1.67,
+  "armament": 0.01,
+  "price": 1.68,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 3734,
+  "overfly": true,
+  "unit_size": 8
+ },
+ {
+  "key": "raaf_f-111c",
+  "name": "F-111C",
+  "kind": "strike",
+  "supplier": "USA",
+  "build_months": 59,
+  "hull": 117.45,
+  "armament": 6.21,
+  "price": 123.67,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.208,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 300.0,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 4445,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "fr_super_etendard",
+  "name": "Super \u00c9tendard",
+  "kind": "strike",
+  "supplier": "France",
+  "build_months": 27,
+  "hull": 51.14,
+  "armament": 1.03,
+  "price": 52.17,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 1,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.164,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 111.0,
+  "air_radar_km": 111.0,
+  "cruise_range_km": 1441,
+  "overfly": false,
+  "unit_size": 12
+ },
+ {
+  "key": "raf_gr1",
+  "name": "Tornado GR1",
+  "kind": "strike",
+  "supplier": "UK",
+  "build_months": 34,
+  "hull": 82.35,
+  "armament": 0.01,
+  "price": 82.37,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1333,
+  "overfly": true,
+  "unit_size": null
+ },
+ {
+  "key": "rn_frs1",
+  "name": "Sea Harrier FRS1",
+  "kind": "strike",
+  "supplier": "UK",
+  "build_months": 38,
+  "hull": 40.87,
+  "armament": 0.35,
+  "price": 41.21,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 3,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.174,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 200.0,
+  "air_radar_km": 200.0,
+  "cruise_range_km": 1333,
+  "overfly": true,
+  "unit_size": 8
+ },
+ {
+  "key": "jasdf_f-1",
+  "name": "Mitsubishi F-1",
+  "kind": "strike",
+  "supplier": "Japan",
+  "build_months": 27,
+  "hull": 49.69,
+  "armament": 2.74,
+  "price": 52.43,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 37.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 1.37,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 110.0,
+  "air_radar_km": 110.0,
+  "cruise_range_km": 1667,
+  "overfly": false,
+  "unit_size": 18
+ },
+ {
+  "key": "pla_h-6d",
+  "name": "H-6D missile bomber",
+  "kind": "strike",
+  "supplier": "China",
+  "build_months": 12,
+  "hull": 24.64,
+  "armament": 3.08,
+  "price": 27.72,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 1.54,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 324.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 7201,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "pla_q-5",
+  "name": "Q-5 attack aircraft",
+  "kind": "strike",
+  "supplier": "China",
+  "build_months": 32,
+  "hull": 8.16,
+  "armament": 0.0,
+  "price": 8.16,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 20.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1630,
+  "overfly": true,
+  "unit_size": null
+ },
+ {
+  "key": "wp_mig-17",
+  "name": "MiG-17",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 1.35,
+  "armament": 0.0,
+  "price": 1.35,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1296,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_mig-21",
+  "name": "MiG-21",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "build_months": 7,
+  "hull": 8.31,
+  "armament": 0.17,
+  "price": 8.48,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.043,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 20.0,
+  "cruise_range_km": 1224,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_mig-23ms",
+  "name": "MiG-23MS",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "build_months": 8,
+  "hull": 10.2,
+  "armament": 0.17,
+  "price": 10.37,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.043,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 20.0,
+  "cruise_range_km": 1450,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usn_f-14a",
+  "name": "F-14A Tomcat",
+  "kind": "fighter",
+  "supplier": "USA",
+  "build_months": 24,
+  "hull": 94.15,
+  "armament": 14.78,
+  "price": 108.93,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 18.5,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.847,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 333.4,
+  "cruise_range_km": 2700,
+  "overfly": false,
+  "unit_size": 12
+ },
+ {
+  "key": "usaf_f-4e",
+  "name": "F-4E Phantom II",
+  "kind": "fighter",
+  "supplier": "USA",
+  "build_months": 25,
+  "hull": 32.27,
+  "armament": 2.6,
+  "price": 34.87,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 14.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.325,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 110.0,
+  "air_radar_km": 110.0,
+  "cruise_range_km": 2343,
+  "overfly": false,
+  "unit_size": 12
+ },
+ {
+  "key": "usaf_f-5e",
+  "name": "F-5E Tiger II",
+  "kind": "fighter",
+  "supplier": "USA",
+  "build_months": 38,
+  "hull": 13.24,
+  "armament": 0.0,
+  "price": 13.24,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 30.0,
+  "cruise_range_km": 891,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "fr_mirage_iii",
+  "name": "Mirage III",
+  "kind": "fighter",
+  "supplier": "France",
+  "build_months": 25,
+  "hull": 18.7,
+  "armament": 0.81,
+  "price": 19.51,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 3,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.269,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 74.0,
+  "cruise_range_km": 1667,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "pla_j-5",
+  "name": "J-5 fighter",
+  "kind": "fighter",
+  "supplier": "China",
+  "build_months": null,
+  "hull": 4.34,
+  "armament": 0.0,
+  "price": 4.34,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1982,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "pla_j-7c",
+  "name": "J-7 fighter",
+  "kind": "fighter",
+  "supplier": "China",
+  "build_months": 33,
+  "hull": 8.16,
+  "armament": 0.13,
+  "price": 8.28,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.063,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 30.0,
+  "cruise_range_km": 900,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usn_p-3c",
+  "name": "P-3C Orion",
+  "kind": "patrol",
+  "supplier": "USA",
+  "build_months": 35,
+  "hull": 106.96,
+  "armament": 11.59,
+  "price": 118.55,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 8
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 370.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 8951,
+  "overfly": false,
+  "unit_size": 9
+ },
+ {
+  "key": "usn_s-3a",
+  "name": "S-3A Viking",
+  "kind": "patrol",
+  "supplier": "USA",
+  "build_months": 54,
+  "hull": 70.58,
+  "armament": 2.51,
+  "price": 73.09,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 4
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 370.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 5121,
+  "overfly": false,
+  "unit_size": 10
+ },
+ {
+  "key": "rn_nimrod_mr2",
+  "name": "Nimrod MR2",
+  "kind": "patrol",
+  "supplier": "UK",
+  "build_months": 44,
+  "hull": 66.78,
+  "armament": 5.8,
+  "price": 72.58,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 9
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 370.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 9260,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_il-38",
+  "name": "Il-38 patrol aircraft",
+  "kind": "patrol",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 11.47,
+  "armament": 0.0,
+  "price": 11.47,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 4
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 49.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 277.8,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 9501,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_tu-142m",
+  "name": "Tu-142M patrol aircraft",
+  "kind": "patrol",
+  "supplier": "USSR",
+  "build_months": 32,
+  "hull": 28.45,
+  "armament": 0.0,
+  "price": 28.45,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 49.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 277.8,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 10051,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_tu-95rt",
+  "name": "Tu-95RT scout",
+  "kind": "patrol",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 28.45,
+  "armament": 0.0,
+  "price": 28.45,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 600.0,
+  "air_radar_km": 18.0,
+  "cruise_range_km": 13501,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usn_e-2c",
+  "name": "E-2C Hawkeye",
+  "kind": "aew",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 185.45,
+  "armament": 0.0,
+  "price": 185.45,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 463.0,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 2700,
+  "overfly": false,
+  "unit_size": 4
+ },
+ {
+  "key": "usaf_e-3a",
+  "name": "E-3A Sentry",
+  "kind": "aew",
+  "supplier": "USA",
+  "build_months": 38,
+  "hull": 456.7,
+  "armament": 0.0,
+  "price": 456.7,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 120.0,
+  "air_radar_km": 550.0,
+  "cruise_range_km": 9260,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "fr_sa-321",
+  "name": "Super Frelon",
+  "kind": "helicopter",
+  "supplier": "France",
+  "build_months": 10,
+  "hull": 10.11,
+  "armament": 1.4,
+  "price": 11.5,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 57.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 32.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 820,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "rn_lynx_has2",
+  "name": "Lynx",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "build_months": 31,
+  "hull": 17.45,
+  "armament": 1.25,
+  "price": 18.7,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 18.0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 175.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 232,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "rn_sea_king_has5",
+  "name": "Sea King",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 15.84,
+  "armament": 1.25,
+  "price": 17.09,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 100.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1004,
+  "overfly": false,
+  "unit_size": 9
+ },
+ {
+  "key": "usn_sh-3h",
+  "name": "SH-3H Sea King",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "build_months": 42,
+  "hull": 13.46,
+  "armament": 1.25,
+  "price": 14.71,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1004,
+  "overfly": false,
+  "unit_size": 6
+ },
+ {
+  "key": "wp_mi-14",
+  "name": "Mi-14 helicopter",
+  "kind": "helicopter",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 6.9,
+  "armament": 0.0,
+  "price": 6.9,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 33.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 200.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 969,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_ka-27",
+  "name": "Ka-27 helicopter",
+  "kind": "helicopter",
+  "supplier": "USSR",
+  "build_months": 18,
+  "hull": 6.53,
+  "armament": 0.0,
+  "price": 6.53,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 1
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 31.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 250.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 885,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_sam_site_sa-2",
+  "name": "SA-2 site",
+  "kind": "samsite",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 30.12,
+  "armament": 5.61,
+  "price": 35.72,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 18,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 25.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.312,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 360.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_sam_site_sa-3",
+  "name": "SA-3 site",
+  "kind": "samsite",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 30.12,
+  "armament": 0.0,
+  "price": 30.12,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 32,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 25.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 150.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_sa-6_launcher",
+  "name": "SA-6 battery",
+  "kind": "samsite",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 31.37,
+  "armament": 0.0,
+  "price": 31.37,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 12.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usa_mim-23_launcher",
+  "name": "Hawk battery",
+  "kind": "samsite",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 139.47,
+  "armament": 0.0,
+  "price": 139.47,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 54,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 24.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "raf_rapier_launcher",
+  "name": "Rapier fire unit",
+  "kind": "samsite",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 48.64,
+  "armament": 0.0,
+  "price": 48.64,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 16.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 14.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "fr_sam_roland_launcher",
+  "name": "Roland fire unit",
+  "kind": "samsite",
+  "supplier": "France",
+  "build_months": null,
+  "hull": 23.08,
+  "armament": 0.0,
+  "price": 23.08,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 10,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 16.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 55.5,
+  "air_radar_km": 55.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "usa_radar_tps-43",
+  "name": "TPS-43 radar",
+  "kind": "radar",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 11.47,
+  "armament": 0.0,
+  "price": 11.47,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 450.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "wp_cross_slot",
+  "name": "Cross Slot radar",
+  "kind": "radar",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 11.47,
+  "armament": 0.0,
+  "price": 11.47,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 80.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
+ },
+ {
+  "key": "nato_small_airbase",
+  "name": "Airbase",
+  "kind": "airbase",
+  "supplier": "Local",
+  "build_months": null,
+  "hull": 1945.6,
+  "armament": 0.0,
+  "price": 1945.6,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null
  }
 ]

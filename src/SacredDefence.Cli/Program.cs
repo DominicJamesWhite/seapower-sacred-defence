@@ -10,6 +10,7 @@ static class Program
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
     sacred play [seed]    play one campaign by hand
+    sacred watch strategy [seed]   print the log of one campaign played by a scripted strategy
 ";
 
     static int Main(string[] args)
@@ -19,6 +20,15 @@ static class Program
         {
             case "sweep":
                 Sweep(catalogue, args.Length > 1 ? int.Parse(args[1]) : 500);
+                return 0;
+            case "watch":
+                var strategy = Strategy.All.FirstOrDefault(s => s.Name == args.ElementAtOrDefault(1));
+                if (strategy == null) { Console.WriteLine("Strategies: " + string.Join(", ", Strategy.All.Select(s => s.Name))); return 1; }
+                var watched = RunScripted(catalogue, strategy, args.Length > 2 ? int.Parse(args[2]) : 1);
+                foreach (var line in watched.Log) Console.WriteLine(line);
+                Console.WriteLine($"\nNeighbour: {watched.Doctrine}. Your forces at the end:");
+                foreach (var g in watched.Player.Units.GroupBy(u => u.Item.Name))
+                    Console.WriteLine($"  {g.Count(u => !u.Sunk)} of {g.Count()} {g.Key}");
                 return 0;
             case "play":
                 Play.Run(catalogue, args.Length > 1 ? int.Parse(args[1]) : Environment.TickCount);

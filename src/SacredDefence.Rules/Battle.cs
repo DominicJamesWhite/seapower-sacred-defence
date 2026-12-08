@@ -11,6 +11,9 @@ public class BattleReport
     public Side A, B;
     public List<Unit> Sunk = new List<Unit>();
     public int MissilesFired, MissilesHit, TorpedoesFired, TorpedoesHit;
+    /// <summary>An air strike rather than a fight between fleets, and the aircraft that attacked.</summary>
+    public bool Air;
+    public int Sorties;
 
     public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.Item.Price);
 }
@@ -26,18 +29,20 @@ public static class Battle
     /// A battle between two sides in one zone. A side that has found the enemy fires in the first round; a side that
     /// has not fires only from the second round, once the enemy has given itself away. Submarines find targets by sonar.
     /// </summary>
-    public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng)
+    public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng, IEnumerable<Unit> shoreFound)
     {
         var report = new BattleReport { Zone = zone, A = a, B = b };
-        // Batteries hide. Each side finds each enemy battery at most once a battle.
+        // Shore sites hide. Each side finds each enemy site at most once a battle, unless aircraft found it already.
         var found = new HashSet<Unit>(a.Afloat.Concat(b.Afloat)
-            .Where(u => u.Zone == zone && u.Item.IsBattery && rng.NextDouble() < Tuning.BatteryFoundChance));
+            .Where(u => u.Zone == zone && u.Item.IsShore && rng.NextDouble() < Tuning.BatteryFoundChance));
+        found.UnionWith(shoreFound);
 
         for (int round = 0; round < Tuning.BattleRounds; round++)
         {
             // Both sides fire before either takes damage.
-            var atB = aFound || round > 0 ? Salvo(a, zone, rng, report) : new List<double>();
-            var atA = bFound || round > 0 ? Salvo(b, zone, rng, report) : new List<double>();
+            // A side fires only when the enemy has something there it can aim at: a ship, or a shore site it has found.
+            var atB = (aFound || round > 0) && HasTargets(b, zone, found) ? Salvo(a, zone, rng, report) : new List<double>();
+            var atA = (bFound || round > 0) && HasTargets(a, zone, found) ? Salvo(b, zone, rng, report) : new List<double>();
             Strike(atB, b, zone, found, rng, report);
             Strike(atA, a, zone, found, rng, report);
         }
@@ -45,6 +50,9 @@ public static class Battle
         Submarines(b, a, zone, rng, report);
         return report;
     }
+
+    static bool HasTargets(Side side, int zone, HashSet<Unit> found) =>
+        side.Afloat.Any(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u)));
 
     /// <summary>The warheads of the missiles one side fires that fly true.</summary>
     static List<double> Salvo(Side side, int zone, Random rng, BattleReport report)
@@ -66,7 +74,7 @@ public static class Battle
     }
 
     /// <summary>Incoming missiles meet the target side's defences, and the rest hit.</summary>
-    static void Strike(List<double> incoming, Side target, int zone, HashSet<Unit> found, Random rng, BattleReport report)
+    public static void Strike(List<double> incoming, Side target, int zone, HashSet<Unit> found, Random rng, BattleReport report)
     {
         var targets = target.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u))).ToList();
         if (targets.Count == 0 || incoming.Count == 0) return;
@@ -131,7 +139,7 @@ public static class Battle
     }
 
     /// <summary>A random target, with bigger ships more likely to be picked.</summary>
-    static Unit Pick(List<Unit> targets, Random rng)
+    public static Unit Pick(List<Unit> targets, Random rng)
     {
         if (targets.Count == 0) return null;
         double total = targets.Sum(u => u.HitPoints), roll = rng.NextDouble() * total;

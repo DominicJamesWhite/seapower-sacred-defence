@@ -67,6 +67,32 @@ public static class Tuning
     /// <summary>Chance each day that a submarine reports an enemy fleet in its zone.</summary>
     public const double SubmarineReportChance = 0.3;
 
+    // ---------- Air ----------
+
+    /// <summary>An aircraft's combat radius as a share of the game's cruise range: out, back, a reserve and time over the target.</summary>
+    public const double RadiusShareOfRange = 0.35;
+    /// <summary>The furthest an aircraft's radar sees ships from patrol height, in km. Without a sea-search radar it searches by eye to the second figure.</summary>
+    public const double AircraftHorizonKm = 300, AircraftEyeKm = 20;
+    /// <summary>Chance one patrol sortie over a coastal zone finds each enemy shore battery there. Trucks hide among the coast's clutter.</summary>
+    public const double AirBatteryFindChance = 0.15;
+    /// <summary>Chance one air-to-air missile kills its target at full readiness, and missiles fired at each target at most.</summary>
+    public const double AamKillChance = 0.25;
+    public const int AamsPerTarget = 2;
+    /// <summary>Chance a fighter with only guns kills one enemy aircraft in an engagement.</summary>
+    public const double GunKillChance = 0.05;
+    /// <summary>Chance a fighter on patrol meets a raid without warning from an airborne or ground radar.</summary>
+    public const double UnwarnedInterceptChance = 0.4;
+    /// <summary>Share of its fighters a side sends with a strike, if it strikes. The rest patrol over its own ships.</summary>
+    public const double EscortShare = 0.5;
+    /// <summary>Chance one anti-air missile kills an aircraft at full readiness. Aircraft dodge and jam better than missiles.</summary>
+    public const double SamKillAircraftChance = 0.2;
+    /// <summary>Anti-air missiles a site or ship fires at each aircraft at most.</summary>
+    public const int SamsPerAircraft = 2;
+    /// <summary>Chance one bomb dropped from overhead hits a ship, at full readiness.</summary>
+    public const double BombHitChance = 0.25;
+    /// <summary>Aircraft the enemy orders at once when no real unit size was found.</summary>
+    public const int DefaultOrderSize = 6;
+
     // ---------- Mines ----------
 
     /// <summary>Chance a ship entering a mined zone hits a mine: 1 - exp(-mines / this).</summary>

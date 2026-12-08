@@ -10,6 +10,8 @@ public class Theatre
     public string[] Zones;
     /// <summary>The attacker's port, the defender's port, and the zone the attacker must hold to win.</summary>
     public int AttackerPort, DefenderPort, Goal;
+    /// <summary>Distance between the middles of neighbouring zones, in km. A modelling choice for each theatre.</summary>
+    public double ZoneSpacingKm;
 
     /// <summary>A strait between two coasts. The attacker wins by holding the narrows.</summary>
     public static Theatre Strait() => new Theatre
@@ -19,7 +21,11 @@ public class Theatre
         AttackerPort = 0,
         DefenderPort = 4,
         Goal = 2,
+        // About the width of the Strait of Hormuz region from coast to coast, split into four steps.
+        ZoneSpacingKm = 100,
     };
+
+    public double DistanceKm(int a, int b) => System.Math.Abs(a - b) * ZoneSpacingKm;
 
     /// <summary>The next zone from one towards another.</summary>
     public int Towards(int from, int to) => from < to ? from + 1 : from > to ? from - 1 : from;

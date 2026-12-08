@@ -21,7 +21,7 @@ public class Scenario
 /// The small nation's campaign against its neighbour: monthly turns in peace, daily turns in war.
 /// The player is always the defender here. The neighbour is run by the rules.
 /// </summary>
-public class Campaign
+public partial class Campaign
 {
     public readonly Theatre Theatre;
     public readonly Side Player, Neighbour;
@@ -68,15 +68,17 @@ public class Campaign
 
     static readonly Dictionary<string, Dictionary<string, double>> Doctrines = new Dictionary<string, Dictionary<string, double>>
     {
-        ["Blue water"] = new Dictionary<string, double> { ["cruiser"] = 3, ["destroyer"] = 3, ["frigate"] = 2, ["submarine"] = 1, ["sweeper"] = 0.5 },
-        ["Missile boats"] = new Dictionary<string, double> { ["boat"] = 4, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1 },
-        ["Submarines"] = new Dictionary<string, double> { ["submarine"] = 4, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5 },
-        ["Balanced"] = new Dictionary<string, double> { ["destroyer"] = 2, ["frigate"] = 2, ["boat"] = 1, ["submarine"] = 1.5, ["sweeper"] = 1 },
+        ["Blue water"] = new Dictionary<string, double> { ["cruiser"] = 3, ["destroyer"] = 3, ["frigate"] = 2, ["submarine"] = 1, ["sweeper"] = 0.5, ["fighter"] = 1, ["patrol"] = 0.5 },
+        ["Missile boats"] = new Dictionary<string, double> { ["boat"] = 4, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1, ["fighter"] = 0.5 },
+        ["Submarines"] = new Dictionary<string, double> { ["submarine"] = 4, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5, ["patrol"] = 0.5 },
+        ["Balanced"] = new Dictionary<string, double> { ["destroyer"] = 2, ["frigate"] = 2, ["boat"] = 1, ["submarine"] = 1.5, ["sweeper"] = 1, ["strike"] = 1, ["fighter"] = 1, ["patrol"] = 0.5 },
+        // Land-based naval aviation, as the Soviet navy built it: missile bombers, scouts and fighters, with a small fleet.
+        ["Naval aviation"] = new Dictionary<string, double> { ["strike"] = 4, ["fighter"] = 2, ["patrol"] = 1, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5 },
     };
 
     public Campaign(List<Item> catalogue, int seed, Scenario scenario = null)
     {
-        Catalogue = catalogue.Where(i => i.Price > 0 && i.BuildMonths > 0).ToList();
+        Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         Scenario = scenario ?? new Scenario();
         rng = new Random(seed);
         Theatre = Theatre.Strait();
@@ -98,7 +100,7 @@ public class Campaign
     }
 
     static readonly Dictionary<string, double> PlayerDefaultKinds = new Dictionary<string, double>
-        { ["boat"] = 3, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1 };
+        { ["boat"] = 3, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1, ["fighter"] = 1, ["patrol"] = 0.5 };
 
     void StartingFleet(Side side, double value, Dictionary<string, double> weights, int port, Func<Item, bool> allowed)
     {
@@ -107,10 +109,17 @@ public class Campaign
         {
             var item = Choose(weights, i => allowed(i) && i.Price <= left);
             if (item == null) break;
-            left -= item.Price;
-            AddUnit(side, item, 1.0, port);
+            // Aircraft come in the air arm's real unit size, or as many of one as the money allows.
+            int count = item.IsAircraft ? Math.Max(1, Math.Min(OrderSize(item), (int)(left / item.Price))) : 1;
+            for (int n = 0; n < count; n++)
+            {
+                left -= item.Price;
+                AddUnit(side, item, 1.0, port);
+            }
         }
     }
+
+    static int OrderSize(Item item) => item.UnitSize > 0 ? item.UnitSize : Tuning.DefaultOrderSize;
 
     Unit AddUnit(Side side, Item item, double readiness, int zone)
     {
@@ -138,6 +147,7 @@ public class Campaign
     public string Buy(Side side, Item item)
     {
         if (Phase == Phase.Over) return "The campaign is over.";
+        if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
         if (side.Treasury < item.Price) return $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
         side.Treasury -= item.Price;
@@ -147,11 +157,12 @@ public class Campaign
         return null;
     }
 
-    /// <summary>Sends a unit to a zone. Batteries stay on the defender's coast.</summary>
+    /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone)
     {
         if (zone < 0 || zone >= Theatre.Zones.Length) return "No such zone.";
-        if (unit.Item.IsBattery && !Theatre.IsCoastal(zone)) return "Batteries can only stand on your coast.";
+        if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
+        if (unit.Item.IsShore && !Theatre.IsCoastal(zone)) return "Shore sites can only stand on your coast.";
         unit.Destination = zone;
         if (Phase == Phase.Peace) unit.Zone = zone;
         return null;
@@ -211,7 +222,7 @@ public class Campaign
                 continue;
             }
             int zone = side == Player
-                ? order.Item.IsBattery ? Theatre.Goal : Theatre.DefenderPort
+                ? order.Item.IsShore ? Theatre.Goal : Theatre.DefenderPort
                 : Theatre.AttackerPort;
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             if (side == Player) Say($"{unit.Name} has entered service.");
@@ -225,14 +236,20 @@ public class Campaign
         if (Player.Afloat.Count(u => u.Item.IsSubmarine) >= 2) weights["frigate"] = weights.GetValueOrDefault("frigate") + 2;
         if (Player.MinefieldsInStock > 0) weights["sweeper"] = weights.GetValueOrDefault("sweeper") + 3;
         if (Player.Afloat.Count(u => u.Item.Kind == "boat" || u.Item.IsBattery) >= 6)
+        {
             weights["destroyer"] = weights.GetValueOrDefault("destroyer") + 2;
+            // Aircraft find and strike batteries and boats that ships cannot.
+            weights["strike"] = weights.GetValueOrDefault("strike") + 1;
+            weights["patrol"] = weights.GetValueOrDefault("patrol") + 1;
+        }
+        if (Player.Afloat.Count(u => u.Item.Kind == "strike") >= 6) weights["fighter"] = weights.GetValueOrDefault("fighter") + 2;
         double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
         for (int n = 0; n < 3; n++)
         {
-            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && !i.IsBattery && !i.IsMinefield
-                                            && i.Price <= Neighbour.Treasury - reserve);
+            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore && !i.IsMinefield
+                                            && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve);
             if (item == null) break;
-            Buy(Neighbour, item);
+            for (int k = item.IsAircraft ? OrderSize(item) : 1; k > 0; k--) Buy(Neighbour, item);
         }
     }
 
@@ -391,22 +408,30 @@ public class Campaign
         Move(Player);
         Move(Neighbour);
         Sweep();
+        // Ships and aircraft search first. Aircraft then strike what was found, before the fleets fight.
+        var found = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
         for (int zone = 0; zone < Theatre.Zones.Length; zone++)
         {
-            bool mine = Player.Afloat.Any(u => u.Zone == zone), theirs = Neighbour.Afloat.Any(u => u.Zone == zone);
+            if (Finds(Player, Neighbour, zone)) found[Player].Add(zone);
+            if (Finds(Neighbour, Player, zone)) found[Neighbour].Add(zone);
+        }
+        AirDay(found);
+        for (int zone = 0; zone < Theatre.Zones.Length; zone++)
+        {
+            bool mine = Player.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft), theirs = Neighbour.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft);
             if (!mine || !theirs) continue;
-            bool weFind = Finds(Player, Neighbour, zone), theyFind = Finds(Neighbour, Player, zone);
+            bool weFind = found[Player].Contains(zone), theyFind = found[Neighbour].Contains(zone);
             bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
             if (!weFind && !theyFind && !submarines) continue;
-            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng);
+            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound);
             if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
             Battles.Add(report);
             Say(Describe(report));
         }
         foreach (var side in new[] { Player, Neighbour })
-            foreach (var u in side.Afloat.Where(u => u.Zone == (side == Player ? Theatre.DefenderPort : Theatre.AttackerPort) || u.Item.IsBattery))
+            foreach (var u in side.Afloat.Where(u => u.Zone == (side == Player ? Theatre.DefenderPort : Theatre.AttackerPort) || u.Item.IsShore))
             {
-                if (!u.Item.IsBattery) u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay);
+                if (!u.Item.IsShore) u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay);
                 Rearm(side, u);
             }
 
@@ -433,16 +458,17 @@ public class Campaign
     }
 
     /// <summary>
-    /// Whether a side finds the enemy's surface ships in a zone today. Each of its units there searches with its radar,
-    /// limited by the horizon. Submarines report what they meet, and the defender's coast watchers watch its own coast.
+    /// Whether a side's ships and shore sites find the enemy's surface ships in a zone today. Each of its units there
+    /// searches with its radar, limited by the horizon. Submarines report what they meet, and the defender's coast
+    /// watchers watch its own coast. Aircraft search separately.
     /// </summary>
     public bool Finds(Side side, Side enemy, int zone)
     {
         if (!enemy.Afloat.Any(u => u.Zone == zone && u.Item.IsSurface)) return false;
         double miss = 1;
-        foreach (var u in side.Afloat.Where(u => u.Zone == zone))
+        foreach (var u in side.Afloat.Where(u => u.Zone == zone && !u.Item.IsAircraft))
         {
-            double horizon = u.Item.IsBattery ? Tuning.ShoreHorizonKm : u.Item.IsSubmarine ? Tuning.SubmarineHorizonKm : Tuning.ShipHorizonKm;
+            double horizon = u.Item.IsShore ? Tuning.ShoreHorizonKm : u.Item.IsSubmarine ? Tuning.SubmarineHorizonKm : Tuning.ShipHorizonKm;
             double reach = Math.Min(u.Item.SurfaceRadarKm, horizon) * u.Readiness;
             miss *= Math.Exp(-reach / Tuning.ZoneSearchKm);
             if (u.Item.IsSubmarine) miss *= 1 - Tuning.SubmarineReportChance * u.Readiness;
@@ -460,8 +486,10 @@ public class Campaign
 
     void Rearm(Side side, Unit u)
     {
+        // Some rounds have no price yet; they still reload.
         double cost = u.RearmCost();
-        if (cost <= 0 || side.Treasury < cost) return;
+        bool missing = Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>().Any(c => u.RoundsOf(c) < u.Item.LoadOf(c));
+        if (!missing || side.Treasury < cost) return;
         if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return;
         side.Treasury -= cost;
         side.SpentOnMissiles += cost;
@@ -507,7 +535,7 @@ public class Campaign
 
     void Move(Side side)
     {
-        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsBattery).ToList())
+        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft).ToList())
         {
             u.Zone = Theatre.Towards(u.Zone, u.Destination);
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
@@ -544,13 +572,18 @@ public class Campaign
 
     public string Describe(BattleReport r)
     {
-        var parts = new List<string> { $"Battle in {Theatre.Zones[r.Zone]}:" };
+        var parts = new List<string> { r.Air ? (r.Sorties > 0 ? $"Air strike on {Theatre.Zones[r.Zone]}:" : $"Air patrol over {Theatre.Zones[r.Zone]}:") : $"Battle in {Theatre.Zones[r.Zone]}:" };
+        if (r.Sorties > 0) parts.Add($"{r.Sorties} aircraft attacked.");
         if (r.MissilesFired > 0) parts.Add($"{r.MissilesFired} missiles fired, {r.MissilesHit} hit.");
         if (r.TorpedoesFired > 0) parts.Add($"{r.TorpedoesFired} torpedoes fired, {r.TorpedoesHit} hit.");
-        var ours = r.Sunk.Where(u => Player.Units.Contains(u)).Select(u => u.Name).ToList();
-        var theirs = r.Sunk.Where(u => Neighbour.Units.Contains(u)).Select(u => u.Name).ToList();
-        if (theirs.Count > 0) parts.Add($"Enemy sunk: {string.Join(", ", theirs)}.");
-        if (ours.Count > 0) parts.Add($"You lost: {string.Join(", ", ours)}.");
+        string Lost(IEnumerable<Unit> units) => string.Join(", ", units.GroupBy(u => u.Item.Name)
+            .Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"));
+        var ours = r.Sunk.Where(u => Player.Units.Contains(u)).ToList();
+        var theirs = r.Sunk.Where(u => Neighbour.Units.Contains(u)).ToList();
+        if (theirs.Any(u => !u.Item.IsAircraft)) parts.Add($"Enemy sunk or destroyed: {Lost(theirs.Where(u => !u.Item.IsAircraft))}.");
+        if (theirs.Any(u => u.Item.IsAircraft)) parts.Add($"Enemy aircraft shot down: {Lost(theirs.Where(u => u.Item.IsAircraft))}.");
+        if (ours.Any(u => !u.Item.IsAircraft)) parts.Add($"You lost: {Lost(ours.Where(u => !u.Item.IsAircraft))}.");
+        if (ours.Any(u => u.Item.IsAircraft)) parts.Add($"Your aircraft shot down: {Lost(ours.Where(u => u.Item.IsAircraft))}.");
         return string.Join(" ", parts);
     }
 
