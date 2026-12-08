@@ -6,7 +6,7 @@
 #   order: from order or contract to service.
 #   keel: from keel-laying to service. tools/catalogue.py adds the months between order and keel-laying.
 #   assumed: no source found; a modelling choice.
-#   Empty: not found, so the item cannot be bought yet.
+#   guess: no source found; a best guess to make the item buyable.
 # A battery's time is for the launcher. Its missiles must already be in stock.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
 key,name,kind,supplier,build_months,measure
@@ -15,7 +15,7 @@ wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order
 fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order
 ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,39,order
-plan_ptg_type_021,Type 021 missile boat,boat,China,,
+plan_ptg_type_021,Type 021 missile boat,boat,China,12,guess
 wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel
 plan_ss_romeo,Romeo submarine,submarine,China,15,keel
 fr_ss_daphne,Daphné submarine,submarine,France,47,order

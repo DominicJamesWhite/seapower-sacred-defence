@@ -4,6 +4,7 @@
 # amount: millions. currency: USD, GBP, JPY, CNY, NLG, or SUR (new Soviet roubles; 10 old roubles to one).
 # In Sacred Defence also DEM and ZAR. ZAR is only a buyer's currency, so tools/catalogue.py converts it at the market exchange rate, not purchasing power parity.
 # confidence: high = cited figure, medium = commonly quoted or derived from a cited total, low = estimate by analogy.
+# guess (Sacred Defence only) = no source found; a best guess to make the item buyable. Replace when a source turns up.
 key,amount,currency,year,confidence,basis
 
 # ---- United States: ships ----
@@ -245,3 +246,13 @@ usn_msc_adjutant,2.99,USD,1952,medium,FY1953 programme $59.8m for 20 auxiliary m
 usn_mso_aggressive,4.97,USD,1952,medium,FY1953 programme $49.7m for 10 minesweepers (H. Rept. 82-1681 2 Apr 1952)
 ir_ptg_combattante_II,35,DEM,1970,low,"as the Tiger: same CMN yard and near-identical hull, ordered three years earlier; no Iranian contract value found"
 wp_ss_foxtrot,7.7,SUR,1959,low,CIA estimate of 4.1m new roubles for the smaller W-class (CIA/RR RA 59-19 Dec 1959) scaled by surfaced displacement 1983 t to 1050 t (en.wikipedia); price year not stated
+
+# GUESSES: no source found for these. Each says what it is scaled from. Replace when a source turns up.
+wp_ptg_komar,0.5,SUR,1968,guess,"Osa II at 1.5m roubles scaled by displacement, 81 t to 235 t; no source found"
+plan_ss_romeo,5.4,SUR,1959,guess,"Foxtrot estimate of 7.7m roubles scaled by displacement, 1730 t to 2475 t; Chinese yards were likely cheaper; no source found"
+wp_msc_T43,2,SUR,1960,guess,"Petya II at 6m roubles scaled by displacement gives 3.2m, cut for a simpler diesel ship; no source found"
+arg_itb_exocet,0.5,USD,1982,guess,"improvised trailer with launchers from a ship, without missiles; no source found"
+pla_hy-2_launcher,1,USD,1985,guess,truck-towed launcher without missiles; no source found
+wp_silkworm_launcher,1,USD,1985,guess,as the HY-2 launcher; no source found
+wp_asc_rubezh,1,SUR,1980,guess,"self-propelled launcher with its own radar, without missiles; below an Osa II boat at 1.5m roubles; no source found"
+w:plan_hy-2*,0.4,USD,1985,guess,above the smaller HY-1 at $0.3m; no source found

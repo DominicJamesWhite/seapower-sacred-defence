@@ -102,14 +102,17 @@ def read_rows(name):
 
 
 def read_costs():
-    units, weapons = collections.defaultdict(float), []
+    """Prices by unit and by weapon pattern, and the keys and patterns whose price is a guess."""
+    units, weapons, guessed = collections.defaultdict(float), [], set()
     for row in read_rows("costs.csv"):
         dollars = today(float(row["amount"]), row["currency"], int(row["year"]))
+        if row["confidence"] == "guess":
+            guessed.add(row["key"])
         if row["key"].startswith("w:"):
             weapons.append((row["key"][2:], dollars))
         else:
             units[row["key"]] += dollars
-    return units, weapons
+    return units, weapons, guessed
 
 
 def read_ini(path):
@@ -170,6 +173,20 @@ def weapon_class(ammo, submarine):
     return None, power
 
 
+def _guesses(key, item, sections, guessed):
+    """Which of an item's figures are guesses: its price, a weapon's price, or its build time."""
+    found = set()
+    if key in guessed:
+        found.add("price")
+    for ammo in rounds(sections):
+        for pattern in (g[2:] for g in guessed if g.startswith("w:")):
+            if fnmatch.fnmatchcase(ammo, pattern):
+                found.add("weapon price")
+    if item["measure"] in ("guess", "assumed"):
+        found.add("build_months")
+    return found
+
+
 def build_months(item):
     """Months from order to service, or None if no build time was found."""
     if not item["build_months"]:
@@ -186,7 +203,7 @@ def weapon_price(ammo, weapons):
 
 
 def main():
-    units, weapons = read_costs()
+    units, weapons, guessed = read_costs()
     catalogue, problems = [], []
     for item in read_rows("items.csv"):
         key = item["key"]
@@ -200,6 +217,7 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
+                "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
         folder, sections = unit_ini(key)
@@ -235,11 +253,12 @@ def main():
             "load": load,
             "warhead": {c: round(power[c] / load[c], 1) if load[c] else 0 for c in CLASSES},
             "reload": {c: round(_reload_cost(key, c, sections, weapons, submarine), 3) for c in CLASSES},
+            "guessed": sorted(_guesses(key, item, sections, guessed)),
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:
-        print(f"{c['name'][:27]:28}{('$%.1fm' % c['price']) if c['price'] is not None else 'none':>9}{c['build_months'] if c['build_months'] is not None else 'none':>7}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
+        print(f"{c['name'][:27]:28}{('$%.1fm' % c['price']) if c['price'] is not None else 'none':>9}{c['build_months'] if c['build_months'] is not None else 'none':>7}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}{'  guess: ' + ', '.join(c['guessed']) if c['guessed'] else ''}")
     problems += [f"{c['key']}: no build time" for c in catalogue if c["build_months"] is None]
     for p in sorted(set(problems)):
         print("CHECK:", p)
