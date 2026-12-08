@@ -1,0 +1,550 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SacredDefence;
+
+public enum Phase { Peace, War, Ceasefire, Over }
+
+/// <summary>The size of a scenario. Modelling choices, not facts.</summary>
+public class Scenario
+{
+    /// <summary>Naval budgets, in millions of today's dollars a year.</summary>
+    public double PlayerBudget = 400, NeighbourBudget = 1600;
+    /// <summary>The value of each navy's fleet on the first day.</summary>
+    public double PlayerStartFleet = 1500, NeighbourStartFleet = 6000;
+    /// <summary>If no war has started this many months after the neighbour is ready, it attacks anyway.</summary>
+    public int MaxDelayMonths = 240;
+}
+
+/// <summary>
+/// The small nation's campaign against its neighbour: monthly turns in peace, daily turns in war.
+/// The player is always the defender here. The neighbour is run by the rules.
+/// </summary>
+public class Campaign
+{
+    public readonly Theatre Theatre;
+    public readonly Side Player, Neighbour;
+    public readonly List<Item> Catalogue;
+    public readonly Scenario Scenario;
+    readonly Random rng;
+    int nextUnitId = 1;
+
+    public Phase Phase = Phase.Peace;
+    /// <summary>Months since the campaign began.</summary>
+    public int Month;
+    /// <summary>The month the neighbour plans to be ready. Hidden from the player.</summary>
+    public readonly int EarliestWarMonth;
+    /// <summary>Multiplies the neighbour's resolve. Tension events move it.</summary>
+    public double Tension = 1;
+    public int WarStartMonth = -1;
+    /// <summary>Days since the war began, and days into the current ceasefire.</summary>
+    public int WarDay, CeasefireDaysLeft, Ceasefires;
+    /// <summary>The attacker's will to fight, from 1 down. At 0 it gives up.</summary>
+    public double Will = 1;
+    /// <summary>Outside pressure for a ceasefire, from 0 to 1.</summary>
+    public double Pressure;
+    /// <summary>Days in a row the attacker has held the goal zone.</summary>
+    public int GoalDaysHeld;
+    public bool? PlayerWon;
+
+    // The neighbour's plans.
+    public readonly string Doctrine;
+    public readonly string[] NeighbourBloc;
+    readonly Dictionary<string, double> doctrineWeights;
+    bool retreating;
+    double resolveAtWarStart;
+
+    /// <summary>Mines laid by the player, by zone.</summary>
+    public readonly Dictionary<int, int> Mines = new Dictionary<int, int>();
+    /// <summary>Mines the attacker knows about, by zone.</summary>
+    readonly HashSet<int> knownMines = new HashSet<int>();
+
+    /// <summary>Messages for the player, oldest first.</summary>
+    public readonly List<string> Log = new List<string>();
+    public readonly List<BattleReport> Battles = new List<BattleReport>();
+    /// <summary>What the player believes the neighbour has, by kind: a low and high estimate.</summary>
+    public readonly Dictionary<string, (int low, int high)> EnemyEstimate = new Dictionary<string, (int, int)>();
+
+    static readonly Dictionary<string, Dictionary<string, double>> Doctrines = new Dictionary<string, Dictionary<string, double>>
+    {
+        ["Blue water"] = new Dictionary<string, double> { ["cruiser"] = 3, ["destroyer"] = 3, ["frigate"] = 2, ["submarine"] = 1, ["sweeper"] = 0.5 },
+        ["Missile boats"] = new Dictionary<string, double> { ["boat"] = 4, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1 },
+        ["Submarines"] = new Dictionary<string, double> { ["submarine"] = 4, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5 },
+        ["Balanced"] = new Dictionary<string, double> { ["destroyer"] = 2, ["frigate"] = 2, ["boat"] = 1, ["submarine"] = 1.5, ["sweeper"] = 1 },
+    };
+
+    public Campaign(List<Item> catalogue, int seed, Scenario scenario = null)
+    {
+        Catalogue = catalogue.Where(i => i.Price > 0 && i.BuildMonths > 0).ToList();
+        Scenario = scenario ?? new Scenario();
+        rng = new Random(seed);
+        Theatre = Theatre.Strait();
+        Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
+        Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
+        foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;
+
+        Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
+        doctrineWeights = Doctrines[Doctrine];
+        NeighbourBloc = Suppliers.Blocs[rng.Next(Suppliers.Blocs.Length)];
+        EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
+
+        StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort,
+            i => i.Supplier != Suppliers.Local && !i.IsMinefield);
+        StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort,
+            i => NeighbourBloc.Contains(i.Supplier));
+        UpdateEstimate();
+        Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
+    }
+
+    static readonly Dictionary<string, double> PlayerDefaultKinds = new Dictionary<string, double>
+        { ["boat"] = 3, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1 };
+
+    void StartingFleet(Side side, double value, Dictionary<string, double> weights, int port, Func<Item, bool> allowed)
+    {
+        double left = value;
+        for (int tries = 0; tries < 200 && left > 0; tries++)
+        {
+            var item = Choose(weights, i => allowed(i) && i.Price <= left);
+            if (item == null) break;
+            left -= item.Price;
+            AddUnit(side, item, 1.0, port);
+        }
+    }
+
+    Unit AddUnit(Side side, Item item, double readiness, int zone)
+    {
+        var unit = new Unit(nextUnitId++, item, readiness, zone);
+        side.Units.Add(unit);
+        return unit;
+    }
+
+    /// <summary>A random item: a kind by weight, then an item of that kind.</summary>
+    Item Choose(Dictionary<string, double> weights, Func<Item, bool> allowed)
+    {
+        var kinds = weights.Where(w => Catalogue.Any(i => i.Kind == w.Key && allowed(i))).ToList();
+        if (kinds.Count == 0) return null;
+        double roll = rng.NextDouble() * kinds.Sum(k => k.Value);
+        string kind = kinds.Last().Key;
+        foreach (var k in kinds)
+            if ((roll -= k.Value) <= 0) { kind = k.Key; break; }
+        var items = Catalogue.Where(i => i.Kind == kind && allowed(i)).ToList();
+        return items[rng.Next(items.Count)];
+    }
+
+    // ---------- Player actions ----------
+
+    /// <summary>Orders an item. Returns why not, or null on success.</summary>
+    public string Buy(Side side, Item item)
+    {
+        if (Phase == Phase.Over) return "The campaign is over.";
+        if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
+        if (side.Treasury < item.Price) return $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
+        side.Treasury -= item.Price;
+        side.SpentOnUnits += item.Price;
+        side.NoteBought(item);
+        side.Orders.Add(new Order { Item = item, MonthsLeft = item.BuildMonths });
+        return null;
+    }
+
+    /// <summary>Sends a unit to a zone. Batteries stay on the defender's coast.</summary>
+    public string Station(Unit unit, int zone)
+    {
+        if (zone < 0 || zone >= Theatre.Zones.Length) return "No such zone.";
+        if (unit.Item.IsBattery && !Theatre.IsCoastal(zone)) return "Batteries can only stand on your coast.";
+        unit.Destination = zone;
+        if (Phase == Phase.Peace) unit.Zone = zone;
+        return null;
+    }
+
+    // ---------- Peace ----------
+
+    /// <summary>One month of peace. May start the war.</summary>
+    public void AdvanceMonth()
+    {
+        if (Phase != Phase.Peace) return;
+        foreach (var side in new[] { Player, Neighbour })
+        {
+            side.Treasury += side.BudgetPerYear / 12;
+            PayRunning(side, 1.0 / 12);
+            DriftReadiness(side, 1.0);
+            Deliver(side, monthsPassed: 1);
+        }
+        NeighbourBuys();
+        Events();
+        UpdateEstimate();
+        Month++;
+        ConsiderAttack();
+    }
+
+    void PayRunning(Side side, double years)
+    {
+        double running = side.Afloat.Sum(u => u.RunningCostPerYear) * years;
+        double intel = side.IntelLevel * Tuning.IntelCostPerLevel * years;
+        side.Treasury -= running + intel;
+        side.SpentOnRunning += running;
+        side.SpentOnIntel += intel;
+    }
+
+    void DriftReadiness(Side side, double months)
+    {
+        foreach (var u in side.Afloat)
+        {
+            double target = u.TargetReadiness;
+            u.Readiness = u.Readiness < target
+                ? Math.Min(target, u.Readiness + Tuning.ReadinessGainPerMonth * months)
+                : Math.Max(target, u.Readiness - Tuning.ReadinessLossPerMonth * months);
+        }
+    }
+
+    void Deliver(Side side, int monthsPassed)
+    {
+        foreach (var order in side.Orders.ToList())
+        {
+            order.MonthsLeft -= monthsPassed;
+            if (order.MonthsLeft > 0) continue;
+            side.Orders.Remove(order);
+            if (order.Item.IsMinefield)
+            {
+                side.MinefieldsInStock++;
+                if (side == Player) Say("A minefield's worth of mines has arrived.");
+                continue;
+            }
+            int zone = side == Player
+                ? order.Item.IsBattery ? Theatre.Goal : Theatre.DefenderPort
+                : Theatre.AttackerPort;
+            var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
+            if (side == Player) Say($"{unit.Name} has entered service.");
+        }
+    }
+
+    void NeighbourBuys()
+    {
+        var weights = new Dictionary<string, double>(doctrineWeights);
+        // It reacts to what it sees the player buy.
+        if (Player.Afloat.Count(u => u.Item.IsSubmarine) >= 2) weights["frigate"] = weights.GetValueOrDefault("frigate") + 2;
+        if (Player.MinefieldsInStock > 0) weights["sweeper"] = weights.GetValueOrDefault("sweeper") + 3;
+        if (Player.Afloat.Count(u => u.Item.Kind == "boat" || u.Item.IsBattery) >= 6)
+            weights["destroyer"] = weights.GetValueOrDefault("destroyer") + 2;
+        double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
+        for (int n = 0; n < 3; n++)
+        {
+            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && !i.IsBattery && !i.IsMinefield
+                                            && i.Price <= Neighbour.Treasury - reserve);
+            if (item == null) break;
+            Buy(Neighbour, item);
+        }
+    }
+
+    void Events()
+    {
+        if (rng.NextDouble() < Tuning.TensionEventChance)
+        {
+            if (rng.NextDouble() < 0.6)
+            {
+                Tension *= 1.2;
+                Say(Pick("A fishing boat is fired on near the border.", "The neighbour's new leader makes a speech about lost islands.",
+                    "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."));
+            }
+            else
+            {
+                Tension *= 0.85;
+                Say(Pick("The neighbour's moderates win an election.", "Talks on fishing rights make progress.",
+                    "The neighbour's economy is in trouble; its papers talk of cuts."));
+            }
+        }
+        if (rng.NextDouble() < Tuning.LeakChance)
+        {
+            bool lie = rng.NextDouble() < 0.3;
+            if (rng.NextDouble() < 0.5)
+            {
+                int yearsLeft = Math.Max(0, (EarliestWarMonth - Month) / 12) + (lie ? rng.Next(-2, 3) : 0);
+                Say($"The neighbour's foreign minister tells a newspaper the navy will be \"ready to defend our rights\" within {Math.Max(1, yearsLeft)} years.");
+            }
+            else if (Neighbour.Orders.Count > 0 && !lie)
+                Say($"A defence magazine reports the neighbour has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.");
+            else
+                Say($"A defence magazine reports the neighbour has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.");
+        }
+    }
+
+    // ---------- The neighbour's decision ----------
+
+    /// <summary>The losses the neighbour will accept for its goal, in millions.</summary>
+    public double Resolve()
+    {
+        double years = Math.Max(0, Month - EarliestWarMonth) / 12.0;
+        return Tuning.ResolveShare * Neighbour.FleetValue * Math.Pow(1 + Tuning.ResolveGrowthPerYear, years) * Tension;
+    }
+
+    /// <summary>
+    /// The neighbour's staff estimate of what an attack would cost it, in millions. Deliberately rough:
+    /// the damage the player's missiles, torpedoes and mines would do once past its anti-air missiles.
+    /// </summary>
+    public double EstimatedAttackCost()
+    {
+        double missiles = 0, missileDamage = 0, torpedoDamage = 0;
+        foreach (var u in Player.Afloat.Where(u => u.Crew != Crew.Reserve))
+        {
+            double perHit = u.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint;
+            int load = u.Item.LoadOf(WeaponClass.AntiShip);
+            if (u.Item.IsSubmarine)
+                torpedoDamage += Math.Min(load, Tuning.TorpedoesPerAttack * 2) * Tuning.TorpedoHitChance * u.Readiness * perHit;
+            else
+            {
+                double flying = load * Tuning.MissileReachChance * u.Readiness;
+                missiles += flying;
+                missileDamage += flying * perHit;
+            }
+        }
+        double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
+        missiles *= error;
+        missileDamage *= error;
+        torpedoDamage *= error;
+        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
+        double interceptions = fleet.Sum(u => Math.Min(u.Item.LoadOf(WeaponClass.AntiAir),
+            (u.Item.LoadOf(WeaponClass.AntiAir) >= Tuning.LargeMagazine ? Tuning.SamChannelsLarge : Tuning.SamChannelsSmall) * Tuning.BattleRounds)
+            * Tuning.SamKillChance * u.Readiness);
+        double perMissile = missiles == 0 ? 0 : missileDamage / missiles;
+        double damage = Math.Max(0, missiles - interceptions) * (1 - Tuning.PointDefenceChance) * perMissile + torpedoDamage;
+        int mines = Player.MinefieldsInStock * Tuning.MinesPerField;
+        damage += fleet.Count * (1 - Math.Exp(-mines / Tuning.MineDensityScale)) * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
+        double hitPoints = fleet.Sum(u => u.HitPoints);
+        double value = fleet.Sum(u => u.Item.Price);
+        return hitPoints == 0 ? double.MaxValue : damage * Tuning.DamageToLossShare * value / hitPoints;
+    }
+
+    void ConsiderAttack()
+    {
+        if (Month < EarliestWarMonth) return;
+        double years = (Month - EarliestWarMonth) / 12.0;
+        double ratioNeeded = Tuning.AttackValueRatio / Math.Pow(1 + Tuning.ResolveGrowthPerYear, years);
+        double cost = EstimatedAttackCost(), resolve = Resolve();
+        bool forced = Month - EarliestWarMonth >= Scenario.MaxDelayMonths;
+        if (forced || (Neighbour.FleetValue >= ratioNeeded * Player.FleetValue && cost <= resolve))
+        {
+            StartWar();
+            return;
+        }
+        if (cost <= resolve * 1.5 && rng.NextDouble() < 0.3)
+            Say(Pick("The neighbour calls up its naval reserves for \"exercises\".", "Satellite photos show the neighbour's fleet fuelling in port.",
+                "The neighbour's embassy sends its families home.", "Neighbour warships exercise off your coast."));
+    }
+
+    void UpdateEstimate()
+    {
+        double spread = Tuning.IntelError / Math.Pow(2, Player.IntelLevel);
+        EnemyEstimate.Clear();
+        foreach (var group in Neighbour.Afloat.GroupBy(u => u.Item.Kind))
+        {
+            double guess = group.Count() * Math.Exp(Gaussian() * spread);
+            EnemyEstimate[group.Key] = ((int)Math.Floor(guess * Math.Exp(-spread)), (int)Math.Ceiling(guess * Math.Exp(spread)));
+        }
+    }
+
+    // ---------- War ----------
+
+    void StartWar()
+    {
+        Phase = Phase.War;
+        WarStartMonth = Month;
+        resolveAtWarStart = Resolve();
+        if (Player.MinefieldsInStock > 0)
+        {
+            Mines[Player.MineZone] = Mines.GetValueOrDefault(Player.MineZone) + Player.MinefieldsInStock * Tuning.MinesPerField;
+            Say($"{Player.MinefieldsInStock * Tuning.MinesPerField} mines are laid in {Theatre.Zones[Player.MineZone]}.");
+            Player.MinefieldsInStock = 0;
+        }
+        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {Theatre.Zones[Theatre.Goal]}.");
+    }
+
+    /// <summary>One day of war or ceasefire.</summary>
+    public void AdvanceDay()
+    {
+        if (Phase != Phase.War && Phase != Phase.Ceasefire) return;
+        WarDay++;
+        foreach (var side in new[] { Player, Neighbour })
+        {
+            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365;
+            PayRunning(side, 1.0 / 365);
+            DriftReadiness(side, 1.0 / 30);
+            if (WarDay % 30 == 0) Deliver(side, 1);
+        }
+        if (WarDay % 30 == 0) NeighbourBuys();
+        SpareParts();
+
+        if (Phase == Phase.Ceasefire)
+        {
+            foreach (var side in new[] { Player, Neighbour })
+                foreach (var u in side.Afloat) { u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay); Rearm(side, u); }
+            if (--CeasefireDaysLeft <= 0)
+            {
+                Phase = Phase.War;
+                Pressure = 0;
+                Say("The ceasefire ends. The war resumes.");
+            }
+            return;
+        }
+
+        double lostBefore = Neighbour.ValueLost;
+        AttackerOrders();
+        Move(Player);
+        Move(Neighbour);
+        Sweep();
+        for (int zone = 0; zone < Theatre.Zones.Length; zone++)
+        {
+            bool mine = Player.Afloat.Any(u => u.Zone == zone), theirs = Neighbour.Afloat.Any(u => u.Zone == zone);
+            if (!mine || !theirs) continue;
+            var report = Battle.Fight(zone, Player, Neighbour, rng);
+            if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
+            Battles.Add(report);
+            Say(Describe(report));
+        }
+        foreach (var side in new[] { Player, Neighbour })
+            foreach (var u in side.Afloat.Where(u => u.Zone == (side == Player ? Theatre.DefenderPort : Theatre.AttackerPort) || u.Item.IsBattery))
+            {
+                if (!u.Item.IsBattery) u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay);
+                Rearm(side, u);
+            }
+
+        bool holding = Neighbour.Afloat.Any(u => u.Zone == Theatre.Goal && u.Item.IsSurface && !u.Item.IsSweeper)
+                       && !Player.Afloat.Any(u => u.Zone == Theatre.Goal && u.Item.IsSurface);
+        GoalDaysHeld = holding ? GoalDaysHeld + 1 : 0;
+        Will -= Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2);
+        Pressure += 1.0 / Tuning.DaysToCeasefire;
+
+        if (GoalDaysHeld >= Tuning.DaysToHoldGoal) End(false, $"The neighbour has held {Theatre.Zones[Theatre.Goal]} for {GoalDaysHeld} days. You have lost the war.");
+        else if (Will <= 0) End(true, "The neighbour gives up. You have won the war.");
+        else if (!Neighbour.Afloat.Any(u => u.Item.IsSurface && !u.Item.IsSweeper) && Neighbour.Orders.Count == 0)
+            End(true, "The neighbour has no warships left. You have won the war.");
+        else if (Pressure >= 1)
+        {
+            Phase = Phase.Ceasefire;
+            CeasefireDaysLeft = Tuning.CeasefireDays;
+            Ceasefires++;
+            Will = Math.Min(1, Will + Tuning.WillRecovery);
+            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.");
+        }
+    }
+
+    void End(bool playerWon, string message)
+    {
+        Phase = Phase.Over;
+        PlayerWon = playerWon;
+        Say(message);
+    }
+
+    void Rearm(Side side, Unit u)
+    {
+        double cost = u.RearmCost();
+        if (cost <= 0 || side.Treasury < cost) return;
+        if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return;
+        side.Treasury -= cost;
+        side.SpentOnMissiles += cost;
+        u.Rearm();
+    }
+
+    void SpareParts()
+    {
+        foreach (var supplier in Suppliers.All)
+        {
+            if (Player.SparesCut.Contains(supplier) || Player.RelationWith(supplier) >= Tuning.SparesRiskBelow) continue;
+            if (!Player.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
+            if (rng.NextDouble() >= Tuning.SparesCutChancePerDay) continue;
+            Player.SparesCut.Add(supplier);
+            Say($"{supplier} stops sending spare parts and missiles for its ships.");
+        }
+        foreach (var u in Player.Afloat.Where(u => Player.SparesCut.Contains(u.Item.Supplier)))
+            u.Readiness = Math.Max(0, u.Readiness - Tuning.SparesCutReadinessLossPerDay);
+    }
+
+    /// <summary>The neighbour's fleet advances on the goal, retreats to repair when hurt, and sends submarines ahead.</summary>
+    void AttackerOrders()
+    {
+        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
+        double hp = fleet.Sum(u => u.HitPoints), left = fleet.Sum(u => u.HitPoints - u.Damage);
+        double share = hp == 0 ? 0 : left / hp;
+        bool armed = fleet.All(u => u.RearmCost() == 0);
+        if (!retreating && share < Tuning.RetreatBelow)
+        {
+            retreating = true;
+            Say("The neighbour's fleet turns for home to repair.");
+        }
+        else if (retreating && share >= Tuning.ReturnAbove && armed && fleet.All(u => u.Zone == Theatre.AttackerPort))
+        {
+            retreating = false;
+            Say("The neighbour's fleet sails again.");
+        }
+        int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.Max(u => u.Zone);
+        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, Theatre.Goal);
+        foreach (var u in fleet) u.Destination = target;
+        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderPort - 1;
+    }
+
+    void Move(Side side)
+    {
+        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsBattery).ToList())
+        {
+            u.Zone = Theatre.Towards(u.Zone, u.Destination);
+            if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
+        }
+    }
+
+    /// <summary>A ship entering a mined zone may hit a mine. Sweepers with it clear a lane first.</summary>
+    void MineCheck(Unit u)
+    {
+        int mines = Mines.GetValueOrDefault(u.Zone);
+        if (mines <= 0) return;
+        int sweepers = Neighbour.Afloat.Count(s => s.Item.IsSweeper && s.Zone == u.Zone);
+        double chance = (1 - Math.Exp(-mines / Tuning.MineDensityScale)) * Math.Exp(-0.5 * sweepers);
+        if (rng.NextDouble() >= chance) return;
+        Mines[u.Zone] = mines - 1;
+        knownMines.Add(u.Zone);
+        var report = new BattleReport { Zone = u.Zone, A = Player, B = Neighbour };
+        Battle.Hit(u, Tuning.MineWarhead, report);
+        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.Zones[u.Zone]} and sinks." : $"{u.Name} hits a mine in {Theatre.Zones[u.Zone]}.");
+    }
+
+    void Sweep()
+    {
+        foreach (var zone in Mines.Keys.ToList())
+        {
+            int sweepers = Neighbour.Afloat.Count(s => s.Item.IsSweeper && s.Zone == zone);
+            if (sweepers == 0) continue;
+            knownMines.Add(zone);
+            Mines[zone] = Math.Max(0, Mines[zone] - sweepers * Tuning.SweptPerDay);
+        }
+    }
+
+    // ---------- Results ----------
+
+    public string Describe(BattleReport r)
+    {
+        var parts = new List<string> { $"Battle in {Theatre.Zones[r.Zone]}:" };
+        if (r.MissilesFired > 0) parts.Add($"{r.MissilesFired} missiles fired, {r.MissilesHit} hit.");
+        if (r.TorpedoesFired > 0) parts.Add($"{r.TorpedoesFired} torpedoes fired, {r.TorpedoesHit} hit.");
+        var ours = r.Sunk.Where(u => Player.Units.Contains(u)).Select(u => u.Name).ToList();
+        var theirs = r.Sunk.Where(u => Neighbour.Units.Contains(u)).Select(u => u.Name).ToList();
+        if (theirs.Count > 0) parts.Add($"Enemy sunk: {string.Join(", ", theirs)}.");
+        if (ours.Count > 0) parts.Add($"You lost: {string.Join(", ", ours)}.");
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>Years the war started after the neighbour was ready.</summary>
+    public double DelayYears => WarStartMonth < 0 ? 0 : Math.Max(0, WarStartMonth - EarliestWarMonth) / 12.0;
+
+    public string When => Phase == Phase.Peace ? $"Year {Month / 12 + 1}, month {Month % 12 + 1}" : $"War day {WarDay}";
+
+    void Say(string message) => Log.Add($"{When}: {message}");
+
+    string Pick(params string[] options) => options[rng.Next(options.Length)];
+
+    double Gaussian()
+    {
+        double u1 = 1 - rng.NextDouble(), u2 = rng.NextDouble();
+        return Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+    }
+
+    public static string Money(double millions) =>
+        Math.Abs(millions) >= 1000 ? $"${millions / 1000:0.00}bn" : $"${millions:0}m";
+}

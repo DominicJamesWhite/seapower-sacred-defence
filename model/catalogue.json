@@ -1,0 +1,966 @@
+[
+ {
+  "key": "wp_ptg_komar",
+  "name": "Komar missile boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 5.26,
+  "armament": 1.74,
+  "price": 7.0,
+  "displacement": 81.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "wp_ptg_osa2",
+  "name": "Osa II missile boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 15.78,
+  "armament": 3.48,
+  "price": 19.26,
+  "displacement": 235.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "ir_ptg_combattante_II",
+  "name": "La Combattante II missile boat",
+  "kind": "boat",
+  "supplier": "France",
+  "build_months": 47,
+  "hull": 96.44,
+  "armament": 5.8,
+  "price": 102.23,
+  "displacement": 275.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "fgs_ptg_tiger",
+  "name": "Tiger missile boat",
+  "kind": "boat",
+  "supplier": "West Germany",
+  "build_months": 22,
+  "hull": 96.44,
+  "armament": 2.8,
+  "price": 99.23,
+  "displacement": 265.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "ins_ptg_saar_4",
+  "name": "Sa'ar 4 missile boat",
+  "kind": "boat",
+  "supplier": "Israel",
+  "build_months": 39,
+  "hull": 76.02,
+  "armament": 0.0,
+  "price": 76.02,
+  "displacement": 450.0,
+  "load": {
+   "antiship": 7,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 30.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "plan_ptg_type_021",
+  "name": "Type 021 missile boat",
+  "kind": "boat",
+  "supplier": "China",
+  "build_months": 12,
+  "hull": 16.38,
+  "armament": 3.76,
+  "price": 20.15,
+  "displacement": 205.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months"
+  ]
+ },
+ {
+  "key": "wp_ss_foxtrot",
+  "name": "Foxtrot submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "build_months": 23,
+  "hull": 94.08,
+  "armament": 9.88,
+  "price": 103.96,
+  "displacement": 2475.0,
+  "load": {
+   "antiship": 22,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 65.3,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.449,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "plan_ss_romeo",
+  "name": "Romeo submarine",
+  "kind": "submarine",
+  "supplier": "China",
+  "build_months": 27,
+  "hull": 65.98,
+  "armament": 0.0,
+  "price": 65.98,
+  "displacement": 1730.0,
+  "load": {
+   "antiship": 14,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 80.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "fr_ss_daphne",
+  "name": "Daphn\u00e9 submarine",
+  "kind": "submarine",
+  "supplier": "France",
+  "build_months": 47,
+  "hull": 113.18,
+  "armament": 0.0,
+  "price": 113.18,
+  "displacement": 1038.0,
+  "load": {
+   "antiship": 12,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 65.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "rn_ss_oberon",
+  "name": "Oberon submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "build_months": 43,
+  "hull": 144.11,
+  "armament": 0.0,
+  "price": 144.11,
+  "displacement": 2410.0,
+  "load": {
+   "antiship": 24,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 41.1,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "fgs_ss_type_209-1200",
+  "name": "Type 209 submarine",
+  "kind": "submarine",
+  "supplier": "West Germany",
+  "build_months": 55,
+  "hull": 122.47,
+  "armament": 0.0,
+  "price": 122.47,
+  "displacement": 1285.0,
+  "load": {
+   "antiship": 14,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 48.4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_ss_kilo",
+  "name": "Kilo submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "build_months": 32,
+  "hull": 199.78,
+  "armament": 6.88,
+  "price": 206.65,
+  "displacement": 3040.0,
+  "load": {
+   "antiship": 16,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 63.5,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.43,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_msc_adjutant",
+  "name": "Adjutant minesweeper",
+  "kind": "sweeper",
+  "supplier": "USA",
+  "build_months": 31,
+  "hull": 37.94,
+  "armament": 0.0,
+  "price": 37.94,
+  "displacement": 400.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_mso_aggressive",
+  "name": "Aggressive minesweeper",
+  "kind": "sweeper",
+  "supplier": "USA",
+  "build_months": 39,
+  "hull": 63.06,
+  "armament": 0.0,
+  "price": 63.06,
+  "displacement": 850.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_msc_T43",
+  "name": "T-43 minesweeper",
+  "kind": "sweeper",
+  "supplier": "USSR",
+  "build_months": 22,
+  "hull": 23.51,
+  "armament": 0.0,
+  "price": 23.51,
+  "displacement": 590.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "plan_ff_jianghu1",
+  "name": "Jianghu I frigate",
+  "kind": "frigate",
+  "supplier": "China",
+  "build_months": 36,
+  "hull": 92.45,
+  "armament": 3.76,
+  "price": 96.22,
+  "displacement": 1702.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_skr_petya2",
+  "name": "Petya II frigate",
+  "kind": "frigate",
+  "supplier": "USSR",
+  "build_months": 30,
+  "hull": 68.28,
+  "armament": 1.88,
+  "price": 70.17,
+  "displacement": 1110.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 36.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.941
+  },
+  "guessed": []
+ },
+ {
+  "key": "rn_ff_leander",
+  "name": "Leander frigate",
+  "kind": "frigate",
+  "supplier": "UK",
+  "build_months": 46,
+  "hull": 174.67,
+  "armament": 1.15,
+  "price": 175.81,
+  "displacement": 2450.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "rn_ff_amazon",
+  "name": "Amazon frigate",
+  "kind": "frigate",
+  "supplier": "UK",
+  "build_months": 65,
+  "hull": 319.13,
+  "armament": 10.37,
+  "price": 329.5,
+  "displacement": 3250.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 8,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 13.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.143,
+   "antisub": 0.536
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_ff_knox_84",
+  "name": "Knox frigate",
+  "kind": "frigate",
+  "supplier": "USA",
+  "build_months": 57,
+  "hull": 313.26,
+  "armament": 38.57,
+  "price": 351.82,
+  "displacement": 4130.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 34
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 17.5
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.793
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_skr_krivak1",
+  "name": "Krivak I frigate",
+  "kind": "frigate",
+  "supplier": "USSR",
+  "build_months": 39,
+  "hull": 248.54,
+  "armament": 26.45,
+  "price": 274.98,
+  "displacement": 3190.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 20.7
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.376,
+   "antisub": 1.899
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_ffg_oliver_hazard_perry",
+  "name": "Oliver Hazard Perry frigate",
+  "kind": "frigate",
+  "supplier": "USA",
+  "build_months": 55,
+  "hull": 794.63,
+  "armament": 63.1,
+  "price": 857.72,
+  "displacement": 4100.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 34,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 0.627
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_bpk_kashin",
+  "name": "Kashin destroyer",
+  "kind": "destroyer",
+  "supplier": "USSR",
+  "build_months": 46,
+  "hull": 225.03,
+  "armament": 21.25,
+  "price": 246.28,
+  "displacement": 4300.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 32,
+   "antisub": 1
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.643,
+   "antisub": 0.678
+  },
+  "guessed": []
+ },
+ {
+  "key": "plan_dd_luda1",
+  "name": "Luda destroyer",
+  "kind": "destroyer",
+  "supplier": "China",
+  "build_months": 52,
+  "hull": 501.85,
+  "armament": 5.65,
+  "price": 507.5,
+  "displacement": 3670.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": []
+ },
+ {
+  "key": "rn_ddg_sheffield",
+  "name": "Sheffield destroyer",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "build_months": 83,
+  "hull": 350.03,
+  "armament": 33.23,
+  "price": 383.26,
+  "displacement": 4250.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 22,
+   "antisub": 10
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 20.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.267,
+   "antisub": 0.536
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_dd_spruance",
+  "name": "Spruance destroyer",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "build_months": 63,
+  "hull": 690.08,
+  "armament": 52.43,
+  "price": 742.51,
+  "displacement": 8040.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 24,
+   "antisub": 40
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 19.0,
+   "antisub": 10.8
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.427,
+   "antisub": 0.91
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_ddg_kidd",
+  "name": "Kidd destroyer",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "build_months": 42,
+  "hull": 1627.12,
+  "armament": 87.96,
+  "price": 1715.08,
+  "displacement": 9630.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 52,
+   "antisub": 32
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 13.5
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 0.863
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_rkr_kresta1",
+  "name": "Kresta I cruiser",
+  "kind": "cruiser",
+  "supplier": "USSR",
+  "build_months": 51,
+  "hull": 315.78,
+  "armament": 76.79,
+  "price": 392.57,
+  "displacement": 7170.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 64,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 95.0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 8.572,
+   "antiair": 0.643,
+   "antisub": 0.678
+  },
+  "guessed": []
+ },
+ {
+  "key": "wp_bpk_kara",
+  "name": "Kara cruiser",
+  "kind": "cruiser",
+  "supplier": "USSR",
+  "build_months": 54,
+  "hull": 583.78,
+  "armament": 133.38,
+  "price": 717.16,
+  "displacement": 8530.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 120,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 41.0,
+   "antiair": 26.3,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 2.509,
+   "antiair": 0.933,
+   "antisub": 0.678
+  },
+  "guessed": []
+ },
+ {
+  "key": "usn_cg_ticonderoga",
+  "name": "Ticonderoga cruiser",
+  "kind": "cruiser",
+  "supplier": "USA",
+  "build_months": 54,
+  "hull": 3560.48,
+  "armament": 119.27,
+  "price": 3679.75,
+  "displacement": 9600.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 68,
+   "antisub": 36
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 12.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.198,
+   "antisub": 0.889
+  },
+  "guessed": []
+ },
+ {
+  "key": "arg_itb_exocet",
+  "name": "Exocet shore launcher",
+  "kind": "battery",
+  "supplier": "France",
+  "build_months": 1,
+  "hull": 1.75,
+  "armament": 1.4,
+  "price": 3.15,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "pla_hy-2_launcher",
+  "name": "HY-2 shore battery",
+  "kind": "battery",
+  "supplier": "China",
+  "build_months": 12,
+  "hull": 3.14,
+  "armament": 5.02,
+  "price": 8.16,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 1.255,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price",
+   "weapon price"
+  ]
+ },
+ {
+  "key": "wp_silkworm_launcher",
+  "name": "Silkworm shore battery",
+  "kind": "battery",
+  "supplier": "China",
+  "build_months": 12,
+  "hull": 3.14,
+  "armament": 3.76,
+  "price": 6.9,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "wp_asc_rubezh",
+  "name": "Rubezh shore battery",
+  "kind": "battery",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 7.31,
+  "armament": 3.48,
+  "price": 10.79,
+  "displacement": 12.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 68.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ]
+ },
+ {
+  "key": "minefield",
+  "name": "50 contact mines",
+  "kind": "minefield",
+  "supplier": "Local",
+  "build_months": 1,
+  "hull": 0.21,
+  "armament": 0.0,
+  "price": 0.21,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "guessed": [
+   "build_months"
+  ]
+ }
+]

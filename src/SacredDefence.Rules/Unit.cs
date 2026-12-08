@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+
+namespace SacredDefence;
+
+public enum Crew { Full, Reduced, Reserve }
+
+/// <summary>One ship, submarine or shore battery in service.</summary>
+public class Unit
+{
+    public int Id;
+    public Item Item;
+    public Crew Crew = Crew.Full;
+    /// <summary>0 to 1: how well the crew and equipment perform.</summary>
+    public double Readiness;
+    /// <summary>Hits taken, in hit points. The unit sinks when this reaches its hit points.</summary>
+    public double Damage;
+    public bool Sunk;
+    /// <summary>The zone it is in, as an index into the theatre's zones.</summary>
+    public int Zone;
+    /// <summary>The zone it is ordered to. It moves one zone a day towards it in wartime.</summary>
+    public int Destination;
+    /// <summary>Rounds left, by weapon class.</summary>
+    public Dictionary<WeaponClass, int> Rounds = new Dictionary<WeaponClass, int>();
+
+    public Unit(int id, Item item, double readiness, int zone)
+    {
+        Id = id;
+        Item = item;
+        Readiness = readiness;
+        Zone = zone;
+        Destination = zone;
+        Rearm();
+    }
+
+    public string Name => $"{Item.Name} {Id}";
+
+    public double HitPoints => Item.IsBattery
+        ? Tuning.BatteryHitPoints
+        : Tuning.HitPointsBase + Item.Displacement / Tuning.TonnesPerHitPoint;
+
+    /// <summary>Share of its strength left, from 1 when undamaged to 0 when sunk.</summary>
+    public double Strength => Sunk ? 0 : Math.Max(0, 1 - Damage / HitPoints);
+
+    public int RoundsOf(WeaponClass c) => Rounds.TryGetValue(c, out var n) ? n : 0;
+
+    /// <summary>Fills every magazine. Returns the rounds added, by class.</summary>
+    public Dictionary<WeaponClass, int> Rearm()
+    {
+        var added = new Dictionary<WeaponClass, int>();
+        foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
+        {
+            added[c] = Item.LoadOf(c) - RoundsOf(c);
+            Rounds[c] = Item.LoadOf(c);
+        }
+        return added;
+    }
+
+    /// <summary>What it costs to fill every magazine.</summary>
+    public double RearmCost()
+    {
+        double cost = 0;
+        foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
+            cost += (Item.LoadOf(c) - RoundsOf(c)) * Item.RoundPriceOf(c);
+        return cost;
+    }
+
+    public double TargetReadiness => Crew switch
+    {
+        Crew.Full => Tuning.FullReadiness,
+        Crew.Reduced => Tuning.ReducedReadiness,
+        _ => Tuning.ReserveReadiness,
+    };
+
+    /// <summary>Yearly running cost at its crew level.</summary>
+    public double RunningCostPerYear => Item.Price * Tuning.RunningCostShare * Crew switch
+    {
+        Crew.Full => 1.0,
+        Crew.Reduced => Tuning.ReducedCrewCost,
+        _ => Tuning.ReserveCost,
+    };
+}
+
+/// <summary>A unit on order.</summary>
+public class Order
+{
+    public Item Item;
+    public int MonthsLeft;
+}

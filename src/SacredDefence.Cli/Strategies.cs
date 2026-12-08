@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SacredDefence.Cli;
+
+/// <summary>A scripted player: what it buys each month, and where it sends its forces when war starts.</summary>
+class Strategy
+{
+    public string Name;
+    public string Description;
+    /// <summary>Kinds it buys, by weight.</summary>
+    public Dictionary<string, double> Buys = new Dictionary<string, double>();
+    /// <summary>Most expensive first, rather than at random.</summary>
+    public bool Biggest;
+    /// <summary>Where surface ships wait when war starts.</summary>
+    public int SurfaceZone = 3;
+
+    public static readonly Strategy[] All =
+    {
+        new Strategy { Name = "hoard", Description = "buys nothing and keeps the money" },
+        new Strategy { Name = "prestige", Description = "buys the biggest warships it can afford and meets the enemy in the narrows",
+            Buys = { ["cruiser"] = 1, ["destroyer"] = 2, ["frigate"] = 2 }, Biggest = true, SurfaceZone = 2 },
+        new Strategy { Name = "denial", Description = "buys missile boats, shore batteries, mines and submarines, and waits under the batteries",
+            Buys = { ["boat"] = 3, ["battery"] = 3, ["minefield"] = 2, ["submarine"] = 1 } },
+        new Strategy { Name = "submarines", Description = "buys submarines and sends them to the narrows",
+            Buys = { ["submarine"] = 1 } },
+        new Strategy { Name = "balanced", Description = "buys a mix of frigates, boats, submarines and batteries",
+            Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1 } },
+    };
+
+    /// <summary>Spends down to a reserve of six months' running costs, up to three orders a month.</summary>
+    public void Month(Campaign c, Random rng)
+    {
+        if (Buys.Count == 0) return;
+        double reserve = c.Player.Afloat.Sum(u => u.RunningCostPerYear) / 2 + 50;
+        for (int n = 0; n < 3; n++)
+        {
+            double money = c.Player.Treasury - reserve;
+            var options = c.Catalogue.Where(i => Buys.ContainsKey(i.Kind) && i.Price <= money && c.Player.WillSell(i)).ToList();
+            if (options.Count == 0) return;
+            Item pick;
+            if (Biggest) pick = options.OrderByDescending(i => i.Price).First();
+            else
+            {
+                var kinds = options.Select(i => i.Kind).Distinct().ToList();
+                double roll = rng.NextDouble() * kinds.Sum(k => Buys[k]);
+                string kind = kinds.Last();
+                foreach (var k in kinds)
+                    if ((roll -= Buys[k]) <= 0) { kind = k; break; }
+                var ofKind = options.Where(i => i.Kind == kind).ToList();
+                pick = ofKind[rng.Next(ofKind.Count)];
+            }
+            c.Buy(c.Player, pick);
+        }
+    }
+
+    /// <summary>Places forces: batteries and submarines in the narrows, surface ships where the strategy says, mines in the narrows.</summary>
+    public void Deploy(Campaign c)
+    {
+        c.Player.MineZone = c.Theatre.Goal;
+        foreach (var u in c.Player.Afloat)
+            c.Station(u, u.Item.IsBattery || u.Item.IsSubmarine ? c.Theatre.Goal : SurfaceZone);
+    }
+}

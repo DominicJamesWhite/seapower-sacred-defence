@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SacredDefence;
+
+/// <summary>What happened in one battle.</summary>
+public class BattleReport
+{
+    public int Zone;
+    public Side A, B;
+    public List<Unit> Sunk = new List<Unit>();
+    public int MissilesFired, MissilesHit, TorpedoesFired, TorpedoesHit;
+
+    public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.Item.Price);
+}
+
+/// <summary>
+/// The auto-resolve: settles a battle between two sides in one zone without Sea Power.
+/// Surface ships and found shore batteries exchange salvoes of anti-ship missiles. Anti-air missiles,
+/// then guns and decoys, stop some. Submarines attack unless the enemy's anti-submarine forces find them.
+/// </summary>
+public static class Battle
+{
+    public static BattleReport Fight(int zone, Side a, Side b, Random rng)
+    {
+        var report = new BattleReport { Zone = zone, A = a, B = b };
+        // Batteries hide. Each side finds each enemy battery at most once a battle.
+        var found = new HashSet<Unit>(a.Afloat.Concat(b.Afloat)
+            .Where(u => u.Zone == zone && u.Item.IsBattery && rng.NextDouble() < Tuning.BatteryFoundChance));
+
+        for (int round = 0; round < Tuning.BattleRounds; round++)
+        {
+            // Both sides fire before either takes damage.
+            var atB = Salvo(a, zone, rng, report);
+            var atA = Salvo(b, zone, rng, report);
+            Strike(atB, b, zone, found, rng, report);
+            Strike(atA, a, zone, found, rng, report);
+        }
+        Submarines(a, b, zone, rng, report);
+        Submarines(b, a, zone, rng, report);
+        return report;
+    }
+
+    /// <summary>The warheads of the missiles one side fires that fly true.</summary>
+    static List<double> Salvo(Side side, int zone, Random rng, BattleReport report)
+    {
+        var flying = new List<double>();
+        foreach (var u in side.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || u.Item.IsBattery)))
+        {
+            int rounds = u.RoundsOf(WeaponClass.AntiShip);
+            if (rounds == 0) continue;
+            int fired = Math.Min(rounds, (u.Item.LoadOf(WeaponClass.AntiShip) + 1) / 2);
+            u.Rounds[WeaponClass.AntiShip] = rounds - fired;
+            side.SpentOnMissiles += fired * u.Item.RoundPriceOf(WeaponClass.AntiShip);
+            report.MissilesFired += fired;
+            for (int i = 0; i < fired; i++)
+                if (rng.NextDouble() < Tuning.MissileReachChance * u.Readiness * u.Strength)
+                    flying.Add(u.Item.WarheadOf(WeaponClass.AntiShip));
+        }
+        return flying;
+    }
+
+    /// <summary>Incoming missiles meet the target side's defences, and the rest hit.</summary>
+    static void Strike(List<double> incoming, Side target, int zone, HashSet<Unit> found, Random rng, BattleReport report)
+    {
+        var targets = target.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u))).ToList();
+        if (targets.Count == 0 || incoming.Count == 0) return;
+        // Anti-air missiles each ship can guide this round.
+        var shots = targets.Where(u => u.RoundsOf(WeaponClass.AntiAir) > 0)
+            .Select(u => (unit: u, left: Math.Min(u.RoundsOf(WeaponClass.AntiAir),
+                u.Item.LoadOf(WeaponClass.AntiAir) >= Tuning.LargeMagazine ? Tuning.SamChannelsLarge : Tuning.SamChannelsSmall)))
+            .ToList();
+        int next = 0;
+        foreach (var warhead in incoming)
+        {
+            bool stopped = false;
+            for (int s = 0; s < Tuning.SamsPerIncoming && !stopped && shots.Any(x => x.left > 0); s++)
+            {
+                while (shots[next % shots.Count].left == 0) next++;
+                var (unit, left) = shots[next % shots.Count];
+                shots[next % shots.Count] = (unit, left - 1);
+                next++;
+                unit.Rounds[WeaponClass.AntiAir]--;
+                target.SpentOnMissiles += unit.Item.RoundPriceOf(WeaponClass.AntiAir);
+                stopped = rng.NextDouble() < Tuning.SamKillChance * unit.Readiness;
+            }
+            if (!stopped) stopped = rng.NextDouble() < Tuning.PointDefenceChance;
+            if (stopped) continue;
+            report.MissilesHit++;
+            Hit(Pick(targets.Where(u => !u.Sunk).ToList(), rng), warhead, report);
+        }
+    }
+
+    /// <summary>Each submarine attacks surface ships in its zone, unless they find it first.</summary>
+    static void Submarines(Side side, Side enemy, int zone, Random rng, BattleReport report)
+    {
+        foreach (var sub in side.Afloat.Where(u => u.Zone == zone && u.Item.IsSubmarine).ToList())
+        {
+            var targets = enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).ToList();
+            if (targets.Count == 0) return;
+            double hunters = targets.Sum(u => u.RoundsOf(WeaponClass.AntiSub) * u.Readiness);
+            if (rng.NextDouble() < 1 - Math.Exp(-hunters / Tuning.SubDetectScale))
+            {
+                if (rng.NextDouble() < Tuning.SubKillChance)
+                {
+                    sub.Sunk = true;
+                    side.ValueLost += sub.Item.Price;
+                    report.Sunk.Add(sub);
+                }
+                else sub.Damage += sub.HitPoints / 2;
+                continue;
+            }
+            int fired = Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip));
+            sub.Rounds[WeaponClass.AntiShip] = sub.RoundsOf(WeaponClass.AntiShip) - fired;
+            side.SpentOnMissiles += fired * sub.Item.RoundPriceOf(WeaponClass.AntiShip);
+            report.TorpedoesFired += fired;
+            for (int i = 0; i < fired; i++)
+            {
+                var alive = targets.Where(u => !u.Sunk).ToList();
+                if (alive.Count == 0) break;
+                if (rng.NextDouble() >= Tuning.TorpedoHitChance * sub.Readiness) continue;
+                report.TorpedoesHit++;
+                Hit(Pick(alive, rng), sub.Item.WarheadOf(WeaponClass.AntiShip), report);
+            }
+        }
+    }
+
+    /// <summary>A random target, with bigger ships more likely to be picked.</summary>
+    static Unit Pick(List<Unit> targets, Random rng)
+    {
+        if (targets.Count == 0) return null;
+        double total = targets.Sum(u => u.HitPoints), roll = rng.NextDouble() * total;
+        foreach (var u in targets)
+            if ((roll -= u.HitPoints) <= 0) return u;
+        return targets[targets.Count - 1];
+    }
+
+    public static void Hit(Unit unit, double warhead, BattleReport report)
+    {
+        if (unit == null || unit.Sunk) return;
+        unit.Damage += warhead / Tuning.WarheadPerHitPoint;
+        if (unit.Damage < unit.HitPoints) return;
+        unit.Sunk = true;
+        report.Sunk.Add(unit);
+        (report.A.Units.Contains(unit) ? report.A : report.B).ValueLost += unit.Item.Price;
+    }
+}
