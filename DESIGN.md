@@ -200,7 +200,9 @@ Buying from several suppliers is safer but costs more. Each missile type needs i
 
 ## Winning and losing
 
-- The attacker has a war aim, such as taking an island, closing a port or reopening a strait.
+- **Control of the sea is the power to destroy.** A side controls an area of sea while it can destroy what enters it. Ships in the area count. So do strike aircraft that can reach it, shore missiles in range, submarines and mines. Sailing into an area does not take control of it. Removing the enemy's means to strike there does.
+- Each day, for each area, the model works out the damage each side could do to a ship that entered it, after the other side's defences. An area is controlled by one side only when the other's threat there is close to nothing. Otherwise it is contested.
+- The attacker has a war aim, such as taking an island, closing a port or reopening a strait. Every aim needs control of some area of sea for some time. A landing needs control of the waters around the island. A blockade needs control of the waters off the defender's ports.
 - Outside pressure builds each day of the war until a ceasefire is forced.
 - After a ceasefire both sides rearm, and the war resumes.
 - The attacker wins by meeting its aim. The defender wins by making the attacker give up first.
