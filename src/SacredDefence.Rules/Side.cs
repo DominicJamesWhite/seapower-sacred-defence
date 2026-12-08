@@ -13,7 +13,7 @@ public class Side
     public List<Unit> Units = new List<Unit>();
     public List<Order> Orders = new List<Order>();
     /// <summary>Minefields bought and not yet laid.</summary>
-    public int MinefieldsInStock;
+    public int MinesInStock;
     /// <summary>The zone the minefields will be laid in when war starts.</summary>
     public int MineZone;
     /// <summary>How each supplier sees this side, from -1 to 1.</summary>

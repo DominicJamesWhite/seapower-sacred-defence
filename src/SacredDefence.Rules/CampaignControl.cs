@@ -80,13 +80,9 @@ public partial class Campaign
             damage += Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip)) * Tuning.TorpedoHitChance * sub.Readiness
                       * sub.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint * unseen;
 
-        // Mines the player has laid. Sweepers with the enemy fleet clear a lane.
+        // Mines the player has laid in the enemy's lane.
         if (side == Player && !onlyAircraft && !onlySubmarines)
-        {
-            int sweepers = defenders.Count(u => u.Item.IsSweeper);
-            damage += (1 - Math.Exp(-Mines.GetValueOrDefault(area) / Tuning.MineDensityScale)) * Math.Exp(-0.5 * sweepers)
-                      * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
-        }
+            damage += MineHitChance(area, FleetBeamM(enemy)) * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
         return damage;
     }
 

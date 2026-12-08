@@ -20,6 +20,10 @@ public class Unit
     public int Zone;
     /// <summary>The zone it is ordered to. It moves one zone a day towards it in wartime.</summary>
     public int Destination;
+    /// <summary>The zone the player stationed it in. Minelaying trips take it away and bring it back.</summary>
+    public int Station;
+    /// <summary>Mines it carries to lay.</summary>
+    public int MinesAboard;
     /// <summary>Rounds left, by weapon class.</summary>
     public Dictionary<WeaponClass, int> Rounds = new Dictionary<WeaponClass, int>();
 
@@ -30,6 +34,7 @@ public class Unit
         Readiness = readiness;
         Zone = zone;
         Destination = zone;
+        Station = zone;
         Rearm();
     }
 

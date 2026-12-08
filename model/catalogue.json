@@ -32,7 +32,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 7.6
  },
  {
   "key": "wp_ptg_osa2",
@@ -65,7 +67,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 7.6
  },
  {
   "key": "ir_ptg_combattante_II",
@@ -98,7 +102,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 8.0
  },
  {
   "key": "fgs_ptg_tiger",
@@ -131,7 +137,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 8,
+  "beam_m": 7.2
  },
  {
   "key": "ins_ptg_saar_4",
@@ -164,7 +172,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 7.62
  },
  {
   "key": "plan_ptg_type_021",
@@ -199,7 +209,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 7.6
  },
  {
   "key": "wp_ss_foxtrot",
@@ -232,7 +244,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 32,
+  "beam_m": 7.4
  },
  {
   "key": "plan_ss_romeo",
@@ -267,7 +281,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 28,
+  "beam_m": 6.7
  },
  {
   "key": "fr_ss_daphne",
@@ -300,7 +316,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 6.8
  },
  {
   "key": "rn_ss_oberon",
@@ -333,7 +351,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 50,
+  "beam_m": 8.1
  },
  {
   "key": "fgs_ss_type_209-1200",
@@ -366,7 +386,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 28,
+  "beam_m": 6.3
  },
  {
   "key": "wp_ss_kilo",
@@ -399,7 +421,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 24,
+  "beam_m": 9.9
  },
  {
   "key": "usn_msc_adjutant",
@@ -432,7 +456,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 8.2
  },
  {
   "key": "usn_mso_aggressive",
@@ -465,7 +491,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 11.0
  },
  {
   "key": "wp_msc_T43",
@@ -500,7 +528,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 16,
+  "beam_m": 8.4
  },
  {
   "key": "plan_ff_jianghu1",
@@ -533,7 +563,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 10.8
  },
  {
   "key": "wp_skr_petya2",
@@ -566,7 +598,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 22,
+  "beam_m": 9.2
  },
  {
   "key": "rn_ff_leander",
@@ -599,7 +633,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 12.5
  },
  {
   "key": "rn_ff_amazon",
@@ -632,7 +668,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 12.7
  },
  {
   "key": "usn_ff_knox_84",
@@ -665,7 +703,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 14.3
  },
  {
   "key": "wp_skr_krivak1",
@@ -698,7 +738,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 18,
+  "beam_m": 14.2
  },
  {
   "key": "usn_ffg_oliver_hazard_perry",
@@ -731,7 +773,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 14.0
  },
  {
   "key": "wp_bpk_kashin",
@@ -764,7 +808,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 18,
+  "beam_m": 15.8
  },
  {
   "key": "plan_dd_luda1",
@@ -797,7 +843,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 38,
+  "beam_m": 10.8
  },
  {
   "key": "rn_ddg_sheffield",
@@ -830,7 +878,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 14.3
  },
  {
   "key": "usn_dd_spruance",
@@ -863,7 +913,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 16.8
  },
  {
   "key": "usn_ddg_kidd",
@@ -896,7 +948,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 17.0
  },
  {
   "key": "wp_rkr_kresta1",
@@ -929,7 +983,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 16.8
  },
  {
   "key": "wp_bpk_kara",
@@ -962,7 +1018,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 18.5
  },
  {
   "key": "usn_cg_ticonderoga",
@@ -995,7 +1053,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 16.8
  },
  {
   "key": "arg_itb_exocet",
@@ -1030,7 +1090,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "pla_hy-2_launcher",
@@ -1066,7 +1128,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_silkworm_launcher",
@@ -1101,7 +1165,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_asc_rubezh",
@@ -1136,7 +1202,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 3.5
  },
  {
   "key": "minefield",
@@ -1203,7 +1271,9 @@
   "cruise_range_km": 7201,
   "overfly": false,
   "unit_size": 11,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_tu-22m2",
@@ -1236,7 +1306,9 @@
   "cruise_range_km": 5100,
   "overfly": false,
   "unit_size": 10,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_su-24a",
@@ -1269,7 +1341,9 @@
   "cruise_range_km": 2500,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_a-6e",
@@ -1302,7 +1376,9 @@
   "cruise_range_km": 3960,
   "overfly": false,
   "unit_size": 10,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_a-7e",
@@ -1335,7 +1411,9 @@
   "cruise_range_km": 3680,
   "overfly": true,
   "unit_size": 12,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "ara_a-4q",
@@ -1368,7 +1446,9 @@
   "cruise_range_km": 3734,
   "overfly": true,
   "unit_size": 8,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "raaf_f-111c",
@@ -1401,7 +1481,9 @@
   "cruise_range_km": 4445,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "fr_super_etendard",
@@ -1434,7 +1516,9 @@
   "cruise_range_km": 1441,
   "overfly": false,
   "unit_size": 12,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "raf_gr1",
@@ -1467,7 +1551,9 @@
   "cruise_range_km": 1333,
   "overfly": true,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "rn_frs1",
@@ -1500,7 +1586,9 @@
   "cruise_range_km": 1333,
   "overfly": true,
   "unit_size": 8,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "jasdf_f-1",
@@ -1533,7 +1621,9 @@
   "cruise_range_km": 1667,
   "overfly": false,
   "unit_size": 18,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "pla_h-6d",
@@ -1566,7 +1656,9 @@
   "cruise_range_km": 7201,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "pla_q-5",
@@ -1599,7 +1691,9 @@
   "cruise_range_km": 1630,
   "overfly": true,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_mig-17",
@@ -1632,7 +1726,9 @@
   "cruise_range_km": 1296,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_mig-21",
@@ -1665,7 +1761,9 @@
   "cruise_range_km": 1224,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_mig-23ms",
@@ -1698,7 +1796,9 @@
   "cruise_range_km": 1450,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_f-14a",
@@ -1731,7 +1831,9 @@
   "cruise_range_km": 2700,
   "overfly": false,
   "unit_size": 12,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usaf_f-4e",
@@ -1764,7 +1866,9 @@
   "cruise_range_km": 2343,
   "overfly": false,
   "unit_size": 12,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usaf_f-5e",
@@ -1797,7 +1901,9 @@
   "cruise_range_km": 891,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "fr_mirage_iii",
@@ -1830,7 +1936,9 @@
   "cruise_range_km": 1667,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "pla_j-5",
@@ -1863,7 +1971,9 @@
   "cruise_range_km": 1982,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "pla_j-7c",
@@ -1896,7 +2006,9 @@
   "cruise_range_km": 900,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_p-3c",
@@ -1929,7 +2041,9 @@
   "cruise_range_km": 8951,
   "overfly": false,
   "unit_size": 9,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_s-3a",
@@ -1962,7 +2076,9 @@
   "cruise_range_km": 5121,
   "overfly": false,
   "unit_size": 10,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "rn_nimrod_mr2",
@@ -1995,7 +2111,9 @@
   "cruise_range_km": 9260,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_il-38",
@@ -2030,7 +2148,9 @@
   "cruise_range_km": 9501,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_tu-142m",
@@ -2065,7 +2185,9 @@
   "cruise_range_km": 10051,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_tu-95rt",
@@ -2098,7 +2220,9 @@
   "cruise_range_km": 13501,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_e-2c",
@@ -2131,7 +2255,9 @@
   "cruise_range_km": 2700,
   "overfly": false,
   "unit_size": 4,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usaf_e-3a",
@@ -2164,7 +2290,9 @@
   "cruise_range_km": 9260,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "fr_sa-321",
@@ -2197,7 +2325,9 @@
   "cruise_range_km": 820,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "rn_lynx_has2",
@@ -2230,7 +2360,9 @@
   "cruise_range_km": 232,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "rn_sea_king_has5",
@@ -2263,7 +2395,9 @@
   "cruise_range_km": 1004,
   "overfly": false,
   "unit_size": 9,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_sh-3h",
@@ -2296,7 +2430,9 @@
   "cruise_range_km": 1004,
   "overfly": false,
   "unit_size": 6,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_mi-14",
@@ -2331,7 +2467,9 @@
   "cruise_range_km": 969,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_ka-27",
@@ -2364,7 +2502,9 @@
   "cruise_range_km": 885,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_sam_site_sa-2",
@@ -2399,7 +2539,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_sam_site_sa-3",
@@ -2435,7 +2577,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_sa-6_launcher",
@@ -2471,7 +2615,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usa_mim-23_launcher",
@@ -2506,7 +2652,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "raf_rapier_launcher",
@@ -2541,7 +2689,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "fr_sam_roland_launcher",
@@ -2576,7 +2726,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usa_radar_tps-43",
@@ -2611,7 +2763,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "wp_cross_slot",
@@ -2646,7 +2800,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "nato_small_airbase",
@@ -2681,7 +2837,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 0
+  "troops": 0,
+  "mines": 0,
+  "beam_m": 0.0
  },
  {
   "key": "usn_lst_newport",
@@ -2714,7 +2872,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 431
+  "troops": 431,
+  "mines": 0,
+  "beam_m": 21.2
  },
  {
   "key": "usn_lka_charleston",
@@ -2747,7 +2907,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 226
+  "troops": 226,
+  "mines": 0,
+  "beam_m": 25.0
  },
  {
   "key": "usn_lpd_austin",
@@ -2780,7 +2942,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 900
+  "troops": 900,
+  "mines": 0,
+  "beam_m": 26.0
  },
  {
   "key": "usn_lha_tarawa",
@@ -2813,7 +2977,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 1703
+  "troops": 1703,
+  "mines": 0,
+  "beam_m": 40.0
  },
  {
   "key": "rn_lsl_roundtable",
@@ -2846,7 +3012,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 402
+  "troops": 402,
+  "mines": 0,
+  "beam_m": 19.6
  },
  {
   "key": "rn_lpd_fearless",
@@ -2879,7 +3047,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 400
+  "troops": 400,
+  "mines": 0,
+  "beam_m": 24.4
  },
  {
   "key": "wp_bdk_ropucha",
@@ -2914,7 +3084,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 340
+  "troops": 340,
+  "mines": 0,
+  "beam_m": 15.0
  },
  {
   "key": "wp_bdk_alligator",
@@ -2949,7 +3121,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 376
+  "troops": 376,
+  "mines": 0,
+  "beam_m": 15.6
  },
  {
   "key": "wp_bdk_ivan_rogov",
@@ -2984,7 +3158,9 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 520
+  "troops": 520,
+  "mines": 0,
+  "beam_m": 23.7
  },
  {
   "key": "plan_lst_yukan",
@@ -3020,6 +3196,8 @@
   "cruise_range_km": 0,
   "overfly": false,
   "unit_size": null,
-  "troops": 200
+  "troops": 200,
+  "mines": 0,
+  "beam_m": 15.3
  }
 ]

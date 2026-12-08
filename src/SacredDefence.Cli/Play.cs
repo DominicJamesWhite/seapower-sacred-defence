@@ -105,8 +105,14 @@ static class Play
                 break;
             }
             case "mines":
-                c.Player.MineZone = int.Parse(w[1]) - 1;
-                Console.WriteLine($"Minefields will be laid in {c.Theatre.Zones[c.Player.MineZone]}.");
+                int mz = int.Parse(w[1]) - 1;
+                if (!c.CanMine(mz))
+                {
+                    Console.WriteLine($"{c.Theatre.Zones[mz]} is too deep for moored mines, or is a port.");
+                    break;
+                }
+                c.Player.MineZone = mz;
+                Console.WriteLine($"Mines will be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts.");
                 break;
             case "intel":
                 c.Player.IntelLevel = Math.Clamp(int.Parse(w[1]), 0, 3);
@@ -151,8 +157,8 @@ static class Play
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)
             Console.WriteLine($"      on order: {o.Item.Name}, {o.MonthsLeft} months");
-        if (c.Player.MinefieldsInStock > 0)
-            Console.WriteLine($"      {c.Player.MinefieldsInStock * Tuning.MinesPerField} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]}");
+        if (c.Player.MinesInStock > 0)
+            Console.WriteLine($"      {c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
     }
 
     static void Enemy(Campaign c)

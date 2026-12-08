@@ -99,12 +99,25 @@ public static class Tuning
 
     // ---------- Mines ----------
 
-    /// <summary>Chance a ship entering a mined zone hits a mine: 1 - exp(-mines / this).</summary>
-    public const double MineDensityScale = 400;
     /// <summary>The game's sea_mine warhead power.</summary>
     public const double MineWarhead = 80;
-    /// <summary>Mines one sweeper clears in a day.</summary>
-    public const int SweptPerDay = 10;
+    /// <summary>Mines one sweeper clears from a lane in a day. Wonsan, 10 October 1950: 4 sweepers destroyed 18 mines on the
+    /// first day. tools/research/mines.md.</summary>
+    public const double SweptPerDay = 4.5;
+    /// <summary>Width of the lane an attacker sweeps and keeps to, in km: 1,000 yards, as off Kuwait in 1991. Korea used
+    /// 1,500 to 3,000 yards. tools/research/mines.md.</summary>
+    public const double SweptLaneWidthKm = 0.91;
+    /// <summary>Beam of a merchant ship, in metres, for the chance the player's own trade meets its mines. A guess: a mid-sized
+    /// cargo ship of the 1970s.</summary>
+    public const double MerchantBeamM = 25;
+    /// <summary>The deepest water a moored mine can be laid in, in metres: the cable of the Soviet Model 1908 mine, in service
+    /// until the 1960s. tools/research/mines.md.</summary>
+    public const double MooredMineMaxDepthM = 110;
+    /// <summary>The attacker's fleet waits while sweepers clear a known minefield until the chance of a hit is below this.
+    /// A choice for how the enemy behaves.</summary>
+    public const double AcceptableMineRisk = 0.05;
+    /// <summary>Each supplier's view of the player falls by this much a day for each unit of neutral shipping lost to its mines.</summary>
+    public const double MiningIllwillPerDay = 0.01;
     /// <summary>Mines in one minefield item.</summary>
     public const int MinesPerField = 50;
 

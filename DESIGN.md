@@ -226,6 +226,18 @@ A hegemon's aims are mostly forcing a concession, punishing or asserting a right
 
 The aim and the plan are separate. The aim is what the attacker wants. The plan is how its navy tries to get it: land, blockade, strike, or wear down. A neighbour that wants a border deal might blockade, or might seize an island to bargain with.
 
+### Mines
+
+Mines are limited by what limited them in real wars, not by a cap on numbers.
+
+- **Laying takes ships and time.** Mines can only be laid once the war starts. Ships carry their real mine loads, such as 32 for a Foxtrot submarine or 18 for a Krivak frigate. They load at the home port, sail to the minefield and come back for more.
+- **Depth.** A moored mine hangs on a cable from an anchor, so it cannot be laid in water deeper than its cable is long: about 110 m. Deep areas, such as open ocean, cannot be mined.
+- **Lanes.** The attacker sweeps a lane about 1 km wide and keeps to it. Only the mines in the lane matter to its warships, so a bigger field costs it more sweeping time rather than making every crossing fatal. One sweeper clears about 4.5 mines a day.
+- **Chance of a hit.** A ship hits a mine if one lies within its beam of its path. Wide ships are at more risk than narrow boats.
+- **Mines do not choose.** Mines in waters the player's own trade uses cut the player's income. Neutral ships sunk there bring outside pressure for a ceasefire and anger suppliers.
+
+Sources are in tools/research/mines.md.
+
 ### Score
 
 A won campaign is scored on:

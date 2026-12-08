@@ -16,34 +16,36 @@
 # count: game units one item stands for, when the price is for a group. Empty means 1.
 # loadouts: for aircraft, the game's own stock loadouts it flies, joined by +. Nothing else is fitted.
 # troops: troops a landing ship carries in a normal load, from tools/research/prices-landing-ships.md. Where the source gives a range, the middle.
+# mines: contact mines the ship carries on one trip, from tools/research/mines.md. A submarine carries them in place of its torpedoes.
+#   Where the source gives a range, the middle. The T-43 figure is for the Model 1908/39 moored mine. Empty means none listed or none found.
 # unit_size: aircraft in the air arm's basic unit, from tools/research/unit-sizes.md. The enemy orders in units of this size.
 #   Empty means no size was found.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order
-fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order
+fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order,,,,,8
 ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,39,order
 plan_ptg_type_021,Type 021 missile boat,boat,China,12,guess
-wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel
-plan_ss_romeo,Romeo submarine,submarine,China,15,keel
+wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel,,,,,32
+plan_ss_romeo,Romeo submarine,submarine,China,15,keel,,,,,28
 fr_ss_daphne,Daphné submarine,submarine,France,47,order
-rn_ss_oberon,Oberon submarine,submarine,UK,31,keel
-fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order
-wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel
+rn_ss_oberon,Oberon submarine,submarine,UK,31,keel,,,,,50
+fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order,,,,,28
+wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel,,,,,24
 usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel
 usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel
-wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel
+wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel,,,,,16
 plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel
-wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel
+wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel,,,,,22
 rn_ff_leander,Leander frigate,frigate,UK,46,order
 rn_ff_amazon,Amazon frigate,frigate,UK,65,order
 usn_ff_knox_84,Knox frigate,frigate,USA,57,order
-wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel
+wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel,,,,,18
 usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,55,order
-wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel
-plan_dd_luda1,Luda destroyer,destroyer,China,40,keel
+wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel,,,,,18
+plan_dd_luda1,Luda destroyer,destroyer,China,40,keel,,,,,38
 rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,83,order
 usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order
 usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order
@@ -100,8 +102,8 @@ wp_ka-27,Ka-27 helicopter,helicopter,USSR,18,order,,ASW,
 #   Airbase 36: Israel's crash programme for Ovda and Ramon took 27 to first landing against a target of 36.
 wp_sam_site_sa-2,SA-2 site,samsite,USSR,18,guess,,,
 wp_sam_site_sa-3,SA-3 site,samsite,USSR,16,guess,,,
-wp_sa-6_launcher,SA-6 battery,samsite,USSR,12,guess,4,,
-usa_mim-23_launcher,Hawk battery,samsite,USA,20,guess,6,,
+wp_sa-6_launcher,SA-6 battery,samsite,USSR,12,guess,4
+usa_mim-23_launcher,Hawk battery,samsite,USA,20,guess,6
 raf_rapier_launcher,Rapier fire unit,samsite,UK,14,guess,,,
 fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,
 usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,

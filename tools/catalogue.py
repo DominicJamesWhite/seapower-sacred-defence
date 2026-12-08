@@ -396,6 +396,8 @@ def main():
             "overfly": overfly,
             "unit_size": int(item["unit_size"]) if item.get("unit_size") else None,
             "troops": int(item["troops"]) if item.get("troops") else 0,
+            "mines": int(item["mines"]) if item.get("mines") else 0,
+            "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")

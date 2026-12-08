@@ -34,8 +34,12 @@ public class Item
     public bool Overfly;
     /// <summary>Aircraft in the air arm's basic unit, or 0 if no size was found. The enemy orders in units this size.</summary>
     public int UnitSize;
+    /// <summary>Mines it can carry and lay in one trip.</summary>
+    public int MineLoad;
     /// <summary>Troops a landing ship carries in a normal load.</summary>
     public int Troops;
+    /// <summary>The ship's beam in metres, from the game's file. It is the width of water in which the ship hits a contact mine.</summary>
+    public double BeamM;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 

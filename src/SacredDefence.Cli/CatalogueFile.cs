@@ -32,6 +32,8 @@ static class CatalogueFile
                 AirRadarKm = e.GetProperty("air_radar_km").GetDouble(),
                 CruiseRangeKm = e.GetProperty("cruise_range_km").GetDouble(),
                 Overfly = e.GetProperty("overfly").GetBoolean(),
+                MineLoad = e.TryGetProperty("mines", out var mines) && mines.ValueKind == JsonValueKind.Number ? mines.GetInt32() : 0,
+                BeamM = e.TryGetProperty("beam_m", out var beam) && beam.ValueKind == JsonValueKind.Number ? beam.GetDouble() : 0,
                 Troops = e.TryGetProperty("troops", out var troops) && troops.ValueKind == JsonValueKind.Number ? troops.GetInt32() : 0,
                 UnitSize = e.GetProperty("unit_size").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("unit_size").GetInt32(),
                 Guessed = e.GetProperty("guessed").EnumerateArray().Select(g => g.GetString()).ToList(),

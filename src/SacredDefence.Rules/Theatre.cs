@@ -14,6 +14,10 @@ public class Area
     public List<int> Links = new List<int>();
     /// <summary>Whether the defender's coast or islands border it, so its shore sites can stand there.</summary>
     public bool DefenderCoast;
+    /// <summary>Width across the route ships take through it, in km, and typical depth, in metres. From the real place it is based on.</summary>
+    public double WidthKm, DepthM;
+    /// <summary>Whether the defender's trade passes through it.</summary>
+    public bool Trade;
 }
 
 /// <summary>
@@ -39,15 +43,17 @@ public class Theatre
     /// <summary>
     /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
     /// The attacker blockades the strait, through which the defender's trade passes, or strikes.
+    /// Widths and depths are choices for this map, based on Hormuz (tools/research/mines.md): a shallow sea on the enemy's
+    /// side, like the Gulf; a strait 40 km wide and 60 to 100 m deep; deep water on yours, like the Gulf of Oman.
     /// </summary>
     public static Theatre Strait()
     {
         var t = new Theatre { Name = "A strait", Aim = "control of the strait", Plans = new[] { Plan.Blockade, Plan.Strike } };
-        t.Add("The enemy's port", 0, 0);
-        t.Add("Off the enemy's coast", 100, 0);
-        t.Add("The strait", 200, 0, defenderCoast: true);
-        t.Add("Off your coast", 300, 0, defenderCoast: true);
-        t.Add("Your port", 400, 0, defenderCoast: true);
+        t.Add("The enemy's port", 0, 0, width: 10, depth: 20);
+        t.Add("Off the enemy's coast", 100, 0, width: 150, depth: 50);
+        t.Add("The strait", 200, 0, width: 40, depth: 80, defenderCoast: true, trade: true);
+        t.Add("Off your coast", 300, 0, width: 150, depth: 2000, defenderCoast: true, trade: true);
+        t.Add("Your port", 400, 0, width: 10, depth: 20, defenderCoast: true, trade: true);
         t.Link(0, 1); t.Link(1, 2); t.Link(2, 3); t.Link(3, 4);
         (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 4, 2);
         return t;
@@ -56,23 +62,26 @@ public class Theatre
     /// <summary>
     /// A disputed group of islands that you hold, nearer the enemy's coast than yours, as the Falklands and the Paracels were.
     /// The enemy's aircraft reach the islands more easily than yours. The attacker lands on them, blockades them, or strikes.
+    /// Widths and depths are choices for this map, based on the Falklands (tools/research/mines.md): a shelf about 100 m
+    /// deep off the enemy's coast and around the islands, deep ocean between, and a shelf off your own coast.
+    /// Your trade uses your own coast. The islands' few supply ships are not counted as trade.
     /// </summary>
     public static Theatre Islands()
     {
         var t = new Theatre { Name = "Disputed islands", Aim = "the islands", Plans = new[] { Plan.Land, Plan.Blockade, Plan.Strike } };
-        t.Add("The enemy's port", 0, 0);
-        t.Add("Off the enemy's coast", 120, 0);
-        t.Add("The islands", 300, 100, defenderCoast: true);
-        t.Add("Open sea", 450, 0);
-        t.Add("Off your coast", 650, 0, defenderCoast: true);
-        t.Add("Your port", 750, 0, defenderCoast: true);
+        t.Add("The enemy's port", 0, 0, width: 10, depth: 20);
+        t.Add("Off the enemy's coast", 120, 0, width: 200, depth: 100);
+        t.Add("The islands", 300, 100, width: 60, depth: 100, defenderCoast: true);
+        t.Add("Open sea", 450, 0, width: 300, depth: 3000);
+        t.Add("Off your coast", 650, 0, width: 150, depth: 100, defenderCoast: true, trade: true);
+        t.Add("Your port", 750, 0, width: 10, depth: 20, defenderCoast: true, trade: true);
         t.Link(0, 1); t.Link(1, 2); t.Link(1, 3); t.Link(2, 3); t.Link(3, 4); t.Link(4, 5);
         (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 5, 2);
         return t;
     }
 
-    void Add(string name, double x, double y, bool defenderCoast = false) =>
-        Areas.Add(new Area { Name = name, X = x, Y = y, DefenderCoast = defenderCoast });
+    void Add(string name, double x, double y, double width, double depth, bool defenderCoast = false, bool trade = false) =>
+        Areas.Add(new Area { Name = name, X = x, Y = y, WidthKm = width, DepthM = depth, DefenderCoast = defenderCoast, Trade = trade });
 
     void Link(int a, int b)
     {

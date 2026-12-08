@@ -169,6 +169,7 @@ public partial class Campaign
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         unit.Destination = zone;
+        unit.Station = zone;
         if (Phase == Phase.Peace) unit.Zone = zone;
         return null;
     }
@@ -222,8 +223,8 @@ public partial class Campaign
             side.Orders.Remove(order);
             if (order.Item.IsMinefield)
             {
-                side.MinefieldsInStock++;
-                if (side == Player) Say("A minefield's worth of mines has arrived.");
+                side.MinesInStock += Tuning.MinesPerField;
+                if (side == Player) Say($"{Tuning.MinesPerField} mines have arrived.");
                 continue;
             }
             int zone = side == Player
@@ -239,7 +240,7 @@ public partial class Campaign
         var weights = new Dictionary<string, double>(doctrineWeights);
         // It reacts to what it sees the player buy.
         if (Player.Afloat.Count(u => u.Item.IsSubmarine) >= 2) weights["frigate"] = weights.GetValueOrDefault("frigate") + 2;
-        if (Player.MinefieldsInStock > 0) weights["sweeper"] = weights.GetValueOrDefault("sweeper") + 3;
+        if (Player.MinesInStock > 0) weights["sweeper"] = weights.GetValueOrDefault("sweeper") + 3;
         if (Player.Afloat.Count(u => u.Item.Kind == "boat" || u.Item.IsBattery) >= 6)
         {
             weights["destroyer"] = weights.GetValueOrDefault("destroyer") + 2;
@@ -313,12 +314,16 @@ public partial class Campaign
         if (fleet.Count == 0) return double.MaxValue;
         var zones = fleet.ToDictionary(u => u, u => u.Zone);
         foreach (var u in fleet) u.Zone = area;
+        // Mines the player could lay there during the campaign count as if already laid.
+        double lane = LaneMines.GetValueOrDefault(area);
+        LaneMines[area] = lane + MinesLayable(area, CampaignDays) * LaneShare(area);
         double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
         double theirs = Threat(Player, Neighbour, area) * error;
         // Aircraft fly from home and submarines cannot be struck from the air: both last the whole campaign.
         double lasting = (Threat(Player, Neighbour, area, onlyAircraft: true) + Threat(Player, Neighbour, area, onlySubmarines: true)) * error;
         double ours = Threat(Neighbour, Player, area);
         foreach (var u in fleet) u.Zone = zones[u];
+        LaneMines[area] = lane;
 
         double days = CampaignDays;
         // Ships and shore sites there last until the enemy's strikes destroy them. Shore sites must be found first, which takes
@@ -376,12 +381,6 @@ public partial class Campaign
         WarStartMonth = Month;
         resolveAtWarStart = Resolve();
         StartAim();
-        if (Player.MinefieldsInStock > 0)
-        {
-            Mines[Player.MineZone] = Mines.GetValueOrDefault(Player.MineZone) + Player.MinefieldsInStock * Tuning.MinesPerField;
-            Say($"{Player.MinefieldsInStock * Tuning.MinesPerField} mines are laid in {Theatre.Zones[Player.MineZone]}.");
-            Player.MinefieldsInStock = 0;
-        }
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
 
@@ -392,7 +391,7 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare : 1);
+            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) Deliver(side, 1);
@@ -416,9 +415,12 @@ public partial class Campaign
         double lostBefore = Neighbour.ValueLost;
         AttackerOrders();
         LandingOrders();
+        MinelayingOrders();
         Move(Player);
         Move(Neighbour);
         Sweep();
+        LayMines();
+        NeutralShipping();
         // Ships and aircraft search first. Aircraft then strike what was found, before the fleets fight.
         var found = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
         for (int zone = 0; zone < Theatre.Zones.Length; zone++)
@@ -540,8 +542,12 @@ public partial class Campaign
         }
         // The fleet keeps together: it advances one area beyond its leading ship, and the rest follow.
         int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, PlanArea)).First().Zone;
-        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, PlanArea);
+        int next = Theatre.Towards(front, PlanArea);
+        int target = retreating ? Theatre.AttackerPort : SweepFirst(next);
         foreach (var u in fleet) u.Destination = target;
+        // Held back by mines: the sweepers go ahead and clear the lane.
+        if (!retreating && target != next)
+            foreach (var s in fleet.Where(u => u.Item.IsSweeper)) s.Destination = next;
         foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
     }
 
@@ -551,32 +557,6 @@ public partial class Campaign
         {
             u.Zone = Theatre.Towards(u.Zone, u.Destination);
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
-        }
-    }
-
-    /// <summary>A ship entering a mined zone may hit a mine. Sweepers with it clear a lane first.</summary>
-    void MineCheck(Unit u)
-    {
-        int mines = Mines.GetValueOrDefault(u.Zone);
-        if (mines <= 0) return;
-        int sweepers = Neighbour.Afloat.Count(s => s.Item.IsSweeper && s.Zone == u.Zone);
-        double chance = (1 - Math.Exp(-mines / Tuning.MineDensityScale)) * Math.Exp(-0.5 * sweepers);
-        if (rng.NextDouble() >= chance) return;
-        Mines[u.Zone] = mines - 1;
-        knownMines.Add(u.Zone);
-        var report = new BattleReport { Zone = u.Zone, A = Player, B = Neighbour };
-        Battle.Hit(u, Tuning.MineWarhead, report);
-        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.Zones[u.Zone]} and sinks." : $"{u.Name} hits a mine in {Theatre.Zones[u.Zone]}.");
-    }
-
-    void Sweep()
-    {
-        foreach (var zone in Mines.Keys.ToList())
-        {
-            int sweepers = Neighbour.Afloat.Count(s => s.Item.IsSweeper && s.Zone == zone);
-            if (sweepers == 0) continue;
-            knownMines.Add(zone);
-            Mines[zone] = Math.Max(0, Mines[zone] - sweepers * Tuning.SweptPerDay);
         }
     }
 
