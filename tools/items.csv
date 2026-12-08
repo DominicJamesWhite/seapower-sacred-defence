@@ -1,5 +1,5 @@
 # What a navy can buy in the model.
-# key: a vessel or land unit ini name, or minefield for 50 contact mines.
+# key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
 # kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.
 # supplier: the nation that sells it.
 # build_months: from order to service. Placeholders, not yet researched.

@@ -35,7 +35,8 @@ CPI = dict(zip(range(1935, 1999), [
     38.8, 40.5, 41.8, 44.4, 49.3, 53.8, 56.9, 60.6, 65.2, 72.6, 82.4, 90.9, 96.5, 99.6, 103.9, 107.6, 109.6, 113.6, 118.3, 124.0,
     130.7, 136.2, 140.3, 144.5, 148.2, 152.4, 156.9, 160.5, 163.0]))
 
-# Local currency per US dollar of the same year at GDP purchasing power parity (Penn World Table 10.01).
+# Local currency per US dollar of the same year at GDP purchasing power parity: Penn World Table 10.01,
+# xr * pl_gdpo / pl_gdpo(USA).
 PPP = {
     "USD": {y: 1.0 for y in CPI},
     "GBP": dict(zip(range(1950, 1991), [
@@ -51,6 +52,17 @@ PPP = {
         1.234, 1.261, 1.152, 1.101, 1.069, 1.040, 0.972, 0.999, 0.941, 0.865,
         0.812, 0.789, 0.753, 0.692, 0.678, 0.681, 0.663, 0.632, 0.633, 0.653, 0.695, 0.752, 0.819, 0.927, 1.010, 1.094])),
     "NLG": {1966: 2.538, 1967: 2.549, 1968: 2.519},
+    # Germany is in euros in the table; these are marks at the fixed 1.95583 to the euro.
+    "DEM": dict(zip(range(1950, 1991), [
+        2.7955, 2.8707, 2.9312, 2.8615, 2.8115, 2.7857, 2.7561, 2.7490, 2.7764, 2.7649,
+        2.8418, 2.9820, 3.0748, 3.1442, 3.1674, 3.2317, 3.2412, 3.2045, 3.1255, 3.0938,
+        3.1571, 3.2240, 3.2125, 3.2339, 3.1844, 3.0394, 2.9684, 2.8780, 2.7789, 2.6795,
+        2.6147, 2.5616, 2.5511, 2.5605, 2.5760, 2.5897, 2.4995, 2.4146, 2.3310, 2.2877, 2.2458])),
+    "ZAR": dict(zip(range(1950, 1991), [
+        0.2927, 0.2870, 0.3218, 0.3255, 0.3199, 0.3210, 0.3152, 0.3055, 0.3061, 0.3158,
+        0.3237, 0.3229, 0.3231, 0.3258, 0.3308, 0.3359, 0.3395, 0.3422, 0.3428, 0.3442,
+        0.3392, 0.3543, 0.3723, 0.3881, 0.4147, 0.4248, 0.4550, 0.4875, 0.5027, 0.5323,
+        0.5857, 0.5918, 0.6213, 0.6775, 0.7479, 0.8437, 0.9818, 1.0535, 1.1852, 1.3546, 1.4930])),
 }
 # Soviet roubles per dollar at GDP level, from the UN's 1990 comparison moved back by Maddison's real GDP per head.
 ROUBLE = [(1950, 0.85), (1955, 0.85), (1960, 0.97), (1962, 0.99), (1965, 0.94), (1970, 0.91), (1973, 0.82), (1975, 0.72),
@@ -62,6 +74,8 @@ for (y0, r0), (y1, r1) in zip(ROUBLE, ROUBLE[1:]):
 
 # Weapon classes the model counts. A torpedo counts as anti-ship when a submarine carries it.
 CLASSES = ("antiship", "antiair", "antisub")
+# A minefield in the model is this many of the game's one contact mine, priced as sea_mine in costs.csv.
+MINES_PER_FIELD = 50
 
 
 def today(amount, currency, year):
@@ -158,9 +172,10 @@ def main():
     for item in read_rows("items.csv"):
         key = item["key"]
         if item["kind"] == "minefield":
-            price = units.get(key)
+            mine = units.get("sea_mine")
+            price = None if mine is None else round(MINES_PER_FIELD * mine, 2)
             if price is None:
-                problems.append(f"{key}: no price")
+                problems.append("sea_mine: no price")
             catalogue.append({
                 "key": key, "name": item["name"], "kind": "minefield", "supplier": item["supplier"],
                 "build_months": int(item["build_months"]), "hull": price, "armament": 0.0,
@@ -205,7 +220,7 @@ def main():
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:
-        print(f"{c['name'][:27]:28}{('$%.0fm' % c['price']) if c['price'] is not None else 'none':>9}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
+        print(f"{c['name'][:27]:28}{('$%.1fm' % c['price']) if c['price'] is not None else 'none':>9}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
     for p in sorted(set(problems)):
         print("CHECK:", p)
     print(f"\nWrote {OUT}")

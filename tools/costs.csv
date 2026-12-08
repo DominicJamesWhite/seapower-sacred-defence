@@ -111,8 +111,11 @@ w:wp_sa-n-1*,0.06,USD,1965,low,as Tartar
 w:wp_sa-n-3,0.15,USD,1972,low,as Terrier
 w:wp_sa-n-4,0.06,USD,1975,low,as Sea Sparrow
 w:wp_sa-n-6,0.5,USD,1985,low,as SM-2
-w:wp_set-*,0.15,USD,1975,low,as a Mk 37
-w:wp_test-*,0.15,USD,1975,low,as a Mk 37
+w:wp_set-65,0.108,SUR,1985,medium,wholesale price in the mid-1980s (Bozin in Voenno-promyshlenny kurier 1 Oct 2014)
+w:wp_test-71*,0.118,SUR,1985,medium,wholesale price in the mid-1980s (Bozin in Voenno-promyshlenny kurier 1 Oct 2014)
+w:wp_uset-80,0.36,SUR,1985,medium,wholesale price in the mid-1980s (Bozin in Voenno-promyshlenny kurier 1 Oct 2014)
+w:wp_53-65*,0.019,SUR,1985,medium,wholesale price in the mid-1980s (Bozin in Voenno-promyshlenny kurier 1 Oct 2014); Klimov gives 21000 (VPK 2010)
+w:wp_set-*,0.15,USD,1975,low,SET-40 and SET-53 only; as a Mk 37
 w:wp_as-4,0.6,USD,1975,low,as Hound Dog
 w:wp_as-14*,0.1,USD,1985,low,as Maverick
 w:wp_kab-*,0.03,USD,1985,low,as a Paveway
@@ -226,3 +229,18 @@ w:*1000lb,0.001,USD,1975,low,estimate
 w:*m117,0.001,USD,1975,low,estimate
 w:wp_fab-*,0.001,USD,1975,low,estimate
 w:pla_type-3-*,0.001,USD,1975,low,estimate
+
+# One mine. The model buys them in fifties.
+sea_mine,0.0015,USD,1988,medium,Iranian M-08 contact mine that hit USS Samuel B. Roberts; estimated $1500 a mine (Annati in RID no. 6/2005 via Wikipedia)
+
+# Ships for Sacred Defence. Sources and checks: tools/research/prices-ships.md.
+fgs_ptg_tiger,35,DEM,1970,medium,fixed price per boat without missiles; order about 850m DM for 20 (s46-fuchs.net crew chronicle via de.wikipedia)
+ins_ptg_saar_4,10,USD,1973,medium,lead ship Reshef; shipyard director general (JTA 5 Feb 1973)
+fr_ss_daphne,8,ZAR,1967,medium,R24m for three South African boats; contract of 10 Apr 1967 (Wessels via Die Volksblad 11 Apr 1967)
+rn_ss_oberon,4.0,GBP,1965,medium,£28m for seven export boats for Australia and Canada (Hansard 18 May 1965); an export order value
+fgs_ss_type_209-1200,41.2,DEM,1969,medium,DM 82.43m for two (Salta and San Luis) including interest (Argentine Decreto S 3379/1969)
+wp_ss_kilo,61.5,USD,1984,medium,export price of Romania's Delfinul (Project 877E) (Jurnalul National 2007)
+usn_msc_adjutant,2.99,USD,1952,medium,FY1953 programme $59.8m for 20 auxiliary motor minesweepers (H. Rept. 82-1681 2 Apr 1952)
+usn_mso_aggressive,4.97,USD,1952,medium,FY1953 programme $49.7m for 10 minesweepers (H. Rept. 82-1681 2 Apr 1952)
+ir_ptg_combattante_II,35,DEM,1970,low,"as the Tiger: same CMN yard and near-identical hull, ordered three years earlier; no Iranian contract value found"
+wp_ss_foxtrot,7.7,SUR,1959,low,CIA estimate of 4.1m new roubles for the smaller W-class (CIA/RR RA 59-19 Dec 1959) scaled by surfaced displacement 1983 t to 1050 t (en.wikipedia); price year not stated
