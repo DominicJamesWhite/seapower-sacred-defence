@@ -90,12 +90,19 @@ rn_sea_king_has5,Sea King,helicopter,UK,,,,ASW,9
 usn_sh-3h,SH-3H Sea King,helicopter,USA,42,order,,ASW,6
 wp_mi-14,Mi-14 helicopter,helicopter,USSR,,,,ASW,
 wp_ka-27,Ka-27 helicopter,helicopter,USSR,18,order,,ASW,
-wp_sam_site_sa-2,SA-2 site,samsite,USSR,,,,,
-wp_sam_site_sa-3,SA-3 site,samsite,USSR,,,,,
-wp_sa-6_launcher,SA-6 battery,samsite,USSR,,,4,,
-usa_mim-23_launcher,Hawk battery,samsite,USA,,,6,,
-raf_rapier_launcher,Rapier fire unit,samsite,UK,,,,,
-fr_sam_roland_launcher,Roland fire unit,samsite,France,,,,,
-usa_radar_tps-43,TPS-43 radar,radar,USA,,,,,
+# Anti-air sites, radars and the airbase: build times are guesses inside the ranges in tools/research/prices-weapons-2.md,
+#   which mostly come from SIPRI delivery years. The more there is to assemble and install, the later in the range:
+#   TPS-43 6: one transportable radar. Roland 10: one tracked vehicle with its own radar. SA-6 12: four launchers and a
+#   radar vehicle, all mobile. Rapier 14: towed launcher and tracker; the low end of Iran's and Oman's 13 to 35.
+#   SA-3 16 and SA-2 18: fixed sites with revetments, two radars and missile handling; the SA-2 site is the larger.
+#   Hawk 20: six towed launchers, three radars and a control centre; Israel's 18 to 21.
+#   Airbase 36: Israel's crash programme for Ovda and Ramon took 27 to first landing against a target of 36.
+wp_sam_site_sa-2,SA-2 site,samsite,USSR,18,guess,,,
+wp_sam_site_sa-3,SA-3 site,samsite,USSR,16,guess,,,
+wp_sa-6_launcher,SA-6 battery,samsite,USSR,12,guess,4,,
+usa_mim-23_launcher,Hawk battery,samsite,USA,20,guess,6,,
+raf_rapier_launcher,Rapier fire unit,samsite,UK,14,guess,,,
+fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,
+usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,
 wp_cross_slot,Cross Slot radar,radar,USSR,,,,,
-nato_small_airbase,Airbase,airbase,Local,,,,,
+nato_small_airbase,Airbase,airbase,Local,36,guess,,,

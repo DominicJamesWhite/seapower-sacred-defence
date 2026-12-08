@@ -2301,7 +2301,7 @@
   "name": "SA-2 site",
   "kind": "samsite",
   "supplier": "USSR",
-  "build_months": null,
+  "build_months": 18,
   "hull": 30.12,
   "armament": 5.61,
   "price": 35.72,
@@ -2321,7 +2321,9 @@
    "antiair": 0.312,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 360.0,
   "cruise_range_km": 0,
@@ -2333,7 +2335,7 @@
   "name": "SA-3 site",
   "kind": "samsite",
   "supplier": "USSR",
-  "build_months": null,
+  "build_months": 16,
   "hull": 30.12,
   "armament": 0.0,
   "price": 30.12,
@@ -2354,6 +2356,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "build_months",
    "price"
   ],
   "surface_radar_km": 0.0,
@@ -2367,7 +2370,7 @@
   "name": "SA-6 battery",
   "kind": "samsite",
   "supplier": "USSR",
-  "build_months": null,
+  "build_months": 12,
   "hull": 31.37,
   "armament": 0.0,
   "price": 31.37,
@@ -2388,6 +2391,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "build_months",
    "price"
   ],
   "surface_radar_km": 0.0,
@@ -2401,7 +2405,7 @@
   "name": "Hawk battery",
   "kind": "samsite",
   "supplier": "USA",
-  "build_months": null,
+  "build_months": 20,
   "hull": 139.47,
   "armament": 18.17,
   "price": 157.63,
@@ -2421,7 +2425,9 @@
    "antiair": 0.336,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -2433,7 +2439,7 @@
   "name": "Rapier fire unit",
   "kind": "samsite",
   "supplier": "UK",
-  "build_months": null,
+  "build_months": 14,
   "hull": 48.64,
   "armament": 0.0,
   "price": 48.64,
@@ -2453,7 +2459,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 14.5,
   "cruise_range_km": 0,
@@ -2465,7 +2473,7 @@
   "name": "Roland fire unit",
   "kind": "samsite",
   "supplier": "France",
-  "build_months": null,
+  "build_months": 10,
   "hull": 23.08,
   "armament": 3.78,
   "price": 26.86,
@@ -2485,7 +2493,9 @@
    "antiair": 0.378,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 55.5,
   "air_radar_km": 55.5,
   "cruise_range_km": 0,
@@ -2497,7 +2507,7 @@
   "name": "TPS-43 radar",
   "kind": "radar",
   "supplier": "USA",
-  "build_months": null,
+  "build_months": 6,
   "hull": 11.47,
   "armament": 0.0,
   "price": 11.47,
@@ -2517,7 +2527,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 450.0,
   "cruise_range_km": 0,
@@ -2563,7 +2575,7 @@
   "name": "Airbase",
   "kind": "airbase",
   "supplier": "Local",
-  "build_months": null,
+  "build_months": 36,
   "hull": 1945.6,
   "armament": 0.0,
   "price": 1945.6,
@@ -2583,7 +2595,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "build_months"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
