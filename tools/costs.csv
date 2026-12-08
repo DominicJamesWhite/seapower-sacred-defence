@@ -302,6 +302,5 @@ wp_sam_site_sa-5,15,USD,1975,guess,"a long-range system, about five SA-2 sites; 
 
 # Weapons for Sacred Defence. Sources and checks: tools/research/prices-weapons-2.md.
 w:usa_mim-23,0.0604,USD,1977,high,Improved Hawk; target price $31771040 for 526 missiles on Army contract DAAH01-77-C-0111; missile hardware only (GAO PSAD-79-82 25 May 1979)
-w:raf_rapier,0.009,GBP,1982,low,"L9,000 for every Rapier antiaircraft missile fired" in the Falklands; press figure with no official source (Christian Science Monitor 18 June 1982)
 w:fr_roland_2,0.1387,USD,1989,medium,Euromissile Roland II missile approx $138700 in FY1989 dollars (Forecast International Roland report archived 5/2003)
 w:usaf_aim-9p,0.0667,USD,1982,medium,Turkey bought 750 AIM-9P3 in a $50m deal; may include support (SIPRI); Greece 1980 300 for $20m and Singapore 1982 200 for $12m give $60000-67000
