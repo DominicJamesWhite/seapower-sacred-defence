@@ -27,6 +27,7 @@ static class CatalogueFile
                 BuildMonths = e.GetProperty("build_months").GetInt32(),
                 Price = e.GetProperty("price").GetDouble(),
                 Displacement = e.GetProperty("displacement").GetDouble(),
+                SurfaceRadarKm = e.GetProperty("surface_radar_km").GetDouble(),
                 Guessed = e.GetProperty("guessed").EnumerateArray().Select(g => g.GetString()).ToList(),
             };
             foreach (var (name, cls) in new[] { ("antiship", WeaponClass.AntiShip), ("antiair", WeaponClass.AntiAir), ("antisub", WeaponClass.AntiSub) })

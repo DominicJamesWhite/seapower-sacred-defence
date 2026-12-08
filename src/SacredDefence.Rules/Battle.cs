@@ -22,7 +22,11 @@ public class BattleReport
 /// </summary>
 public static class Battle
 {
-    public static BattleReport Fight(int zone, Side a, Side b, Random rng)
+    /// <summary>
+    /// A battle between two sides in one zone. A side that has found the enemy fires in the first round; a side that
+    /// has not fires only from the second round, once the enemy has given itself away. Submarines find targets by sonar.
+    /// </summary>
+    public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng)
     {
         var report = new BattleReport { Zone = zone, A = a, B = b };
         // Batteries hide. Each side finds each enemy battery at most once a battle.
@@ -32,8 +36,8 @@ public static class Battle
         for (int round = 0; round < Tuning.BattleRounds; round++)
         {
             // Both sides fire before either takes damage.
-            var atB = Salvo(a, zone, rng, report);
-            var atA = Salvo(b, zone, rng, report);
+            var atB = aFound || round > 0 ? Salvo(a, zone, rng, report) : new List<double>();
+            var atA = bFound || round > 0 ? Salvo(b, zone, rng, report) : new List<double>();
             Strike(atB, b, zone, found, rng, report);
             Strike(atA, a, zone, found, rng, report);
         }

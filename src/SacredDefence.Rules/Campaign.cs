@@ -395,7 +395,10 @@ public class Campaign
         {
             bool mine = Player.Afloat.Any(u => u.Zone == zone), theirs = Neighbour.Afloat.Any(u => u.Zone == zone);
             if (!mine || !theirs) continue;
-            var report = Battle.Fight(zone, Player, Neighbour, rng);
+            bool weFind = Finds(Player, Neighbour, zone), theyFind = Finds(Neighbour, Player, zone);
+            bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
+            if (!weFind && !theyFind && !submarines) continue;
+            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng);
             if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
             Battles.Add(report);
             Say(Describe(report));
@@ -427,6 +430,25 @@ public class Campaign
             Will = Math.Min(1, Will + Tuning.WillRecovery);
             Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.");
         }
+    }
+
+    /// <summary>
+    /// Whether a side finds the enemy's surface ships in a zone today. Each of its units there searches with its radar,
+    /// limited by the horizon. Submarines report what they meet, and the defender's coast watchers watch its own coast.
+    /// </summary>
+    public bool Finds(Side side, Side enemy, int zone)
+    {
+        if (!enemy.Afloat.Any(u => u.Zone == zone && u.Item.IsSurface)) return false;
+        double miss = 1;
+        foreach (var u in side.Afloat.Where(u => u.Zone == zone))
+        {
+            double horizon = u.Item.IsBattery ? Tuning.ShoreHorizonKm : u.Item.IsSubmarine ? Tuning.SubmarineHorizonKm : Tuning.ShipHorizonKm;
+            double reach = Math.Min(u.Item.SurfaceRadarKm, horizon) * u.Readiness;
+            miss *= Math.Exp(-reach / Tuning.ZoneSearchKm);
+            if (u.Item.IsSubmarine) miss *= 1 - Tuning.SubmarineReportChance * u.Readiness;
+        }
+        if (side == Player && Theatre.IsCoastal(zone)) miss *= 1 - Tuning.CoastWatchChance;
+        return rng.NextDouble() >= miss;
     }
 
     void End(bool playerWon, string message)

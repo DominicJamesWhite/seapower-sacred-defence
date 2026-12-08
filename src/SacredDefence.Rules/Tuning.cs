@@ -56,6 +56,17 @@ public static class Tuning
     /// <summary>Chance a found submarine is sunk.</summary>
     public const double SubKillChance = 0.5;
 
+    // ---------- Scouting ----------
+
+    /// <summary>The horizon limits radar against ships: the furthest a ship, a shore site and a surfaced submarine can see, in km.</summary>
+    public const double ShipHorizonKm = 35, ShoreHorizonKm = 50, SubmarineHorizonKm = 15;
+    /// <summary>Chance a unit finds an enemy fleet in its zone each day: 1 - exp(-radar reach / this).</summary>
+    public const double ZoneSearchKm = 60;
+    /// <summary>Chance each day that coast watchers report an enemy fleet in a zone off the defender's coast.</summary>
+    public const double CoastWatchChance = 0.2;
+    /// <summary>Chance each day that a submarine reports an enemy fleet in its zone.</summary>
+    public const double SubmarineReportChance = 0.3;
+
     // ---------- Mines ----------
 
     /// <summary>Chance a ship entering a mined zone hits a mine: 1 - exp(-mines / this).</summary>

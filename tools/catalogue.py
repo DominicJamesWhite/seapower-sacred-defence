@@ -158,6 +158,24 @@ def rounds(sections):
     return counts
 
 
+_SENSORS = None
+
+
+def surface_radar_km(sections):
+    """The longest range of any radar the unit carries that can see ships, in km, as the game gives it."""
+    global _SENSORS
+    if _SENSORS is None:
+        _SENSORS = read_ini(DATA / "systems" / "sensors.ini")
+    best = 0.0
+    for name, system in sections.items():
+        if not re.fullmatch(r"SensorSystem\d+", name) or system.get("Type") != "Radar":
+            continue
+        sensor = _SENSORS.get(system.get("SystemName", ""), {})
+        if sensor.get("Role") in ("Surface", "AirAndSurface"):
+            best = max(best, float(re.sub(r"[^\d.]", "", sensor.get("MaxRange", "0")) or 0))
+    return best
+
+
 def weapon_class(ammo, submarine):
     path = DATA / "ammunition" / f"{ammo}.ini"
     if not path.exists():
@@ -217,6 +235,7 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
+                "surface_radar_km": 0.0,
                 "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
@@ -254,6 +273,7 @@ def main():
             "warhead": {c: round(power[c] / load[c], 1) if load[c] else 0 for c in CLASSES},
             "reload": {c: round(_reload_cost(key, c, sections, weapons, submarine), 3) for c in CLASSES},
             "guessed": sorted(_guesses(key, item, sections, guessed)),
+            "surface_radar_km": surface_radar_km(sections),
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")

@@ -23,6 +23,8 @@ public class Item
     public Dictionary<WeaponClass, double> Warhead = new Dictionary<WeaponClass, double>();
     /// <summary>Millions of today's dollars for one round, by weapon class.</summary>
     public Dictionary<WeaponClass, double> RoundPrice = new Dictionary<WeaponClass, double>();
+    /// <summary>Range of its longest radar that can see ships, in km, as the game gives it. 0 if it has none.</summary>
+    public double SurfaceRadarKm;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 
