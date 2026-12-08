@@ -2,7 +2,8 @@
 # tools/costs.py turns these into today's US dollars at purchasing power parity and writes CostData.cs.
 # key: a vessel or aircraft ini name, or w:<pattern> for ammunition ini names (first match wins). Rows with the same key add up.
 # amount: millions. currency: USD, GBP, JPY, CNY, NLG, or SUR (new Soviet roubles; 10 old roubles to one).
-# In Sacred Defence also DEM and ZAR. ZAR is only a buyer's currency, so tools/catalogue.py converts it at the market exchange rate, not purchasing power parity.
+# In Sacred Defence also DEM, FRF, ZAR, CHF, AUD and AUP (the Australian pound, before 1966). ZAR, CHF, AUD and AUP are only
+# buyers' currencies, so tools/catalogue.py converts them at the market exchange rate, not purchasing power parity.
 # confidence: high = cited figure, medium = commonly quoted or derived from a cited total, low = estimate by analogy.
 # guess (Sacred Defence only) = no source found; a best guess to make the item buyable. Replace when a source turns up.
 key,amount,currency,year,confidence,basis
@@ -247,6 +248,41 @@ usn_mso_aggressive,4.97,USD,1952,medium,FY1953 programme $49.7m for 10 minesweep
 ir_ptg_combattante_II,35,DEM,1970,low,"as the Tiger: same CMN yard and near-identical hull, ordered three years earlier; no Iranian contract value found"
 wp_ss_foxtrot,7.7,SUR,1959,low,CIA estimate of 4.1m new roubles for the smaller W-class (CIA/RR RA 59-19 Dec 1959) scaled by surfaced displacement 1983 t to 1050 t (en.wikipedia); price year not stated
 
+# Aircraft, anti-air sites, radars and airbases for Sacred Defence.
+# Sources and checks: tools/research/prices-aircraft-east.md, prices-aircraft-west.md and prices-radars.md.
+wp_tu-16,0.8005,SUR,1967,medium,unit cost 800500 roubles in 1967 (ru.wikipedia infobox; no footnote)
+wp_tu-16k,0.8005,SUR,1967,medium,as the Tu-16; unit cost 800500 roubles in 1967 (ru.wikipedia infobox; no footnote)
+wp_mig-21,0.8,USD,1966,medium,Soviet export price; 26 delivered to North Vietnam in 1966 valued at $20.8m (CIA-RDP70S00385R000100340001-3 table 5)
+wp_mig-17,0.13,USD,1966,medium,Soviet export price; 42 MiG-15/17 delivered to North Vietnam in 1966 valued at $5.5m (CIA-RDP70S00385R000100340001-3 table 5)
+pla_j-5,0.447,CNY,1958,medium,factory unit cost in 1958 when 429 were built; 1.07m in 1956 and 0.432m in 1959 (Zhongguo Feiji Quanshu via bilibili cv7580307)
+pla_q-5,2.6,USD,1985,low,export price quoted to a US civil buyer about 1985; same as the J-7 (Sina Military 31 Oct 2018)
+wp_sam_site_sa-2,2.9,USD,1966,medium,"Soviet export price of a firing battalion: $4.4m with spares and first missiles (15 for $66m in 1965), less 50 missiles at $30000 (CIA-RDP70S00385R000100340001-3; CIA-RDP85T00875R001700050054-6)"
+w:wp_sa-2,0.03,USD,1966,medium,Soviet export price of one missile (CIA-RDP70S00385R000100340001-3)
+usn_s-3a,10.31,USD,1974,medium,FY1974 Navy programme 45 aircraft for $463.8m; total programme cost / 45 (Senate DoD Appropriations FY1975 hearings pt 3 p. 810)
+usn_sh-2f,11.81,USD,1982,medium,FY1982 amended request 18 new SH-2F for $212.6m net; flyaway and support / 18 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)
+usn_sh-3h,6.4,USD,1997,low,Navy Fact File unit cost; dollar year not stated and 1997 is the earliest archived copy; SH-3Hs were mostly rebuilt older Sea Kings
+usn_ea-6b,38.25,USD,1982,medium,FY1982 amended request 6 for $229.5m net; flyaway and support / 6 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)
+usaf_e-3a,82,USD,1977,high,unit procurement cost from the SAR of 31 Mar 1977 for a 28-aircraft programme; programme unit cost $125.6m (CRS fact sheet in Senate hearing Sale of AWACS to Iran 1977)
+usaf_f-4e,3.71,USD,1970,high,FMS flyaway unit price for aircraft ordered before 31 Dec 1970 (FRUS 1969-76 vol E-4 doc 103)
+usaf_f-5e,1.64,USD,1972,medium,flyaway cost of 28 F-5E from US production $45.9m / 28 (FRUS 1969-76 vol XVII doc 268)
+usmc_av-8a,3.72,USD,1973,medium,FY1973 programme 30 aircraft for $111.6m; total programme cost / 30 (Senate DoD Appropriations FY1975 hearings pt 3 p. 809)
+usaf_b-52g,7.69,USD,1959,high,flyaway cost per production aircraft (Knaack Post-World War II Bombers 1988 p. 281)
+rn_lynx_has2,20.7,FRF,1979,medium,French Navy 14 Lynx for 290 MFRF programme authorisation; spares separate (French Senate report no. 77 1978-79 annex 8)
+rn_wasp_has1,0.25,USD,1968,low,analogy with the Alouette III; both are light turbine naval helicopters (CIA ER IM 72-151 Oct 1972)
+rn_wessex_has3,0.259,AUP,1962,low,"RAN 27 Wessex 31 for A£7m including spares; a HAS.1-type export, not the HAS.3 (Australian Aviation ADF series no. 7)"
+rn_nimrod_mr1,12,GBP,1985,low,stands in with the Nimrod MR2 unit production cost; the MR2 is a converted MR1 (Hansard 22 Apr 1985)
+raf_gr1,13,GBP,1982,high,unit production cost excluding support weapons and spares at Sep 1982 prices (Hansard 28 Mar 1983)
+rn_canberra,0.294,GBP,1957,medium,Indian contract £20m for 68 Canberras / 68 (Flight Feb 1957 via FlightGlobal 20 Feb 2007)
+fr_alouette_III,0.25,USD,1968,medium,South Africa 32 Alouettes for $8.0m / 32 (CIA ER IM 72-151 Oct 1972)
+fr_sa-321,1.0,USD,1967,medium,South Africa 16 Super Frelons for $16.0m / 16 (CIA ER IM 72-151 Oct 1972)
+raaf_f-111c,10.87,AUD,1973,medium,final programme cost A$260.963m / 24; programme unit cost with spares and training (Australian Hansard HoR 15 Apr 1980)
+ran_a-4g,0.92,AUP,1965,medium,10 Skyhawks including 2 trainers for £9.2m / 10 (Navy Minister Chaney 26 Oct 1965 via Australian Aviation)
+usa_mim-23_launcher,30,USD,1979,high,One Hawk battery of six launchers costs about dols 30 million; missiles priced separately (FRUS 1977-80 vol XVIII doc 32)
+raf_rapier_launcher,19.9,CHF,1980,medium,"Swiss credit 1192m CHF for 60 fire units / 60; includes missiles, training and support, so a ceiling (Nationalrat 20 Sep 1984)"
+fr_sam_roland_launcher,6.6,USD,1982,low,US Roland FY1982 plan $500.3m for 1230 missiles and 51 fire units less missiles costed at the FY1983 rate (HASC 96-57 1980)
+nato_small_airbase,475,USD,1980,medium,"a complete main airbase: two new Negev airbases Ovda and Ramon, $1.04bn budget less $90m saving / 2 (JTA 11 Jun 1980)"
+usa_radar_tps-43,2.8,USD,1980,medium,"Saudi Arabia's first contract, $11.1m for four TPS-43 with support and training (Forecast International TPS-70(V) report Sep 1996)"
+
 # GUESSES: no source found for these. Each says what it is scaled from. Replace when a source turns up.
 wp_ptg_komar,0.5,SUR,1968,guess,"Osa II at 1.5m roubles scaled by displacement, 81 t to 235 t; no source found"
 plan_ss_romeo,5.4,SUR,1959,guess,"Foxtrot estimate of 7.7m roubles scaled by displacement, 1730 t to 2475 t; Chinese yards were likely cheaper; no source found"
@@ -256,3 +292,10 @@ pla_hy-2_launcher,1,USD,1985,guess,truck-towed launcher without missiles; no sou
 wp_silkworm_launcher,1,USD,1985,guess,as the HY-2 launcher; no source found
 wp_asc_rubezh,1,SUR,1980,guess,"self-propelled launcher with its own radar, without missiles; below an Osa II boat at 1.5m roubles; no source found"
 w:plan_hy-2*,0.4,USD,1985,guess,above the smaller HY-1 at $0.3m; no source found
+wp_cross_slot,2.8,USD,1980,guess,"as the TPS-43, a ground radar set of the same period; no source found"
+wp_il-38,1.2,SUR,1970,guess,"four-engine turboprop patrol aircraft, between the Tu-16 at 0.8m roubles and the Tu-95RT at 2.5m; no source found"
+wp_tu-142m,2.5,SUR,1964,guess,"as the Tu-95RT, the same airframe family; no source found"
+wp_mi-14,0.8,SUR,1976,guess,a little below the Ka-27 at 1m roubles; no source found
+wp_sam_site_sa-3,2.9,USD,1966,guess,as the SA-2 site; no source found
+wp_sa-6_launcher,5,USD,1975,guess,"a newer mobile system, above the SA-2 site; no source found"
+wp_sam_site_sa-5,15,USD,1975,guess,"a long-range system, about five SA-2 sites; no source found"
