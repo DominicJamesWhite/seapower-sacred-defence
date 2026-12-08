@@ -15,6 +15,8 @@ public class Scenario
     public double PlayerStartFleet = 1500, NeighbourStartFleet = 6000;
     /// <summary>If no war has started this many months after the neighbour is ready, it attacks anyway.</summary>
     public int MaxDelayMonths = 240;
+    /// <summary>The player's troops on the objective. A modelling choice: about one battalion.</summary>
+    public int Garrison = 600;
 }
 
 /// <summary>
@@ -51,7 +53,7 @@ public partial class Campaign
     // The neighbour's plans.
     public readonly string Doctrine;
     public readonly string[] NeighbourBloc;
-    readonly Dictionary<string, double> doctrineWeights;
+    Dictionary<string, double> doctrineWeights;
     bool retreating;
     double resolveAtWarStart;
 
@@ -90,6 +92,9 @@ public partial class Campaign
         doctrineWeights = Doctrines[Doctrine];
         NeighbourBloc = Suppliers.Blocs[rng.Next(Suppliers.Blocs.Length)];
         EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
+        ChooseAim();
+        // A neighbour that plans to land buys landing ships.
+        if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
 
         StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort,
             i => i.Supplier != Suppliers.Local && !i.IsMinefield);
@@ -366,13 +371,14 @@ public partial class Campaign
         Phase = Phase.War;
         WarStartMonth = Month;
         resolveAtWarStart = Resolve();
+        StartAim();
         if (Player.MinefieldsInStock > 0)
         {
             Mines[Player.MineZone] = Mines.GetValueOrDefault(Player.MineZone) + Player.MinefieldsInStock * Tuning.MinesPerField;
             Say($"{Player.MinefieldsInStock * Tuning.MinesPerField} mines are laid in {Theatre.Zones[Player.MineZone]}.");
             Player.MinefieldsInStock = 0;
         }
-        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {Theatre.Aim}.");
+        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
 
     /// <summary>One day of war or ceasefire.</summary>
@@ -382,7 +388,7 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365;
+            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) Deliver(side, 1);
@@ -405,6 +411,7 @@ public partial class Campaign
 
         double lostBefore = Neighbour.ValueLost;
         AttackerOrders();
+        LandingOrders();
         Move(Player);
         Move(Neighbour);
         Sweep();
@@ -435,16 +442,17 @@ public partial class Campaign
                 Rearm(side, u);
             }
 
-        // The attacker needs control of its objective: the power to destroy there, while the player has none.
+        // Every plan needs control of the sea: the power to destroy there, while the player has none.
         UpdateControl();
-        bool holding = Controls[Theatre.Objective] == Control.Neighbour;
-        GoalDaysHeld = holding ? GoalDaysHeld + 1 : 0;
-        Will -= Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2);
+        Land();
+        bool met = AimMet(out string how);
+        Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2))
+                * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
         Pressure += 1.0 / Tuning.DaysToCeasefire;
 
-        if (GoalDaysHeld >= Tuning.DaysToHoldGoal) End(false, $"The neighbour has controlled {Theatre.Zones[Theatre.Objective]} for {GoalDaysHeld} days. You have lost the war.");
+        if (met) End(false, $"{how} You have lost the war.");
         else if (Will <= 0) End(true, "The neighbour gives up. You have won the war.");
-        else if (!Neighbour.Afloat.Any(u => u.Item.IsSurface && !u.Item.IsSweeper) && Neighbour.Orders.Count == 0)
+        else if (!Neighbour.Afloat.Any(u => u.Item.IsWarship) && Neighbour.Orders.Count == 0)
             End(true, "The neighbour has no warships left. You have won the war.");
         else if (Pressure >= 1)
         {
@@ -512,7 +520,7 @@ public partial class Campaign
     /// <summary>The neighbour's fleet advances on the goal, retreats to repair when hurt, and sends submarines ahead.</summary>
     void AttackerOrders()
     {
-        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
+        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding).ToList();
         double hp = fleet.Sum(u => u.HitPoints), left = fleet.Sum(u => u.HitPoints - u.Damage);
         double share = hp == 0 ? 0 : left / hp;
         bool armed = fleet.All(u => u.RearmCost() == 0);
@@ -527,8 +535,8 @@ public partial class Campaign
             Say("The neighbour's fleet sails again.");
         }
         // The fleet keeps together: it advances one area beyond its leading ship, and the rest follow.
-        int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, Theatre.Objective)).First().Zone;
-        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, Theatre.Objective);
+        int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, PlanArea)).First().Zone;
+        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, PlanArea);
         foreach (var u in fleet) u.Destination = target;
         foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
     }

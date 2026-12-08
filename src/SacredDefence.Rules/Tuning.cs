@@ -112,8 +112,15 @@ public static class Tuning
 
     /// <summary>Days of outside pressure before a ceasefire is forced, and how long a ceasefire lasts.</summary>
     public const int DaysToCeasefire = 45, CeasefireDays = 60;
-    /// <summary>Days the attacker must control its objective to win.</summary>
+    /// <summary>Days the attacker must keep its landed troops supplied to win.</summary>
     public const int DaysToHoldGoal = 14;
+    /// <summary>Attacking troops needed for each defender: the old rule of thumb that an attack needs three to one.</summary>
+    public const int AttackerTroopsPerDefender = 3;
+    /// <summary>Days of blockade, in all, that ruin the defender's economy; and the share of its income lost on each.</summary>
+    public const int BlockadeDaysToWin = 60;
+    public const double BlockadeIncomeLoss = 0.5;
+    /// <summary>A strike wins when it has destroyed this share of the defender's forces. The attacker's will falls this many times faster.</summary>
+    public const double StrikeShareToWin = 0.25, StrikeWillFactor = 2;
     /// <summary>A side controls an area while the damage it could do there in a day, in hit points, is at least this, and the
     /// enemy's is less. Half a hit point is enough to disable a small warship.</summary>
     public const double ControlThreat = 0.5;

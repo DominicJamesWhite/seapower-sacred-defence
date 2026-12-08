@@ -26,8 +26,10 @@ public class Theatre
     public List<Area> Areas = new List<Area>();
     /// <summary>The attacker's port, the defender's port, and the area the attacker's war aim turns on.</summary>
     public int AttackerPort, DefenderPort, Objective;
-    /// <summary>What the attacker wants, in a sentence for the player.</summary>
+    /// <summary>What the objective is, in a few words for the player.</summary>
     public string Aim;
+    /// <summary>The plans an attacker can follow here.</summary>
+    public Plan[] Plans;
 
     public string[] Zones => Areas.Select(a => a.Name).ToArray();
 
@@ -36,11 +38,11 @@ public class Theatre
 
     /// <summary>
     /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
-    /// The attacker wants control of the strait.
+    /// The attacker blockades the strait, through which the defender's trade passes, or strikes.
     /// </summary>
     public static Theatre Strait()
     {
-        var t = new Theatre { Name = "A strait", Aim = "control of the strait" };
+        var t = new Theatre { Name = "A strait", Aim = "control of the strait", Plans = new[] { Plan.Blockade, Plan.Strike } };
         t.Add("The enemy's port", 0, 0);
         t.Add("Off the enemy's coast", 100, 0);
         t.Add("The strait", 200, 0, defenderCoast: true);
@@ -53,11 +55,11 @@ public class Theatre
 
     /// <summary>
     /// A disputed group of islands that you hold, nearer the enemy's coast than yours, as the Falklands and the Paracels were.
-    /// The enemy's aircraft reach the islands more easily than yours. The attacker wants control of the waters around them.
+    /// The enemy's aircraft reach the islands more easily than yours. The attacker lands on them, blockades them, or strikes.
     /// </summary>
     public static Theatre Islands()
     {
-        var t = new Theatre { Name = "Disputed islands", Aim = "the islands" };
+        var t = new Theatre { Name = "Disputed islands", Aim = "the islands", Plans = new[] { Plan.Land, Plan.Blockade, Plan.Strike } };
         t.Add("The enemy's port", 0, 0);
         t.Add("Off the enemy's coast", 120, 0);
         t.Add("The islands", 300, 100, defenderCoast: true);

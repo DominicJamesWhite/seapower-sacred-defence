@@ -34,6 +34,8 @@ public class Item
     public bool Overfly;
     /// <summary>Aircraft in the air arm's basic unit, or 0 if no size was found. The enemy orders in units this size.</summary>
     public int UnitSize;
+    /// <summary>Troops a landing ship carries in a normal load.</summary>
+    public int Troops;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 
@@ -42,7 +44,10 @@ public class Item
     public bool IsMinefield => Kind == "minefield";
     public bool IsSweeper => Kind == "sweeper";
     /// <summary>Surface ships, including boats and sweepers.</summary>
-    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser";
+    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "landing";
+    public bool IsLanding => Kind == "landing";
+    /// <summary>Surface ships that fight: not sweepers or landing ships.</summary>
+    public bool IsWarship => IsSurface && !IsSweeper && !IsLanding;
     public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
     public bool IsSamSite => Kind == "samsite";
     public bool IsRadarSite => Kind == "radar";

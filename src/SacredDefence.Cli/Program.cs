@@ -65,6 +65,7 @@ static class Program
         Console.WriteLine($"{"strategy",-12}{"won",6}{"delay",8}{"war days",10}{"exchange",10}{"ceasefires",12}{"bought",9}{"missiles",10}{"left",8}");
         var byDoctrine = new Dictionary<string, Dictionary<string, (int won, int n)>>();
         var byTheatre = new Dictionary<string, Dictionary<string, (int won, int n)>>();
+        var byPlan = new Dictionary<string, Dictionary<string, (int won, int n)>>();
         foreach (var strategy in Strategy.All)
         {
             var results = Enumerable.Range(1, runs).Select(seed => RunScripted(catalogue, strategy, seed)).ToList();
@@ -79,6 +80,8 @@ static class Program
             Console.WriteLine($"{strategy.Name,-12}{won,6:P0}{delay,7:0.0}y{days,10:0}{exchange,10:0.00}{ceasefires,12:0.0}{Campaign.Money(bought),9}{Campaign.Money(missiles),10}{Campaign.Money(left),8}");
             byDoctrine[strategy.Name] = results.GroupBy(c => c.Doctrine)
                 .ToDictionary(g => g.Key, g => (g.Count(c => c.PlayerWon == true), g.Count()));
+            byPlan[strategy.Name] = results.GroupBy(c => c.WarPlan.ToString())
+                .ToDictionary(g => g.Key, g => (g.Count(c => c.PlayerWon == true), g.Count()));
             byTheatre[strategy.Name] = results.GroupBy(c => c.Theatre.Name)
                 .ToDictionary(g => g.Key, g => (g.Count(c => c.PlayerWon == true), g.Count()));
         }
@@ -89,6 +92,7 @@ bought, missiles, left: average spent on ships and batteries, spent on missiles,
 
         Table("Share won, by the neighbour's doctrine:", byDoctrine);
         Table("Share won, by map:", byTheatre);
+        Table("Share won, by the enemy's plan:", byPlan);
     }
 
     static void Table(string title, Dictionary<string, Dictionary<string, (int won, int n)>> rows)
