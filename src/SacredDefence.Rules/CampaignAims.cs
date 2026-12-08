@@ -15,7 +15,8 @@ public enum Plan { Land, Blockade, Strike }
 /// <list type="bullet">
 /// <item>Land: put enough troops ashore on the objective, then keep the player from controlling the waters there.</item>
 /// <item>Blockade: control the objective, where the player's trade passes, for long enough to ruin its economy.</item>
-/// <item>Strike: destroy a share of the player's forces quickly, before the attacker's own politicians lose patience.</item>
+/// <item>Strike: destroy a share of the player's forces quickly, and lose less than it destroys, before the attacker's own
+/// politicians lose patience.</item>
 /// </list>
 /// </summary>
 public partial class Campaign
@@ -26,8 +27,8 @@ public partial class Campaign
     public int Landed;
     /// <summary>Days the attacker has blockaded the player's trade, in all.</summary>
     public int BlockadeDays;
-    /// <summary>The value of the player's forces when the war began.</summary>
-    double playerValueAtWarStart;
+    /// <summary>The value of the player's forces when the war began, and what each side had lost by then.</summary>
+    double playerValueAtWarStart, playerLostAtWarStart, neighbourLostAtWarStart;
     /// <summary>Landing ships that have put their troops ashore and must go home to embark more.</summary>
     readonly HashSet<Unit> unloaded = new HashSet<Unit>();
 
@@ -72,6 +73,8 @@ public partial class Campaign
     void StartAim()
     {
         playerValueAtWarStart = Player.FleetValue;
+        playerLostAtWarStart = Player.ValueLost;
+        neighbourLostAtWarStart = Neighbour.ValueLost;
         Landed = 0;
         BlockadeDays = 0;
     }
@@ -120,9 +123,10 @@ public partial class Campaign
                 how = $"The enemy has blockaded your trade for {BlockadeDays} days. Your economy has collapsed.";
                 return BlockadeDays >= Tuning.BlockadeDaysToWin;
             default:
-                double lost = playerValueAtWarStart - Player.FleetValue;
-                how = $"The enemy has destroyed {Money(lost)} of your forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what you had.";
-                return lost >= Tuning.StrikeShareToWin * playerValueAtWarStart;
+                // A punishing blow must cost the enemy less than it inflicts, or it is no win.
+                double lost = Player.ValueLost - playerLostAtWarStart, paid = Neighbour.ValueLost - neighbourLostAtWarStart;
+                how = $"The enemy has destroyed {Money(lost)} of your forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what you had, for {Money(paid)} of its own.";
+                return lost >= Tuning.StrikeShareToWin * playerValueAtWarStart && paid < lost;
         }
     }
 
