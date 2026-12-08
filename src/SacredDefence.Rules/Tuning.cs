@@ -116,6 +116,8 @@ public static class Tuning
     public const int DaysToHoldGoal = 14;
     /// <summary>Attacking troops needed for each defender: the old rule of thumb that an attack needs three to one.</summary>
     public const int AttackerTroopsPerDefender = 3;
+    /// <summary>The attacker buys landing ships until it can lift this many times the troops it needs, to allow for losses.</summary>
+    public const double LandingLiftMargin = 1.5;
     /// <summary>Days of blockade, in all, that ruin the defender's economy; and the share of its income lost on each.</summary>
     public const int BlockadeDaysToWin = 60;
     public const double BlockadeIncomeLoss = 0.5;

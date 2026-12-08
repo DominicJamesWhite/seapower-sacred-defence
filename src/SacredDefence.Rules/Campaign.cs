@@ -99,7 +99,7 @@ public partial class Campaign
         StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort,
             i => i.Supplier != Suppliers.Local && !i.IsMinefield);
         StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort,
-            i => NeighbourBloc.Contains(i.Supplier));
+            i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips));
         UpdateEstimate();
         Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
     }
@@ -252,6 +252,7 @@ public partial class Campaign
         for (int n = 0; n < 3; n++)
         {
             var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore && !i.IsMinefield
+                                            && (!i.IsLanding || WantsLandingShips)
                                             && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve);
             if (item == null) break;
             for (int k = item.IsAircraft ? OrderSize(item) : 1; k > 0; k--) Buy(Neighbour, item);

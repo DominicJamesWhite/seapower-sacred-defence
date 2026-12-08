@@ -82,6 +82,11 @@ public partial class Campaign
     /// <summary>Troops the attacker must land: three for each defender, the old rule of thumb for an attack.</summary>
     public int TroopsNeeded => Scenario.Garrison * Tuning.AttackerTroopsPerDefender;
 
+    /// <summary>Whether the attacker still wants landing ships: until it can lift a margin over the troops it needs.</summary>
+    bool WantsLandingShips => WarPlan == Plan.Land
+        && Neighbour.Afloat.Concat(Neighbour.Orders.Select(o => new Unit(0, o.Item, 0, 0))).Where(u => u.Item.IsLanding).Sum(u => u.Item.Troops)
+           < TroopsNeeded * Tuning.LandingLiftMargin;
+
     /// <summary>Moves the attacker's landing ships: into the objective once the player no longer controls it, home to embark more troops after they unload.</summary>
     void LandingOrders()
     {
@@ -90,7 +95,8 @@ public partial class Campaign
         foreach (var ship in Neighbour.Afloat.Where(u => u.Item.IsLanding))
         {
             if (ship.Zone == Theatre.AttackerPort) unloaded.Remove(ship);
-            ship.Destination = unloaded.Contains(ship) || !safe || WarPlan != Plan.Land ? Theatre.AttackerPort : Theatre.Objective;
+            bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
+            ship.Destination = unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : Theatre.Objective;
         }
     }
 
