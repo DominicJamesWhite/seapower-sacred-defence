@@ -58,11 +58,17 @@ PPP = {
         2.8418, 2.9820, 3.0748, 3.1442, 3.1674, 3.2317, 3.2412, 3.2045, 3.1255, 3.0938,
         3.1571, 3.2240, 3.2125, 3.2339, 3.1844, 3.0394, 2.9684, 2.8780, 2.7789, 2.6795,
         2.6147, 2.5616, 2.5511, 2.5605, 2.5760, 2.5897, 2.4995, 2.4146, 2.3310, 2.2877, 2.2458])),
+}
+
+# Currencies that only ever appear as a buyer paying for a ship built abroad. The buyer's own price level
+# says nothing about what the ship cost to build, so these convert at the year's market exchange rate
+# instead: local currency per US dollar, Penn World Table 10.01, xr.
+MARKET = {
     "ZAR": dict(zip(range(1950, 1991), [
-        0.2927, 0.2870, 0.3218, 0.3255, 0.3199, 0.3210, 0.3152, 0.3055, 0.3061, 0.3158,
-        0.3237, 0.3229, 0.3231, 0.3258, 0.3308, 0.3359, 0.3395, 0.3422, 0.3428, 0.3442,
-        0.3392, 0.3543, 0.3723, 0.3881, 0.4147, 0.4248, 0.4550, 0.4875, 0.5027, 0.5323,
-        0.5857, 0.5918, 0.6213, 0.6775, 0.7479, 0.8437, 0.9818, 1.0535, 1.1852, 1.3546, 1.4930])),
+        0.7142, 0.7143, 0.7142, 0.7142, 0.7141, 0.7142, 0.7142, 0.7142, 0.7142, 0.7142,
+        0.7143, 0.7143, 0.7143, 0.7143, 0.7143, 0.7143, 0.7143, 0.7143, 0.7143, 0.7143,
+        0.7143, 0.7152, 0.7687, 0.6940, 0.6795, 0.7395, 0.8696, 0.8696, 0.8696, 0.8420,
+        0.7788, 0.8776, 1.0858, 1.1141, 1.4753, 2.2287, 2.2850, 2.0360, 2.2735, 2.6227, 2.5873])),
 }
 # Soviet roubles per dollar at GDP level, from the UN's 1990 comparison moved back by Maddison's real GDP per head.
 ROUBLE = [(1950, 0.85), (1955, 0.85), (1960, 0.97), (1962, 0.99), (1965, 0.94), (1970, 0.91), (1973, 0.82), (1975, 0.72),
@@ -80,7 +86,8 @@ MINES_PER_FIELD = 50
 
 def today(amount, currency, year):
     """Millions of a currency in a year, as millions of today's dollars."""
-    return amount / PPP[currency][year] * NOW / CPI[year]
+    rate = MARKET[currency][year] if currency in MARKET else PPP[currency][year]
+    return amount / rate * NOW / CPI[year]
 
 
 def read_rows(name):

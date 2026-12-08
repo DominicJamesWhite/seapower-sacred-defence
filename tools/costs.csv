@@ -2,6 +2,7 @@
 # tools/costs.py turns these into today's US dollars at purchasing power parity and writes CostData.cs.
 # key: a vessel or aircraft ini name, or w:<pattern> for ammunition ini names (first match wins). Rows with the same key add up.
 # amount: millions. currency: USD, GBP, JPY, CNY, NLG, or SUR (new Soviet roubles; 10 old roubles to one).
+# In Sacred Defence also DEM and ZAR. ZAR is only a buyer's currency, so tools/catalogue.py converts it at the market exchange rate, not purchasing power parity.
 # confidence: high = cited figure, medium = commonly quoted or derived from a cited total, low = estimate by analogy.
 key,amount,currency,year,confidence,basis
 
