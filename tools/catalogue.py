@@ -80,6 +80,10 @@ for (y0, r0), (y1, r1) in zip(ROUBLE, ROUBLE[1:]):
 
 # Weapon classes the model counts. A torpedo counts as anti-ship when a submarine carries it.
 CLASSES = ("antiship", "antiair", "antisub")
+# Months from order to keel-laying, added to a build time measured from keel-laying. Soviet and Chinese order
+# dates are not published, so this comes from Western ships: the median over the first hull of 13 orders
+# (Kaman class, Leander, Amazon, Sheffield and Kidd) is 11.5 months, from 3 to 19. A modelling assumption.
+ORDER_TO_KEEL_MONTHS = 12
 # A minefield in the model is this many of the game's one contact mine, priced as sea_mine in costs.csv.
 MINES_PER_FIELD = 50
 
@@ -166,6 +170,14 @@ def weapon_class(ammo, submarine):
     return None, power
 
 
+def build_months(item):
+    """Months from order to service, or None if no build time was found."""
+    if not item["build_months"]:
+        return None
+    months = int(item["build_months"])
+    return months + ORDER_TO_KEEL_MONTHS if item["measure"] == "keel" else months
+
+
 def weapon_price(ammo, weapons):
     for pattern, dollars in weapons:
         if fnmatch.fnmatchcase(ammo, pattern):
@@ -185,7 +197,7 @@ def main():
                 problems.append("sea_mine: no price")
             catalogue.append({
                 "key": key, "name": item["name"], "kind": "minefield", "supplier": item["supplier"],
-                "build_months": int(item["build_months"]), "hull": price, "armament": 0.0,
+                "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
             })
@@ -215,7 +227,7 @@ def main():
             "name": item["name"],
             "kind": item["kind"],
             "supplier": item["supplier"],
-            "build_months": int(item["build_months"]),
+            "build_months": build_months(item),
             "hull": None if hull is None else round(hull, 2),
             "armament": round(armament, 2),
             "price": None if hull is None else round(hull + armament, 2),
@@ -225,9 +237,10 @@ def main():
             "reload": {c: round(_reload_cost(key, c, sections, weapons, submarine), 3) for c in CLASSES},
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
-    print(f"{'':28}{'price':>9}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
+    print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:
-        print(f"{c['name'][:27]:28}{('$%.1fm' % c['price']) if c['price'] is not None else 'none':>9}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
+        print(f"{c['name'][:27]:28}{('$%.1fm' % c['price']) if c['price'] is not None else 'none':>9}{c['build_months'] if c['build_months'] is not None else 'none':>7}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
+    problems += [f"{c['key']}: no build time" for c in catalogue if c["build_months"] is None]
     for p in sorted(set(problems)):
         print("CHECK:", p)
     print(f"\nWrote {OUT}")

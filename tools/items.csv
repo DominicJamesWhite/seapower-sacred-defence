@@ -2,41 +2,46 @@
 # key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
 # kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.
 # supplier: the nation that sells it.
-# build_months: from order to service. Placeholders, not yet researched.
+# build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md.
+#   order: from order or contract to service.
+#   keel: from keel-laying to service. tools/catalogue.py adds the months between order and keel-laying.
+#   assumed: no source found; a modelling choice.
+#   Empty: not found, so the item cannot be bought yet.
+# A battery's time is for the launcher. Its missiles must already be in stock.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
-key,name,kind,supplier,build_months
-wp_ptg_komar,Komar missile boat,boat,USSR,12
-wp_ptg_osa2,Osa II missile boat,boat,USSR,15
-ir_ptg_combattante_II,La Combattante II missile boat,boat,France,18
-fgs_ptg_tiger,Tiger missile boat,boat,West Germany,18
-ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,18
-plan_ptg_type_021,Type 021 missile boat,boat,China,12
-wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,30
-plan_ss_romeo,Romeo submarine,submarine,China,30
-fr_ss_daphne,Daphné submarine,submarine,France,36
-rn_ss_oberon,Oberon submarine,submarine,UK,48
-fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,42
-wp_ss_kilo,Kilo submarine,submarine,USSR,36
-usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,18
-usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,24
-wp_msc_T43,T-43 minesweeper,sweeper,USSR,18
-plan_ff_jianghu1,Jianghu I frigate,frigate,China,36
-wp_skr_petya2,Petya II frigate,frigate,USSR,30
-rn_ff_leander,Leander frigate,frigate,UK,42
-rn_ff_amazon,Amazon frigate,frigate,UK,48
-usn_ff_knox_84,Knox frigate,frigate,USA,40
-wp_skr_krivak1,Krivak I frigate,frigate,USSR,36
-usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,36
-wp_bpk_kashin,Kashin destroyer,destroyer,USSR,42
-plan_dd_luda1,Luda destroyer,destroyer,China,48
-rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,60
-usn_dd_spruance,Spruance destroyer,destroyer,USA,40
-usn_ddg_kidd,Kidd destroyer,destroyer,USA,40
-wp_rkr_kresta1,Kresta I cruiser,cruiser,USSR,48
-wp_bpk_kara,Kara cruiser,cruiser,USSR,54
-usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,48
-arg_itb_exocet,Exocet shore launcher,battery,France,9
-pla_hy-2_launcher,HY-2 shore battery,battery,China,12
-wp_silkworm_launcher,Silkworm shore battery,battery,China,12
-wp_asc_rubezh,Rubezh shore battery,battery,USSR,12
-minefield,50 contact mines,minefield,Local,4
+key,name,kind,supplier,build_months,measure
+wp_ptg_komar,Komar missile boat,boat,USSR,12,order
+wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order
+ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order
+fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order
+ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,39,order
+plan_ptg_type_021,Type 021 missile boat,boat,China,,
+wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel
+plan_ss_romeo,Romeo submarine,submarine,China,15,keel
+fr_ss_daphne,Daphné submarine,submarine,France,47,order
+rn_ss_oberon,Oberon submarine,submarine,UK,31,keel
+fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order
+wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel
+usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel
+usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel
+wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel
+plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel
+wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel
+rn_ff_leander,Leander frigate,frigate,UK,46,order
+rn_ff_amazon,Amazon frigate,frigate,UK,65,order
+usn_ff_knox_84,Knox frigate,frigate,USA,57,order
+wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel
+usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,55,order
+wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel
+plan_dd_luda1,Luda destroyer,destroyer,China,40,keel
+rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,83,order
+usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order
+usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order
+wp_rkr_kresta1,Kresta I cruiser,cruiser,USSR,39,keel
+wp_bpk_kara,Kara cruiser,cruiser,USSR,42,keel
+usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order
+arg_itb_exocet,Exocet shore launcher,battery,France,1,order
+pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order
+wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order
+wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order
+minefield,50 contact mines,minefield,Local,1,assumed

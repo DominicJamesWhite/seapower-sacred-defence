@@ -238,6 +238,8 @@ The game's story campaigns, such as the 1982 South Atlantic campaign, show newsp
 
 ## Open questions
 
+- How long do missiles take to arrive after an order? A shore launcher takes 1 to 12 months, but only if its missiles are already in stock. Missile delivery times are not yet researched.
+
 - Which battles does the player fight, and which does the game resolve automatically? A long war may hold 20 or more encounters.
 - Do shore batteries fire on their own in a mission?
 - How far ahead of a war should the turn switch from months to days?
