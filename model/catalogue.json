@@ -1465,8 +1465,8 @@
   "supplier": "Japan",
   "build_months": 27,
   "hull": 49.69,
-  "armament": 2.74,
-  "price": 52.43,
+  "armament": 3.21,
+  "price": 52.9,
   "displacement": 0.0,
   "load": {
    "antiship": 2,
@@ -1480,7 +1480,7 @@
   },
   "reload": {
    "antiship": 1.37,
-   "antiair": 0.0,
+   "antiair": 0.233,
    "antisub": 0.0
   },
   "guessed": [],
@@ -1689,8 +1689,8 @@
   "supplier": "USA",
   "build_months": 25,
   "hull": 32.27,
-  "armament": 2.6,
-  "price": 34.87,
+  "armament": 3.53,
+  "price": 35.8,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -1704,7 +1704,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.325,
+   "antiair": 0.441,
    "antisub": 0.0
   },
   "guessed": [],
@@ -1721,8 +1721,8 @@
   "supplier": "USA",
   "build_months": 38,
   "hull": 13.24,
-  "armament": 0.0,
-  "price": 13.24,
+  "armament": 0.47,
+  "price": 13.71,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -1736,7 +1736,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.0,
+   "antiair": 0.233,
    "antisub": 0.0
   },
   "guessed": [],
@@ -2403,8 +2403,8 @@
   "supplier": "USA",
   "build_months": null,
   "hull": 139.47,
-  "armament": 0.0,
-  "price": 139.47,
+  "armament": 18.17,
+  "price": 157.63,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -2418,7 +2418,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.0,
+   "antiair": 0.336,
    "antisub": 0.0
   },
   "guessed": [],
@@ -2435,8 +2435,8 @@
   "supplier": "UK",
   "build_months": null,
   "hull": 48.64,
-  "armament": 0.0,
-  "price": 48.64,
+  "armament": 0.91,
+  "price": 49.55,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -2450,7 +2450,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.0,
+   "antiair": 0.057,
    "antisub": 0.0
   },
   "guessed": [],
@@ -2467,8 +2467,8 @@
   "supplier": "France",
   "build_months": null,
   "hull": 23.08,
-  "armament": 0.0,
-  "price": 23.08,
+  "armament": 3.78,
+  "price": 26.86,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -2482,7 +2482,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.0,
+   "antiair": 0.378,
    "antisub": 0.0
   },
   "guessed": [],
