@@ -1,0 +1,244 @@
+# Sacred Defence: design
+
+Sacred Defence is a naval strategy campaign for Sea Power. You run the armed forces of a nation heading for a war it cannot avoid. You spend years buying and maintaining a navy. Then you fight the war in Sea Power with what you bought.
+
+The game tests whether you spend money well, not only whether you fight well. In 1982 an Exocet missile costing about $200,000 sank HMS Sheffield, a destroyer that cost £23m in 1975. That is the kind of trade the game is about.
+
+## Aims
+
+- Make players weigh the real cost of ships and weapons against what they achieve.
+- Put players in uneven match-ups, where the side with more money does not always win.
+- Make doctrine and planning matter as much as tactics in a battle.
+
+## The rules everything follows
+
+- **War is certain.** Deterrence delays it but never prevents it.
+- **The campaign ends when the war ends.** One side wins and the other loses. A ceasefire is only a pause.
+- **Nations are made up. Equipment is real.** Ships, aircraft and weapons use real prices and real build times.
+- **The era is 1960 to 1985.** The game uses only the units Sea Power already has.
+- **Threats and events are randomly generated.** No two campaigns run the same way.
+
+## The two sides you can play
+
+### The small nation
+
+You face a large, hostile neighbour with a bigger budget.
+
+- A hidden war date starts 3 to 8 years ahead.
+- Deterrence pushes the date back. Each month the neighbour estimates what an attack would cost it. If the price looks too high, the date slips.
+- Events pull the date forward, for example a new leader, an election or a border shooting.
+- You never see the date. You see warning signs, such as exercises near the border, reserve call-ups or embassy staff leaving.
+- You win the war by holding out until outside pressure forces the attacker to stop.
+
+### The hegemon
+
+You are a global power. A small nation controls a sea area you need open, such as a strait, a canal or a shipping lane.
+
+- Your political leaders set the war date and give you 6 to 18 months' notice.
+- You can ask for more time. Each request costs political support and may be refused.
+- Events can bring the date forward. For example, a seized tanker makes the leaders demand action now.
+- Once the war starts, a political clock runs. Each day the sea area stays closed costs money and support. If the clock runs out, you lose.
+
+The hegemon never lacks ships. It lacks:
+
+- **Munitions.** A cruiser's anti-aircraft missiles cost $300,000 to $400,000 each in the early 1980s. A few cheap missile boats can force it to fire many of them. Stockpiles take years to refill.
+- **Time.** The political clock allows no long campaign.
+- **Tolerance for losses.** One lost destroyer costs far more support than money.
+- **Free ships.** Every ship sent to the theatre leaves somewhere else uncovered, and that can trigger events elsewhere.
+
+A hegemon player who plans well should win cleanly. A player who sends carriers and expects an easy war should struggle.
+
+## Theatres
+
+A theatre is the sea area a campaign is fought over. Nations are made up, but each theatre is a real place on Sea Power's world map. The game picks one at random, or the player chooses.
+
+Theatres with a strait or canal:
+
+- **Strait of Hormuz.** Narrow, shallow and lined with islands. Suits mines, fast boats and shore missiles.
+- **Strait of Malacca and Singapore Strait.** Long, busy and crowded with traffic, which makes targets hard to sort out.
+- **Bab-el-Mandeb and the Red Sea.** A narrow southern entrance, with long coasts on both sides for shore batteries.
+- **Suez Canal.** A canal can be blocked by a single sunk ship.
+- **Strait of Gibraltar.** Deep water that suits submarines, with airbases close on both sides.
+- **Danish straits and the Baltic Sea.** Shallow, closed water. Suits mines and coastal forces.
+- **Taiwan Strait and Korea Strait.** Wide enough for fleet battles, close enough to land for aircraft.
+- **Lombok and Sunda straits.** Deep routes through islands, used by submarines and large tankers.
+
+Theatres without a narrow feature:
+
+- **The GIUK gap.** Open ocean between Greenland, Iceland and the UK. A war of submarines and patrol aircraft.
+- **A disputed island chain,** such as the Paracels or the Falklands. The prize is the islands, not a passage.
+- **Offshore oil and gas fields.** The game has oil rigs and terminals to defend or attack.
+- **Rich fishing grounds or an exclusive economic zone.** A slow conflict that starts with patrols and seizures.
+- **The Cape of Good Hope route.** The route ships take when a canal is closed. Wide ocean, long supply lines.
+
+Each theatre changes what is worth buying. Mines pay off in the Baltic but not in the GIUK gap. Patrol aircraft pay off in the GIUK gap but are easy targets near a hostile coast in the Red Sea. The war aims change too. A hegemon may need to reopen a strait, escort tankers, or seize an island.
+
+## Time
+
+- In peacetime, each turn is one month.
+- In wartime, each turn is one day. Battles happen in Sea Power when forces meet.
+
+## Money and building
+
+Every item has:
+
+- a purchase price
+- a build or delivery time
+- a yearly running cost for crews, fuel and repairs
+
+Running costs make big ships a trap for a small budget. A nation that buys one destroyer may not afford the missiles to arm it.
+
+Build times make long projects a gamble. A submarine due in 6 years may arrive after the war starts.
+
+### Readiness
+
+Ships need trained crews and spare parts to sail. Full readiness costs money every month. A player can save money by keeping ships half-crewed, and risk the war starting before they are ready.
+
+### Shipyard capacity
+
+Shipyards lose skilled workers when they get no orders. Later builds then take longer. An order placed only to keep a yard busy can pay off years later.
+
+### Political support
+
+Large, visible contracts please leaders, shipyards and voters. Support pays for:
+
+- delay, when the hegemon asks for more time
+- a stable budget, for the small nation
+
+This makes a showpiece ship useful even when it is no use in the war. A hegemon can order a carrier to keep its leaders happy while it builds minesweepers and stocks of anti-aircraft missiles in the background.
+
+## Doctrine
+
+Before a battle you set standing orders, for example:
+
+- spread out or mass together
+- fire first or wait to be fired on
+- protect the sea lanes or protect the capital
+
+You cannot fix a bad doctrine by controlling every ship during the battle.
+
+## Enemies
+
+An enemy is not a full copy of the player's economy. Each generated enemy has:
+
+1. **A budget and a doctrine,** for example carrier-led, submarine-heavy or coastal defence. The doctrine sets what it buys.
+2. **A purchase plan that reacts to yours.** If you buy submarines, it buys more anti-submarine ships within a year or two.
+3. **An attack decision based on cost.** Each month it compares the cost of attacking with what it would gain.
+4. **Tension events** that move the war date earlier or later.
+
+## Intelligence
+
+You see enemy forces as estimates, such as "3 to 5 frigates, probably Type X". Spending on intelligence narrows the range. The enemy also misjudges you.
+
+Hints about enemy plans come as random events:
+
+- A foreign minister says too much in a newspaper interview.
+- A new ship design leaks in a defence magazine or a model-makers' journal.
+- A military parade shows new missiles. Some are mock-ups.
+- Satellite photos show a new dry dock being dug.
+- A defector arrives with plans that may be partial or out of date.
+
+Some leaks are deliberate lies. You can plant your own, such as parading fake missiles to push the war date back.
+
+## Suppliers and allies
+
+Each supplier has:
+
+- **A catalogue** with its own prices and delivery times.
+- **Relationships with other suppliers.** Buying from one cools relations with its rivals, by degrees, not all or nothing.
+- **Conditions,** such as limits on where you may use its weapons, or a request for a naval base.
+- **Control of spare parts.** A supplier who disapproves of your war can stop sending parts. Your ships then lose readiness month by month.
+
+Buying from several suppliers is safer but costs more. Each missile type needs its own stores, training and maintenance. A licence to build locally is slow and expensive, but no one can cut you off.
+
+## Winning and losing
+
+- The attacker has a war aim, such as taking an island, closing a port or reopening a strait.
+- Outside pressure builds each day of the war until a ceasefire is forced.
+- After a ceasefire both sides rearm, and the war resumes.
+- The attacker wins by meeting its aim. The defender wins by making the attacker give up first.
+- Losing the war ends the campaign as a loss.
+
+### Score
+
+A won campaign is scored on:
+
+- years of delay gained before the war
+- cost exchange: the value of enemy forces destroyed against the value of your own losses
+- money left in the treasury at the end
+
+This gives a reason to replay a won campaign: win it more cheaply.
+
+## What Sea Power supports
+
+This section records what the game (version 0.9.3) already has, and what the mod must build.
+
+### Shore missile batteries: ready to use
+
+The game has 8 anti-ship missile batteries as land units:
+
+- Exocet trailer (Argentina)
+- HY-1, HY-2, HY-3 and HY-4 launchers (China)
+- Silkworm launcher (Warsaw Pact)
+- Rubezh and Redut (Soviet Union)
+
+There are also 3 coastal gun batteries, many surface-to-air missile sites, radars and airbases. The Rubezh carries its own search radar, so it can find targets without help.
+
+Still to test: whether batteries find and fire on ships by themselves in a mission, and which ones need a separate radar.
+
+### Mines: half built
+
+The game has one mine: a floating contact mine. It is hidden from the mission editor and used in no stock mission. Its rules:
+
+- A ship that touches it takes a large underwater hit.
+- Radar cannot see it.
+- A ship with the minesweeper role clears mines nearby if it moves slower than 15 knots.
+
+Only 9 ships have the minesweeper role, all Soviet or Chinese. No Western ship can sweep. No ship or aircraft can lay mines.
+
+The mod can place mines itself as units, and give the minesweeper role to other ships while the game runs. There is only one kind of mine. Laying mines, and mine types such as bottom mines, would have to be faked by placing mines at the start of a battle.
+
+### Theatre maps: ready to use
+
+Sea Power has terrain for the whole world. Its campaign files also list ports that a theatre can use as bases, for example:
+
+- 10 Persian Gulf ports, including Bandar Abbas, Kish and Fujairah
+- Singapore, Kuala Lumpur, Jakarta and Denpasar for Malacca, Sunda and Lombok
+- Alexandria and Haifa for Suez
+- Rota, Algiers and Tunis for Gibraltar
+- Gdansk, Rostock, Gothenburg and Klaipeda for the Baltic
+- Reykjavik and Akureyri for the GIUK gap
+- Cape Town for the Cape route
+
+Some places have no port entry yet, such as Aden, Djibouti and the Bosphorus. The mod can add its own port entries in the same file format.
+
+### The game's own dynamic campaign: unfinished
+
+The game's code contains a dynamic campaign: a strategic map with ports, sea lanes, groups of ships, magazines and logistics points. When two groups meet, it writes a battle mission at that spot. Players cannot reach it from the menu. It runs on developer debug screens and reads files from paths that only exist in the developer's own copy.
+
+Parts worth reusing:
+
+- **Battle generation.** The game can turn two meeting groups into a Sea Power mission. The mod could call this, or copy its approach.
+- **Map data.** Ports, sea lanes and air routes are defined in plain files.
+
+Parts not worth reusing:
+
+- **Auto-resolve.** It is a placeholder: side A always wins. The mod needs its own.
+
+### Story campaigns: a model for news events
+
+The game's story campaigns, such as the 1982 South Atlantic campaign, show newspaper pages between missions. Intelligence leaks could use the same style.
+
+### The mod must build
+
+- the strategic layer: budget, purchases, turns, enemy decisions, suppliers and events
+- auto-resolve for battles the player does not fight
+- carrying damage, losses and spent missiles from one battle to the next
+- mine laying and mine variety, as far as one mine type allows
+
+## Open questions
+
+- Which battles does the player fight, and which does the game resolve automatically? A long war may hold 20 or more encounters.
+- Do shore batteries fire on their own in a mission?
+- How far ahead of a war should the turn switch from months to days?
+- How much of the enemy's cost estimate should the player ever see?

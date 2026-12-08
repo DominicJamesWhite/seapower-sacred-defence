@@ -1,0 +1,228 @@
+# What ships, aircraft and weapons cost to buy new, in the currency and year of the figure.
+# tools/costs.py turns these into today's US dollars at purchasing power parity and writes CostData.cs.
+# key: a vessel or aircraft ini name, or w:<pattern> for ammunition ini names (first match wins). Rows with the same key add up.
+# amount: millions. currency: USD, GBP, JPY, CNY, NLG, or SUR (new Soviet roubles; 10 old roubles to one).
+# confidence: high = cited figure, medium = commonly quoted or derived from a cited total, low = estimate by analogy.
+key,amount,currency,year,confidence,basis
+
+# ---- United States: ships ----
+usn_dd_gearing_fram2,8,USD,1945,low,construction; by analogy with the Sumner class figure (Wikipedia)
+usn_dd_gearing_fram2,4.5,USD,1961,medium,FRAM II per ship; Sumner class figure (gyrodynehelicopters.com)
+usn_ff_knox_84,31,USD,1967,medium,programme average 46 ships for $1.425bn (globalsecurity.org)
+usn_ffg_oliver_hazard_perry,194,USD,1980,high,programme average 52 ships for $10.1bn (GAO PSAD-79-21)
+usn_ddg_adams_early,30,USD,1960,low,estimate; unverified table entry of 26.3
+usn_ddg_adams_late,30,USD,1960,low,estimate; unverified table entry of 26.3
+usn_phm_pegasus,35.6,USD,1977,medium,Boeing contract $178m for five; shipbuilder only (Maritime Reporter Nov 1977)
+usn_ff_garcia,25,USD,1963,low,estimate from the Knox average
+usn_ffg_brooke,36,USD,1963,low,Garcia estimate plus the cited $11m Tartar premium
+usn_dd_spruance,110,USD,1975,medium,"more than $100m" by the mid-1970s; contract ceiling was $71m in 1970 without weapons
+usn_ddg_kidd,350,USD,1979,medium,about $700m for two (Washington Post 26 Apr 1979)
+usn_cg_belknap,41.5,USD,1963,low,unverified table entry
+usn_cg_leahy,41.6,USD,1960,low,unverified table entry
+usn_ddg_coontz,38,USD,1959,low,estimate between Adams and Leahy
+usn_ddg_mahan,38,USD,1959,low,estimate between Adams and Leahy
+usn_cg_ticonderoga,1018,USD,1982,high,CBO Building a 600-Ship Navy (1982) table E-1
+usn_cg_bunker_hill,1140,USD,1983,medium,CBO 1982 planning figure for later CG-47s
+usn_cgn_virginia,278,USD,1973,medium,GAO 1973 programme estimate $834m over three ships
+usn_cgn_california,200,USD,1972,medium,about $200m apiece (globalsecurity.org)
+usn_cgn_long_beach_83,320,USD,1961,high,cost at commissioning (Tuscaloosa News 10 Sep 1961)
+usn_cgn_long_beach_83,270,USD,1982,low,early-1980s refit; estimate
+usn_bb_iowa,100,USD,1943,high,construction per ship (Newhart 2007)
+usn_bb_iowa,425,USD,1984,medium,1980s reactivation; $1.7bn for four
+usn_cgn_alaska,1371,USD,1977,medium,strike cruiser lead-ship estimate (Friedman via Wikipedia)
+
+# ---- United States: aircraft ----
+usn_f-4j,9.3,USD,1988,medium,average flyaway in 1988 dollars (CBO Naval Combat Aircraft 1987)
+usn_a-7e,2.9,USD,1969,low,by analogy with the A-7D flyaway
+usn_e-2c,65,USD,1988,high,unit procurement (CBO 1987)
+usn_f-14a,33,USD,1988,medium,average flyaway in 1988 dollars (CBO 1987)
+usn_a-6e,25,USD,1988,high,average flyaway (CBO 1987)
+usn_fa-18a,26.4,USD,1988,high,unit procurement (CBO 1987)
+usaf_f-15c,29.9,USD,1998,low,USAF fact sheet flyaway
+usn_p-3c,36,USD,1987,high,Navy fact file
+usn_s-2e,0.2,USD,1978,low,Argentina's six ex-US Navy aircraft; estimate
+
+# ---- United States: weapons ----
+w:usn_?gm-84*,0.892,USD,1984,medium,Harpoon; FY1984 request $294m for 330 (Aviation Week)
+w:usn_rim-66[be],0.3,USD,1982,low,SM-1MR
+w:usn_rim-66*,0.42,USD,1988,low,SM-2MR
+w:usn_rim-67*,0.409,USD,1985,medium,SM-1ER and SM-2ER (Wikipedia)
+w:usn_rgm-109*,1.4,USD,1986,medium,Tomahawk average unit cost (FAS)
+w:usn_rur-5,0.35,USD,1985,medium,ASROC (Wikipedia)
+w:usn_rum-139*,0.4,USD,1988,low,VL-ASROC
+w:usn_mk46*,0.2,USD,1985,low,Mk 46
+w:usn_mk44*,0.05,USD,1965,low,Mk 44
+w:usn_rim-7*,0.1654,USD,1990,medium,Sea Sparrow (Navy fact file)
+w:usn_aim-7*,0.2,USD,1984,medium,Sparrow; FY1984 AIM-7M buys (Aviation Week)
+w:usn_aim-9[lm],0.064,USD,1984,medium,Sidewinder; FY1984 AIM-9M buys (Aviation Week)
+w:usn_aim-9*,0.02,USD,1970,low,earlier Sidewinders
+w:usn_aim-54*,0.477,USD,1974,high,AIM-54A (Jane's via Wikipedia)
+w:usn_rockeye,0.004,USD,1975,low,cluster bomb
+w:usn_zuni,0.001,USD,1975,low,rocket
+
+# ---- Soviet Union: ships. Published rouble build costs where there are any; else roubles per tonne from a sister class ----
+wp_skr_petya2,6,SUR,1964,low,no published cost; at the Kashin's roubles per tonne
+wp_skr_krivak1,26,SUR,1970,medium,cost of the lead order (Morskaya Kollektsiya 2001 no. 6). CIA: $55m in 1973 dollars
+wp_skr_krivak2,31,SUR,1975,low,estimate from the Krivak I
+wp_bpk_kashin,20,SUR,1962,medium,30m lead ship to 17.5m late ships in 1962 prices (Morskaya Kollektsiya 1999 no. 1)
+wp_bpk_kashin_mod,20,SUR,1962,medium,as built (Morskaya Kollektsiya 1999 no. 1)
+wp_bpk_kashin_mod,5,SUR,1975,low,missile refit; estimate
+wp_bpk_kanin,13,SUR,1960,low,Project 57bis as built; implied by the conversion being half its cost
+wp_bpk_kanin,6.4,SUR,1970,medium,conversion to Project 57A (Kuzin and Nikolsky)
+wp_ptg_osa2,1.5,SUR,1968,low,no published cost; estimate
+wp_ptg_tarantul,6,SUR,1985,low,no published cost; estimate
+wp_mrk_nanuchka,7,SUR,1975,low,no published cost; estimate
+wp_mpk_grisha3,10,SUR,1980,low,no published cost; estimate
+wp_rkr_kynda,30,SUR,1962,low,no published cost; as a Kashin lead ship and the CIA's rouble model (29.3m)
+wp_rkr_kresta1,29,SUR,1967,medium,32m lead ship and 26m third ship (Averin 2007 via ru.wikipedia)
+wp_bpk_kresta2,40,SUR,1970,low,no published cost; between Kresta I and Kara
+wp_bpk_kara,67,SUR,1975,medium,67 million roubles (Mashensky 2007 via ru.wikipedia)
+wp_em_sovremenny,80,SUR,1985,medium,90m early ships and 71.1m in steady production (ru.wikipedia)
+wp_bpk_udaloy,80,SUR,1985,low,no published cost; taken as a Sovremenny
+wp_rkr_slava,135.3,SUR,1989,medium,fourth hull at the end of the 1980s (Nezavisimaya Gazeta 15 Oct 2010). CIA: $400m in 1985 dollars
+wp_rkr_kirov,400,SUR,1985,low,no published cost; three Slavas
+wp_kr_sverdlov,50,SUR,1952,medium,about 500m old roubles per ship (Gribovsky in Gangut no. 12)
+wp_takr_kiev,260,SUR,1975,low,no published cost; 8500 roubles a tonne between Kara and the later carriers
+
+# ---- Soviet Union: aircraft. Rouble prices; only the MiG-25 and Tu-22M have a published one ----
+wp_mig-23ms,1.1,SUR,1973,low,no published price; between the MiG-21 (0.5m in 1971) and MiG-25. CIA: $5m in 1973 dollars
+wp_mig-23mld,1.9,SUR,1984,low,no published price; estimate
+wp_mig-25pd,3,SUR,1970,medium,factory price of the early MiG-25 (ru.wikipedia)
+wp_yak-38,1.5,SUR,1978,low,no published price; estimate
+wp_su-24a,4,SUR,1978,low,no published price; estimate
+wp_su-24m,5,SUR,1985,low,no published price; estimate
+wp_tu-95rt,2.5,SUR,1964,low,no published price; above the Tu-114 at 2.1m in the 1961 list
+wp_tu-22m2,12,SUR,1970,medium,wholesale price of the 1969-70 aircraft (ru.wikipedia). CIA: $15m in 1973 prices
+wp_ka-25ts,0.3,SUR,1970,low,no published price; estimate
+wp_ka-27,1,SUR,1982,low,no published price; estimate
+
+# ---- Soviet Union: weapons; all by Western equivalent ----
+w:wp_ss-n-2*,0.1,USD,1970,low,as an early Exocet
+w:wp_ss-n-3*,0.8,USD,1965,low,as a Regulus
+w:wp_ss-n-9,0.4,USD,1975,low,as a large Harpoon
+w:wp_ss-n-12,1.5,USD,1980,low,as a supersonic Tomahawk
+w:wp_ss-n-19,2.5,USD,1985,low,above a Tomahawk
+w:wp_ss-n-22*,1.5,USD,1985,low,as a supersonic Harpoon
+w:wp_ss-n-14*,0.4,USD,1975,low,as Ikara with a cruise airframe
+w:wp_ss-n-16,0.4,USD,1980,low,as SUBROC
+w:wp_sa-n-10,0.02,USD,1980,low,as a shoulder-launched missile
+w:wp_sa-n-12,0.3,USD,1985,low,as SM-1MR
+w:wp_sa-n-1*,0.06,USD,1965,low,as Tartar
+w:wp_sa-n-3,0.15,USD,1972,low,as Terrier
+w:wp_sa-n-4,0.06,USD,1975,low,as Sea Sparrow
+w:wp_sa-n-6,0.5,USD,1985,low,as SM-2
+w:wp_set-*,0.15,USD,1975,low,as a Mk 37
+w:wp_test-*,0.15,USD,1975,low,as a Mk 37
+w:wp_as-4,0.6,USD,1975,low,as Hound Dog
+w:wp_as-14*,0.1,USD,1985,low,as Maverick
+w:wp_kab-*,0.03,USD,1985,low,as a Paveway
+w:wp_aa-2*,0.004,USD,1965,low,as AIM-9B
+w:wp_aa-7*,0.09,USD,1980,low,as AIM-7E
+w:wp_aa-6*,0.15,USD,1978,low,between Sparrow and Phoenix
+w:wp_aa-8,0.03,USD,1980,low,as AIM-9J
+
+# ---- United Kingdom: ships; unit costs from the Navy and Defence Estimates and Hansard, via Wikipedia ----
+rn_ff_rothesay,3.715,GBP,1961,high,Navy Estimates
+rn_ff_leander,4.63,GBP,1964,high,Navy Estimates
+rn_ff_leander_batch1,4.63,GBP,1964,high,as built
+rn_ff_leander_batch1,12,GBP,1975,high,Ikara conversion; £7.6m to £23m (Hansard 14 Dec 1983)
+rn_ff_leander_batch2,4.63,GBP,1964,high,as built
+rn_ff_leander_batch2,25,GBP,1978,high,Exocet conversion; £13.8m to £47.7m (Hansard 14 Dec 1983)
+rn_ff_amazon,16.8,GBP,1974,high,Hansard 23 Oct 1989
+rn_ddg_county_batch1,13.5,GBP,1963,high,Navy Estimates
+rn_ddg_county_batch2_75,15.25,GBP,1967,medium,Defence Estimates
+rn_ff_broadsword,68.6,GBP,1979,high,Hansard 1989
+rn_ddg_sheffield,23.2,GBP,1975,high,Hansard 23 Oct 1989
+rn_ddg_sheffield_batch2,60.1,GBP,1980,high,Hansard 23 Oct 1989
+rn_ddg_bristol,24.217,GBP,1973,high,Defence Estimates 1973-74
+rn_ddg_bristol_73,24.217,GBP,1973,high,Defence Estimates 1973-74
+rn_cv_centaur,18.5,GBP,1959,high,Hermes build with electronics (Hansard 7 Mar 1960)
+rn_cv_centaur,23,GBP,1973,high,commando carrier conversion (Hansard 20 Nov 1974)
+rn_cv_centaur,32.5,GBP,1981,high,1980-81 refit with ski-jump (Hansard 2 Jul 1981)
+rn_cvs_invincible,184.5,GBP,1980,high,Hansard 9 Jun 1981
+
+# ---- United Kingdom: aircraft ----
+rn_frs1,5.2,GBP,1980,medium,£178m for 34 at 1980 prices (Hansard 30 Mar 1981)
+raf_gr3,5,GBP,1982,medium,press replacement cost (Christian Science Monitor 18 Jun 1982)
+rn_nimrod_mr2,12,GBP,1984,high,unit production cost (Hansard 22 Apr 1985)
+raf_vulcan,1,GBP,1963,high,Hansard 27 Feb 1963
+raf_fg1,1.4,GBP,1968,high,Hansard 1 May 1968
+rn_sea_king_has5,2.5,GBP,1982,medium,press replacement cost (Christian Science Monitor 18 Jun 1982)
+
+# ---- United Kingdom: weapons; the ministry declined to publish per-round costs ----
+w:fr_?m-3?,0.2,USD,1982,medium,Exocet world-market price (UPI 27 May 1982)
+w:rn_seacat*,0.005,GBP,1970,low,estimate
+w:rn_seaslug*,0.04,GBP,1965,low,estimate
+w:rn_seadart*,0.2,GBP,1982,low,estimate
+w:rn_seawolf,0.04,GBP,1982,low,estimate
+w:ran_ikara,0.05,GBP,1970,low,estimate
+w:rn_sea_eagle,0.35,GBP,1985,low,by analogy with Sub-Harpoon at £320000 (Hansard 30 Mar 1981)
+w:rn_cp123,0.009,GBP,1982,low,Paveway kit; estimate
+
+# ---- Argentina: what Argentina paid; second-hand ships and aircraft at their purchase price ----
+ara_cl_belgrano,3.9,USD,1951,medium,$7.8m for Phoenix and Boise in 1951
+ara_dd_sumner_fram2,0.2,USD,1972,low,transfer price; estimate from Collett and Mansfield at $336000 for two in 1974 (es.wikipedia)
+ara_dd_comodoro_py,0.49,USD,1972,medium,ceiling for purchase and fitting-out (Decreto 9195 S of 27 Dec 1972 via es.wikipedia)
+ara_fs_drummond,45,USD,1978,low,estimate from the French A69 unit cost with Exocet
+ara_ddg_hercules,23.2,GBP,1975,medium,as HMS Sheffield
+ara_cv_veinticinco_de_mayo,9.5,NLG,1968,high,bought from the Netherlands as she lay; refit before delivery not included (Decreto S 6568/1968)
+ara_dagger,4.2,USD,1978,medium,$109.2m for 26 overhauled aircraft (contract DAG/I of 10 Aug 1978)
+ara_a-4q,0.2,USD,1971,low,ex-US Navy A-4B; estimate from the 1965 A-4P price
+ara_a-4p,0.142,USD,1965,medium,$7.1m for 50 refurbished A-4Bs
+ara_b-707,15.75,USD,1975,medium,TC-91 bought new
+fr_super_etendard,11,USD,1979,low,estimate; no contract value found
+fr_mirage_iii,2.15,USD,1970,medium,$28m for 12 and 2 trainers (Decreto 1710/70)
+fr_mirage_f1,6.5,USD,1978,low,flyaway estimate
+ara_s-61d,2.5,GBP,1982,medium,as a Sea King
+w:fr_r550,0.04,USD,1980,low,Magic; low end of the Wikipedia range
+w:fr_r530*,0.055,USD,1970,low,estimate
+w:fr_super530*,0.275,USD,1980,low,estimate
+w:it_a-244*,0.2,USD,1978,low,estimate
+
+# ---- China: yuan build costs where published; export prices for aircraft ----
+plan_ff_chengdu,6,USD,1956,low,estimate from 1950s Western steam escorts
+plan_ff_jianghu1,12.5,CNY,1977,low,10 to 15 million yuan (NetEase)
+plan_ff_jianghu2,20,CNY,1982,low,about 20 million yuan (Zhihu)
+plan_ff_jianghu3,46,CNY,1983,medium,fixed-price contract 4 Nov 1983 (zh.wikipedia)
+plan_ffg_jiangdong,35,CNY,1975,low,estimate between Jianghu and Luda
+plan_dd_luda1,60,CNY,1970,low,60 million yuan and more (NetEase)
+plan_ptg_type_021,4,USD,1980,low,estimate below Western missile boats
+plan_k_type_037,4,CNY,1980,low,Jianghu scaled by displacement
+pla_j-7c,2.6,USD,1985,low,export list price
+pla_q-5a,2,USD,1983,low,estimate between J-6 and J-7 export prices
+plan_sh-5,5,CNY,1984,low,nearly 5 million yuan (Guancha)
+pla_h-6a,2,USD,1957,low,as a B-47E
+pla_h-6d,8,USD,1986,low,estimate
+w:plan_sy-1*,0.3,USD,1985,low,estimate
+w:plan_hy-1*,0.3,USD,1985,low,estimate
+w:plan_yj-8,0.5,USD,1988,low,estimate
+w:pla_yj-6,0.5,USD,1986,low,estimate
+w:plan_hq-61,0.15,USD,1986,low,estimate
+w:pla_pl-2*,0.01,USD,1975,low,estimate
+w:pla_pl-5*,0.03,USD,1986,low,estimate
+
+# ---- Japan: budgeted build costs from Koda in Ships of the World no. 827 via ja.wikipedia ----
+jmsdf_dd_yamagumo,3870,JPY,1962,high,lead ship
+jmsdf_dd_minegumo,4750,JPY,1965,low,estimate from Yamagumo
+jmsdf_dd_takatsuki,7010,JPY,1963,high,lead ship
+jmsdf_dd_takatsuki_84,7010,JPY,1963,high,lead ship
+jmsdf_dd_takatsuki_84,16100,JPY,1982,high,modernisation of Takatsuki
+jmsdf_ddh_haruna,9100,JPY,1968,high,lead ship
+jmsdf_ddg_tachikaze,18500,JPY,1971,high,lead ship
+jmsdf_ddg_tachikaze_84,18500,JPY,1971,high,lead ship
+jmsdf_ddg_tachikaze_84,3000,JPY,1983,low,Harpoon and Phalanx refit; estimate
+jmsdf_dd_hatsuyuki,30000,JPY,1977,high,class unit cost
+jasdf_f-4ej,2000,JPY,1969,medium,ja.wikipedia
+jasdf_f-1,2650,JPY,1977,medium,average over 77 built
+jmsdf_ps-1,4000,JPY,1975,low,estimate
+jasdf_f-15j,7000,JPY,1978,high,initial unit price
+jmsdf_p-3c,10000,JPY,1982,medium,commonly quoted
+w:jasdf_asm-1,0.445,USD,1986,low,foreign estimate (Encyclopedia Astronautica)
+w:jasdf_gcs-1,15,JPY,1991,high,per kit (ja.wikipedia)
+
+# ---- Iron bombs, any navy ----
+w:*mk-8?,0.001,USD,1975,low,estimate
+w:*1000lb,0.001,USD,1975,low,estimate
+w:*m117,0.001,USD,1975,low,estimate
+w:wp_fab-*,0.001,USD,1975,low,estimate
+w:pla_type-3-*,0.001,USD,1975,low,estimate

@@ -1,0 +1,226 @@
+"""Build the model's catalogue of things a navy can buy.
+
+    python tools/catalogue.py
+
+Reads three sources and writes model/catalogue.json:
+
+- tools/items.csv: what can be bought, from which supplier, and how long it takes to build.
+  A unit with no price in tools/costs.csv gets null and is listed for research.
+- tools/costs.csv: what each unit and weapon cost, in the currency and year of the figure.
+- The game's own files: what each unit carries, and how big it is.
+
+Prices become today's US dollars at purchasing power parity, as in Seapower Survivors.
+A unit's price is its hull plus the missiles and torpedoes in its magazines.
+
+Set SEAPOWER_DIR if the game is not in D:\\SteamLibrary\\steamapps\\common\\Sea Power.
+"""
+import collections
+import csv
+import fnmatch
+import json
+import os
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+GAME = Path(os.environ.get("SEAPOWER_DIR", r"D:\SteamLibrary\steamapps\common\Sea Power"))
+DATA = GAME / "Sea Power_Data" / "StreamingAssets" / "original"
+OUT = REPO / "model" / "catalogue.json"
+
+# US CPI-U, annual average, 1982-84 = 100 (BLS). NOW is October 2026.
+NOW = 337.511
+CPI = dict(zip(range(1935, 1999), [
+    13.7, 13.9, 14.4, 14.1, 13.9, 14.0, 14.7, 16.3, 17.3, 17.6, 18.0, 19.5, 22.3, 24.0, 23.8,
+    24.1, 26.0, 26.6, 26.8, 26.9, 26.8, 27.2, 28.1, 28.9, 29.2, 29.6, 29.9, 30.3, 30.6, 31.0, 31.5, 32.5, 33.4, 34.8, 36.7,
+    38.8, 40.5, 41.8, 44.4, 49.3, 53.8, 56.9, 60.6, 65.2, 72.6, 82.4, 90.9, 96.5, 99.6, 103.9, 107.6, 109.6, 113.6, 118.3, 124.0,
+    130.7, 136.2, 140.3, 144.5, 148.2, 152.4, 156.9, 160.5, 163.0]))
+
+# Local currency per US dollar of the same year at GDP purchasing power parity (Penn World Table 10.01).
+PPP = {
+    "USD": {y: 1.0 for y in CPI},
+    "GBP": dict(zip(range(1950, 1991), [
+        0.2279, 0.2309, 0.2439, 0.2458, 0.2480, 0.2552, 0.2617, 0.2628, 0.2655, 0.2674,
+        0.2712, 0.2765, 0.2815, 0.2838, 0.2886, 0.2974, 0.2999, 0.2986, 0.2970, 0.2988,
+        0.3031, 0.3166, 0.3288, 0.3380, 0.3604, 0.4158, 0.4451, 0.4684, 0.4753, 0.4910,
+        0.5212, 0.5385, 0.5521, 0.5680, 0.5837, 0.6040, 0.6316, 0.6559, 0.6846, 0.7145, 0.7423])),
+    "JPY": dict(zip(range(1960, 1992), [
+        206.6, 222.3, 226.3, 236.5, 246.2, 252.4, 257.7, 264.8, 266.4, 265.2,
+        267.8, 263.6, 264.9, 284.4, 314.5, 300.9, 301.6, 297.0, 284.9, 268.4,
+        252.7, 248.2, 247.7, 254.1, 260.3, 260.9, 250.4, 241.2, 227.7, 219.5, 213.4, 213.4])),
+    "CNY": dict(zip(range(1965, 1991), [
+        1.234, 1.261, 1.152, 1.101, 1.069, 1.040, 0.972, 0.999, 0.941, 0.865,
+        0.812, 0.789, 0.753, 0.692, 0.678, 0.681, 0.663, 0.632, 0.633, 0.653, 0.695, 0.752, 0.819, 0.927, 1.010, 1.094])),
+    "NLG": {1966: 2.538, 1967: 2.549, 1968: 2.519},
+}
+# Soviet roubles per dollar at GDP level, from the UN's 1990 comparison moved back by Maddison's real GDP per head.
+ROUBLE = [(1950, 0.85), (1955, 0.85), (1960, 0.97), (1962, 0.99), (1965, 0.94), (1970, 0.91), (1973, 0.82), (1975, 0.72),
+          (1980, 0.56), (1985, 0.50), (1987, 0.47), (1989, 0.48), (1990, 0.50)]
+PPP["SUR"] = {}
+for (y0, r0), (y1, r1) in zip(ROUBLE, ROUBLE[1:]):
+    for y in range(y0, y1 + 1):
+        PPP["SUR"][y] = r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+
+# Weapon classes the model counts. A torpedo counts as anti-ship when a submarine carries it.
+CLASSES = ("antiship", "antiair", "antisub")
+
+
+def today(amount, currency, year):
+    """Millions of a currency in a year, as millions of today's dollars."""
+    return amount / PPP[currency][year] * NOW / CPI[year]
+
+
+def read_rows(name):
+    with open(REPO / "tools" / name, encoding="utf-8", newline="") as f:
+        rows = csv.reader(line for line in f if line.strip() and not line.startswith("#"))
+        header = next(rows)
+        return [dict(zip(header, row)) for row in rows]
+
+
+def read_costs():
+    units, weapons = collections.defaultdict(float), []
+    for row in read_rows("costs.csv"):
+        dollars = today(float(row["amount"]), row["currency"], int(row["year"]))
+        if row["key"].startswith("w:"):
+            weapons.append((row["key"][2:], dollars))
+        else:
+            units[row["key"]] += dollars
+    return units, weapons
+
+
+def read_ini(path):
+    sections, current = collections.OrderedDict(), None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = re.split(r"\s(#|//)", line)[0].strip()
+        if not line or line.startswith(("#", ";", "//")):
+            continue
+        header = re.match(r"\[(.+?)\]", line)
+        if header:
+            current = sections.setdefault(header.group(1).strip(), collections.OrderedDict())
+        elif current is not None and "=" in line:
+            key, value = line.split("=", 1)
+            current[key.strip()] = value.strip()
+    return sections
+
+
+def unit_ini(key):
+    for folder in ("vessels", "land_units"):
+        path = DATA / folder / f"{key}.ini"
+        if path.exists():
+            return folder, read_ini(path)
+    raise FileNotFoundError(key)
+
+
+def rounds(sections):
+    """What a unit's magazines hold, and what sits in launchers that have none."""
+    counts, magazines = collections.Counter(), []
+    for name, system in sections.items():
+        if not re.fullmatch(r"WeaponSystem\d+", name):
+            continue
+        magazine = system.get("AssociatedMagazine")
+        if magazine:
+            if magazine not in magazines:
+                magazines.append(magazine)
+        elif "Ammunition" in system:
+            counts[system["Ammunition"]] += int(re.sub(r"\D", "", system.get("NumberOfContainers", "1")) or 1)
+    for magazine in magazines:
+        m = sections.get(magazine, {})
+        for i in range(1, int(m.get("NumberOfAmmunitionTypes", "1") or 1) + 1):
+            if f"Ammunition{i}" in m:
+                counts[m[f"Ammunition{i}"]] += int(re.sub(r"\D", "", m.get(f"Ammunition{i}_Count", "0")) or 0)
+    return counts
+
+
+def weapon_class(ammo, submarine):
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return None, 0.0
+    sections = read_ini(path)
+    general = sections.get("General", {})
+    kind, target = general.get("Type", ""), general.get("TargetType", "")
+    power = float(sections.get("WarheadData", {}).get("Power", "0") or 0)
+    if kind == "Torpedo" and submarine:
+        return "antiship", power
+    if kind in ("Missile", "Torpedo", "ASROC"):
+        return {"ASuW": "antiship", "AAW": "antiair", "ASW": "antisub"}.get(target), power
+    return None, power
+
+
+def weapon_price(ammo, weapons):
+    for pattern, dollars in weapons:
+        if fnmatch.fnmatchcase(ammo, pattern):
+            return dollars
+    return None
+
+
+def main():
+    units, weapons = read_costs()
+    catalogue, problems = [], []
+    for item in read_rows("items.csv"):
+        key = item["key"]
+        if item["kind"] == "minefield":
+            price = units.get(key)
+            if price is None:
+                problems.append(f"{key}: no price")
+            catalogue.append({
+                "key": key, "name": item["name"], "kind": "minefield", "supplier": item["supplier"],
+                "build_months": int(item["build_months"]), "hull": price, "armament": 0.0,
+                "price": price, "displacement": 0.0,
+                "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
+            })
+            continue
+        folder, sections = unit_ini(key)
+        submarine = "_ss" in key
+        load = {c: 0 for c in CLASSES}
+        power = {c: 0.0 for c in CLASSES}
+        armament = 0.0
+        for ammo, count in rounds(sections).items():
+            cls, warhead = weapon_class(ammo, submarine)
+            dollars = weapon_price(ammo, weapons)
+            if cls:
+                load[cls] += count
+                power[cls] += count * warhead
+                if dollars is None:
+                    problems.append(f"{key}: no price for {ammo}")
+            armament += count * (dollars or 0.0)
+        hull = units.get(key)
+        if hull is None:
+            problems.append(f"{key}: no price")
+        displacement = float(sections.get("Physics", {}).get("Displacement", "0") or 0)
+        if folder == "land_units":
+            displacement = float(sections.get("Physics", {}).get("Mass", "0") or 0)
+        catalogue.append({
+            "key": key,
+            "name": item["name"],
+            "kind": item["kind"],
+            "supplier": item["supplier"],
+            "build_months": int(item["build_months"]),
+            "hull": None if hull is None else round(hull, 2),
+            "armament": round(armament, 2),
+            "price": None if hull is None else round(hull + armament, 2),
+            "displacement": displacement,
+            "load": load,
+            "warhead": {c: round(power[c] / load[c], 1) if load[c] else 0 for c in CLASSES},
+            "reload": {c: round(_reload_cost(key, c, sections, weapons, submarine), 3) for c in CLASSES},
+        })
+    OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
+    print(f"{'':28}{'price':>9}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
+    for c in catalogue:
+        print(f"{c['name'][:27]:28}{('$%.0fm' % c['price']) if c['price'] is not None else 'none':>9}{c['load']['antiship']:>6}{c['load']['antiair']:>5}{c['load']['antisub']:>5}  {c['supplier']}")
+    for p in sorted(set(problems)):
+        print("CHECK:", p)
+    print(f"\nWrote {OUT}")
+
+
+def _reload_cost(key, cls, sections, weapons, submarine):
+    """Average price of one round of a weapon class: what firing one costs."""
+    total = count = 0
+    for ammo, n in rounds(sections).items():
+        c, _ = weapon_class(ammo, submarine)
+        if c == cls:
+            total += n * (weapon_price(ammo, weapons) or 0.0)
+            count += n
+    return total / count if count else 0.0
+
+
+if __name__ == "__main__":
+    main()
