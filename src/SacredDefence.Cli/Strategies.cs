@@ -13,17 +13,17 @@ class Strategy
     public Dictionary<string, double> Buys = new Dictionary<string, double>();
     /// <summary>Most expensive first, rather than at random.</summary>
     public bool Biggest;
-    /// <summary>Where surface ships wait when war starts.</summary>
-    public int SurfaceZone = 3;
+    /// <summary>Surface ships wait at the enemy's objective when war starts, rather than off the home coast.</summary>
+    public bool Forward;
 
     public static readonly Strategy[] All =
     {
         new Strategy { Name = "hoard", Description = "buys nothing and keeps the money" },
-        new Strategy { Name = "prestige", Description = "buys the biggest warships it can afford and meets the enemy in the narrows",
-            Buys = { ["cruiser"] = 1, ["destroyer"] = 2, ["frigate"] = 2 }, Biggest = true, SurfaceZone = 2 },
+        new Strategy { Name = "prestige", Description = "buys the biggest warships it can afford and meets the enemy at its objective",
+            Buys = { ["cruiser"] = 1, ["destroyer"] = 2, ["frigate"] = 2 }, Biggest = true, Forward = true },
         new Strategy { Name = "denial", Description = "buys missile boats, shore batteries, mines and submarines, and waits under the batteries",
             Buys = { ["boat"] = 3, ["battery"] = 3, ["minefield"] = 2, ["submarine"] = 1 } },
-        new Strategy { Name = "submarines", Description = "buys submarines and sends them to the narrows",
+        new Strategy { Name = "submarines", Description = "buys submarines and sends them to the enemy's objective",
             Buys = { ["submarine"] = 1 } },
         new Strategy { Name = "balanced", Description = "buys a mix of frigates, boats, submarines and batteries",
             Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1 } },
@@ -57,12 +57,12 @@ class Strategy
         }
     }
 
-    /// <summary>Places forces: shore sites and submarines in the narrows, surface ships where the strategy says, mines in the narrows.
+    /// <summary>Places forces: shore sites, submarines and mines at the enemy's objective, surface ships where the strategy says.
     /// Aircraft stay at the airbase.</summary>
     public void Deploy(Campaign c)
     {
-        c.Player.MineZone = c.Theatre.Goal;
+        c.Player.MineZone = c.Theatre.Objective;
         foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
-            c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Goal : SurfaceZone);
+            c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);
     }
 }

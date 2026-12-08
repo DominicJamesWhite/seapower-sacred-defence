@@ -64,7 +64,7 @@ public partial class Campaign
     int CapZone(Side side)
     {
         var atSea = side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsShore) && !Theatre.IsPort(u.Zone)).ToList();
-        if (atSea.Count == 0) return Theatre.Goal;
+        if (atSea.Count == 0) return Theatre.Objective;
         return atSea.GroupBy(u => u.Zone).OrderByDescending(g => g.Sum(u => u.Item.Price)).First().Key;
     }
 
@@ -75,14 +75,14 @@ public partial class Campaign
         || side.Afloat.Any(u => u.Item.IsSurface && u.Zone == zone && u.Item.AirRadarKm > 0);
 
     /// <summary>
-    /// Patrol aircraft search the zones they can reach, nearest the goal first. Each searches one zone a day.
+    /// Patrol aircraft search the zones they can reach, nearest the objective first. Each searches one zone a day.
     /// They find ships by radar, shore sites by chance, and submarines with their anti-submarine weapons.
     /// </summary>
     void Patrols(Side side, Side enemy, HashSet<int> found, (int zone, List<Unit> fighters, bool warned) enemyCap)
     {
         int enemyPort = HomePort(enemy);
         var zones = Enumerable.Range(0, Theatre.Zones.Length).Where(z => !Theatre.IsPort(z))
-            .OrderBy(z => Math.Abs(z - Theatre.Goal)).ThenBy(z => Math.Abs(z - enemyPort)).ToList();
+            .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
         int next = 0;
         foreach (var plane in Ready(side).Where(Searcher).ToList())
         {
@@ -90,9 +90,10 @@ public partial class Campaign
             if (reachable.Count == 0) continue;
             int zone = reachable[next++ % reachable.Count];
             var report = new BattleReport { Zone = zone, A = Player, B = Neighbour, Air = true };
-            // A radar that sees a whole zone's width searches from the next zone towards home, out of the enemy's way.
+            // A radar that sees from the next area towards home searches from there, out of the enemy's way.
             double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
-            int flies = radar >= Theatre.ZoneSpacingKm ? Theatre.Towards(zone, HomePort(side)) : zone;
+            int back = Theatre.Towards(zone, HomePort(side));
+            int flies = radar >= Theatre.DistanceKm(zone, back) ? back : zone;
             if (flies == enemyCap.zone)
                 AirCombat(enemyCap.fighters, new List<Unit> { plane }, enemy, side, enemyCap.warned ? 1 : Tuning.UnwarnedInterceptChance, report);
             if (plane.Sunk)
@@ -149,13 +150,23 @@ public partial class Campaign
         var escort = escorts.Where(u => Reaches(side, u, best)).ToList();
         var report = new BattleReport { Zone = best, A = Player, B = Neighbour, Air = true, Sorties = package.Count };
 
-        // Escorts take on the defending fighters first. Those left, and those the escorts did not reach, go for the strike.
+        // Each escort pairs off with one defending fighter, and the two fire at each other at once.
+        // Defenders left over go for the strike aircraft.
         if (best == enemyCap.zone && enemyCap.fighters.Count > 0)
         {
             double meet = enemyCap.warned ? 1 : Tuning.UnwarnedInterceptChance;
             var defenders = enemyCap.fighters.Where(u => !u.Sunk && rng.NextDouble() < meet).ToList();
-            AirCombat(escort, defenders, side, enemy, 1, report);
-            AirCombat(defenders.Where(u => !u.Sunk).ToList(), package, enemy, side, 1, report);
+            var paired = Math.Min(escort.Count, defenders.Count);
+            var lostEscorts = new List<Unit>();
+            var lostDefenders = new List<Unit>();
+            for (int i = 0; i < paired; i++)
+            {
+                if (Shoots(escort[i], side)) lostDefenders.Add(defenders[i]);
+                if (Shoots(defenders[i], enemy)) lostEscorts.Add(escort[i]);
+            }
+            foreach (var u in lostDefenders) Lose(u, enemy, report);
+            foreach (var u in lostEscorts) Lose(u, side, report);
+            AirCombat(defenders.Skip(paired).ToList(), package, enemy, side, 1, report);
         }
 
         // Anti-air sites fire at every attacker. Ships fire only at aircraft that fly over them to drop bombs:
@@ -197,15 +208,15 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// Fighters shoot at enemy aircraft. Each engages up to two targets with two missiles each while its missiles last,
-    /// or one target with its guns if it has none.
+    /// Fighters shoot at enemy aircraft. Each engages as many targets as the tuning allows, with two missiles each while
+    /// its missiles last, or one target with its guns if it has none.
     /// </summary>
     void AirCombat(List<Unit> shooters, List<Unit> targets, Side shooterSide, Side targetSide, double engageChance, BattleReport report)
     {
         foreach (var f in shooters.Where(u => !u.Sunk))
         {
             if (rng.NextDouble() >= engageChance) continue;
-            for (int engagement = 0; engagement < 2; engagement++)
+            for (int engagement = 0; engagement < Tuning.EngagementsPerFighter; engagement++)
             {
                 var alive = targets.Where(u => !u.Sunk).ToList();
                 if (alive.Count == 0) return;
@@ -240,6 +251,18 @@ public partial class Campaign
                     if (rng.NextDouble() < Tuning.SamKillAircraftChance * d.Readiness) Lose(plane, aircraftSide, report);
             }
         }
+    }
+
+    /// <summary>One fighter's attack on one enemy aircraft: two missiles if it has them, else its guns. True if it kills.</summary>
+    bool Shoots(Unit f, Side side)
+    {
+        int missiles = Math.Min(Tuning.AamsPerTarget, f.RoundsOf(WeaponClass.AntiAir));
+        if (missiles == 0) return rng.NextDouble() < Tuning.GunKillChance * f.Readiness;
+        f.Rounds[WeaponClass.AntiAir] -= missiles;
+        side.SpentOnMissiles += missiles * f.Item.RoundPriceOf(WeaponClass.AntiAir);
+        for (int m = 0; m < missiles; m++)
+            if (rng.NextDouble() < Tuning.AamKillChance * f.Readiness) return true;
+        return false;
     }
 
     static void Lose(Unit unit, Side side, BattleReport report)

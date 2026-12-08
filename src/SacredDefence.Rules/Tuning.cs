@@ -44,6 +44,8 @@ public static class Tuning
     public const int SamChannelsLarge = 4, SamChannelsSmall = 2, LargeMagazine = 20;
     /// <summary>Chance guns and decoys stop a missile that got past the anti-air missiles.</summary>
     public const double PointDefenceChance = 0.1;
+    /// <summary>Most anti-ship missiles a side fires at each target it can see in a round. Soviet practice was to fire several at each ship.</summary>
+    public const int MissilesPerTarget = 4;
     /// <summary>Salvo exchanges in one battle.</summary>
     public const int BattleRounds = 2;
     /// <summary>Chance the enemy finds a shore battery during one battle, so it can be shot at.</summary>
@@ -78,6 +80,8 @@ public static class Tuning
     /// <summary>Chance one air-to-air missile kills its target at full readiness, and missiles fired at each target at most.</summary>
     public const double AamKillChance = 0.25;
     public const int AamsPerTarget = 2;
+    /// <summary>Enemy aircraft one fighter engages in a day. Most fights in this era were brief: one pass, then home.</summary>
+    public const int EngagementsPerFighter = 1;
     /// <summary>Chance a fighter with only guns kills one enemy aircraft in an engagement.</summary>
     public const double GunKillChance = 0.05;
     /// <summary>Chance a fighter on patrol meets a raid without warning from an airborne or ground radar.</summary>
@@ -108,8 +112,11 @@ public static class Tuning
 
     /// <summary>Days of outside pressure before a ceasefire is forced, and how long a ceasefire lasts.</summary>
     public const int DaysToCeasefire = 45, CeasefireDays = 60;
-    /// <summary>Days the attacker must hold its goal zone to win.</summary>
+    /// <summary>Days the attacker must control its objective to win.</summary>
     public const int DaysToHoldGoal = 14;
+    /// <summary>A side controls an area while the damage it could do there in a day, in hit points, is at least this, and the
+    /// enemy's is less. Half a hit point is enough to disable a small warship.</summary>
+    public const double ControlThreat = 0.5;
     /// <summary>The attacker's will to fight falls each day, and recovers by this much in a ceasefire. The recovery must stay below
     /// the loss between ceasefires (DaysToCeasefire x WillLossPerDay), or a war can run for ever.</summary>
     public const double WillLossPerDay = 0.004, WillRecovery = 0.1;

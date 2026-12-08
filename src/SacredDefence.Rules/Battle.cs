@@ -41,8 +41,8 @@ public static class Battle
         {
             // Both sides fire before either takes damage.
             // A side fires only when the enemy has something there it can aim at: a ship, or a shore site it has found.
-            var atB = (aFound || round > 0) && HasTargets(b, zone, found) ? Salvo(a, zone, rng, report) : new List<double>();
-            var atA = (bFound || round > 0) && HasTargets(a, zone, found) ? Salvo(b, zone, rng, report) : new List<double>();
+            var atB = aFound || round > 0 ? Salvo(a, Targets(b, zone, found), zone, rng, report) : new List<double>();
+            var atA = bFound || round > 0 ? Salvo(b, Targets(a, zone, found), zone, rng, report) : new List<double>();
             Strike(atB, b, zone, found, rng, report);
             Strike(atA, a, zone, found, rng, report);
         }
@@ -51,18 +51,21 @@ public static class Battle
         return report;
     }
 
-    static bool HasTargets(Side side, int zone, HashSet<Unit> found) =>
-        side.Afloat.Any(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u)));
+    /// <summary>What a side has in a zone that the enemy can aim at: its ships, and shore sites the enemy has found.</summary>
+    static int Targets(Side side, int zone, HashSet<Unit> found) =>
+        side.Afloat.Count(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u)));
 
-    /// <summary>The warheads of the missiles one side fires that fly true.</summary>
-    static List<double> Salvo(Side side, int zone, Random rng, BattleReport report)
+    /// <summary>The warheads of the missiles one side fires that fly true. It fires no more than a few at each target.</summary>
+    static List<double> Salvo(Side side, int targets, int zone, Random rng, BattleReport report)
     {
         var flying = new List<double>();
+        int allowed = targets * Tuning.MissilesPerTarget;
         foreach (var u in side.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || u.Item.IsBattery)))
         {
             int rounds = u.RoundsOf(WeaponClass.AntiShip);
-            if (rounds == 0) continue;
-            int fired = Math.Min(rounds, (u.Item.LoadOf(WeaponClass.AntiShip) + 1) / 2);
+            if (rounds == 0 || allowed <= 0) continue;
+            int fired = Math.Min(Math.Min(rounds, (u.Item.LoadOf(WeaponClass.AntiShip) + 1) / 2), allowed);
+            allowed -= fired;
             u.Rounds[WeaponClass.AntiShip] = rounds - fired;
             side.SpentOnMissiles += fired * u.Item.RoundPriceOf(WeaponClass.AntiShip);
             report.MissilesFired += fired;

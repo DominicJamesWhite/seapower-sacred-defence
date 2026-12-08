@@ -81,7 +81,7 @@ public partial class Campaign
         Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         Scenario = scenario ?? new Scenario();
         rng = new Random(seed);
-        Theatre = Theatre.Strait();
+        Theatre = Theatre.All[rng.Next(Theatre.All.Length)]();
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;
@@ -162,7 +162,7 @@ public partial class Campaign
     {
         if (zone < 0 || zone >= Theatre.Zones.Length) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
-        if (unit.Item.IsShore && !Theatre.IsCoastal(zone)) return "Shore sites can only stand on your coast.";
+        if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         unit.Destination = zone;
         if (Phase == Phase.Peace) unit.Zone = zone;
         return null;
@@ -222,7 +222,7 @@ public partial class Campaign
                 continue;
             }
             int zone = side == Player
-                ? order.Item.IsShore ? Theatre.Goal : Theatre.DefenderPort
+                ? order.Item.IsShore ? Theatre.Objective : Theatre.DefenderPort
                 : Theatre.AttackerPort;
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             if (side == Player) Say($"{unit.Name} has entered service.");
@@ -372,7 +372,7 @@ public partial class Campaign
             Say($"{Player.MinefieldsInStock * Tuning.MinesPerField} mines are laid in {Theatre.Zones[Player.MineZone]}.");
             Player.MinefieldsInStock = 0;
         }
-        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {Theatre.Zones[Theatre.Goal]}.");
+        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {Theatre.Aim}.");
     }
 
     /// <summary>One day of war or ceasefire.</summary>
@@ -435,15 +435,14 @@ public partial class Campaign
                 Rearm(side, u);
             }
 
-        // The attacker holds the goal while its warships are there and nothing of the player's can still fight there:
-        // a surface ship, or a battery or submarine with weapons left.
-        bool holding = Neighbour.Afloat.Any(u => u.Zone == Theatre.Goal && u.Item.IsSurface && !u.Item.IsSweeper)
-                       && !Player.Afloat.Any(u => u.Zone == Theatre.Goal && (u.Item.IsSurface || u.RoundsOf(WeaponClass.AntiShip) > 0));
+        // The attacker needs control of its objective: the power to destroy there, while the player has none.
+        UpdateControl();
+        bool holding = Controls[Theatre.Objective] == Control.Neighbour;
         GoalDaysHeld = holding ? GoalDaysHeld + 1 : 0;
         Will -= Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2);
         Pressure += 1.0 / Tuning.DaysToCeasefire;
 
-        if (GoalDaysHeld >= Tuning.DaysToHoldGoal) End(false, $"The neighbour has held {Theatre.Zones[Theatre.Goal]} for {GoalDaysHeld} days. You have lost the war.");
+        if (GoalDaysHeld >= Tuning.DaysToHoldGoal) End(false, $"The neighbour has controlled {Theatre.Zones[Theatre.Objective]} for {GoalDaysHeld} days. You have lost the war.");
         else if (Will <= 0) End(true, "The neighbour gives up. You have won the war.");
         else if (!Neighbour.Afloat.Any(u => u.Item.IsSurface && !u.Item.IsSweeper) && Neighbour.Orders.Count == 0)
             End(true, "The neighbour has no warships left. You have won the war.");
@@ -473,7 +472,7 @@ public partial class Campaign
             miss *= Math.Exp(-reach / Tuning.ZoneSearchKm);
             if (u.Item.IsSubmarine) miss *= 1 - Tuning.SubmarineReportChance * u.Readiness;
         }
-        if (side == Player && Theatre.IsCoastal(zone)) miss *= 1 - Tuning.CoastWatchChance;
+        if (side == Player && Theatre.IsDefenderCoast(zone)) miss *= 1 - Tuning.CoastWatchChance;
         return rng.NextDouble() >= miss;
     }
 
@@ -527,10 +526,11 @@ public partial class Campaign
             retreating = false;
             Say("The neighbour's fleet sails again.");
         }
-        int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.Max(u => u.Zone);
-        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, Theatre.Goal);
+        // The fleet keeps together: it advances one area beyond its leading ship, and the rest follow.
+        int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, Theatre.Objective)).First().Zone;
+        int target = retreating ? Theatre.AttackerPort : Theatre.Towards(front, Theatre.Objective);
         foreach (var u in fleet) u.Destination = target;
-        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderPort - 1;
+        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
     }
 
     void Move(Side side)

@@ -335,3 +335,39 @@ Source: Frank N. Schubert, "Building Air Bases in the Negev: The U.S. Army Corps
 - 9 November 1981: the bases were formally declared operational "even though far from completion" (JTA, 10 November 1981). https://www.jta.org/archive/israel-air-force-taking-over-new-negev-air-bases-before-they-are-completed
 
 This was a crash programme. The United States paid, and the work used imported labour and materials. A normal programme would likely take longer.
+
+## Rapier missile, second search
+
+A second source gives the same price: £9,000 for one Rapier missile in the early 1980s. No official unit price was found. Confidence stays low.
+
+### Second source for £9,000
+
+- Malcolm Spaven, "Fortress Scotland: a guide to the military presence", Pluto Press, 1983, chapter on the islands, about page 87. It describes Rapier practice firings at the Hebrides range: "each Rapier missile costs £9,000. Most of the missiles miss the target; the miss distance is measured by a radioactivity monitor in the target". The same passage puts a day's firing at "about 10 hours of Canberra flying at about £7,000 an hour". https://archive.org/details/fortressscotland0000spav
+- This is a training context, not the Falklands. The Christian Science Monitor list of 18 June 1982 is about war costs. Two writers in different settings give the same figure.
+- Neither names an official source. Both could come from the same Ministry of Defence briefing. So the figure is better supported but still not confirmed.
+
+### Searched with no missile price found
+
+- UK Hansard. Written answers from 1981 to 1991 give programme totals only:
+  - US Air Force Rapier deal: "rather more than £140 million" (HL Deb 1 December 1983). https://api.parliament.uk/historic-hansard/lords/1983/dec/01/raf-regiment-us-bases
+  - Rapier Field Standard C contract: "close to £1,000 million" (HC Deb 13 November 1986 vol 105 c6W). https://api.parliament.uk/historic-hansard/written-answers/1986/nov/13/rapier
+  - Rapier Field Standard C total procurement: £1,700 million at 1990–91 prices (HC Deb 28 November 1991). https://api.parliament.uk/historic-hansard/written-answers/1991/nov/28/defence-programmes
+  - In 1989 the minister would not give missile numbers (HC Deb 3 February 1989). In 1990 a written answer on the Public Accounts Committee report HC 483 (1988–89) covers Field Standard B development cost only (HC Deb 19 March 1990 vol 169 c434W).
+- Swiss purchase. The Federal Council's message on the 1980 armaments programme gives one total of 1,192 million francs for 60 fire units and "a larger number of missiles". The total also covers vehicles, radios, training and maintenance material, and a 5% risk margin. The missiles are not priced separately. The message says only that Rapier missiles "can be kept relatively cheap" because most of the guidance is on the ground. Swiss licence production of the missiles added 50 million francs. Source: BBl 1980 II 563, pages 569–574. https://bundesblatt.weblaw.ch/?method=dump&bbl_id=67197&format=pdf
+- US Air Force purchase for UK bases.
+  - The FY1981–82 budget amendment gives $146.8 million "for the acquisition of 32 fire units as well as associated vehicular and comm-electronics equipment". No missiles are counted. Source: Department of the Air Force, Justification of Estimates for Fiscal Years 1981 and 1982, March 1981 amendment (DTIC ADA102238). https://archive.org/details/DTIC_ADA1022386
+  - The FY1986 request held $7.6 million "for procurement of Rapier missiles". Congress cut it to $3.6 million. The quantity is not given. The "1715" printed next to Rapier in the conference report belongs to the HARM line above it. Source: Congressional Record, House, 29 July 1985, conference report on H.R. 1872. https://archive.org/details/sim_congressional-record-proceedings-and-debates_july-23-29-1985_131-redacted
+- Export deals for Iran, Zambia, Australia, Singapore and Brunei give whole-system values only.
+
+### Figures rejected
+
+- $15,184 a missile (pmulcahy.com). It gives no year and no source.
+- $250,000 to $500,000 a missile (thedefensewatch.com). It gives no source and is far above every other figure.
+
+### Proposed row
+
+The figure stays at £9,000 with low confidence. It now has two press or book sources but no official one.
+
+```
+w:raf_rapier,0.009,GBP,1982,low,"L9,000 for every Rapier antiaircraft missile fired" (Christian Science Monitor 18 June 1982); "each Rapier missile costs L9,000" at Hebrides practice firings (M. Spaven, Fortress Scotland, Pluto Press 1983); no official source
+```

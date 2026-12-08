@@ -169,7 +169,8 @@ static class Play
             int ours = c.Player.Afloat.Count(u => u.Zone == z), theirs = c.Neighbour.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
             int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
             Console.WriteLine($"  {z + 1}. {c.Theatre.Zones[z],-13} yours {ours,3}   enemy seen {theirs,3}" + (mines > 0 ? $"   mines {mines}" : "")
-                              + (z == c.Theatre.Goal ? "   <- the enemy's goal" : ""));
+                              + (z == c.Theatre.Objective ? "   <- the enemy's objective" : "")
+                              + (c.Phase != Phase.Peace && c.Controls.TryGetValue(z, out var ctl) ? $"   control: {ctl.ToString().ToLower()}" : ""));
         }
     }
 

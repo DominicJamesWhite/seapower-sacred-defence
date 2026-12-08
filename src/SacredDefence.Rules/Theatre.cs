@@ -1,37 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace SacredDefence;
 
+/// <summary>One area of sea on a theatre's map.</summary>
+public class Area
+{
+    public string Name;
+    /// <summary>The middle of the area, in km from the map's corner.</summary>
+    public double X, Y;
+    /// <summary>The areas a ship can sail to in a day.</summary>
+    public List<int> Links = new List<int>();
+    /// <summary>Whether the defender's coast or islands border it, so its shore sites can stand there.</summary>
+    public bool DefenderCoast;
+}
+
 /// <summary>
-/// The sea zones a war is fought over, in a line from the attacker's port to the defender's.
-/// Fleets move one zone a day. Fleets in the same zone fight.
+/// The sea areas a war is fought over. Ships sail one area a day along the links between areas. Aircraft reach any area
+/// whose middle is within their radius. Positions and links are modelling choices for each map, sized on real places.
 /// </summary>
 public class Theatre
 {
     public string Name;
-    public string[] Zones;
-    /// <summary>The attacker's port, the defender's port, and the zone the attacker must hold to win.</summary>
-    public int AttackerPort, DefenderPort, Goal;
-    /// <summary>Distance between the middles of neighbouring zones, in km. A modelling choice for each theatre.</summary>
-    public double ZoneSpacingKm;
+    public List<Area> Areas = new List<Area>();
+    /// <summary>The attacker's port, the defender's port, and the area the attacker's war aim turns on.</summary>
+    public int AttackerPort, DefenderPort, Objective;
+    /// <summary>What the attacker wants, in a sentence for the player.</summary>
+    public string Aim;
 
-    /// <summary>A strait between two coasts. The attacker wins by holding the narrows.</summary>
-    public static Theatre Strait() => new Theatre
+    public string[] Zones => Areas.Select(a => a.Name).ToArray();
+
+    /// <summary>All the maps, for a campaign to choose from.</summary>
+    public static readonly Func<Theatre>[] All = { Strait, Islands };
+
+    /// <summary>
+    /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
+    /// The attacker wants control of the strait.
+    /// </summary>
+    public static Theatre Strait()
     {
-        Name = "The strait",
-        Zones = new[] { "Enemy port", "Approaches", "The narrows", "Home waters", "Home port" },
-        AttackerPort = 0,
-        DefenderPort = 4,
-        Goal = 2,
-        // About the width of the Strait of Hormuz region from coast to coast, split into four steps.
-        ZoneSpacingKm = 100,
-    };
+        var t = new Theatre { Name = "A strait", Aim = "control of the strait" };
+        t.Add("The enemy's port", 0, 0);
+        t.Add("Off the enemy's coast", 100, 0);
+        t.Add("The strait", 200, 0, defenderCoast: true);
+        t.Add("Off your coast", 300, 0, defenderCoast: true);
+        t.Add("Your port", 400, 0, defenderCoast: true);
+        t.Link(0, 1); t.Link(1, 2); t.Link(2, 3); t.Link(3, 4);
+        (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 4, 2);
+        return t;
+    }
 
-    public double DistanceKm(int a, int b) => System.Math.Abs(a - b) * ZoneSpacingKm;
+    /// <summary>
+    /// A disputed group of islands that you hold, nearer the enemy's coast than yours, as the Falklands and the Paracels were.
+    /// The enemy's aircraft reach the islands more easily than yours. The attacker wants control of the waters around them.
+    /// </summary>
+    public static Theatre Islands()
+    {
+        var t = new Theatre { Name = "Disputed islands", Aim = "the islands" };
+        t.Add("The enemy's port", 0, 0);
+        t.Add("Off the enemy's coast", 120, 0);
+        t.Add("The islands", 300, 100, defenderCoast: true);
+        t.Add("Open sea", 450, 0);
+        t.Add("Off your coast", 650, 0, defenderCoast: true);
+        t.Add("Your port", 750, 0, defenderCoast: true);
+        t.Link(0, 1); t.Link(1, 2); t.Link(1, 3); t.Link(2, 3); t.Link(3, 4); t.Link(4, 5);
+        (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 5, 2);
+        return t;
+    }
 
-    /// <summary>The next zone from one towards another.</summary>
-    public int Towards(int from, int to) => from < to ? from + 1 : from > to ? from - 1 : from;
+    void Add(string name, double x, double y, bool defenderCoast = false) =>
+        Areas.Add(new Area { Name = name, X = x, Y = y, DefenderCoast = defenderCoast });
 
-    public bool IsPort(int zone) => zone == AttackerPort || zone == DefenderPort;
+    void Link(int a, int b)
+    {
+        Areas[a].Links.Add(b);
+        Areas[b].Links.Add(a);
+    }
 
-    /// <summary>Zones where shore batteries can stand: those off the defender's coast.</summary>
-    public bool IsCoastal(int zone) => zone >= Goal;
+    /// <summary>Straight-line distance between the middles of two areas, in km.</summary>
+    public double DistanceKm(int a, int b) =>
+        Math.Sqrt(Math.Pow(Areas[a].X - Areas[b].X, 2) + Math.Pow(Areas[a].Y - Areas[b].Y, 2));
+
+    /// <summary>Days of sailing from one area to another.</summary>
+    public int Steps(int from, int to) => Route(from, to).Count;
+
+    /// <summary>The next area on the shortest route from one area towards another.</summary>
+    public int Towards(int from, int to)
+    {
+        var route = Route(from, to);
+        return route.Count == 0 ? from : route[0];
+    }
+
+    /// <summary>The areas passed through on the shortest route, not counting the start.</summary>
+    List<int> Route(int from, int to)
+    {
+        var previous = new Dictionary<int, int> { [from] = -1 };
+        var queue = new Queue<int>();
+        queue.Enqueue(from);
+        while (queue.Count > 0 && !previous.ContainsKey(to))
+        {
+            int at = queue.Dequeue();
+            foreach (var next in Areas[at].Links.Where(n => !previous.ContainsKey(n)))
+            {
+                previous[next] = at;
+                queue.Enqueue(next);
+            }
+        }
+        var route = new List<int>();
+        for (int at = to; at != from && previous.ContainsKey(at); at = previous[at]) route.Insert(0, at);
+        return route;
+    }
+
+    public bool IsPort(int area) => area == AttackerPort || area == DefenderPort;
+
+    /// <summary>Areas where the defender's shore sites can stand: those its coast or islands border.</summary>
+    public bool IsDefenderCoast(int area) => Areas[area].DefenderCoast;
+
+    /// <summary>The area next to the defender's port on the way to the objective: where its ships wait in reserve.</summary>
+    public int DefenderWaters => Towards(DefenderPort, Objective);
 }
