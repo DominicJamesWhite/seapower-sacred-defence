@@ -395,6 +395,7 @@ def main():
             "cruise_range_km": round(cruise_range_km(sections)) if aircraft else 0,
             "overfly": overfly,
             "unit_size": int(item["unit_size"]) if item.get("unit_size") else None,
+            "troops": int(item["troops"]) if item.get("troops") else 0,
         })
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")

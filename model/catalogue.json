@@ -31,7 +31,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_ptg_osa2",
@@ -63,7 +64,8 @@
   "air_radar_km": 22.2,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "ir_ptg_combattante_II",
@@ -95,7 +97,8 @@
   "air_radar_km": 86.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fgs_ptg_tiger",
@@ -127,7 +130,8 @@
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "ins_ptg_saar_4",
@@ -159,7 +163,8 @@
   "air_radar_km": 111.1,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "plan_ptg_type_021",
@@ -193,7 +198,8 @@
   "air_radar_km": 37.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_ss_foxtrot",
@@ -225,7 +231,8 @@
   "air_radar_km": 25.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "plan_ss_romeo",
@@ -259,7 +266,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fr_ss_daphne",
@@ -291,7 +299,8 @@
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_ss_oberon",
@@ -323,7 +332,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fgs_ss_type_209-1200",
@@ -355,7 +365,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_ss_kilo",
@@ -387,7 +398,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_msc_adjutant",
@@ -419,7 +431,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_mso_aggressive",
@@ -451,7 +464,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_msc_T43",
@@ -485,7 +499,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "plan_ff_jianghu1",
@@ -517,7 +532,8 @@
   "air_radar_km": 150.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_skr_petya2",
@@ -549,7 +565,8 @@
   "air_radar_km": 277.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_ff_leander",
@@ -581,7 +598,8 @@
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_ff_amazon",
@@ -613,7 +631,8 @@
   "air_radar_km": 270.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_ff_knox_84",
@@ -645,7 +664,8 @@
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_skr_krivak1",
@@ -677,7 +697,8 @@
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_ffg_oliver_hazard_perry",
@@ -709,7 +730,8 @@
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_bpk_kashin",
@@ -741,7 +763,8 @@
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "plan_dd_luda1",
@@ -773,7 +796,8 @@
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_ddg_sheffield",
@@ -805,7 +829,8 @@
   "air_radar_km": 520.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_dd_spruance",
@@ -837,7 +862,8 @@
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_ddg_kidd",
@@ -869,7 +895,8 @@
   "air_radar_km": 400.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_rkr_kresta1",
@@ -901,7 +928,8 @@
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_bpk_kara",
@@ -933,7 +961,8 @@
   "air_radar_km": 500.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_cg_ticonderoga",
@@ -965,7 +994,8 @@
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "arg_itb_exocet",
@@ -999,7 +1029,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "pla_hy-2_launcher",
@@ -1034,7 +1065,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_silkworm_launcher",
@@ -1068,7 +1100,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_asc_rubezh",
@@ -1102,7 +1135,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "minefield",
@@ -1168,7 +1202,8 @@
   "air_radar_km": 324.0,
   "cruise_range_km": 7201,
   "overfly": false,
-  "unit_size": 11
+  "unit_size": 11,
+  "troops": 0
  },
  {
   "key": "wp_tu-22m2",
@@ -1200,7 +1235,8 @@
   "air_radar_km": 18.0,
   "cruise_range_km": 5100,
   "overfly": false,
-  "unit_size": 10
+  "unit_size": 10,
+  "troops": 0
  },
  {
   "key": "wp_su-24a",
@@ -1232,7 +1268,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 2500,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_a-6e",
@@ -1264,7 +1301,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 3960,
   "overfly": false,
-  "unit_size": 10
+  "unit_size": 10,
+  "troops": 0
  },
  {
   "key": "usn_a-7e",
@@ -1296,7 +1334,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 3680,
   "overfly": true,
-  "unit_size": 12
+  "unit_size": 12,
+  "troops": 0
  },
  {
   "key": "ara_a-4q",
@@ -1328,7 +1367,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 3734,
   "overfly": true,
-  "unit_size": 8
+  "unit_size": 8,
+  "troops": 0
  },
  {
   "key": "raaf_f-111c",
@@ -1360,7 +1400,8 @@
   "air_radar_km": 300.0,
   "cruise_range_km": 4445,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fr_super_etendard",
@@ -1392,7 +1433,8 @@
   "air_radar_km": 111.0,
   "cruise_range_km": 1441,
   "overfly": false,
-  "unit_size": 12
+  "unit_size": 12,
+  "troops": 0
  },
  {
   "key": "raf_gr1",
@@ -1424,7 +1466,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1333,
   "overfly": true,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_frs1",
@@ -1456,7 +1499,8 @@
   "air_radar_km": 200.0,
   "cruise_range_km": 1333,
   "overfly": true,
-  "unit_size": 8
+  "unit_size": 8,
+  "troops": 0
  },
  {
   "key": "jasdf_f-1",
@@ -1488,7 +1532,8 @@
   "air_radar_km": 110.0,
   "cruise_range_km": 1667,
   "overfly": false,
-  "unit_size": 18
+  "unit_size": 18,
+  "troops": 0
  },
  {
   "key": "pla_h-6d",
@@ -1520,7 +1565,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 7201,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "pla_q-5",
@@ -1552,7 +1598,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1630,
   "overfly": true,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_mig-17",
@@ -1584,7 +1631,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1296,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_mig-21",
@@ -1616,7 +1664,8 @@
   "air_radar_km": 20.0,
   "cruise_range_km": 1224,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_mig-23ms",
@@ -1648,7 +1697,8 @@
   "air_radar_km": 20.0,
   "cruise_range_km": 1450,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_f-14a",
@@ -1680,7 +1730,8 @@
   "air_radar_km": 333.4,
   "cruise_range_km": 2700,
   "overfly": false,
-  "unit_size": 12
+  "unit_size": 12,
+  "troops": 0
  },
  {
   "key": "usaf_f-4e",
@@ -1712,7 +1763,8 @@
   "air_radar_km": 110.0,
   "cruise_range_km": 2343,
   "overfly": false,
-  "unit_size": 12
+  "unit_size": 12,
+  "troops": 0
  },
  {
   "key": "usaf_f-5e",
@@ -1744,7 +1796,8 @@
   "air_radar_km": 30.0,
   "cruise_range_km": 891,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fr_mirage_iii",
@@ -1776,7 +1829,8 @@
   "air_radar_km": 74.0,
   "cruise_range_km": 1667,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "pla_j-5",
@@ -1808,7 +1862,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1982,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "pla_j-7c",
@@ -1840,7 +1895,8 @@
   "air_radar_km": 30.0,
   "cruise_range_km": 900,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_p-3c",
@@ -1872,7 +1928,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 8951,
   "overfly": false,
-  "unit_size": 9
+  "unit_size": 9,
+  "troops": 0
  },
  {
   "key": "usn_s-3a",
@@ -1904,7 +1961,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 5121,
   "overfly": false,
-  "unit_size": 10
+  "unit_size": 10,
+  "troops": 0
  },
  {
   "key": "rn_nimrod_mr2",
@@ -1936,7 +1994,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 9260,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_il-38",
@@ -1970,7 +2029,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 9501,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_tu-142m",
@@ -2004,7 +2064,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 10051,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_tu-95rt",
@@ -2036,7 +2097,8 @@
   "air_radar_km": 18.0,
   "cruise_range_km": 13501,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usn_e-2c",
@@ -2068,7 +2130,8 @@
   "air_radar_km": 463.0,
   "cruise_range_km": 2700,
   "overfly": false,
-  "unit_size": 4
+  "unit_size": 4,
+  "troops": 0
  },
  {
   "key": "usaf_e-3a",
@@ -2100,7 +2163,8 @@
   "air_radar_km": 550.0,
   "cruise_range_km": 9260,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fr_sa-321",
@@ -2132,7 +2196,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 820,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_lynx_has2",
@@ -2164,7 +2229,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 232,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "rn_sea_king_has5",
@@ -2196,7 +2262,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1004,
   "overfly": false,
-  "unit_size": 9
+  "unit_size": 9,
+  "troops": 0
  },
  {
   "key": "usn_sh-3h",
@@ -2228,7 +2295,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 1004,
   "overfly": false,
-  "unit_size": 6
+  "unit_size": 6,
+  "troops": 0
  },
  {
   "key": "wp_mi-14",
@@ -2262,7 +2330,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 969,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_ka-27",
@@ -2294,7 +2363,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 885,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_sam_site_sa-2",
@@ -2328,7 +2398,8 @@
   "air_radar_km": 360.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_sam_site_sa-3",
@@ -2363,7 +2434,8 @@
   "air_radar_km": 150.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_sa-6_launcher",
@@ -2398,7 +2470,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usa_mim-23_launcher",
@@ -2432,7 +2505,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "raf_rapier_launcher",
@@ -2466,7 +2540,8 @@
   "air_radar_km": 14.5,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "fr_sam_roland_launcher",
@@ -2500,7 +2575,8 @@
   "air_radar_km": 55.5,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "usa_radar_tps-43",
@@ -2534,7 +2610,8 @@
   "air_radar_km": 450.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "wp_cross_slot",
@@ -2568,7 +2645,8 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
  },
  {
   "key": "nato_small_airbase",
@@ -2602,6 +2680,346 @@
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
-  "unit_size": null
+  "unit_size": null,
+  "troops": 0
+ },
+ {
+  "key": "usn_lst_newport",
+  "name": "Newport tank landing ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "build_months": 40,
+  "hull": 153.7,
+  "armament": 0.0,
+  "price": 153.7,
+  "displacement": 8470.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 104.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 431
+ },
+ {
+  "key": "usn_lka_charleston",
+  "name": "Charleston cargo ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "build_months": 42,
+  "hull": 208.94,
+  "armament": 0.0,
+  "price": 208.94,
+  "displacement": 18500.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 104.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 226
+ },
+ {
+  "key": "usn_lpd_austin",
+  "name": "Austin dock landing ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "build_months": 41,
+  "hull": 257.15,
+  "armament": 0.0,
+  "price": 257.15,
+  "displacement": 16900.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 407.4,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 900
+ },
+ {
+  "key": "usn_lha_tarawa",
+  "name": "Tarawa assault ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "build_months": 85,
+  "hull": 1462.24,
+  "armament": 17.08,
+  "price": 1479.33,
+  "displacement": 39000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 444.5,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 1703
+ },
+ {
+  "key": "rn_lsl_roundtable",
+  "name": "Round Table landing ship",
+  "kind": "landing",
+  "supplier": "UK",
+  "build_months": 25,
+  "hull": 77.73,
+  "armament": 0.0,
+  "price": 77.73,
+  "displacement": 5674.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 60.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 402
+ },
+ {
+  "key": "rn_lpd_fearless",
+  "name": "Fearless dock landing ship",
+  "kind": "landing",
+  "supplier": "UK",
+  "build_months": 52,
+  "hull": 389.57,
+  "armament": 4.59,
+  "price": 394.16,
+  "displacement": 12314.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 32,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 85.0,
+  "air_radar_km": 85.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 400
+ },
+ {
+  "key": "wp_bdk_ropucha",
+  "name": "Ropucha landing ship",
+  "kind": "landing",
+  "supplier": "USSR",
+  "build_months": 26,
+  "hull": 79.34,
+  "armament": 0.0,
+  "price": 79.34,
+  "displacement": 4080.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 277.0,
+  "air_radar_km": 277.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 340
+ },
+ {
+  "key": "wp_bdk_alligator",
+  "name": "Alligator landing ship",
+  "kind": "landing",
+  "supplier": "USSR",
+  "build_months": 29,
+  "hull": 96.55,
+  "armament": 0.0,
+  "price": 96.55,
+  "displacement": 4950.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 32.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 376
+ },
+ {
+  "key": "wp_bdk_ivan_rogov",
+  "name": "Ivan Rogov dock landing ship",
+  "kind": "landing",
+  "supplier": "USSR",
+  "build_months": 69,
+  "hull": 456.92,
+  "armament": 9.17,
+  "price": 466.09,
+  "displacement": 11730.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 8.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.229,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "price"
+  ],
+  "surface_radar_km": 300.0,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 520
+ },
+ {
+  "key": "plan_lst_yukan",
+  "name": "Yukan landing ship",
+  "kind": "landing",
+  "supplier": "China",
+  "build_months": 24,
+  "hull": 56.95,
+  "armament": 0.0,
+  "price": 56.95,
+  "displacement": 4170.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "price"
+  ],
+  "surface_radar_km": 48.0,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 200
  }
 ]

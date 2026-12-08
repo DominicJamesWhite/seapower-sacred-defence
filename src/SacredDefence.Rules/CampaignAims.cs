@@ -98,13 +98,12 @@ public partial class Campaign
     void Land()
     {
         if (WarPlan != Plan.Land || Controls.GetValueOrDefault(Theatre.Objective) == Control.Player) return;
-        foreach (var ship in Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == Theatre.Objective && !unloaded.Contains(u)).ToList())
-        {
-            int troops = (int)(ship.Item.Troops * ship.Strength);
-            Landed += troops;
-            unloaded.Add(ship);
-            Say($"The enemy lands {troops} troops on {Theatre.Zones[Theatre.Objective].ToLower()}. {Landed} of the {TroopsNeeded} it needs are ashore.");
-        }
+        var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == Theatre.Objective && !unloaded.Contains(u)).ToList();
+        if (ships.Count == 0) return;
+        int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
+        Landed += troops;
+        unloaded.UnionWith(ships);
+        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.Zones[Theatre.Objective].ToLower()}. {Landed} of the {TroopsNeeded} it needs are ashore.");
     }
 
     /// <summary>Whether the attacker has met its aim today. Updates the plan's own count.</summary>

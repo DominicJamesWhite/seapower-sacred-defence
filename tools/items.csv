@@ -1,7 +1,7 @@
 # What a navy can buy in the model.
 # key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
 # kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield at sea;
-#   strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
+#   landing ships; strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
 # supplier: the nation that sells it.
 # build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md, and
 #   tools/research/build-times-aircraft.md for aircraft. An aircraft's time is a normal order from a running production line:
@@ -15,10 +15,11 @@
 # A battery's time is for the launcher. Its missiles must already be in stock.
 # count: game units one item stands for, when the price is for a group. Empty means 1.
 # loadouts: for aircraft, the game's own stock loadouts it flies, joined by +. Nothing else is fitted.
+# troops: troops a landing ship carries in a normal load, from tools/research/prices-landing-ships.md. Where the source gives a range, the middle.
 # unit_size: aircraft in the air arm's basic unit, from tools/research/unit-sizes.md. The enemy orders in units of this size.
 #   Empty means no size was found.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order
@@ -106,3 +107,14 @@ fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,
 usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,
 wp_cross_slot,Cross Slot radar,radar,USSR,,,,,
 nato_small_airbase,Airbase,airbase,Local,36,guess,,,
+usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431
+usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226
+usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900
+usn_lha_tarawa,Tarawa assault ship,landing,USA,85,order,,,,1703
+rn_lsl_roundtable,Round Table landing ship,landing,UK,25,order,,,,402
+rn_lpd_fearless,Fearless dock landing ship,landing,UK,40,keel,,,,400
+wp_bdk_ropucha,Ropucha landing ship,landing,USSR,14,keel,,,,340
+wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376
+wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520
+# The Yukan's build time is a guess: as a Ropucha of the same size, 14 months from keel-laying plus 12 to order it.
+plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200

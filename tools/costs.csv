@@ -304,3 +304,18 @@ wp_sam_site_sa-5,15,USD,1975,guess,"a long-range system, about five SA-2 sites; 
 w:usa_mim-23,0.0604,USD,1977,high,Improved Hawk; target price $31771040 for 526 missiles on Army contract DAAH01-77-C-0111; missile hardware only (GAO PSAD-79-82 25 May 1979)
 w:fr_roland_2,0.1387,USD,1989,medium,Euromissile Roland II missile approx $138700 in FY1989 dollars (Forecast International Roland report archived 5/2003)
 w:usaf_aim-9p,0.0667,USD,1982,medium,Turkey bought 750 AIM-9P3 in a $50m deal; may include support (SIPRI); Greece 1980 300 for $20m and Singapore 1982 200 for $12m give $60000-67000
+
+# Landing ships. Sources and checks: tools/research/prices-landing-ships.md.
+usn_lst_newport,14.8,USD,1966,medium,NASSCO shipbuilder price for each of 17 ships under a $250m contract of 15 Jul 1966; excludes government-furnished equipment; the three Philadelphia Navy Yard ships cost $30.0m each (shipbuildinghistory.com LST table; Maritime Reporter 15 Jan 1969)
+usn_lpd_austin,24,USD,1965,medium,Lockheed shipbuilder price for FY1965 ships LPD 14 and 15; LPD 10 was $25m (FY1963) and LPD 11-13 $23m (FY1964); excludes government-furnished equipment (shipbuildinghistory.com amphibious ships table)
+usn_lha_tarawa,159,USD,1969,medium,Litton contract ceiling price per ship when the contract was cut to five ships on 28 Feb 1973; 1969 prices before escalation; excludes government-furnished equipment; final contract revenue was about $203m a ship (GAO PSAD-80-39 and GAO report of Aug 1978 to Congress)
+usn_lka_charleston,19.5,USD,1965,medium,Newport News shipbuilder price for each of the four FY1965 ships ordered 11 Jun 1965; El Paso (FY1966) was $22.0m; excludes government-furnished equipment (shipbuildinghistory.com Newport News yard list)
+rn_lpd_fearless,11.25,GBP,1966,high,estimated building cost of HMS Fearless; unit cost excluding aircraft and first outfits; Intrepid £10.3m (Defence Estimates 1966-67 table 3); Hansard 28 Jul 1981 gives £10.6m
+rn_lsl_roundtable,2.0,GBP,1963,low,cost of each of two further ships when tenders were invited in March 1963; first ship Sir Lancelot expected to cost about £1m when ordered in Dec 1961 (historicalrfa.uk quoting contemporary announcements)
+# Landing ship GUESSES. A landing ship carries few weapons and sensors, so it costs far less per tonne than a warship. Western ships of the
+# same years: a Newport cost about a quarter of a Knox frigate per tonne ($1750 against $7500), and a Fearless, a dock ship with command
+# facilities, about half a Leander's (£914 against £1890). The Krivak I cost 8150 roubles a tonne in 1970; the Jianghu I 7340 yuan in 1977.
+wp_bdk_alligator,10.1,SUR,1970,guess,"a quarter of the Krivak I's roubles per tonne, 2040 a tonne, for 4950 t; no source found"
+wp_bdk_ropucha,8.3,SUR,1970,guess,"a quarter of the Krivak I's roubles per tonne, 2040 a tonne, for 4080 t; built in Poland, which may have been cheaper; no source found"
+wp_bdk_ivan_rogov,47.8,SUR,1970,guess,"a dock ship with helicopters, so half the Krivak I's roubles per tonne as a Fearless is half a Leander's, 4075 a tonne, for 11730 t; no source found"
+plan_lst_yukan,7.7,CNY,1977,guess,"a quarter of the Jianghu I's yuan per tonne, 1840 a tonne, for 4170 t; no source found"
