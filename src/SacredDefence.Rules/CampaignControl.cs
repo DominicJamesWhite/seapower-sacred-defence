@@ -34,13 +34,13 @@ public partial class Campaign
     /// The damage, in hit points, a side could do in one day to enemy ships in an area, after the enemy's defences there.
     /// A rough measure for deciding control, not a forecast of a battle.
     /// </summary>
-    public double Threat(Side side, Side enemy, int area)
+    public double Threat(Side side, Side enemy, int area, bool onlyAircraft = false, bool onlySubmarines = false)
     {
         var defenders = enemy.Afloat.Where(u => u.Zone == area && u.Item.IsSurface).ToList();
 
         // Missiles from ships and batteries in the area, and from aircraft that reach it.
         double missiles = 0, missileDamage = 0, bombDamage = 0;
-        foreach (var u in side.Afloat.Where(u => u.Zone == area && (u.Item.IsSurface || u.Item.IsBattery)))
+        foreach (var u in side.Afloat.Where(u => !onlyAircraft && !onlySubmarines && u.Zone == area && (u.Item.IsSurface || u.Item.IsBattery)))
         {
             int rounds = u.RoundsOf(WeaponClass.AntiShip);
             double flying = Math.Min(rounds, (u.Item.LoadOf(WeaponClass.AntiShip) + 1) / 2) * Tuning.BattleRounds
@@ -49,7 +49,7 @@ public partial class Campaign
             missiles += flying;
             missileDamage += flying * u.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint;
         }
-        var strikers = Ready(side).Where(u => Striker(u) && Reaches(side, u, area)).ToList();
+        var strikers = onlySubmarines ? new List<Unit>() : Ready(side).Where(u => Striker(u) && Reaches(side, u, area)).ToList();
         if (strikers.Count > 0)
         {
             double survive = AirSurvival(strikers.Count, enemy, area);
@@ -76,12 +76,12 @@ public partial class Campaign
         // Torpedoes from submarines in the area, unless the enemy's anti-submarine forces there find them first.
         double hunters = defenders.Sum(u => u.RoundsOf(WeaponClass.AntiSub) * u.Readiness);
         double unseen = Math.Exp(-hunters / Tuning.SubDetectScale);
-        foreach (var sub in side.Afloat.Where(u => u.Zone == area && u.Item.IsSubmarine))
+        foreach (var sub in side.Afloat.Where(u => !onlyAircraft && u.Zone == area && u.Item.IsSubmarine))
             damage += Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip)) * Tuning.TorpedoHitChance * sub.Readiness
                       * sub.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint * unseen;
 
         // Mines the player has laid. Sweepers with the enemy fleet clear a lane.
-        if (side == Player)
+        if (side == Player && !onlyAircraft && !onlySubmarines)
         {
             int sweepers = defenders.Count(u => u.Item.IsSweeper);
             damage += (1 - Math.Exp(-Mines.GetValueOrDefault(area) / Tuning.MineDensityScale)) * Math.Exp(-0.5 * sweepers)

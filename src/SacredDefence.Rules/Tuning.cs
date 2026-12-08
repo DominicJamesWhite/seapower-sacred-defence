@@ -123,6 +123,8 @@ public static class Tuning
     public const double BlockadeIncomeLoss = 0.5;
     /// <summary>A strike wins when it has destroyed this share of the defender's forces. The attacker's will falls this many times faster.</summary>
     public const double StrikeShareToWin = 0.25, StrikeWillFactor = 2;
+    /// <summary>Days the attacker expects a strike campaign to take, when it weighs the cost.</summary>
+    public const int StrikeCampaignDays = 14;
     /// <summary>A side controls an area while the damage it could do there in a day, in hit points, is at least this, and the
     /// enemy's is less. Half a hit point is enough to disable a small warship.</summary>
     public const double ControlThreat = 0.5;

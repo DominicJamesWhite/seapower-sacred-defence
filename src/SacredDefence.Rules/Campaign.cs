@@ -301,41 +301,44 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// The neighbour's staff estimate of what an attack would cost it, in millions. Deliberately rough:
-    /// the damage the player's missiles, torpedoes and mines would do once past its anti-air missiles.
+    /// The neighbour's staff estimate of what an attack would cost it, in millions. It imagines its fleet where its plan
+    /// needs it, and asks two things: how much damage the player could do to it there each day, and how long the player's
+    /// ships, batteries and submarines there would last against its own strikes. The player's aircraft fly from home, so
+    /// they keep striking for the whole campaign. The loss is never more than the fleet is worth.
     /// </summary>
     public double EstimatedAttackCost()
     {
-        double missiles = 0, missileDamage = 0, torpedoDamage = 0;
-        foreach (var u in Player.Afloat.Where(u => u.Crew != Crew.Reserve))
-        {
-            double perHit = u.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint;
-            int load = u.Item.LoadOf(WeaponClass.AntiShip);
-            if (u.Item.IsSubmarine)
-                torpedoDamage += Math.Min(load, Tuning.TorpedoesPerAttack * 2) * Tuning.TorpedoHitChance * u.Readiness * perHit;
-            else
-            {
-                double flying = load * Tuning.MissileReachChance * u.Readiness;
-                missiles += flying;
-                missileDamage += flying * perHit;
-            }
-        }
-        double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
-        missiles *= error;
-        missileDamage *= error;
-        torpedoDamage *= error;
+        int area = PlanArea;
         var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
-        double interceptions = fleet.Sum(u => Math.Min(u.Item.LoadOf(WeaponClass.AntiAir),
-            (u.Item.LoadOf(WeaponClass.AntiAir) >= Tuning.LargeMagazine ? Tuning.SamChannelsLarge : Tuning.SamChannelsSmall) * Tuning.BattleRounds)
-            * Tuning.SamKillChance * u.Readiness);
-        double perMissile = missiles == 0 ? 0 : missileDamage / missiles;
-        double damage = Math.Max(0, missiles - interceptions) * (1 - Tuning.PointDefenceChance) * perMissile + torpedoDamage;
-        int mines = Player.MinefieldsInStock * Tuning.MinesPerField;
-        damage += fleet.Count * (1 - Math.Exp(-mines / Tuning.MineDensityScale)) * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
+        if (fleet.Count == 0) return double.MaxValue;
+        var zones = fleet.ToDictionary(u => u, u => u.Zone);
+        foreach (var u in fleet) u.Zone = area;
+        double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
+        double theirs = Threat(Player, Neighbour, area) * error;
+        // Aircraft fly from home and submarines cannot be struck from the air: both last the whole campaign.
+        double lasting = (Threat(Player, Neighbour, area, onlyAircraft: true) + Threat(Player, Neighbour, area, onlySubmarines: true)) * error;
+        double ours = Threat(Neighbour, Player, area);
+        foreach (var u in fleet) u.Zone = zones[u];
+
+        double days = CampaignDays;
+        // Ships and shore sites there last until the enemy's strikes destroy them. Shore sites must be found first, which takes
+        // as many patrols as the chance of finding one allows.
+        double toDestroy = Player.Afloat.Where(u => u.Zone == area && u.Item.IsSurface).Sum(u => u.HitPoints)
+                           + Player.Afloat.Where(u => u.Zone == area && u.Item.IsShore).Sum(u => u.HitPoints) / Tuning.AirBatteryFindChance;
+        double lasts = ours <= 0 ? days : Math.Min(days, toDestroy / ours);
+        double damage = (theirs - lasting) * lasts + lasting * days;
         double hitPoints = fleet.Sum(u => u.HitPoints);
-        double value = fleet.Sum(u => u.Item.Price);
-        return hitPoints == 0 ? double.MaxValue : damage * Tuning.DamageToLossShare * value / hitPoints;
+        damage = Math.Min(damage, hitPoints);
+        return damage * Tuning.DamageToLossShare * fleet.Sum(u => u.Item.Price) / hitPoints;
     }
+
+    /// <summary>Days the attacker expects its campaign to take, by plan.</summary>
+    double CampaignDays => WarPlan switch
+    {
+        Plan.Blockade => Tuning.BlockadeDaysToWin,
+        Plan.Land => Tuning.DaysToHoldGoal + 2 * Theatre.Steps(Theatre.AttackerPort, Theatre.Objective),
+        _ => Tuning.StrikeCampaignDays,
+    };
 
     void ConsiderAttack()
     {
