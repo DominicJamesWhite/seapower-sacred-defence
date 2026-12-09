@@ -6,7 +6,8 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 - **New aircraft wait for the next session.** No safe way was found to add aircraft to an airfield while a mission runs. A flight bought or delivered during a session appears in the next one.
 - **Your ships keep their tactical orders.** The campaign may give one of your ships a new order during a session, such as going home for fuel at midnight. The alert log shows it, but the ship is not steered. The order applies when you return to the campaign view, unless you have sent the ship somewhere yourself. Only enemy ships get new routes while you play.
-- **Aircraft start the tactical view with full tanks.** A flight already in the air when the session opens has full fuel, however long it has flown. Its fuel is read back when you return.
+- **Aircraft fuel is matched by type.** A flight in the air when the session opens gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel. A flight's fuel is counted as km flown at cruising speed, including time on station. Its shortest-legged aircraft sets it.
+- **Untested: setting an aircraft's fuel.** The tactical view writes each aircraft's fuel once it has spawned. It is not known whether the game accepts that.
 - **Fuel in the tactical view is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should.
 
 ## Not yet tested in the game
@@ -18,6 +19,7 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
 - **Enemy aircraft.** It is not known whether the enemy AI launches aircraft from its airfields.
 - **Aircraft losses.** Losses are worked out by counting each type at the end of a session, in the air and on the ground. The count has never been checked against a real mission.
 - **Shore sites and bought airbases.** Each stands in the middle of its sea cell, so some may end up on water.
+- **Fuel range ring.** Selecting one of your forces on the map should ring it with its fuel range at cruising speed. The ring is drawn round the force's place on the map, which is its zone's station, not its exact position.
 - **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain. A slow load would make dipping in and out painful. A smaller map is the fallback.
 
 ## Fuel model

@@ -35,6 +35,9 @@ static class MapSession
     static string gameCampaignPath;
     static bool pathKept;
     static FrameworkElement panel, zoneLayer;
+    /// <summary>The fuel range of the force selected: how far its shortest-legged ship can sail at cruising speed before it
+    /// is down to its reserve.</summary>
+    static MapPolygon fuelRing;
     static MapPanel.Model panelModel;
 
     /// <summary>
@@ -211,7 +214,11 @@ static class MapSession
 
     static void OnViewChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (Active && e.PropertyName == "SelectedGroup") panelModel?.SelectionChanged();
+        if (Active && e.PropertyName == "SelectedGroup")
+        {
+            panelModel?.SelectionChanged();
+            Part("the fuel range", ShowFuelRing);
+        }
     }
 
     /// <summary>What a force drawn on the map stands for: one of the player's named groups, a zone's reserve, or the enemy.</summary>
@@ -245,6 +252,22 @@ static class MapSession
         view.Map.Map.Center = force.Drawn.GroupLocation;
     }
 
+    /// <summary>Rings the selected force with its fuel range, in war, if any of its ships has its fuel counted.</summary>
+    static void ShowFuelRing()
+    {
+        if (fuelRing == null) return;
+        fuelRing.Visibility = Visibility.Collapsed;
+        var force = Selected();
+        var c = Session.Commands.Campaign;
+        if (force?.Drawn == null || force.Enemy || c.Phase == Phase.Peace) return;
+        var ranges = c.Player.Afloat.Where(u => force.Units.Contains(u.Id)).Select(Campaign.RangeNm).Where(r => !double.IsNaN(r)).ToList();
+        if (ranges.Count == 0) return;
+        float nm = (float)Math.Max(0, ranges.Min());
+        var centre = force.Drawn.GroupLocation;
+        fuelRing.Locations = Enumerable.Range(0, 73).Select(i => centre.GeoOffsetByDistanceOnHeading(nm, i * 5f)).ToArray();
+        fuelRing.Visibility = Visibility.Visible;
+    }
+
     /// <summary>The forces drawn for one of the player's named groups.</summary>
     internal static IEnumerable<Force> ForcesOf(int group) => forces.Where(f => !f.Enemy && f.Group == group);
 
@@ -271,6 +294,9 @@ static class MapSession
             layer.Children.Add(polygon);
             outlines.Add(polygon);
         }
+        fuelRing = new MapPolygon { StrokeThickness = 1f, IsHitTestVisible = false, Stroke = OursEdge, Fill = NoFill, Visibility = Visibility.Collapsed };
+        Bind(fuelRing);
+        layer.Children.Add(fuelRing);
         Bind(layer);
         int at = map.ForegroundElements.OfType<CampaignMapViewModel>().Select(m => map.ForegroundElements.IndexOf(m)).DefaultIfEmpty(0).First();
         map.ForegroundElements.Insert(Math.Max(0, at), layer);
@@ -356,6 +382,7 @@ static class MapSession
                 : forces.FirstOrDefault(f => f.Enemy == before.Enemy && f.Units.Contains(before.Units[0]));
             Part("the selection", () => Singleton<CampaignViewModel>.Instance.SelectedGroup = again?.Drawn);
         }
+        Part("the fuel range", ShowFuelRing);
     }
 
     static GroupOfUnits Draw(Campaign c, Force force, int slot)
@@ -608,6 +635,7 @@ static class MapSession
         foreach (var p in places) Part("a place", () => Singleton<CampaignMain>.Instance?.Cities.Remove(p));
         places.Clear();
         outlines.Clear();
+        fuelRing = null;
         Part("the panel", () =>
         {
             if (panel != null && CampaignView.Instance?.Content is Grid grid) grid.Children.Remove(panel);

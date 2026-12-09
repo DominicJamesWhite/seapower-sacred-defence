@@ -424,18 +424,31 @@ public partial class Campaign
 
     /// <summary>The share of fuel left, or of days at sea for a ship whose fuel is not counted; NaN if neither applies.</summary>
     public static double FuelShare(Unit u) =>
-        Fuel.Burns(u.Item) ? u.Fuel
+        u.Item.IsAircraft ? (u.Flight != null ? u.Flight.FuelLeft : double.NaN)
+        : Fuel.Burns(u.Item) ? u.Fuel
         : (u.Item.IsSurface || u.Item.IsSubmarine) && u.Item.EnduranceDays > 0 ? Math.Clamp(1 - u.DaysAtSea / u.Item.EnduranceDays, 0, 1)
         : double.NaN;
+
+    /// <summary>How far a ship can sail at its cruising speed before it is down to its reserve, in nautical miles; NaN for a
+    /// ship whose fuel is not counted.</summary>
+    public static double RangeNm(Unit u) =>
+        Fuel.Burns(u.Item) ? Fuel.Hours(u.Item, u.Fuel - Tuning.FuelReserveShare, Knots(u)) * Knots(u) : double.NaN;
 
     /// <summary>What the fuel left lasts, one line each: at cruising speed, stopped, and the stores left where they are limited.</summary>
     public static List<string> FuelLasts(Unit u)
     {
         var lines = new List<string>();
-        if (Fuel.Burns(u.Item))
+        if (u.Item.IsAircraft && u.Flight != null)
+        {
+            var f = u.Flight;
+            double km = f.FuelLeft * 2 * f.Planes.Min(p => p.Item.RadiusKm);
+            lines.Add($"{km / (f.Knots * Tuning.KmPerNauticalMile) * 60:0} min at {f.Knots:0} kn");
+        }
+        else if (Fuel.Burns(u.Item))
         {
             lines.Add($"{Fuel.Hours(u.Item, u.Fuel, Knots(u)) / 24:0.0} days at {Knots(u):0} kn");
             lines.Add($"{Fuel.Hours(u.Item, u.Fuel, 0) / 24:0.0} days stopped");
+            lines.Add($"Range {Math.Max(0, RangeNm(u)):N0} nm to the reserve");
             if (u.Item.StoresDays > 0) lines.Add($"Stores for {Math.Max(0, u.Item.StoresDays - u.DaysAtSea):0} days");
         }
         else if (u.Item.EnduranceDays > 0)

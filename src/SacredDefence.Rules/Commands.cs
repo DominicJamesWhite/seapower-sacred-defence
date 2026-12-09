@@ -419,7 +419,7 @@ public class Commands
                               + $"  age {u.AgeYears:0}"
                               + (u.InRefit ? $"  in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months"
                                  : u.OverdueYears > 0 ? $"  refit overdue {u.OverdueYears * 12:0} months" : "")
-                              + (c.Phase != Phase.Peace && !double.IsNaN(Campaign.FuelShare(u)) ? $"  fuel {Campaign.FuelShare(u):P0} ({string.Join(", ", Campaign.FuelLasts(u))})" : "")
+                              + (c.Phase != Phase.Peace && !u.Item.IsAircraft && !double.IsNaN(Campaign.FuelShare(u)) ? $"  fuel {Campaign.FuelShare(u):P0} ({string.Join(", ", Campaign.FuelLasts(u))})" : "")
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)
@@ -575,7 +575,8 @@ public class Commands
     /// <summary>What a flight is doing, in a few words.</summary>
     string Doing(Flight f) =>
         $"{f.Mission.ToString().ToLower()} {(f.Mission == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[f.Target]}, "
-        + (f.Homeward ? "flying home" : f.OnStation ? $"on station until {f.StationUntil % Tuning.MinutesPerDay / 60:00}:{f.StationUntil % 60:00}" : "on the way out");
+        + (f.Homeward ? "flying home" : f.OnStation ? $"on station until {f.StationUntil % Tuning.MinutesPerDay / 60:00}:{f.StationUntil % 60:00}" : "on the way out")
+        + $", fuel {f.FuelLeft:P0}";
 
     /// <summary>A zone given by its number from 1, or by its name.</summary>
     int Zone(string text)

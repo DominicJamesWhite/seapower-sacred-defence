@@ -36,6 +36,12 @@ public class Flight
     public bool OnStation, Homeward;
     /// <summary>Minutes its fuel allows over its station, and the war minute it must leave.</summary>
     public int StationMinutes, StationUntil;
+    /// <summary>Km flown since take-off, counting time on station at cruising speed. A full load of fuel flies twice the
+    /// radius of its shortest-legged aircraft.</summary>
+    public double KmFlown;
+
+    /// <summary>The share of a full load of fuel left in its shortest-legged aircraft, from 0 to 1.</summary>
+    public double FuelLeft => Planes.Count == 0 ? 0 : Math.Clamp(1 - KmFlown / (2 * Planes.Min(u => u.Item.RadiusKm)), 0, 1);
 }
 
 /// <summary>
@@ -243,6 +249,7 @@ public partial class Campaign
             return;
         }
         double km = f.Knots * Tuning.KmPerNauticalMile * Tuning.StepMinutes / 60;
+        f.KmFlown += km;
         if (!f.OnStation && !f.Homeward)
         {
             km = FlyTo(f, Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y, km);
@@ -361,6 +368,7 @@ public partial class Campaign
             // Fuel left, as km it can still fly, less the way to the station and home from it.
             double fuel = group.Min(a => Math.Clamp(a.o.Fuel, 0, 1));
             double rangeKm = fuel * 2 * planes.Min(u => u.Item.RadiusKm);
+            f.KmFlown = 2 * planes.Min(u => u.Item.RadiusKm) - rangeKm;
             var (hx, hy) = HomeOf(f);
             double sx = Theatre.Areas[station].X, sy = Theatre.Areas[station].Y;
             double spareKm = rangeKm - Math.Sqrt(Math.Pow(sx - f.X, 2) + Math.Pow(sy - f.Y, 2)) - Math.Sqrt(Math.Pow(hx - sx, 2) + Math.Pow(hy - sy, 2));

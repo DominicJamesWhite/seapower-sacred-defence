@@ -203,7 +203,9 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
   - A ship heads for the nearest friendly port once its fuel falls to the trip there plus 10% of a full load.
   - A supply ship in the same area fills it up at midnight. Supply ships draw on the fuel they carry, so their own is not counted.
   - In the tactical view, the speed comes from how far the ship moved in each 10 minutes.
-  - The fleet list shows a gauge and the share left. Its tooltip gives the days left at cruising speed and stopped.
+  - The fleet list shows a gauge and the share left. Its tooltip gives the days left at cruising speed and stopped, and the range to the reserve.
+  - Selecting a force on the map rings it with the range of its shortest-legged ship.
+  - A flight's fuel is the km it has flown, against twice its radius. The fleet list shows it the same way. Aircraft in the air when the tactical view opens start with that fuel.
 - **Stores.** Where a source gives a ship's endurance on food and stores, such as 5 days for a Komar, it heads home with a day of them left.
 - **Days at sea.** Submarines, nuclear carriers and ships with no fuel figures count days at sea instead: 39 for a Kilo, 90 for a Foxtrot. With a day left they head home.
 - **Reloading.** Most launchers of the era reload only in port. Ships with the Mk 13 or Mk 26 launcher, and the Type 42 with Sea Dart, can also reload at sea from a supply ship that carries munitions.

@@ -412,7 +412,7 @@ static class MapPanel
                 State = string.Join(", ", state),
                 FuelText = c.Phase != Phase.Peace && !double.IsNaN(Campaign.FuelShare(u)) ? $"{Campaign.FuelShare(u):P0}" : null,
                 FuelTip = string.Join("\n", Campaign.FuelLasts(u)),
-                FuelLow = u.Refuelling,
+                FuelLow = u.Refuelling || u.Flight?.Homeward == true,
                 CrewText = (u.Crew == Crew.Full ? "REDUCE CREW" : u.Crew == Crew.Reduced ? "RESERVE CREW" : "FULL CREW"),
                 CrewCommand = new DelegateCommand(_ => Do($"crew {id} {next}")),
                 RefitText = c.Phase == Phase.Peace && !u.InRefit && !u.Item.IsAircraft ? (u.RefitDeferred ? "ALLOW REFIT" : "PUT OFF REFIT") : null,

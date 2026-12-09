@@ -16,8 +16,9 @@ sealed class Placed
     public string Type;
     /// <summary>1 for the player's taskforce, 2 for the enemy's.</summary>
     public int Side;
-    /// <summary>For aircraft: in the air when the mission starts.</summary>
+    /// <summary>For aircraft: in the air when the mission starts, and the share of a full load of fuel it has left.</summary>
     public bool Airborne;
+    public double Fuel = 1;
     /// <summary>For ships and submarines that lead their group or sail alone: the campaign route as waypoints, and the
     /// speed to sail it at, in knots. Empty for a unit at its station already.</summary>
     public readonly List<(double lat, double lon)> Path = new List<(double, double)>();
@@ -312,7 +313,7 @@ static class BattleMission
                 ini.AppendLine(Invariant($"Waypoints={(hx - plan.X) / KmPerNm:F2},{feet},{(hy - plan.Y) / KmPerNm:F2}"));
                 if (homeBase != null) ini.AppendLine($"HomeBase={homeBase}");
                 members.Add(s);
-                plan.Aircraft.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Airborne = true });
+                plan.Aircraft.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Airborne = true, Fuel = f.FuelLeft });
             }
             if (members.Count > 0) Formation(formations, tf, $"{string.Join(",", members)}|Flight {f.Id}|Vic|0.1|OverrideSpawnPositions");
         }

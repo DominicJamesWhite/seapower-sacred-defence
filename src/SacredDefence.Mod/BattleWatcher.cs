@@ -80,6 +80,7 @@ public class BattleWatcher : MonoBehaviour
             // The mission's units appear over the first seconds of loading.
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
             Note();
+            if (!fuelled && Time.realtimeSinceStartup - missionSeenAt < 60f) FuelAircraft();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
@@ -96,6 +97,32 @@ public class BattleWatcher : MonoBehaviour
         if (!inMission || !MenuButton.AtMainMenu) return;
         if (!(Singleton<MenuSystemViewModel>.Instance.CurrentWindow is MainMenuView)) return;
         Finish();
+    }
+
+    bool fuelled;
+
+    /// <summary>
+    /// Gives each aircraft that starts in the air the fuel its flight had left in the campaign, by type and side, once the
+    /// mission's aircraft have appeared. The game starts them with full tanks.
+    /// </summary>
+    void FuelAircraft()
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null) return;
+        var flying = objects.Where(o => o != null && !o.IsDestroyed && o._obp != null && o._obp._maxFuel > 0
+            && (o is Aircraft { _isInFlight: true } || o is Helicopter { _isInFlight: true })).ToList();
+        int expected = Plan.Aircraft.Count(p => p.Airborne);
+        if (expected == 0) { fuelled = true; return; }
+        if (flying.Count < expected) return;
+        foreach (var g in Plan.Aircraft.Where(p => p.Airborne).GroupBy(p => (p.Side, p.Type)))
+        {
+            var taskforce = g.Key.Side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
+            var shares = g.Select(p => p.Fuel).ToList();
+            var planes = flying.Where(o => o._taskforce == taskforce && o._obp._objectIniName == g.Key.Type).Take(shares.Count).ToList();
+            for (int i = 0; i < planes.Count; i++)
+                planes[i]._obp._currentFuelMass = (float)(Math.Clamp(shares[i], 0.05, 1) * planes[i]._obp._maxFuel);
+        }
+        fuelled = true;
     }
 
     /// <summary>Pairs each placed unit with an unclaimed unit of the same type on the same side.</summary>
