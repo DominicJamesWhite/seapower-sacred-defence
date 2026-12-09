@@ -559,7 +559,7 @@ static class MapPanel
             }).ToList();
             BattleHint = BattleList.Count == 0
                 ? "No battles are waiting."
-                : "Fight a battle yourself in Sea Power, with your whole force in the theatre, or settle them all here. Fighting one in Sea Power settles every waiting battle. The clock waits until every battle is settled.";
+                : "Fight a battle in the tactical view, with your whole force in the theatre, or settle them all here. Fighting one settles every waiting battle. The clock waits until every battle is settled.";
         }
     }
 }

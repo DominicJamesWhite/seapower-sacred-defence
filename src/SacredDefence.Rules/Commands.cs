@@ -19,7 +19,7 @@ public class Commands
     public Action<string> Out;
     /// <summary>When set, the war's clock stops at battles so the player can fight them; otherwise they are settled at once.</summary>
     public bool StopForBattles;
-    /// <summary>Called by "fight" with the battle to fight. Null where battles cannot be fought in Sea Power.</summary>
+    /// <summary>Called by "fight" with the battle to fight. Null where there is no tactical view.</summary>
     public Action<Engagement> FightRequested;
 
     public Commands(Campaign campaign, Action<string> output)
@@ -113,7 +113,7 @@ public class Commands
   next [days]           run the war to the next midnight, or several
   wait <minutes>        run the war on for a time; it stops for battles
   auto [number]         settle the waiting battles, or one of them, without fighting them yourself
-  fight <number>        fight a battle in Sea Power, with both whole forces; settles every waiting battle
+  fight <number>        fight a battle in the tactical view, with both whole forces; settles every waiting battle
   quit";
 
     bool Command(string[] w)
@@ -341,17 +341,19 @@ public class Commands
             {
                 var battle = c.PendingBattles.FirstOrDefault(e => e.Id == int.Parse(w[1]));
                 if (battle == null) { Out("No battle with that number is waiting."); break; }
-                if (FightRequested == null) { Out("Battles can only be fought in Sea Power from the game."); break; }
+                if (FightRequested == null) { Out("Battles can only be fought in the tactical view from the game."); break; }
                 FightRequested(battle);
                 break;
             }
             case "result":
             {
-                // Written by the mod after a battle in Sea Power: the battle's number, then for each unit
+                // Written by the mod after the tactical view: the battle's number, then for each unit
                 // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew:order x km:order y km. All after missiles
                 // fired may be left out, and "-" stands for no position or no new order.
-                var outcomes = w.Skip(2).Select(Outcome).ToList();
-                c.ApplyBattle(int.Parse(w[1]), outcomes);
+                // "t" and the game minutes the tactical view ran may follow the battle's number.
+                int minutes = w.Length > 2 && w[2].StartsWith("t") ? int.Parse(w[2].Substring(1)) : 0;
+                var outcomes = w.Skip(minutes > 0 || (w.Length > 2 && w[2].StartsWith("t")) ? 3 : 2).Select(Outcome).ToList();
+                c.ApplyBattle(int.Parse(w[1]), outcomes, minutes);
                 Settled();
                 break;
             }
@@ -569,7 +571,7 @@ public class Commands
     void Battles()
     {
         foreach (var e in c.PendingBattles) Out(Describe(e));
-        Out(FightRequested != null ? "Type fight <number> to fight a battle in Sea Power, or auto to settle them all." : "Type auto to settle them.");
+        Out(FightRequested != null ? "Type fight <number> to fight a battle in the tactical view, or auto to settle them all." : "Type auto to settle them.");
     }
 
     /// <summary>One waiting battle, in a sentence.</summary>

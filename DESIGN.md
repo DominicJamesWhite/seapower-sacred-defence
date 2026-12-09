@@ -90,19 +90,28 @@ A battle starts when a ship, submarine or shore battery has a current track on a
 
 The clock stops, and the player chooses to:
 
-- **play it in Sea Power,** or
+- **fight it in the tactical view,** or
 - **let the game resolve it,** using the auto-resolve. Only the units in the battle fight, and each fires only at targets in range. Aircraft keep flying their missions on the clock.
 
-A battle played in Sea Power holds both sides' whole forces in the theatre, on the largest map the game allows: 5,000 nm along its longest edge, centred on the battle.
+The tactical view is Sea Power's own 3D game. A battle fought there holds both sides' whole forces in the theatre, on the largest map the game allows: 5,000 nm along its longest edge, centred on the battle.
 
-- Ships, submarines and shore sites stand where the campaign has them. Ships in a group stand in a line 2 nm apart, facing the enemy.
+- Ships, submarines and shore sites stand where the campaign has them. Ships in a group stand in a line 2 nm apart.
+- Each ship, or each group's leader, sails its campaign route as waypoints at its cruising speed. A ship at its station waits.
 - Flights in the air start where they are and fly on to where they were going.
 - Aircraft ready to fly wait at their airfields and on their carriers. The player launches their own. The enemy's bases launch by themselves.
 - The time of day is the campaign's.
 
 The game warns that a map this size needs about 0.9 GB of memory for its terrain.
 
-After the battle, losses, damage, missiles spent and ships' positions carry back to the map. Aircraft that flew rearm for 4 hours. Every battle that was waiting is settled, and the clock runs on.
+Nothing ends the mission but the player. When neither side has held a live track on an enemy ship, submarine or land unit for 30 minutes, and no weapon or air strike is under way, a small icon shows that contact is broken.
+
+When the player returns to the campaign view:
+
+- losses, damage, missiles spent and ships' positions carry back;
+- where the player sent their own ships becomes their new station;
+- aircraft that flew rearm for 4 hours;
+- every battle that was waiting is settled;
+- the campaign clock runs on by the time spent in the tactical view. Midnight's accounts and the enemy's orders still happen in that time, but no new battles start.
 
 Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.
 

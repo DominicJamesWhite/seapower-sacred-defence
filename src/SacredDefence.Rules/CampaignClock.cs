@@ -79,6 +79,46 @@ public partial class Campaign
         }
     }
 
+    /// <summary>Units the tactical view played, while the clock catches up on its time: they do not move.</summary>
+    HashSet<Unit> played;
+
+    /// <summary>
+    /// Runs the clock on by the game minutes the tactical view ran, in whole steps. Every unit in the tactical view did its
+    /// own moving, searching and fighting there, so the catch-up keeps only what the tactical view does not:
+    /// <list type="bullet">
+    /// <item>midnight's accounts, if it passes midnight, which count days at sea;</item>
+    /// <item>the enemy's orders;</item>
+    /// <item>ships on a long passage, which were not in the tactical view.</item>
+    /// </list>
+    /// No battles start during it. The next ordinary step looks for them.
+    /// </summary>
+    void CatchUp(int minutes, HashSet<Unit> inTactical)
+    {
+        played = inTactical;
+        try
+        {
+            for (int end = WarMinute + minutes / Tuning.StepMinutes * Tuning.StepMinutes; AtWar && WarMinute < end;)
+            {
+                if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
+                {
+                    lastMidnight = WarMinute;
+                    if (Phase == Phase.War) EndOfDay();
+                    if (AtWar) StartOfDay();
+                    continue;
+                }
+                if (Phase == Phase.War)
+                {
+                    if (WarMinute % 60 == 0) AttackerOrders();
+                    double hours = Tuning.StepMinutes / 60.0;
+                    Move(Player, hours);
+                    Move(Neighbour, hours);
+                }
+                WarMinute += Tuning.StepMinutes;
+            }
+        }
+        finally { played = null; }
+    }
+
     void WarStep()
     {
         double share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
@@ -245,7 +285,7 @@ public partial class Campaign
     {
         foreach (var u in side.Afloat)
         {
-            if (u.Item.IsAircraft) continue;
+            if (u.Item.IsAircraft || played != null && played.Contains(u)) continue;
             Place(u);
             if (u.Item.IsShore) continue;
             if (u.Crew == Crew.None || u.InRefit) continue;

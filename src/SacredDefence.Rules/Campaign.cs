@@ -471,14 +471,16 @@ public partial class Campaign
     /// <item>Each unit takes its fate, damage and rounds left.</item>
     /// <item>Ships and submarines stay where the battle left them.</item>
     /// <item>Aircraft in the air land, and aircraft that flew rearm before they fly again.</item>
+    /// <item>The clock runs on by the time the tactical view ran. See CatchUp.</item>
     /// </list>
     /// </summary>
-    public void ApplyBattle(int id, IEnumerable<UnitOutcome> outcomes)
+    public void ApplyBattle(int id, IEnumerable<UnitOutcome> outcomes, int minutes = 0)
     {
+        // Battle 0 is a visit to the tactical view with no battle waiting.
         var e = PendingBattles.FirstOrDefault(x => x.Id == id);
-        if (e == null) return;
+        if (e == null && id != 0) return;
         PendingBattles.Clear();
-        var report = new BattleReport { Zone = e.Zone, A = Player, B = Neighbour };
+        var report = new BattleReport { Zone = e?.Zone ?? Theatre.Objective, A = Player, B = Neighbour };
         var units = Player.Units.Concat(Neighbour.Units).ToDictionary(u => u.Id);
         foreach (var o in outcomes)
         {
@@ -503,8 +505,12 @@ public partial class Campaign
         }
         Flights.RemoveAll(f => f.Planes.Count == 0);
         report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
-        Battles.Add(report);
-        Say("Fought in Sea Power. " + Describe(report));
+        if (report.Sunk.Count > 0 || report.MissilesFired > 0)
+        {
+            Battles.Add(report);
+            Say("Fought in the tactical view. " + Describe(report));
+        }
+        CatchUp(minutes, units.Values.Where(u => outcomes.Any(o => o.UnitId == u.Id)).ToHashSet());
     }
 
     void End(bool playerWon, string message)

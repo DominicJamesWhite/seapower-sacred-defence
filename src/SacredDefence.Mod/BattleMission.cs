@@ -139,9 +139,7 @@ static class BattleMission
                        $"Battle near {place}, {c.When.ToLowerInvariant()}." +
                        "\\nEverything you have in the theatre is here: your ships where they are, your flights in the air, and your aircraft ready at their airfields and carriers." +
                        (limited ? "\\nYour government allows you only to return fire here." : "") +
-                       "\\nEnd the mission from the pause menu when you are done. What was sunk, damaged and moved goes back to the campaign.|Good luck");
-        ini.AppendLine("Taskforce1DefeatMessage=<color=red>Your ships are lost</color>|End the mission to return to the campaign.");
-        ini.AppendLine("Taskforce1VictoryMessage=Their ships are sunk|End the mission to return to the campaign.");
+                       "\\nEnd the mission from the pause menu to return to the campaign view. The time you spend here passes in the campaign too.|Good luck");
         ini.AppendLine();
         ini.AppendLine("[General]");
         ini.AppendLine("Type=Scenario");
@@ -162,8 +160,6 @@ static class BattleMission
         ini.AppendLine("LoadBackgroundData=False");
         ini.AppendLine();
 
-        bool oursSurface = ours.Any(u => u.Item.IsSurface), theirsSurface = theirs.Any(u => u.Item.IsSurface);
-        int triggers = (oursSurface ? 1 : 0) + (theirsSurface ? 1 : 0);
         ini.AppendLine("[Mission]");
         ini.AppendLine("Difficulty=2");
         ini.AppendLine("PlayerTaskforce=Taskforce1");
@@ -174,7 +170,6 @@ static class BattleMission
             ini.AppendLine($"Taskforce{kv.Key}_NumberOfFormations={kv.Value.Count}");
             for (int i = 0; i < kv.Value.Count; i++) ini.AppendLine($"Taskforce{kv.Key}_Formation{i + 1}={kv.Value[i]}");
         }
-        ini.AppendLine($"NumberOfTriggers={triggers}");
         ini.AppendLine();
         ini.AppendLine("[Sides]");
         ini.AppendLine("Side1=Taskforce1");
@@ -183,10 +178,6 @@ static class BattleMission
         ini.AppendLine("[Relations]");
         ini.AppendLine("Taskforce1,Taskforce2=Hostile");
         ini.Append(sections);
-
-        int t = 0;
-        if (oursSurface) Trigger(ini, ++t, "Taskforce1", "DefeatMessage", "Taskforce2");
-        if (theirsSurface) Trigger(ini, ++t, "Taskforce2", "VictoryMessage", "Taskforce1");
         return ini.ToString();
     }
 
@@ -359,20 +350,6 @@ static class BattleMission
 
     /// <summary>The game's crew grades, from the unit's readiness.</summary>
     static string Skill(double readiness) => readiness < 0.4 ? "Green" : readiness < 0.8 ? "Trained" : "Seasoned";
-
-    static void Trigger(StringBuilder ini, int index, string loser, string message, string winner)
-    {
-        ini.AppendLine();
-        ini.AppendLine($"[Trigger{index}]");
-        ini.AppendLine($"Name={loser} has no ships");
-        ini.AppendLine("Condition_Condition1_Type=HasNoUnitsOfType");
-        ini.AppendLine($"Condition_Condition1_Taskforce={loser}");
-        ini.AppendLine("Condition_Condition1_UnitType=Vessel");
-        ini.AppendLine("ConditionsCompleted=<Condition1>");
-        ini.AppendLine($"Action_Taskforce1_Message={message}");
-        ini.AppendLine("Action_EndMission=True");
-        ini.AppendLine($"Action_Victory={winner}");
-    }
 
     static GeoPosition Offset(GeoPosition from, float nm, float bearing)
     {

@@ -663,7 +663,7 @@ static class MapSession
         catch (Exception e)
         {
             Entry.Log.LogError($"Battle launch failed: {e}");
-            openingMessage = $"The battle could not be started in Sea Power: {e.Message}";
+            openingMessage = $"The tactical view could not open: {e.Message}";
         }
         if (BattleWatcher.Plan == null) Open();
     }

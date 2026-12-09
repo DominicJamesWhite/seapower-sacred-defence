@@ -44,6 +44,12 @@ public class BattleWatcher : MonoBehaviour
     /// <summary>By side and aircraft type: how many are left, and every aircraft seen in the air.</summary>
     readonly Dictionary<(int, string), int> aircraftLeft = new Dictionary<(int, string), int>();
     readonly Dictionary<(int, string), HashSet<ObjectBase>> flown = new Dictionary<(int, string), HashSet<ObjectBase>>();
+
+    /// <summary>Game seconds the mission has run, and the game second of the last contact. Contact: either side holds a live
+    /// track on an enemy ship, submarine or land unit, a weapon is in the air, or an air strike is under way.</summary>
+    double elapsed, lastContact;
+    /// <summary>Game minutes without contact before the contact-broken icon shows. A modelling choice.</summary>
+    const double QuietMinutes = 30;
     bool inMission;
     float nextCheck, missionSeenAt;
 
@@ -68,6 +74,8 @@ public class BattleWatcher : MonoBehaviour
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
             Note();
             CountAircraft();
+            elapsed = GameTime.missionElapsedTime;
+            if (InContact()) lastContact = elapsed;
             return;
         }
         if (!inMission || !MenuButton.AtMainMenu) return;
@@ -145,6 +153,72 @@ public class BattleWatcher : MonoBehaviour
                 (w.WaypointLat, w.WaypointLon) = waypoint.HasValue ? (waypoint.Value._latitude, waypoint.Value._longitude) : (double.NaN, double.NaN);
             }
         }
+    }
+
+    /// <summary>Whether the two sides are in contact now.</summary>
+    static bool InContact()
+    {
+        foreach (var (side, enemy) in new[] { (Globals._playerTaskforce, Globals._enemyTaskforce), (Globals._enemyTaskforce, Globals._playerTaskforce) })
+        {
+            if (side == null) continue;
+            if (side._taskforceWeapons.Count > 0 || side._airStrikes.Count > 0) return true;
+            var tracks = side.PlottingTable?.Vehicles;
+            if (tracks == null) continue;
+            foreach (var v in tracks)
+            {
+                var o = v?.Object;
+                if (o == null || o.IsDestroyed || o._taskforce != enemy || o is Aircraft || o is Helicopter) continue;
+                if (v.HasLiveTrack) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Game minutes since the two sides were last in contact.</summary>
+    double QuietFor => (elapsed - lastContact) / 60;
+
+    Texture2D icon;
+    GUIStyle figure, tip;
+
+    /// <summary>A small icon, top centre, while contact is broken: a ring with a slash through it, and the minutes since contact.
+    /// Its tooltip says what it means. It only informs: the player ends the mission when they choose.</summary>
+    void OnGUI()
+    {
+        if (Plan == null || !inMission || QuietFor < QuietMinutes) return;
+        float scale = Screen.height / 1080f, size = 22 * scale;
+        icon ??= Ring(32);
+        figure ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft };
+        figure.fontSize = Mathf.RoundToInt(14 * scale);
+        figure.normal.textColor = new Color(0.843f, 0.843f, 0.843f);
+        var at = new Rect(Screen.width / 2f - 40 * scale, 64 * scale, size, size);
+        GUI.DrawTexture(at, icon);
+        var text = new Rect(at.xMax + 6 * scale, at.y, 60 * scale, size);
+        GUI.Label(text, $"{QuietFor:0} min", figure);
+        if (!new Rect(at.x, at.y, text.xMax - at.x, size).Contains(Event.current.mousePosition)) return;
+        tip ??= new GUIStyle(GUI.skin.box) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+        tip.fontSize = Mathf.RoundToInt(13 * scale);
+        tip.padding = new RectOffset(8, 8, 6, 6);
+        tip.normal.textColor = figure.normal.textColor;
+        var box = new Rect(at.x, at.yMax + 6 * scale, 300 * scale, 58 * scale);
+        GUI.Box(box, $"Contact broken {QuietFor:0} minutes ago.\nEnd the mission from the pause menu to return to the campaign view.", tip);
+    }
+
+    /// <summary>A ring with a slash through it, in the game's light grey.</summary>
+    static Texture2D Ring(int n)
+    {
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        var on = new Color(0.58f, 0.604f, 0.631f, 1f);
+        float c = (n - 1) / 2f, outer = n / 2f - 1, inner = outer - 2.5f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = x - c, dy = y - c, r = Mathf.Sqrt(dx * dx + dy * dy);
+                bool ring = r <= outer && r >= inner;
+                bool slash = Mathf.Abs(dx - dy) < 1.8f && r <= outer;
+                t.SetPixel(x, y, ring || slash ? on : Color.clear);
+            }
+        t.Apply();
+        return t;
     }
 
     /// <summary>Counts each side's aircraft by type: those in the air, and those aboard its airfields and ships that still stand.</summary>
@@ -245,7 +319,9 @@ public class BattleWatcher : MonoBehaviour
         aircraftLeft.Clear();
         flown.Clear();
         Entry.Log.LogInfo($"Battle {plan.Battle} near {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
-        Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
+        int minutes = (int)Math.Round(elapsed / 60);
+        elapsed = lastContact = 0;
+        Session.Run($"result {plan.Battle} t{minutes} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
         MapSession.openingMessage = $"Battle near {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
                                     + $"{list.Count(w => w.Sunk && w.Placed.Side == 1)} of your ships and sites and {aircraftLost} of your aircraft lost.";
