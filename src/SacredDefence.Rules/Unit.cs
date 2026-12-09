@@ -120,4 +120,6 @@ public class Order
 {
     public Item Item;
     public int MonthsLeft;
+    /// <summary>For a used hull, its age in years; otherwise -1.</summary>
+    public double UsedAgeYears = -1;
 }

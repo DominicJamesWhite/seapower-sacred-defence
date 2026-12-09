@@ -138,6 +138,8 @@ static class MapPanel
 
         public List<ShopRow> Shop { get; private set; } = new List<ShopRow>();
         public string ShopMoney { get; private set; }
+        public List<Choice> Used { get; private set; } = new List<Choice>();
+        public string UsedHint { get; private set; }
 
         public List<Choice> Stock { get; private set; } = new List<Choice>();
         public string MinesText { get; private set; }
@@ -302,7 +304,7 @@ static class MapPanel
                          nameof(ShowGovernment), nameof(ShowBattles), nameof(ShowLog), nameof(DrawerTitle), nameof(FleetHint), nameof(HasSelected),
                          nameof(SelectedTitle), nameof(SelectedUnits), nameof(SelectedIsGroup), nameof(SelectedDetail), nameof(RenameText),
                          nameof(Groups), nameof(HasGroups), nameof(Reserve), nameof(OnOrder), nameof(HasOnOrder), nameof(Shop),
-                         nameof(ShopMoney), nameof(Stock), nameof(MinesText), nameof(MineZones), nameof(Politics), nameof(Budget), nameof(Intel),
+                         nameof(ShopMoney), nameof(Used), nameof(UsedHint), nameof(Stock), nameof(MinesText), nameof(MineZones), nameof(Politics), nameof(Budget), nameof(Intel),
                          nameof(EnemyEstimate), nameof(SupplierMoods), nameof(ShowWarMeasures), nameof(WarMeasures), nameof(BattleList),
                          nameof(BattleHint), nameof(LogLines),
                      })
@@ -352,7 +354,7 @@ static class MapPanel
                 .OrderBy(u => u.Zone).ThenBy(u => u.Item.IsShore).ThenBy(u => u.Item.Kind).ThenBy(u => u.Id).Select(u => Row(c, u)).ToList();
             if (string.IsNullOrWhiteSpace(NewGroupName)) NewGroupName = $"Task Group {c.Player.NextGroup}";
             PickedChanged();
-            OnOrder = c.Player.Orders.Select(o => $"{o.Item.Name}: {o.MonthsLeft} months of building left").ToList();
+            OnOrder = c.Player.Orders.Select(o => o.UsedAgeYears >= 0 ? $"{o.Item.Name}, used: arrives in {Commands.Months(o.MonthsLeft)}" : $"{o.Item.Name}: {Commands.Months(o.MonthsLeft)} of building left").ToList();
             if (c.Player.MinesInStock > 0) OnOrder.Add($"{c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
         }
 
@@ -410,6 +412,26 @@ static class MapPanel
         void FillShipyard(Campaign c)
         {
             ShopMoney = $"You have {Campaign.Money(c.Player.Treasury)}. Prices are in today's US dollars and include the first load of missiles.";
+            Used = c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind).Select(o =>
+            {
+                var t = c.TermsFor(c.Player, o);
+                bool sells = c.Player.WillSell(o.Item);
+                double now = t.Credit ? t.MonthlyPayment : t.Price;
+                int id = o.Id;
+                return new Choice
+                {
+                    Text = $"{o.Item.Name}, {o.AgeYears:0} years old, from {o.Item.Supplier}",
+                    Detail = (t.Credit ? $"{Campaign.Money(t.MonthlyPayment)} a month for {t.Payments / 12} years, {Campaign.Money(t.Price)} in all, {t.Discount:P0} off the new price."
+                                       : $"{Campaign.Money(t.Price)}, {t.Price / o.Item.Price:P0} of the new price.")
+                             + $" Arrives in {Commands.Months(t.DeliveryMonths)}" + (t.DeliveryMonths > Tuning.UsedHandoverMonths ? ", after your crew trains with the seller" : "")
+                             + $", due for a refit. Offer open {Commands.Months(t.MonthsLeft)} more.",
+                    ButtonText = sells ? "BUY" : "REFUSED",
+                    Enabled = sells && c.Player.Treasury >= now && c.Phase != Phase.Over,
+                    Command = new DelegateCommand(_ => Do($"buyused {id}")),
+                };
+            }).ToList();
+            UsedHint = Used.Count == 0 ? "None offered at the moment. Suppliers make offers each January."
+                : "Old hulls from suppliers' own navies. Western sellers price by age. The USSR and China charge their new price less a discount, on credit.";
             var list = Session.Commands.ShopList();
             Shop = new List<ShopRow>();
             string kind = null;
@@ -440,7 +462,7 @@ static class MapPanel
                     BuyCommand = new DelegateCommand(_ => Do($"buy {number}")),
                 });
             }
-            OnOrder = c.Player.Orders.Select(o => $"{o.Item.Name}: {o.MonthsLeft} months of building left").ToList();
+            OnOrder = c.Player.Orders.Select(o => o.UsedAgeYears >= 0 ? $"{o.Item.Name}, used: arrives in {Commands.Months(o.MonthsLeft)}" : $"{o.Item.Name}: {Commands.Months(o.MonthsLeft)} of building left").ToList();
             Changed(nameof(HasOnOrder));
         }
 

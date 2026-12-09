@@ -34,6 +34,8 @@ public class Side
     /// <summary>Missiles and torpedoes in store, by weapon class, as their value in millions. Stock on order.</summary>
     public Dictionary<WeaponClass, double> Stock = new Dictionary<WeaponClass, double>();
     public List<StockOrder> StockOrders = new List<StockOrder>();
+    /// <summary>Credit for used ships, paid monthly.</summary>
+    public List<Debt> Debts = new List<Debt>();
 
     // People.
     /// <summary>People trained since the start, including those now serving and those lost.</summary>

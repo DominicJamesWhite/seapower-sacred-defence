@@ -109,6 +109,27 @@ public static class Tuning
     /// <summary>A foreign base's owner grants basing rights while its view of the player is at least this. A choice.</summary>
     public const double BaseRightsAbove = 0.3;
 
+    // ---------- Second-hand market (tools/research/second-hand-west.md and second-hand-east.md) ----------
+
+    /// <summary>Offers each supplier may make in a year, from none up to this. A choice.</summary>
+    public const int UsedOffersPerSupplierMax = 2;
+    /// <summary>The youngest hull offered, and the fewest years of life it must have left. Choices.</summary>
+    public const double UsedMinAgeYears = 8, UsedMinLifeLeftYears = 5;
+    /// <summary>Western prices as a share of new: the US rule from 1982 priced a used hull at its cost times 5% to 50% by
+    /// condition. Which age gets which share is a guess: 50% up to 10 years old, 5% from 25.</summary>
+    public const double UsedYoungShare = 0.5, UsedOldShare = 0.05, UsedYoungYears = 10, UsedOldYears = 25;
+    /// <summary>The largest Soviet discount found was 63%, for Egypt, Syria and Algeria; 60% here. Credit over 10 years at
+    /// 2%, as India had.</summary>
+    public const double UsedMaxDiscount = 0.6, UsedCreditRate = 0.02;
+    public const int UsedCreditYears = 10;
+    /// <summary>Months from the deal to handover for a hull taken as it stands. A ship handed over the day its old crew
+    /// left came at once; a month here for the paperwork, a choice.</summary>
+    public const int UsedHandoverMonths = 1;
+    /// <summary>Training with the seller for a crew new to its ships: the first Soviet-trained crews took 6 to 18 months.</summary>
+    public const int UsedNewSupplierTrainingMonths = 12;
+    /// <summary>The chance each month that the neighbour looks at the market. A choice.</summary>
+    public const double NeighbourUsedChance = 0.25;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>

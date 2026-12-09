@@ -117,6 +117,7 @@ public partial class Campaign
         StartStocks(Neighbour);
         ChooseBaseOwner();
         UpdateEstimate();
+        NewOffers();
         Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
     }
 
@@ -204,10 +205,13 @@ public partial class Campaign
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
             DeliverStock(side, 1);
+            PayDebts(side);
             TrainCrews(side, 1.0 / 12);
             Upkeep(side);
         }
         NeighbourBuys();
+        MarketMonth();
+        NeighbourBuysUsed();
         TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
         PeacePolitics();
         CheckBaseRights();
@@ -247,7 +251,7 @@ public partial class Campaign
         var building = new Dictionary<string, int>();
         foreach (var order in side.Orders.ToList())
         {
-            if (order.Item.IsSurface || order.Item.IsSubmarine)
+            if ((order.Item.IsSurface || order.Item.IsSubmarine) && order.UsedAgeYears < 0)
             {
                 int n = building.GetValueOrDefault(order.Item.Supplier);
                 building[order.Item.Supplier] = n + 1;
@@ -269,6 +273,13 @@ public partial class Campaign
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             unit.Crew = crew;
             StartLife(unit, starting: false);
+            if (order.UsedAgeYears >= 0)
+            {
+                // A used hull comes with its years, and its refit due.
+                unit.CommissionDay = Today - (int)(order.UsedAgeYears * 360);
+                unit.AgeYears = order.UsedAgeYears;
+                unit.RefitDueDay = Today;
+            }
             if (side == Player)
                 Say(crew == Crew.None ? $"{unit.Name} has been delivered, but there is no one to crew it. It waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} has entered service with half a crew."
@@ -462,7 +473,7 @@ public partial class Campaign
             side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
-            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); }
+            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); }
             TrainCrews(side, 1.0 / 365);
             Upkeep(side);
             AircraftAvailability(side);

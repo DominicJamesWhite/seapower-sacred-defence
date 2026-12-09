@@ -65,6 +65,8 @@ public class Commands
     const string PeaceHelp = @"Commands in peace:
   shop                  list what you can buy
   buy <number> [count]  order an item from the shop list
+  used                  list used ships and submarines for sale
+  buyused <offer>       buy one
   status                money, people, budget and support
   fleet                 list your ships, batteries and orders
   enemy                 what your intelligence says the neighbour has
@@ -91,6 +93,7 @@ public class Commands
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
   form, join, leave, rename, send, groups   as in peace
   buy <number> [count]  order more from the shop list
+  used, buyused <offer> the second-hand market
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   crew <unit> full|reduced|reserve   set a unit's crew level
   budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
@@ -128,6 +131,20 @@ public class Commands
                     if (why != null) { Out(why); break; }
                     Out($"Ordered: {item.Name}, {Campaign.Money(item.Price)}, ready in {item.BuildMonths} months.");
                 }
+                break;
+            }
+            case "used":
+                if (c.Offers.Count == 0) { Out("No used ships are offered at the moment. Suppliers make offers each January."); break; }
+                foreach (var o in c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind))
+                    Out("  " + Describe(c.TermsFor(c.Player, o)) + (c.Player.WillSell(o.Item) ? "" : "  REFUSES"));
+                break;
+            case "buyused":
+            {
+                int id = int.Parse(w[1]);
+                var offer = c.Offers.FirstOrDefault(o => o.Id == id);
+                var terms = offer == null ? null : c.TermsFor(c.Player, offer);
+                var why = c.BuyUsed(c.Player, id);
+                Out(why ?? $"Bought: {terms.Item.Name}, {terms.AgeYears:0} years old. It arrives in {Months(terms.DeliveryMonths)}, due for a refit.");
                 break;
             }
             case "crew":
@@ -328,7 +345,7 @@ public class Commands
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)
-            Out($"      on order: {o.Item.Name}, {o.MonthsLeft} months of building left"
+            Out((o.UsedAgeYears >= 0 ? $"      bought used: {o.Item.Name}, arrives in {Months(o.MonthsLeft)}" : $"      on order: {o.Item.Name}, {o.MonthsLeft} months of building left")
                               + (c.Player.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
                                  && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
         if (c.Player.MinesInStock > 0)
@@ -375,6 +392,16 @@ public class Commands
         Out($"Value sunk: enemy {Campaign.Money(c.Neighbour.ValueLost)}, yours {Campaign.Money(c.Player.ValueLost)}.");
         Out($"You spent {Campaign.Money(c.Player.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Player.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Player.SpentOnRunning)} running them.");
     }
+
+    /// <summary>One used hull on offer, with its terms for the player.</summary>
+    public static string Describe(Offer t) =>
+        $"{t.Id,3} {t.Item.Name}, {t.AgeYears:0} years old, from {t.Item.Supplier}: "
+        + (t.Credit ? $"{Campaign.Money(t.MonthlyPayment)} a month for {t.Payments / 12} years, {Campaign.Money(t.Price)} in all ({t.Discount:P0} off the new price)"
+                    : $"{Campaign.Money(t.Price)} ({t.Price / t.Item.Price:P0} of new)")
+        + $". Arrives in {Months(t.DeliveryMonths)}" + (t.DeliveryMonths > Tuning.UsedHandoverMonths ? ", after your crew trains with the seller" : "")
+        + $". Offer open {Months(t.MonthsLeft)} more.";
+
+    public static string Months(int n) => n == 1 ? "1 month" : $"{n} months";
 
     /// <summary>Units given as numbers with commas, such as 3,5,8.</summary>
     List<Unit> Many(string ids) => ids.Split(',').Select(Find).Distinct().ToList();

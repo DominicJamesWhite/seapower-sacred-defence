@@ -168,6 +168,10 @@
                             <TextBlock Text="ON ORDER" Style="{StaticResource Heading}"/>
                             <ItemsControl ItemsSource="{Binding OnOrder}" ItemTemplate="{StaticResource TextLine}"/>
                         </StackPanel>
+                        <TextBlock Text="SECOND-HAND" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="{Binding UsedHint}" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding Used}" ItemTemplate="{StaticResource ChoiceRow}"/>
+                        <TextBlock Text="NEW" Style="{StaticResource Heading}" FontSize="15"/>
                         <ItemsControl ItemsSource="{Binding Shop}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

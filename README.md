@@ -46,7 +46,7 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
    - Units start in the reserve of their zone. Tick units in FLEET and press FORM GROUP to make a named group. ADD TICKED puts them in an existing group, and TO RESERVE takes them out.
    - Ticked units can also be sent on their own: tick them, then right-click a zone.
    - FLEET also sets each unit's crew and puts off or allows its refit.
-   - SHIPYARD buys ships, aircraft, shore sites and mines.
+   - SHIPYARD buys ships, aircraft, shore sites and mines, new or second-hand. Suppliers offer used hulls each January. Western sellers price them by age, from 50% of the new price at 10 years old to 5% at 25. The USSR and China charge their new price less a discount, paid monthly over 10 years. A used hull arrives due for a refit.
    - STORES orders war stock of missiles and chooses where mines are laid.
    - GOVERNMENT sets the budget and intelligence spending, shows what intelligence says the neighbour has, and holds the war measures. NEW CAMPAIGN is at the bottom.
 5. Press NEXT MONTH, or NEXT DAY in war. The map shows:
