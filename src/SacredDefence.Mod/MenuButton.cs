@@ -100,8 +100,8 @@ public class MenuButton : MonoBehaviour
     {
         public ICommand OpenCommand { get; } = new DelegateCommand(_ => MapSession.Open());
 
-        /// <summary>NEW CAMPAIGN asks to be pressed again before it ends the saved campaign, as the game asks before
-        /// abandoning a mission. The question lapses after a few seconds.</summary>
+        /// <summary>NEW CAMPAIGN asks in the game's message box before it ends the saved campaign. If that box will not
+        /// open, the button asks to be pressed again within a few seconds instead.</summary>
         public ICommand NewCommand { get; }
         public string NewText => confirming && Time.realtimeSinceStartup - askedAt < 5f ? "PRESS AGAIN TO START OVER" : "NEW CAMPAIGN";
         bool confirming;
@@ -111,22 +111,28 @@ public class MenuButton : MonoBehaviour
         {
             NewCommand = new DelegateCommand(_ =>
             {
-                if (!confirming || Time.realtimeSinceStartup - askedAt >= 5f)
+                if (confirming && Time.realtimeSinceStartup - askedAt < 5f)
                 {
-                    confirming = true;
-                    askedAt = Time.realtimeSinceStartup;
+                    confirming = false;
                     Changed(nameof(NewText));
+                    Start();
                     return;
                 }
-                confirming = false;
+                if (MapSession.GameAsk(MainMenuView.Instance, "Start a new campaign? The saved campaign will be lost.", Start)) return;
+                confirming = true;
+                askedAt = Time.realtimeSinceStartup;
                 Changed(nameof(NewText));
-                try { Session.Fresh(); }
-                catch (Exception e) { Entry.Log.LogError($"New campaign: {e}"); return; }
-                MapSession.Open();
             });
         }
 
-        /// <summary>Puts the button's words back once the question has lapsed.</summary>
+        static void Start()
+        {
+            try { Session.Fresh(); }
+            catch (Exception e) { Entry.Log.LogError($"New campaign: {e}"); return; }
+            MapSession.Open();
+        }
+
+        /// <summary>Puts the button's words back once the fallback question has lapsed.</summary>
         internal void Lapse()
         {
             if (confirming && Time.realtimeSinceStartup - askedAt >= 5f)

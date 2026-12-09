@@ -121,6 +121,8 @@ static class MapPanel
         public bool Chosen { get; set; }
         public bool Enabled { get; set; } = true;
         public ICommand Command { get; set; }
+        /// <summary>A list to choose from: the button opens it as a menu, and a row's right-click menu shows it as a submenu.</summary>
+        internal List<(string text, Action action)> Sub;
     }
 
     /// <summary>A unit, or a squadron of aircraft, as a row of figures in the card.</summary>
@@ -374,9 +376,6 @@ static class MapPanel
         public bool CanRename { get; private set; }
 
         // An order waiting for its target.
-        public bool Picking => MapSession.Picking != null;
-        public string PickText => MapSession.Picking?.Text ?? "";
-        public ICommand PickCancel { get; } = new DelegateCommand(_ => MapSession.CancelPick());
 
         // A question before an order: "Merge Task Force 2 into Task Force 1?".
         Action askAction;
@@ -623,7 +622,7 @@ static class MapPanel
             nameof(HasFleetAll), nameof(HasFleetSurface), nameof(HasFleetSubs), nameof(HasFleetAir), nameof(HasFleetHelos), nameof(HasFleetGround),
             nameof(HasCard), nameof(CardTitle), nameof(CardTitleTip), nameof(CardChips), nameof(CardActions), nameof(CardUnits), nameof(HasCardUnits),
             nameof(CardPreview), nameof(HasPreview), nameof(Renaming), nameof(NotRenaming), nameof(RenameText),
-            nameof(Editing), nameof(EditText), nameof(ShowControlLegend), nameof(CanRename), nameof(Picking), nameof(PickText),
+            nameof(Editing), nameof(EditText), nameof(ShowControlLegend), nameof(CanRename),
             nameof(ShopChips), nameof(ShopTabs), nameof(ShowNew), nameof(ShowUsed), nameof(ShowStock), nameof(ShowOrders), nameof(ShowItemHeads),
             nameof(SortHeads), nameof(Shop), nameof(Used), nameof(NoUsed), nameof(OnOrder), nameof(NoOrders), nameof(Stock), nameof(ReloadCount),
             nameof(MineRows), nameof(MineActions), nameof(Confirming), nameof(ConfirmTitle), nameof(ConfirmCount), nameof(ConfirmHasCount), nameof(ConfirmRows),
@@ -893,7 +892,7 @@ static class MapPanel
         {
             select?.Invoke(false);
             var options = CardActions.Where(o => o.Enabled && o.Command != null).ToList();
-            if (options.Count > 0) MapSession.Menu(options.Select(o => (o.Text, (Action)(() => o.Command.Execute(null)))));
+            if (options.Count > 0) MapSession.MenuTree(options.Select(o => (o.Text, o.Sub == null ? (Action)(() => o.Command.Execute(null)) : null, o.Sub)));
         });
 
         FleetRow GroupRow(Campaign c, int id, string name, List<Unit> units, HashSet<int> sel)
@@ -1089,7 +1088,9 @@ static class MapPanel
                 && c.Player.GroupNames.TryGetValue(from.DragGroup, out var a) && c.Player.GroupNames.TryGetValue(onto.DropGroup, out var b))
             {
                 int fromGroup = from.DragGroup, intoGroup = onto.DropGroup;
-                Ask($"Merge {a} into {b}?", "MERGE", () => Do($"merge {fromGroup} {intoGroup}"));
+                string question = MapSession.GameText("Formation", "MergeFormation", "Merge ${formationOneName} into ${formationTwoName}?")
+                    .Replace("${formationOneName}", a).Replace("${formationTwoName}", b);
+                Ask(question, "MERGE", () => Do($"merge {fromGroup} {intoGroup}"));
             }
             else if (onto.DropGroup > 0 && onto.DropGroup != from.MemberOf && from.DragGroup == 0) Do($"join {onto.DropGroup} {sids}");
             else if (onto.LoneShip > 0 && from.DragGroup > 0) Do($"join {from.DragGroup} {onto.LoneShip}");
@@ -1105,6 +1106,7 @@ static class MapPanel
         /// <summary>Asks before an order, in a small window, as the game asks before a merge.</summary>
         internal void Ask(string text, string yes, Action action)
         {
+            if (MapSession.GameAsk(CampaignView.Instance, text, action)) return;
             AskText = text;
             AskYesText = yes;
             askAction = action;
@@ -1242,6 +1244,17 @@ static class MapPanel
         }
 
         /// <summary>Every order that applies to these units, as buttons.</summary>
+        /// <summary>An order that is chosen from a list, as the game's "Join Formation" is.</summary>
+        static Option Choose(string text, string tip, IEnumerable<(string, Action)> items)
+        {
+            var sub = items.ToList();
+            return new Option
+            {
+                Text = text, Tip = tip, Enabled = sub.Count > 0, Sub = sub,
+                Command = new DelegateCommand(_ => MapSession.Menu(sub)),
+            };
+        }
+
         List<Option> Actions(Campaign c, List<Unit> units, int group)
         {
             var list = new List<Option>();
@@ -1266,47 +1279,34 @@ static class MapPanel
                 if (group > 0 && !picked)
                 {
                     list.Add(new Option { Text = "RENAME", Command = new DelegateCommand(_ => BeginRename()) });
-                    list.Add(new Option
-                    {
-                        Text = "MERGE", Enabled = joinable.Count > 0, Tip = "Move every ship into another group, which keeps its name.",
-                        Command = new DelegateCommand(_ => MapSession.Menu(joinable.Select(g => ($"Merge {c.Player.GroupNames[group]} into {g.name}", (Action)(() => Do($"merge {group} {g.id}")))))),
-                    });
+                    list.Add(Choose("MERGE", "Move every ship into another group, which keeps its name.",
+                        joinable.Select(g => (g.name, (Action)(() => Do($"merge {group} {g.id}"))))));
                     list.Add(new Option { Text = "DISBAND", Tip = "Its ships hold where they are, unassigned.", Command = new DelegateCommand(_ => Do($"disband {group}")) });
                 }
                 else
-                    list.Add(new Option
-                    {
-                        Text = "JOIN", Enabled = joinable.Count > 0, Tip = "Then click a task force on the map or in the fleet list. Ships elsewhere sail to join it.",
-                        Command = new DelegateCommand(_ => MapSession.BeginPick("join", ships.Select(u => u.Id), "JOIN: CLICK A TASK FORCE")),
-                    });
+                    list.Add(Choose("JOIN", "Ships elsewhere sail to join it.",
+                        joinable.Select(g => (g.name, (Action)(() => Do($"join {g.id} {sids}"))))));
                 if (ships.Any(u => u.Group > 0) && (group == 0 || picked))
                     list.Add(new Option { Text = "DETACH", Tip = "Into a group of their own, holding where they are.", Command = new DelegateCommand(_ => Do($"detach {sids}")) });
                 list.Add(new Option { Text = "HOLD", Tip = "Stop where they are. Also cancels a move or a patrol.", Command = new DelegateCommand(_ => Do($"hold {sids}")) });
                 list.Add(new Option { Text = "RETURN TO BASE", Tip = "To the nearest port that can mend them: home for heavy damage.", Command = new DelegateCommand(_ => Do($"home {sids}")) });
                 var zones = MapSession.AssignableZones(c, ships);
-                list.Add(new Option
-                {
-                    Text = "ASSIGN", Enabled = zones.Count > 0,
-                    Tip = zones.Count == 0 ? "No patrol zone suits them. Make one in the fleet list." : "Then click a patrol zone on the map or in the fleet list. The ships patrol its sectors in turn.",
-                    Command = new DelegateCommand(_ => MapSession.BeginPick("assign", ships.Select(u => u.Id), "ASSIGN: CLICK A PATROL ZONE")),
-                });
+                list.Add(Choose("ASSIGN", zones.Count == 0 ? "No patrol zone suits them. Make one in the fleet list." : "The ships patrol its sectors in turn.",
+                    zones.Select(z => (z.Name, (Action)(() => Do($"assign {sids} {z.Id}"))))));
             }
             if (planes.Count > 0)
             {
                 list.Add(new Option { Text = "AIR STAFF", Tip = "The Air Staff chooses their missions.", Chosen = planes.All(u => u.AirStaff && u.PatrolZone == 0), Command = new DelegateCommand(_ => Do($"airstaff {pids}")) });
                 list.Add(new Option { Text = "IDLE", Tip = "No orders. They stay on the ground.", Chosen = planes.All(Campaign.Idle), Command = new DelegateCommand(_ => Do($"idle {pids}")) });
                 var zones = MapSession.AssignableZones(c, planes);
-                list.Add(new Option
-                {
-                    Text = "ASSIGN", Enabled = zones.Count > 0,
-                    Tip = zones.Count == 0 ? "No patrol zones. Make one in the fleet list." : "Then click a patrol zone on the map or in the fleet list. The aircraft fly its missions.",
-                    Command = new DelegateCommand(_ => MapSession.BeginPick("assign", planes.Select(u => u.Id), "ASSIGN: CLICK A PATROL ZONE")),
-                });
+                list.Add(Choose("ASSIGN", zones.Count == 0 ? "No patrol zones. Make one in the fleet list." : "The aircraft fly its missions.",
+                    zones.Select(z => (z.Name, (Action)(() => Do($"assign {pids} {z.Id}"))))));
                 var targets = c.ContactsOf(c.Player).GroupBy(k => k.Zone).ToList();
                 list.Add(new Option
                 {
                     Text = "STRIKE", Enabled = c.Phase == Phase.War && targets.Count > 0,
                     Tip = c.Phase != Phase.War ? "Strikes fly only in war." : targets.Count == 0 ? "No contacts. Or right-click a contact on the map." : "Strike a contact now, with the ready aircraft.",
+                    Sub = targets.Select(g => ($"{MapSession.StrikeLabel(c, planes, g.Key)}   {g.Count()} seen", (Action)(() => Do($"strike {pids} {g.Key + 1}")))).ToList(),
                     Command = new DelegateCommand(_ => MapSession.Menu(targets.Select(g => ($"{MapSession.StrikeLabel(c, planes, g.Key)}   {g.Count()} seen", (Action)(() => Do($"strike {pids} {g.Key + 1}")))))),
                 });
             }
@@ -2101,7 +2101,6 @@ static class MapPanel
         {
             if (Renaming) { CancelRenaming(); return; }
             if (askAction != null) { askAction = null; Changed(nameof(Asking)); return; }
-            if (MapSession.Picking != null) { MapSession.CancelPick(); return; }
             if (ShowNewReports) { ShowNewReports = false; Changed(nameof(ShowNewReports)); return; }
             if (MapSession.Editing != null) { MapSession.CancelEdit(); return; }
             if (ShowDetails) { ShowDetails = false; Changed(nameof(ShowDetails)); return; }

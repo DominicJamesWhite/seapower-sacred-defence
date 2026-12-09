@@ -701,7 +701,7 @@ static class MapSession
         hoverZone = zone;
         hoverVia = via;
         var c = Session.Commands.Campaign;
-        if (zone < 0 || Editing != null || Picking != null || Sel.Kind != SelKind.Units && Sel.Kind != SelKind.Port || c.Theatre.Place == null || previewLine == null) { ClearPreview(); return; }
+        if (zone < 0 || Editing != null || Sel.Kind != SelKind.Units && Sel.Kind != SelKind.Port || c.Theatre.Place == null || previewLine == null) { ClearPreview(); return; }
         var units = Targets(c);
         var ships = units.Where(u => Campaign.Groupable(u)).ToList();
         if (ships.Count == 0)
@@ -796,75 +796,6 @@ static class MapSession
         });
     }
 
-    // ---------- Picking a target ----------
-
-    /// <summary>An order waiting for its target: JOIN waits for a task force, ASSIGN for a patrol zone. The target is
-    /// clicked on the map or in the fleet list.</summary>
-    internal sealed class Pick
-    {
-        public string Kind;
-        public List<int> Units;
-        public string Text;
-    }
-
-    internal static Pick Picking;
-
-    internal static void BeginPick(string kind, IEnumerable<int> ids, string text)
-    {
-        Picking = new Pick { Kind = kind, Units = ids.ToList(), Text = text };
-        RefreshPanel();
-    }
-
-    internal static void CancelPick()
-    {
-        if (Picking == null) return;
-        Picking = null;
-        RefreshPanel();
-    }
-
-    /// <summary>A click on the map while an order waits for its target.</summary>
-    static void PickAt(object target, GeoPosition at)
-    {
-        var pick = Picking;
-        Picking = null;
-        var c = Session.Commands.Campaign;
-        int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
-        var units = c.Player.Afloat.Where(u => pick.Units.Contains(u.Id)).ToList();
-        if (units.Count == 0) { RefreshPanel(); return; }
-        if (pick.Kind == "join")
-        {
-            var onto = forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, target) && !f.Enemy && f.Flight == null);
-            // A click beside a marker takes the only group in that sector.
-            if (onto == null && zone >= 0)
-            {
-                var near = forces.Where(f => !f.Enemy && f.Flight == null && f.Group > 0 && f.Zone == zone && !f.Units.All(pick.Units.Contains)).ToList();
-                if (near.Select(f => f.Group).Distinct().Count() == 1) onto = near[0];
-            }
-            if (onto == null) { Say("NO TASK FORCE THERE"); RefreshPanel(); return; }
-            JoinOnto(c, units.Where(Campaign.Groupable).ToList(), onto);
-            return;
-        }
-        if (zone < 0) { RefreshPanel(); return; }
-        var fits = AssignableZones(c, units).Where(z => c.SectorsOf(z).Contains(zone)).ToList();
-        string ids = Ids(units);
-        if (fits.Count == 0) { Say($"NO SUITABLE PATROL ZONE IN {c.Theatre.Zones[zone]}"); RefreshPanel(); return; }
-        if (fits.Count == 1) { Run($"assign {ids} {fits[0].Id}"); return; }
-        Menu(fits.Select(z => ($"Assign to {z.Name}", (Action)(() => Run($"assign {ids} {z.Id}")))));
-        RefreshPanel();
-    }
-
-    /// <summary>A click on a fleet list row while an order waits for its target. True if the row was the target.</summary>
-    internal static bool PickRow(MapPanel.FleetRow row)
-    {
-        var pick = Picking;
-        if (pick == null) return false;
-        string ids = string.Join(",", pick.Units);
-        if (pick.Kind == "join" && row.DropGroup > 0) { Picking = null; Run($"join {row.DropGroup} {ids}"); return true; }
-        if (pick.Kind == "assign" && row.DropZone > 0) { Picking = null; Run($"assign {ids} {row.DropZone}"); return true; }
-        Say(pick.Kind == "join" ? "CHOOSE A TASK FORCE" : "CHOOSE A PATROL ZONE");
-        return true;
-    }
-
     /// <summary>The patrol zones these units can be assigned to: aircraft to any but a minefield, ships to a patrol or
     /// anti-surface zone, and minelayers to a minefield too.</summary>
     internal static List<PatrolZone> AssignableZones(Campaign c, List<SacredDefence.Unit> units)
@@ -885,11 +816,6 @@ static class MapSession
     /// a box. True if the press is taken here.</summary>
     internal static bool LeftDown(object target, GeoPosition at)
     {
-        if (Picking != null)
-        {
-            Part("a target", () => PickAt(target, at));
-            return true;
-        }
         // A place of ours opens with one click: the home port, its airfield, a shore site or a patrol zone's name.
         if (!Ctrl && target is CampaignCity city && placeActions.TryGetValue(city, out var open))
         {
@@ -1455,14 +1381,30 @@ static class MapSession
     }
 
     /// <summary>A menu at the pointer.</summary>
-    internal static void Menu(IEnumerable<(string header, Action action)> items)
+    internal static void Menu(IEnumerable<(string header, Action action)> items) =>
+        MenuTree(items.Select(i => (i.header, i.action, (List<(string, Action)>)null)));
+
+    /// <summary>A menu at the pointer in the game's own menu style. An entry with a list opens a submenu, as the game's
+    /// "Join Formation" lists the formations to join; an entry whose list is empty is left out.</summary>
+    internal static void MenuTree(IEnumerable<(string header, Action action, List<(string header, Action action)> sub)> items)
     {
-        var menu = new Noesis.ContextMenu();
-        foreach (var (header, action) in items)
+        var style = (panel?.TryFindResource("ContextMenuItem") ?? CampaignView.Instance?.TryFindResource("ContextMenuItem")) as Style;
+        MenuItem Item(string header, Action action)
         {
-            var item = new MenuItem { Header = header };
-            item.Click += (_, __) => Part("a menu order", () => action());
-            menu.Items.Add(item);
+            // The game's style binds to its own menu item type; a blank data context keeps those bindings empty.
+            var item = new MenuItem { DataContext = new object(), Header = header };
+            if (style != null) item.Style = style;
+            if (action != null) item.Click += (_, __) => Part("a menu order", () => action());
+            return item;
+        }
+        var menu = new Noesis.ContextMenu();
+        foreach (var (header, action, sub) in items)
+        {
+            if (sub == null) { menu.Items.Add(Item(header, action)); continue; }
+            if (sub.Count == 0) continue;
+            var parent = Item(header, null);
+            foreach (var (h, a) in sub) parent.Items.Add(Item(h, a));
+            menu.Items.Add(parent);
         }
         if (menu.Items.Count == 0) return;
         menu.PlacementTarget = panel;
@@ -1497,6 +1439,41 @@ static class MapSession
         var (ready, reach, km, hours) = c.StrikePreview(planes, zone);
         return $"Strike {c.Theatre.Zones[zone]} now   {reach}/{planes.Count} ready in reach"
                + (double.IsNaN(km) ? "" : $"   {km:N0} km   {MapPanel.Hours(hours)} out");
+    }
+
+    /// <summary>Asks in the game's own message box, with its OK and Cancel, as the game asks before a merge. False if the
+    /// box could not be opened. The box's type is internal to the game, so it is made by name.</summary>
+    internal static bool GameAsk(UIElement host, string message, Action yes)
+    {
+        try
+        {
+            var type = AccessTools.TypeByName("SeapowerUI.ViewModels.MessageBoxViewModel");
+            if (type == null || host == null) return false;
+            object box = Activator.CreateInstance(type, true);
+            void Close() => WindowHostCommands.CloseWindowCommand.Execute(box, host);
+            var t = Traverse.Create(box);
+            t.Property("Message").SetValue(message);
+            t.Property("AcknowledgeCommand").SetValue(new DelegateCommand(_ => { Close(); Part("a question", yes); }));
+            t.Property("CancelCommand").SetValue(new DelegateCommand(_ => Close()));
+            WindowHostCommands.OpenWindowCommand.Execute(box, host);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Campaign map: the game's message box did not open: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>The game's own words for a key in its language files, or the fallback if it has none.</summary>
+    internal static string GameText(string section, string key, string fallback)
+    {
+        try
+        {
+            string text = Singleton<LanguageResourceHandler>.Instance.getText(section, key, false, false);
+            return string.IsNullOrEmpty(text) || text.StartsWith("MISSING") ? fallback : text;
+        }
+        catch { return fallback; }
     }
 
     /// <summary>Opens the game's own reference window for a class, as its Info button does. False if it would not open.</summary>
@@ -1602,7 +1579,6 @@ static class MapSession
         dragging = false;
         if (from == null || wasDrag) return;
         if (RowOf<MapPanel.FleetRow>(e.Source) != from) return;
-        if (Picking != null) { Part("a target", () => PickRow(from)); return; }
         Part("a fleet row", () => from.Select?.Invoke(Ctrl));
     }
 
@@ -1750,7 +1726,6 @@ static class MapSession
         box = null;
         Sel = new Selection();
         Editing = null;
-        Picking = null;
         placeActions.Clear();
         pressedRow = null;
         fuelRing = null;
