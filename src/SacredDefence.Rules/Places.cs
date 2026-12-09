@@ -1,6 +1,6 @@
 namespace SacredDefence;
 
-/// <summary>One hexagon of sea in a place, as tools/places.py builds it from GEBCO depths.</summary>
+/// <summary>One hexagon of sea in a place, as tools/places.py builds it from Sea Power's own depths.</summary>
 public class PlaceCell
 {
     /// <summary>A grid reference: a letter for the column, a number for the row from the south.</summary>

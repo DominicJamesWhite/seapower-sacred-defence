@@ -88,7 +88,7 @@ public class Theatre
     /// <summary>Every cell the objective covers: for a lane, all of it. The single Objective cell is where the enemy aims.</summary>
     public List<int> ObjectiveAreas = new List<int>();
 
-    /// <summary>The Strait of Hormuz, cut into hexagons of sea from GEBCO depths by tools/places.py.</summary>
+    /// <summary>The Strait of Hormuz, cut into hexagons of sea from Sea Power's own depths by tools/places.py.</summary>
     public static Theatre Hormuz() => FromPlace(PlaceData.All.First(p => p.Name == "Strait of Hormuz"));
 
     /// <summary>

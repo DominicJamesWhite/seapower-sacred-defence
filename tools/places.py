@@ -2,12 +2,13 @@
 
     python tools/places.py
 
-A place is a piece of the real map. This tool lays a grid of hexagons over it, asks GEBCO for the depth at 19 points in
-each hexagon, keeps the hexagons that are mostly sea, and works out whose coast each one touches. It writes
-src/SacredDefence.Rules/PlaceData.cs, which the rules and the mod both read.
+A place is a piece of the real map. This tool lays a grid of hexagons over it, reads the height at 19 points in each
+hexagon, keeps the hexagons that are mostly sea, and works out whose coast each one touches. It also makes a map of sea
+and land in 2 km squares, for routes round the land. It writes src/SacredDefence.Rules/PlaceData.cs, which the rules and
+the mod both read.
 
-Depths come from the GEBCO 2020 grid (General Bathymetric Chart of the Oceans), through the free OpenTopoData service
-(api.opentopodata.org). Answers are kept in tools/places-cache.json, so each point is asked for once.
+Heights and depths are Sea Power's own, from its elevation tiles in the game folder, in metres. SEAPOWER_DIR names the
+game folder if it is not the default. Reading the tiles needs the lz4 package.
 
 Each place says:
 - name, and the box it covers: south, west, north, east, in degrees;
@@ -17,16 +18,12 @@ Each place says:
 - lanes: shipping lanes, each a list of points. The cells they pass through carry trade;
 - disputed: land either side may claim, as named points. The cells next to it are where a landing would go.
 """
-import json
 import math
 import os
 import struct
-import time
-import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-CACHE = REPO / "tools" / "places-cache.json"
 GAME = Path(os.environ.get("SEAPOWER_DIR", r"D:\SteamLibrary\steamapps\common\Sea Power"))
 TERRAIN = GAME / "Sea Power_Data" / "StreamingAssets" / "original" / "terrain" / "data"
 MASK_KM = 2.0
@@ -66,32 +63,6 @@ def km_per_degree(lat):
     return 111.32 * math.cos(math.radians(lat)), 110.57
 
 
-def depths(points):
-    """Elevation in metres at each (lat, lon), negative below sea level, from the cache or GEBCO."""
-    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    key = lambda p: f"{p[0]:.4f},{p[1]:.4f}"
-    missing = [p for p in points if key(p) not in cache]
-    for i in range(0, len(missing), 100):
-        batch = missing[i:i + 100]
-        url = "https://api.opentopodata.org/v1/gebco2020?locations=" + "|".join(key(p) for p in batch)
-        for attempt in range(5):
-            try:
-                with urllib.request.urlopen(url, timeout=60) as r:
-                    answer = json.load(r)
-                break
-            except Exception as e:  # The free service allows one request a second; wait and try again.
-                print("retrying:", e)
-                time.sleep(3 * (attempt + 1))
-        else:
-            raise SystemExit("GEBCO did not answer.")
-        for p, result in zip(batch, answer["results"]):
-            cache[key(p)] = result["elevation"]
-        CACHE.write_text(json.dumps(cache, sort_keys=True))
-        print(f"depths: {min(i + 100, len(missing))} of {len(missing)} new points")
-        time.sleep(1.1)
-    return [cache[key(p)] for p in points]
-
-
 def inside(point, outline):
     lat, lon = point
     hit = False
@@ -115,7 +86,7 @@ _TILES = {}
 def game_height(lat, lon):
     """The height the game itself uses at a point, from its elevation tiles: above 0 is land, below 0 is sea. The tiles
     cover 20 degrees each, 2,400 by 2,400 points of 30 arc-seconds, as 16-bit numbers compressed with LZ4. The scale
-    does not matter here, only the sign."""
+    numbers are metres."""
     import lz4.block
     gx = (lon + 180 - 1 / 120) * 120
     gy = (90 - lat - 1 / 120) * 120
@@ -198,7 +169,7 @@ def build(place):
             offsets.append((ring * size * math.cos(a), ring * size * math.sin(a)))
     samples = {c: [to_geo(x + dx, y + dy) for dx, dy in offsets] for c, (x, y) in cells.items()}
     every = [p for ps in samples.values() for p in ps]
-    heights = dict(zip(every, depths(every)))
+    heights = {p: game_height(*p) for p in every}
 
     def neighbours(c):
         col, row = c
@@ -288,7 +259,7 @@ def cs_string(s):
 def write(built):
     f = lambda v: f"{v:.5f}"
     lines = [
-        "// Written by tools/places.py from GEBCO 2020 depths and Sea Power's own heights. Do not edit by hand.",
+        "// Written by tools/places.py from Sea Power's own heights and depths. Do not edit by hand.",
         "namespace SacredDefence;",
         "",
         "public static partial class PlaceData",
