@@ -45,7 +45,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <CheckBox IsChecked="{Binding Picked, Mode=TwoWay}" Focusable="False" VerticalAlignment="Top" Margin="0,2,8,0"
-                          IsEnabled="{Binding CanMove}" ToolTip="Pick to send on its own"/>
+                          IsEnabled="{Binding CanMove}" ToolTip="Tick to split off"/>
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
                     <TextBlock Text="{Binding Where}" Style="{StaticResource Dim}"/>
@@ -97,16 +97,64 @@
 
                     <!-- Fleet -->
                     <StackPanel Visibility="{Binding ShowFleet, Converter={StaticResource Shown}}">
-                        <Grid Margin="0,4,0,0">
-                            <TextBlock Text="{Binding FleetHint}" Style="{StaticResource Dim}" Margin="0,0,90,0"/>
-                            <Button Content="UNPICK ALL" Command="{Binding ClearPicked}" Focusable="False" Padding="12,4" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                        </Grid>
+                        <TextBlock Text="{Binding FleetHint}" Style="{StaticResource Dim}" Margin="0,4,0,0"/>
+
+                        <StackPanel Visibility="{Binding HasPicked, Converter={StaticResource Shown}}" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding PickedText}" Style="{StaticResource Line}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox Grid.Column="1" Text="{Binding NewGroupName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="FORM GROUP" Command="{Binding FormCommand}" Focusable="False" Padding="12,4" FontSize="12" Margin="6,0,0,0"/>
+                                <Button Grid.Column="3" Content="TO RESERVE" Command="{Binding LeaveCommand}" Focusable="False" Padding="12,4" FontSize="12" Margin="6,0,0,0"/>
+                                <Button Grid.Column="4" Content="UNTICK" Command="{Binding ClearPicked}" Focusable="False" Padding="12,4" FontSize="12" Margin="6,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+
                         <StackPanel Visibility="{Binding HasSelected, Converter={StaticResource Shown}}">
                             <TextBlock Text="{Binding SelectedTitle}" Style="{StaticResource Heading}"/>
-                            <ItemsControl ItemsSource="{Binding SelectedUnits}" ItemTemplate="{StaticResource UnitRow}"/>
+                            <TextBlock Text="{Binding SelectedDetail}" Style="{StaticResource Dim}"/>
+                            <Grid Visibility="{Binding SelectedIsGroup, Converter={StaticResource Shown}}" Margin="0,4,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="RENAME" Command="{Binding RenameCommand}" Focusable="False" Padding="12,4" FontSize="12" Margin="6,0,0,0"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding SelectedUnits}" ItemTemplate="{StaticResource UnitRow}" Margin="0,6,0,0"/>
                         </StackPanel>
-                        <TextBlock Text="ALL UNITS" Style="{StaticResource Heading}"/>
-                        <ItemsControl ItemsSource="{Binding OtherUnits}" ItemTemplate="{StaticResource UnitRow}"/>
+
+                        <StackPanel Visibility="{Binding HasGroups, Converter={StaticResource Shown}}">
+                            <TextBlock Text="GROUPS" Style="{StaticResource Heading}"/>
+                            <ItemsControl ItemsSource="{Binding Groups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Dim}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="SHOW" Command="{Binding ShowCommand}" Focusable="False" Padding="12,4" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                            <Button Grid.Column="2" Content="ADD TICKED" Command="{Binding AddCommand}" Focusable="False" Padding="12,4" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <TextBlock Text="RESERVE: UNITS IN NO GROUP" Style="{StaticResource Heading}"/>
+                        <ItemsControl ItemsSource="{Binding Reserve}" ItemTemplate="{StaticResource UnitRow}"/>
                         <StackPanel Visibility="{Binding HasOnOrder, Converter={StaticResource Shown}}">
                             <TextBlock Text="ON ORDER" Style="{StaticResource Heading}"/>
                             <ItemsControl ItemsSource="{Binding OnOrder}" ItemTemplate="{StaticResource TextLine}"/>

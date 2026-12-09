@@ -51,6 +51,24 @@ public class Side
     // Ledgers, in millions.
     public double SpentOnUnits, SpentOnRunning, SpentOnMissiles, SpentOnIntel, ValueLost;
 
+    /// <summary>The names of the player's groups, by number. A group lives while any unit afloat belongs to it.</summary>
+    public Dictionary<int, string> GroupNames = new Dictionary<int, string>();
+    public int NextGroup = 1;
+
+    /// <summary>Forms a named group of units, taking them out of any group they were in. Returns its number.</summary>
+    public int FormGroup(string name, IEnumerable<Unit> units)
+    {
+        int id = NextGroup++;
+        GroupNames[id] = name;
+        foreach (var u in units) u.Group = id;
+        return id;
+    }
+
+    /// <summary>The groups that still have units afloat, with their units.</summary>
+    public IEnumerable<(int id, string name, List<Unit> units)> Groups =>
+        Afloat.Where(u => u.Group > 0 && GroupNames.ContainsKey(u.Group)).GroupBy(u => u.Group).OrderBy(g => g.Key)
+            .Select(g => (g.Key, GroupNames[g.Key], g.ToList()));
+
     public IEnumerable<Unit> Afloat => Units.Where(u => !u.Sunk && !u.Retired);
 
     /// <summary>The purchase value of every unit still in service.</summary>

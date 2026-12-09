@@ -42,6 +42,8 @@ public class Unit
     public int PassageTo, PassageDaysLeft;
     /// <summary>For carrier aircraft: the id of the carrier it flies from, or 0.</summary>
     public int CarrierId;
+    /// <summary>The player's named group it belongs to, or 0 for none: then it is in its zone's reserve.</summary>
+    public int Group;
     /// <summary>For aircraft: fit to fly today.</summary>
     public bool AvailableToday = true;
 

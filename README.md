@@ -42,13 +42,18 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
 2. Turn on Sacred Defence in the game's Mods menu, then restart the game.
 3. Press SACRED DEFENCE on the right of the main menu. The game's campaign map opens with the theatre's zones drawn on it.
 4. Give orders on the map:
-   - Select one of your forces, then right-click a zone to send it there.
-   - To send only some of a force, tick units in FLEET, then right-click a zone.
+   - Select a force, then right-click a zone to send it there. Selecting one of yours opens FLEET with its units.
+   - Units start in the reserve of their zone. Tick units in FLEET and press FORM GROUP to make a named group. ADD TICKED puts them in an existing group, and TO RESERVE takes them out.
+   - Ticked units can also be sent on their own: tick them, then right-click a zone.
    - FLEET also sets each unit's crew and puts off or allows its refit.
    - SHIPYARD buys ships, aircraft, shore sites and mines.
    - STORES orders war stock of missiles and chooses where mines are laid.
    - GOVERNMENT sets the budget and intelligence spending, shows what intelligence says the neighbour has, and holds the war measures. NEW CAMPAIGN is at the bottom.
-5. Press NEXT MONTH, or NEXT DAY in war. Your ships show in blue and, in war, the enemy's in red. Small text under each zone's name lists shore sites, mines and who holds it.
+5. Press NEXT MONTH, or NEXT DAY in war. The map shows:
+   - each side's naval base and airfield;
+   - shore sites as dots on the coast, and laid mines. Double-click one to see what it is;
+   - your forces in blue, each on its own station, and in war the enemy's ships in red;
+   - in war, each zone's outline in the colour of the side that holds it: blue for you, red for the enemy, amber when contested.
 6. When a day of war has battles, BATTLES opens. Press FIGHT IN SEA POWER to fight one as a mission, or SETTLE ALL WITHOUT FIGHTING.
 7. In the mission, end it from the pause menu when you are done. Back at the main menu, the campaign map opens again with the result.
 

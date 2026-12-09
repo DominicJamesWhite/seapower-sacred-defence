@@ -71,6 +71,12 @@ public class Commands
   crew <unit> full|reduced|reserve   set a unit's crew level
   defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
   station <unit> <zone> send a unit to a zone
+  form <units> <name>   make a named group of units, given as numbers with commas: form 3,5,8 Strike Group
+  join <group> <units>  add units to a group
+  leave <units>         take units out of their group, back to the reserve
+  rename <group> <name> rename a group
+  send <group> <zone>   send a group to a zone
+  groups                list your groups
   mines <zone>          where your minefields are laid when war starts
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
@@ -83,6 +89,7 @@ public class Commands
   fleet                 list your forces and where they are
   map                   what is in each zone
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
+  form, join, leave, rename, send, groups   as in peace
   buy <number> [count]  order more from the shop list
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   crew <unit> full|reduced|reserve   set a unit's crew level
@@ -143,6 +150,60 @@ public class Commands
                 }
                 break;
             }
+            case "form":
+            {
+                var units = Many(w[1]);
+                string name = string.Join(" ", w.Skip(2));
+                if (name.Length == 0) throw new FormatException();
+                int id = c.Player.FormGroup(name, units);
+                Out($"Group {id}, {name}: {units.Count} units.");
+                break;
+            }
+            case "join":
+            {
+                int id = int.Parse(w[1]);
+                if (!c.Player.GroupNames.ContainsKey(id)) { Out("No such group."); break; }
+                var units = Many(w[2]);
+                foreach (var u in units) u.Group = id;
+                Out($"{units.Count} joined {c.Player.GroupNames[id]}.");
+                break;
+            }
+            case "leave":
+            {
+                var units = Many(w[1]);
+                foreach (var u in units) u.Group = 0;
+                Out($"{units.Count} returned to the reserve.");
+                break;
+            }
+            case "rename":
+            {
+                int id = int.Parse(w[1]);
+                string name = string.Join(" ", w.Skip(2));
+                if (!c.Player.GroupNames.ContainsKey(id) || name.Length == 0) { Out("No such group."); break; }
+                c.Player.GroupNames[id] = name;
+                Out($"Group {id} is now {name}.");
+                break;
+            }
+            case "send":
+            {
+                int id = int.Parse(w[1]), zone = int.Parse(w[2]) - 1;
+                var units = c.Player.Afloat.Where(u => u.Group == id).ToList();
+                if (units.Count == 0) { Out("No such group."); break; }
+                string refused = null;
+                int sent = 0;
+                foreach (var u in units)
+                {
+                    var why = c.Station(u, zone);
+                    if (why == null) sent++;
+                    else refused ??= why;
+                }
+                Out(sent > 0 ? $"{c.Player.GroupNames[id]}: {sent} of {units.Count} ordered to {c.Theatre.Zones[zone]}." + (refused != null ? " " + refused : "") : refused ?? "No orders given.");
+                break;
+            }
+            case "groups":
+                foreach (var (id, name, units) in c.Player.Groups)
+                    Out($"  {id,3} {name}: {Count(units)}");
+                break;
             case "defer":
             {
                 var unit = Find(w[1]);
@@ -314,6 +375,9 @@ public class Commands
         Out($"Value sunk: enemy {Campaign.Money(c.Neighbour.ValueLost)}, yours {Campaign.Money(c.Player.ValueLost)}.");
         Out($"You spent {Campaign.Money(c.Player.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Player.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Player.SpentOnRunning)} running them.");
     }
+
+    /// <summary>Units given as numbers with commas, such as 3,5,8.</summary>
+    List<Unit> Many(string ids) => ids.Split(',').Select(Find).Distinct().ToList();
 
     Unit Find(string id) =>
         c.Player.Afloat.FirstOrDefault(u => u.Id == int.Parse(id)) ?? throw new FormatException();
