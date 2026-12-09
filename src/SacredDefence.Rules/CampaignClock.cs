@@ -193,6 +193,31 @@ public partial class Campaign
     (double x, double y) Goal(Unit u) => u.Destination == u.Station && !double.IsNaN(u.GoX)
         ? (u.GoX, u.GoY) : (Theatre.Areas[u.Destination].X, Theatre.Areas[u.Destination].Y);
 
+    /// <summary>
+    /// The points a ship will sail through to carry out its orders, in km on the map: the middle of each area on its route,
+    /// then the point it was sent to. Empty if it is there already. The route stops short of a long passage, which a ship
+    /// starts only from the campaign view.
+    /// </summary>
+    public List<(double x, double y)> PathOf(Unit u)
+    {
+        var path = new List<(double, double)>();
+        if (u.Item.IsAircraft || u.Item.IsShore || u.Crew == Crew.None || u.InRefit || !Theatre.IsSea(u.Zone)) return path;
+        var (goX, goY) = Goal(u);
+        int at = u.Zone;
+        for (int legs = 0; at != u.Destination && legs < 40; legs++)
+        {
+            int next = Theatre.Towards(at, u.Destination);
+            if (next == at || Theatre.DaysBetween(at, next) > 1) return path;
+            path.Add((Theatre.Areas[next].X, Theatre.Areas[next].Y));
+            at = next;
+        }
+        if (Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) >= 0.5) path.Add((goX, goY));
+        return path;
+    }
+
+    /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>
+    public static double CruiseKnots(Unit u) => Knots(u);
+
     /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>
     static double Knots(Unit u) => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots;
 

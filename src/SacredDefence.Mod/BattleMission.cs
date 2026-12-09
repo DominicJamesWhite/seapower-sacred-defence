@@ -18,6 +18,14 @@ sealed class Placed
     public int Side;
     /// <summary>For aircraft: in the air when the mission starts.</summary>
     public bool Airborne;
+    /// <summary>For ships and submarines that lead their group or sail alone: the campaign route as waypoints, and the
+    /// speed to sail it at, in knots. Empty for a unit at its station already.</summary>
+    public readonly List<(double lat, double lon)> Path = new List<(double, double)>();
+    public double Knots;
+    /// <summary>Whether it leads its group, or sails alone, so it takes orders. Its group keeps station on it.</summary>
+    public bool Leads;
+    /// <summary>Where its campaign orders send it, as latitude and longitude: the route's end, or where it starts.</summary>
+    public double GoalLat, GoalLon;
 }
 
 /// <summary>A battle sent to Sea Power: its number, the area at its middle, the point the map is centred on, and who was
@@ -209,6 +217,9 @@ static class BattleMission
             var middle = Geo(plan, x, y);
             var list = spot.ToList();
             var group = new List<string>();
+            // A group sails its leader's route. The rest keep station on it.
+            var route = c.PathOf(list[0]);
+            if (route.Count > 0) heading = (float)((Math.Atan2(route[0].x - x, route[0].y - y) * 180 / Math.PI + 360) % 360);
             for (int i = 0; i < list.Count; i++)
             {
                 float along = (i - (list.Count - 1) / 2f) * SpacingNm;
@@ -217,14 +228,18 @@ static class BattleMission
                 var s = Open(ini, counts, tf, u.Item.IsSubmarine ? "Submarine" : "Vessel", u.Item.Key, u.Readiness);
                 ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},{(u.Item.IsSubmarine ? "shallow" : "0")}"));
                 ini.AppendLine(Invariant($"Heading={heading:F0}"));
-                ini.AppendLine("Telegraph=2");
+                // Ships on their way are given their route and speed once the mission has loaded. Those at their station wait.
+                ini.AppendLine(route.Count > 0 ? "Telegraph=2" : "Telegraph=0");
                 ini.AppendLine("RadarsActive=True");
                 if (u.Item.IsCarrier)
                 {
                     carriers[u.Id] = s;
                     AirGroup(ini, tf, grounded.Where(a => a.CarrierId == u.Id).ToList(), plan);
                 }
-                plan.Units.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf });
+                var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Leads = i == 0 || !u.Item.IsSurface, Knots = Campaign.CruiseKnots(u) };
+                foreach (var (px, py) in placed.Leads ? c.PathOf(u) : new List<(double, double)>()) placed.Path.Add(plan.LatLonOf(px, py));
+                (placed.GoalLat, placed.GoalLon) = placed.Path.Count > 0 ? placed.Path[placed.Path.Count - 1] : (at._latitude, at._longitude);
+                plan.Units.Add(placed);
                 if (u.Item.IsSurface) group.Add(s);
             }
             if (group.Count > 1) Formation(formations, tf, $"{string.Join(",", group)}|{c.Theatre.Zones[c.Theatre.AreaAt(x, y)]}|Loose|1.5|OverrideSpawnPositions|RotateStationsWithLeader");

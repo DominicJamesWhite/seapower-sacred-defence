@@ -491,6 +491,7 @@ public partial class Campaign
             {
                 (u.X, u.Y) = (o.X, o.Y);
                 u.Zone = u.PlacedIn = Theatre.AreaAt(o.X, o.Y);
+                if (side == Player && !double.IsNaN(o.GoX)) Station(u, Theatre.AreaAt(o.GoX, o.GoY), o.GoX, o.GoY);
             }
             if (o.Sunk)
             {

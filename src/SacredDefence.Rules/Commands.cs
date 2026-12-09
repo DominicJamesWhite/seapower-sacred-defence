@@ -348,7 +348,8 @@ public class Commands
             case "result":
             {
                 // Written by the mod after a battle in Sea Power: the battle's number, then for each unit
-                // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew. Position and flew may be left out.
+                // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew:order x km:order y km. All after missiles
+                // fired may be left out, and "-" stands for no position or no new order.
                 var outcomes = w.Skip(2).Select(Outcome).ToList();
                 c.ApplyBattle(int.Parse(w[1]), outcomes);
                 Settled();
@@ -476,6 +477,11 @@ public class Commands
             o.Y = double.Parse(p[6], System.Globalization.CultureInfo.InvariantCulture);
         }
         if (p.Length > 7) o.Flew = p[7] == "1";
+        if (p.Length > 9 && p[8] != "-")
+        {
+            o.GoX = double.Parse(p[8], System.Globalization.CultureInfo.InvariantCulture);
+            o.GoY = double.Parse(p[9], System.Globalization.CultureInfo.InvariantCulture);
+        }
         var u = OutcomeUnit(id);
         if (u != null)
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
@@ -485,9 +491,10 @@ public class Commands
 
     /// <summary>One unit's outcome as a "result" line carries it.</summary>
     public static string Encode(UnitOutcome o, double roundsLeftShare) =>
-        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}:{5}:{6}:{7}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare,
-            roundsLeftShare, o.MissilesFired, double.IsNaN(o.X) ? "-" : o.X.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
-            double.IsNaN(o.Y) ? "-" : o.Y.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), o.Flew ? 1 : 0);
+        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}:{5}:{6}:{7}:{8}:{9}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare,
+            roundsLeftShare, o.MissilesFired, Km(o.X), Km(o.Y), o.Flew ? 1 : 0, Km(o.GoX), Km(o.GoY));
+
+    static string Km(double km) => double.IsNaN(km) ? "-" : km.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
     public static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
 

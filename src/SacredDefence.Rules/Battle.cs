@@ -18,6 +18,9 @@ public class UnitOutcome
     public double X = double.NaN, Y = double.NaN;
     /// <summary>For aircraft: whether it flew in the battle, so it must rearm before it flies again.</summary>
     public bool Flew;
+    /// <summary>For the player's ships and submarines: the point the player sent it to in the tactical view, in km on the
+    /// theatre's map, or NaN if its campaign orders stand.</summary>
+    public double GoX = double.NaN, GoY = double.NaN;
 }
 
 /// <summary>What happened in one battle.</summary>

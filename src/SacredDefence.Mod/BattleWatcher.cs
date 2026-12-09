@@ -35,6 +35,9 @@ public class BattleWatcher : MonoBehaviour
         public double Damage;
         public int Rounds;
         public double Lat = double.NaN, Lon = double.NaN;
+        /// <summary>The last waypoint it has left, if any.</summary>
+        public double WaypointLat = double.NaN, WaypointLon = double.NaN;
+        public bool Ordered;
     }
 
     List<Watched> watched;
@@ -87,7 +90,42 @@ public class BattleWatcher : MonoBehaviour
             claimed.Add(unit);
             w.Unit = unit;
             w.StartRounds = w.Rounds = Rounds(unit);
+            Order(w);
         }
+    }
+
+    /// <summary>Gives a ship or submarine its campaign route as waypoints, at its cruising speed.</summary>
+    static void Order(Watched w)
+    {
+        if (w.Ordered || !w.Placed.Leads || w.Placed.Path.Count == 0) return;
+        w.Ordered = true;
+        try
+        {
+            for (int i = 0; i < w.Placed.Path.Count; i++)
+            {
+                var (lat, lon) = w.Placed.Path[i];
+                w.Unit.setWaypointTask(new GeoPosition(lat, lon), $"Campaign {i + 1}");
+            }
+            if (w.Unit is Vessel vessel)
+            {
+                var speed = new ConstantSpeed((float)w.Placed.Knots, vessel);
+                vessel.SetSpeedCommand(in speed);
+            }
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not give unit {w.Placed.UnitId} its route: {e.Message}");
+        }
+    }
+
+    /// <summary>The last waypoint a unit has left, or null if it has none.</summary>
+    static GeoPosition? LastWaypoint(ObjectBase unit)
+    {
+        var tasks = unit._userRoot?.TaskViewModels;
+        if (tasks == null) return null;
+        var last = tasks.Select(t => t?.Task).OfType<GoToWaypointTask>().LastOrDefault();
+        if (last?._waypointGeoPos == null) return null;
+        return last._waypointGeoPos.value;
     }
 
     /// <summary>Sunk, damage and rounds left for each unit still in the scene. A unit gone from the scene keeps its last note.</summary>
@@ -101,6 +139,11 @@ public class BattleWatcher : MonoBehaviour
             if (c != null) w.Damage = Math.Max(w.Damage, 1.0 - Math.Min(c.IntegrityPercentage, 100f - c.FloodingPercentage) / 100.0);
             w.Rounds = Rounds(w.Unit);
             if (!w.Sunk && w.Unit._geoPosition != null) (w.Lat, w.Lon) = (w.Unit._geoPosition._latitude, w.Unit._geoPosition._longitude);
+            if (!w.Sunk)
+            {
+                var waypoint = LastWaypoint(w.Unit);
+                (w.WaypointLat, w.WaypointLon) = waypoint.HasValue ? (waypoint.Value._latitude, waypoint.Value._longitude) : (double.NaN, double.NaN);
+            }
         }
     }
 
@@ -143,6 +186,28 @@ public class BattleWatcher : MonoBehaviour
         return loaded + stored;
     }
 
+    /// <summary>
+    /// Where the player sent one of their ships in the tactical view, in km on the map, or NaN if its campaign orders stand.
+    /// <list type="bullet">
+    /// <item>A ship with waypoints left goes to the last of them, if the player moved it more than 2 km.</item>
+    /// <item>A ship with none left stays where it is, unless it is within 5 km of where its campaign orders sent it.</item>
+    /// </list>
+    /// </summary>
+    static (double, double) NewOrder(BattlePlan plan, Watched w)
+    {
+        const double MovedKm = 2, ArrivedKm = 5;
+        var goal = plan.KmOf(w.Placed.GoalLat, w.Placed.GoalLon);
+        if (!double.IsNaN(w.WaypointLat))
+        {
+            var point = plan.KmOf(w.WaypointLat, w.WaypointLon);
+            return Km(point, goal) > MovedKm ? point : (double.NaN, double.NaN);
+        }
+        var here = plan.KmOf(w.Lat, w.Lon);
+        return Km(here, goal) > ArrivedKm ? here : (double.NaN, double.NaN);
+    }
+
+    static double Km((double x, double y) a, (double x, double y) b) => Math.Sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+
     void Finish()
     {
         var plan = Plan;
@@ -161,6 +226,7 @@ public class BattleWatcher : MonoBehaviour
                 MissilesFired = Math.Max(0, w.StartRounds - w.Rounds),
             };
             if (!double.IsNaN(w.Lat)) (o.X, o.Y) = plan.KmOf(w.Lat, w.Lon);
+            if (w.Placed.Side == 1 && !double.IsNaN(w.Lat)) (o.GoX, o.GoY) = NewOrder(plan, w);
             double left = w.StartRounds > 0 ? (double)w.Rounds / w.StartRounds : 1;
             return Commands.Encode(o, left);
         }).ToList();
