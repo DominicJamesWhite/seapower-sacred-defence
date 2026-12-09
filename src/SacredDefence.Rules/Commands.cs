@@ -241,7 +241,8 @@ public class Commands
         return true;
     }
 
-    List<Item> ShopList() => c.Catalogue.OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
+    /// <summary>The shop in the order "buy" numbers it, from 1.</summary>
+    public List<Item> ShopList() => c.Catalogue.OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
 
     void Shop()
     {
@@ -345,7 +346,7 @@ public class Commands
     public static string Encode(UnitOutcome o, double roundsLeftShare) =>
         string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare, roundsLeftShare, o.MissilesFired);
 
-    static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
+    public static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
 
     /// <summary>Settles the day's battles left, or one, by the auto-resolve, and ends the day once none are left.</summary>
     void Auto(int zone)
@@ -382,6 +383,6 @@ public class Commands
         Out(FightRequested != null ? "Type fight <zone> to fight a battle in Sea Power, or auto to settle them all." : "Type auto to settle them.");
     }
 
-    static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :
+    public static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :
         string.Join(", ", units.GroupBy(u => u.Item.Name).Select(g => g.Count() > 1 ? $"{g.Count()} {g.Key}" : g.Key));
 }

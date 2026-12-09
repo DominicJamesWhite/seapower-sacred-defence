@@ -12,11 +12,14 @@ namespace SacredDefence.Mod;
 /// Follows a battle fought in Sea Power. Once the mission has loaded, it finds the ship the game made for each
 /// campaign unit, then notes once a second whether each is sunk, how damaged it is and how many missiles and
 /// torpedoes it has left. When the player is back at the main menu, it hands the last notes to the campaign as a
-/// "result" order and opens the campaign screen again.
+/// "result" order and opens the campaign map again.
 /// </summary>
 public class BattleWatcher : MonoBehaviour
 {
     internal static BattlePlan Plan;
+    internal static BattleWatcher Instance { get; private set; }
+
+    void Awake() => Instance = this;
 
     sealed class Watched
     {
@@ -122,6 +125,9 @@ public class BattleWatcher : MonoBehaviour
         });
         Entry.Log.LogInfo($"Battle in zone {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
         Session.Run($"result {plan.Zone} " + string.Join(" ", parts));
-        CampaignScreen.Show();
+        var c = Session.Commands.Campaign;
+        MapSession.openingMessage = $"Battle in {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, {list.Count(w => w.Sunk && w.Placed.Side == 1)} of yours lost."
+                                    + (c.PendingBattles.Count > 0 ? " More battles are waiting." : "");
+        MapSession.Open();
     }
 }

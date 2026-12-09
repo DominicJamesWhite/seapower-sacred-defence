@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
 using SeaPower;
@@ -7,44 +8,214 @@ using SeapowerUI;
 
 namespace SacredDefence.Mod;
 
-/// <summary>The bar across the top of our campaign map, and the campaign log below it.</summary>
+/// <summary>
+/// The bar across the top of our campaign map, and the drawer below it on the right: the fleet, the shipyard, stores,
+/// government, battles and the log. Every action runs one of the campaign's orders through the session, so it is saved
+/// and played again on load as a typed order would be.
+/// </summary>
 static class MapPanel
 {
+    static readonly Dictionary<string, string> KindNames = new Dictionary<string, string>
+    {
+        ["boat"] = "Missile and patrol boats", ["submarine"] = "Submarines", ["sweeper"] = "Minesweepers", ["frigate"] = "Frigates",
+        ["destroyer"] = "Destroyers", ["cruiser"] = "Cruisers", ["carrier"] = "Aircraft carriers", ["landing"] = "Landing ships",
+        ["supply"] = "Supply ships", ["battery"] = "Coastal missile batteries", ["minefield"] = "Mines", ["strike"] = "Strike aircraft",
+        ["fighter"] = "Fighters", ["patrol"] = "Maritime patrol aircraft", ["aew"] = "Airborne early warning", ["helicopter"] = "Helicopters",
+        ["samsite"] = "Surface-to-air missile sites", ["radar"] = "Radar sites", ["airbase"] = "Airbases",
+    };
+
+    static readonly Dictionary<WeaponClass, (string name, string word)> Classes = new Dictionary<WeaponClass, (string, string)>
+    {
+        [WeaponClass.AntiShip] = ("Anti-ship missiles and torpedoes", "ship"),
+        [WeaponClass.AntiAir] = ("Anti-air missiles", "air"),
+        [WeaponClass.AntiSub] = ("Anti-submarine weapons", "sub"),
+    };
+
+    /// <summary>A line of text and a button that runs an order.</summary>
+    public sealed class Choice
+    {
+        public string Text { get; set; }
+        public string Detail { get; set; }
+        public string ButtonText { get; set; }
+        public bool Enabled { get; set; } = true;
+        public bool HasButton => ButtonText != null;
+        public bool HasDetail => !string.IsNullOrEmpty(Detail);
+        public ICommand Command { get; set; }
+    }
+
+    /// <summary>A heading, or an item for sale.</summary>
+    public sealed class ShopRow
+    {
+        public bool IsHeading { get; set; }
+        public bool IsItem => !IsHeading;
+        public string Heading { get; set; }
+        public string Name { get; set; }
+        public string Detail { get; set; }
+        public string Price { get; set; }
+        public string ButtonText { get; set; }
+        public bool Enabled { get; set; }
+        public ICommand BuyCommand { get; set; }
+    }
+
+    /// <summary>One of the player's units, with its crew and refit orders, and a box to pick it for orders on the map.</summary>
+    public sealed class UnitRow : Observable
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Where { get; set; }
+        public string State { get; set; }
+        public string CrewText { get; set; }
+        public string RefitText { get; set; }
+        public bool HasRefit => RefitText != null;
+        public bool CanMove { get; set; }
+        public ICommand CrewCommand { get; set; }
+        public ICommand RefitCommand { get; set; }
+
+        public bool Picked
+        {
+            get => Model.Picked.Contains(Id);
+            set
+            {
+                if (value) Model.Picked.Add(Id);
+                else Model.Picked.Remove(Id);
+                Changed();
+                MapSession.PickedChanged();
+            }
+        }
+    }
+
     public sealed class Model : Observable
     {
+        /// <summary>Units picked in the fleet list. While any are, a right-click on the map sends them, not the selected force.</summary>
+        internal static readonly HashSet<int> Picked = new HashSet<int>();
+
+        string tab = "";
+
         public string Status { get; private set; } = "";
         public string Message { get; private set; } = "Select one of your forces, then right-click the zone it should go to.";
         public string NextText { get; private set; } = "NEXT MONTH";
-        public bool ShowLog { get; private set; }
+
+        public bool ShowDrawer => tab != "";
+        public bool ShowFleet => tab == "fleet";
+        public bool ShowShipyard => tab == "shipyard";
+        public bool ShowStores => tab == "stores";
+        public bool ShowGovernment => tab == "government";
+        public bool ShowBattles => tab == "battles";
+        public bool ShowLog => tab == "log";
+        public string DrawerTitle => tab switch
+        {
+            "fleet" => "FLEET", "shipyard" => "SHIPYARD", "stores" => "STORES", "government" => "GOVERNMENT",
+            "battles" => "BATTLES", "log" => "LOG", _ => "",
+        };
+
+        public string FleetHint { get; private set; }
+        public bool HasSelected { get; private set; }
+        public string SelectedTitle { get; private set; }
+        public List<UnitRow> SelectedUnits { get; private set; } = new List<UnitRow>();
+        public List<UnitRow> OtherUnits { get; private set; } = new List<UnitRow>();
+        public List<string> OnOrder { get; private set; } = new List<string>();
+        public bool HasOnOrder => OnOrder.Count > 0;
+
+        public List<ShopRow> Shop { get; private set; } = new List<ShopRow>();
+        public string ShopMoney { get; private set; }
+
+        public List<Choice> Stock { get; private set; } = new List<Choice>();
+        public string MinesText { get; private set; }
+        public List<Choice> MineZones { get; private set; } = new List<Choice>();
+
+        public List<string> Politics { get; private set; } = new List<string>();
+        public List<Choice> Budget { get; private set; } = new List<Choice>();
+        public List<Choice> Intel { get; private set; } = new List<Choice>();
+        public List<string> EnemyEstimate { get; private set; } = new List<string>();
+        public List<string> SupplierMoods { get; private set; } = new List<string>();
+        public bool ShowWarMeasures { get; private set; }
+        public List<Choice> WarMeasures { get; private set; } = new List<Choice>();
+
+        public List<Choice> BattleList { get; private set; } = new List<Choice>();
+        public string BattleHint { get; private set; }
+
         public List<string> LogLines { get; private set; } = new List<string>();
 
         public ICommand BackCommand { get; } = new DelegateCommand(_ => MapSession.Close());
         public ICommand NextCommand { get; }
-        public ICommand LogCommand { get; }
+        public ICommand FleetTab { get; }
+        public ICommand ShipyardTab { get; }
+        public ICommand StoresTab { get; }
+        public ICommand GovernmentTab { get; }
+        public ICommand LogTab { get; }
+        public ICommand CloseDrawer { get; }
+        public ICommand AutoAll { get; }
+        public ICommand ClearPicked { get; }
+        public ICommand NewCampaign { get; }
+        public string NewCampaignText => confirmNew ? "PRESS AGAIN TO START OVER" : "NEW CAMPAIGN";
+        bool confirmNew;
 
         public Model()
         {
             NextCommand = new DelegateCommand(_ => Next());
-            LogCommand = new DelegateCommand(_ =>
+            FleetTab = new DelegateCommand(_ => Open("fleet"));
+            ShipyardTab = new DelegateCommand(_ => Open("shipyard"));
+            StoresTab = new DelegateCommand(_ => Open("stores"));
+            GovernmentTab = new DelegateCommand(_ => Open("government"));
+            LogTab = new DelegateCommand(_ => Open("log"));
+            CloseDrawer = new DelegateCommand(_ => { tab = ""; Refresh(); });
+            AutoAll = new DelegateCommand(_ => Do("auto"));
+            ClearPicked = new DelegateCommand(_ => { Picked.Clear(); Refresh(); });
+            NewCampaign = new DelegateCommand(_ =>
             {
-                ShowLog = !ShowLog;
-                Changed(nameof(ShowLog));
+                if (!confirmNew)
+                {
+                    confirmNew = true;
+                    Changed(nameof(NewCampaignText));
+                    return;
+                }
+                confirmNew = false;
+                Picked.Clear();
+                Session.New(System.Environment.TickCount & 0x7fffffff);
+                tab = "";
+                Show("A new campaign has started. Your old one is gone.");
+                MapSession.Sync();
+                Changed(nameof(NewCampaignText));
             });
+            var c = Session.Commands?.Campaign;
+            if (c != null && c.PendingBattles.Count > 0) tab = "battles";
             Refresh();
         }
 
-        /// <summary>
-        /// Ends the month, or the day in war. A day with battles stops for them; until battles can be fought from the
-        /// map, they are settled at once.
-        /// </summary>
+        void Open(string name)
+        {
+            tab = tab == name ? "" : name;
+            Refresh();
+        }
+
+        /// <summary>Ends the month, or the day in war. A day with battles stops for them, and the battles open.</summary>
         void Next()
         {
             var c = Session.Commands.Campaign;
+            if (c.PendingBattles.Count > 0)
+            {
+                tab = "battles";
+                Show("Fight or settle the day's battles first.");
+                return;
+            }
             int logBefore = c.Log.Count;
             Session.Answer("next");
-            if (c.PendingBattles.Count > 0) Session.Answer("auto");
             var news = c.Log.Skip(logBefore).Select(Plain).ToList();
+            if (c.PendingBattles.Count > 0) tab = "battles";
             Show(news.Count == 0 ? $"{c.When}. Nothing to report." : string.Join("\n", news.Skip(Math.Max(0, news.Count - 4))));
+            MapSession.Sync();
+        }
+
+        /// <summary>Runs an order, shows its answer and brings the map up to date.</summary>
+        internal void Do(string order)
+        {
+            var c = Session.Commands.Campaign;
+            int logBefore = c.Log.Count;
+            var answer = Session.Answer(order).Where(a => !a.StartsWith(c.When + ". Money", StringComparison.Ordinal)).ToList();
+            var news = c.Log.Skip(logBefore).Select(Plain).ToList();
+            var lines = answer.Count > 0 && news.Count == 0 ? answer : news;
+            if (c.PendingBattles.Count == 0 && tab == "battles") tab = "";
+            Show(lines.Count == 0 ? "Done." : string.Join("\n", lines.Skip(Math.Max(0, lines.Count - 4))));
             MapSession.Sync();
         }
 
@@ -66,12 +237,218 @@ static class MapPanel
         {
             var c = Session.Commands?.Campaign;
             if (c == null) return;
-            Status = $"{c.When}   Money {Campaign.Money(c.Player.Treasury)}   Budget {Campaign.Money(c.PlayerBudget)} a year   Support for the navy {c.Support:P0}";
-            NextText = c.Phase == Phase.Peace ? "NEXT MONTH" : c.Phase == Phase.Over ? "CAMPAIGN OVER" : "NEXT DAY";
-            LogLines = c.Log.Skip(Math.Max(0, c.Log.Count - 40)).Reverse().ToList();
-            Changed(nameof(Status));
-            Changed(nameof(NextText));
-            Changed(nameof(LogLines));
+            Status = $"{c.When}   Money {Campaign.Money(c.Player.Treasury)}   Budget {Campaign.Money(c.PlayerBudget)} a year   Support for the navy {c.Support:P0}"
+                     + (c.Phase == Phase.War || c.Phase == Phase.Ceasefire ? $"   Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}, you lost {Campaign.Money(c.Player.ValueLost)}" : "")
+                     + (c.Phase == Phase.Ceasefire ? $"   Ceasefire, {c.CeasefireDaysLeft} days left" : "");
+            NextText = c.PendingBattles.Count > 0 ? "BATTLES" : c.Phase == Phase.Peace ? "NEXT MONTH" : c.Phase == Phase.Over ? "CAMPAIGN OVER" : "NEXT DAY";
+            Picked.RemoveWhere(id => !c.Player.Afloat.Any(u => u.Id == id));
+            switch (tab)
+            {
+                case "fleet": FillFleet(c); break;
+                case "shipyard": FillShipyard(c); break;
+                case "stores": FillStores(c); break;
+                case "government": FillGovernment(c); break;
+                case "battles": FillBattles(c); break;
+                case "log": LogLines = c.Log.Skip(Math.Max(0, c.Log.Count - 60)).Reverse().ToList(); break;
+            }
+            foreach (var name in new[]
+                     {
+                         nameof(Status), nameof(NextText), nameof(ShowDrawer), nameof(ShowFleet), nameof(ShowShipyard), nameof(ShowStores),
+                         nameof(ShowGovernment), nameof(ShowBattles), nameof(ShowLog), nameof(DrawerTitle), nameof(FleetHint), nameof(HasSelected),
+                         nameof(SelectedTitle), nameof(SelectedUnits), nameof(OtherUnits), nameof(OnOrder), nameof(HasOnOrder), nameof(Shop),
+                         nameof(ShopMoney), nameof(Stock), nameof(MinesText), nameof(MineZones), nameof(Politics), nameof(Budget), nameof(Intel),
+                         nameof(EnemyEstimate), nameof(SupplierMoods), nameof(ShowWarMeasures), nameof(WarMeasures), nameof(BattleList),
+                         nameof(BattleHint), nameof(LogLines),
+                     })
+                Changed(name);
+        }
+
+        void FillFleet(Campaign c)
+        {
+            var selected = MapSession.SelectedUnitIds();
+            var rows = c.Player.Afloat.OrderBy(u => u.Zone).ThenBy(u => u.Item.Kind).ThenBy(u => u.Id).Select(u => Row(c, u)).ToList();
+            SelectedUnits = rows.Where(r => selected.Contains(r.Id)).ToList();
+            OtherUnits = rows.Where(r => !selected.Contains(r.Id)).ToList();
+            HasSelected = SelectedUnits.Count > 0;
+            SelectedTitle = $"SELECTED ON THE MAP ({SelectedUnits.Count})";
+            FleetHint = Hint();
+            OnOrder = c.Player.Orders.Select(o => $"{o.Item.Name}: {o.MonthsLeft} months of building left").ToList();
+            if (c.Player.MinesInStock > 0) OnOrder.Add($"{c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
+        }
+
+        static string Hint() => Picked.Count > 0
+            ? $"{Picked.Count} picked. Right-click a zone on the map to send them there."
+            : "Pick units here to send only some of a force. Otherwise a right-click sends the force selected on the map.";
+
+        /// <summary>After a box is ticked: only the hint changes, so the list being clicked is left alone.</summary>
+        internal void PickedChanged()
+        {
+            FleetHint = Hint();
+            Changed(nameof(FleetHint));
+        }
+
+        UnitRow Row(Campaign c, Unit u)
+        {
+            var state = new List<string>
+            {
+                $"readiness {u.Readiness:P0}",
+                u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLowerInvariant() + " crew",
+                $"age {u.AgeYears:0}",
+            };
+            if (u.InRefit) state.Add($"in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months");
+            else if (u.OverdueYears > 0) state.Add($"refit overdue {u.OverdueYears * 12:0} months");
+            if (u.Damage > 0) state.Add($"damaged {u.Damage / u.HitPoints:P0}");
+            if (c.Phase != Phase.Peace && u.Item.EnduranceDays > 0) state.Add($"fuel {Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days");
+            foreach (var (cls, (name, _)) in Classes)
+                if (u.Item.LoadOf(cls) > 0) state.Add($"{name.Split(' ')[0].ToLowerInvariant()} {u.RoundsOf(cls)} of {u.Item.LoadOf(cls)}");
+            var next = u.Crew switch { Crew.Full => "reduced", Crew.Reduced => "reserve", _ => "full" };
+            int id = u.Id;
+            return new UnitRow
+            {
+                Id = id,
+                Name = u.Name,
+                Where = c.Theatre.Zones[u.Zone] + (u.Destination != u.Zone ? $", ordered to {c.Theatre.Zones[u.Destination]}" : ""),
+                State = string.Join(", ", state),
+                CrewText = (u.Crew == Crew.Full ? "REDUCE CREW" : u.Crew == Crew.Reduced ? "RESERVE CREW" : "FULL CREW"),
+                CrewCommand = new DelegateCommand(_ => Do($"crew {id} {next}")),
+                RefitText = c.Phase == Phase.Peace && !u.InRefit && !u.Item.IsAircraft ? (u.RefitDeferred ? "ALLOW REFIT" : "PUT OFF REFIT") : null,
+                RefitCommand = new DelegateCommand(_ => Do(u.RefitDeferred ? $"defer {id} off" : $"defer {id}")),
+                CanMove = !u.Item.IsAircraft,
+            };
+        }
+
+        void FillShipyard(Campaign c)
+        {
+            ShopMoney = $"You have {Campaign.Money(c.Player.Treasury)}. Prices are in today's US dollars and include the first load of missiles.";
+            var list = Session.Commands.ShopList();
+            Shop = new List<ShopRow>();
+            string kind = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var item = list[i];
+                if (item.Kind != kind)
+                {
+                    kind = item.Kind;
+                    Shop.Add(new ShopRow { IsHeading = true, Heading = (KindNames.TryGetValue(kind, out var k) ? k : kind).ToUpperInvariant() });
+                }
+                var detail = new List<string> { item.Supplier };
+                if (item.Crew > 0) detail.Add($"crew {item.Crew}");
+                detail.Add(item.CanOrder ? $"{item.BuildMonths} months to build" : "no build time known");
+                detail.Add($"{Campaign.Money(item.RunningCost)} a year to run");
+                foreach (var (cls, (name, _)) in Classes)
+                    if (item.LoadOf(cls) > 0) detail.Add($"{item.LoadOf(cls)} {name.Split(' ')[0].ToLowerInvariant()}");
+                if (item.Guessed.Count > 0) detail.Add("guessed: " + string.Join(", ", item.Guessed));
+                bool sells = c.Player.WillSell(item);
+                int number = i + 1;
+                Shop.Add(new ShopRow
+                {
+                    Name = item.Name,
+                    Detail = string.Join(", ", detail),
+                    Price = Campaign.Money(item.Price),
+                    ButtonText = !sells ? "REFUSED" : !item.CanOrder ? "UNAVAILABLE" : "BUY",
+                    Enabled = sells && item.CanOrder && c.Player.Treasury >= item.Price && c.Phase != Phase.Over,
+                    BuyCommand = new DelegateCommand(_ => Do($"buy {number}")),
+                });
+            }
+            OnOrder = c.Player.Orders.Select(o => $"{o.Item.Name}: {o.MonthsLeft} months of building left").ToList();
+            Changed(nameof(HasOnOrder));
+        }
+
+        void FillStores(Campaign c)
+        {
+            Stock = new List<Choice>();
+            foreach (var (cls, (name, word)) in Classes)
+            {
+                double reload = c.Player.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
+                double coming = c.Player.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                double amount = Math.Max(1, Math.Round(reload));
+                Stock.Add(new Choice
+                {
+                    Text = name,
+                    Detail = $"In store {Campaign.Money(c.Player.Stock.GetValueOrDefault(cls))}, on order {Campaign.Money(coming)}. "
+                             + $"One full reload of your fleet costs {Campaign.Money(reload)}. Orders arrive in {Tuning.StockDeliveryMonths} months.",
+                    ButtonText = "ORDER A RELOAD",
+                    Enabled = reload > 0 && c.Player.Treasury >= amount,
+                    Command = new DelegateCommand(_ => Do(string.Format(CultureInfo.InvariantCulture, "stock {0} {1:0}", word, amount))),
+                });
+            }
+            MinesText = c.Player.MinesInStock > 0
+                ? $"{c.Player.MinesInStock} mines in store. They are laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts. Buy more in the shipyard."
+                : $"No mines in store. Buy them in the shipyard. They will be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts.";
+            MineZones = Enumerable.Range(0, c.Theatre.Zones.Length).Where(c.CanMine).Select(z => new Choice
+            {
+                Text = c.Theatre.Zones[z] + (z == c.Player.MineZone ? " (chosen)" : ""),
+                ButtonText = "LAY HERE",
+                Enabled = z != c.Player.MineZone,
+                Command = new DelegateCommand(_ => Do($"mines {z + 1}")),
+            }).ToList();
+        }
+
+        void FillGovernment(Campaign c)
+        {
+            Politics = new List<string>
+            {
+                $"Budget {Campaign.Money(c.PlayerBudget)} a year. Support for the navy {c.Support:P0}.",
+                $"People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}. {c.Player.Intake:N0} are trained each year.",
+            };
+            Budget = new[] { 0, 0.1, 0.25, Tuning.MaxBudgetExtra }.Distinct().Select(extra => new Choice
+            {
+                Text = extra == 0 ? "The normal budget" : $"Ask for {extra:P0} more. Support for the navy falls each month you have it.",
+                ButtonText = Math.Abs(c.BudgetExtra - extra) < 0.001 ? "CHOSEN" : "CHOOSE",
+                Enabled = Math.Abs(c.BudgetExtra - extra) >= 0.001,
+                Command = new DelegateCommand(_ => Do(string.Format(CultureInfo.InvariantCulture, "budget {0:0}", extra * 100))),
+            }).ToList();
+            Intel = Enumerable.Range(0, 4).Select(level => new Choice
+            {
+                Text = level == 0 ? "No intelligence spending" : $"Level {level}: {Campaign.Money(level * Tuning.IntelCostPerLevel)} a year",
+                ButtonText = c.Player.IntelLevel == level ? "CHOSEN" : "CHOOSE",
+                Enabled = c.Player.IntelLevel != level,
+                Command = new DelegateCommand(_ => Do($"intel {level}")),
+            }).ToList();
+            EnemyEstimate = c.EnemyEstimate.OrderBy(e => e.Key)
+                .Select(e => e.Value.low == e.Value.high ? $"{e.Value.low} {e.Key}s" : $"{e.Value.low} to {e.Value.high} {e.Key}s").ToList();
+            if (EnemyEstimate.Count == 0) EnemyEstimate.Add("No estimate yet.");
+            SupplierMoods = Suppliers.All.Select(s => $"{s}: {Commands.Mood(c.Player.RelationWith(s))}{(c.Player.SparesCut.Contains(s) ? ", spare parts stopped" : "")}").ToList();
+            ShowWarMeasures = c.Phase == Phase.War || c.Phase == Phase.Ceasefire;
+            WarMeasures = new List<Choice>
+            {
+                new Choice
+                {
+                    Text = "Weapons free", Detail = "Let your forces attack the enemy's coast and ports. Outside powers will press harder for peace.",
+                    ButtonText = c.WeaponsFree ? "DONE" : "ORDER", Enabled = !c.WeaponsFree, Command = new DelegateCommand(_ => Do("weaponsfree")),
+                },
+                new Choice
+                {
+                    Text = "Recall reservists", Detail = $"Once a war. They report in {Tuning.ReservistDays} days.",
+                    ButtonText = c.Player.ReservistsRecalled ? "DONE" : "ORDER", Enabled = !c.Player.ReservistsRecalled, Command = new DelegateCommand(_ => Do("reservists")),
+                },
+                new Choice
+                {
+                    Text = "Call up conscripts", Detail = $"For the rest of the war. The first finish basic training in {Tuning.ConscriptTrainingDays} days.",
+                    ButtonText = c.Player.ConscriptionFromDay > 0 ? "DONE" : "ORDER", Enabled = c.Player.ConscriptionFromDay <= 0, Command = new DelegateCommand(_ => Do("conscripts")),
+                },
+            };
+        }
+
+        void FillBattles(Campaign c)
+        {
+            BattleList = c.PendingBattles.Select(z =>
+            {
+                var ours = c.Player.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
+                var theirs = c.Neighbour.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
+                var (weFind, theyFind) = c.FoundIn(z);
+                return new Choice
+                {
+                    Text = $"{c.Theatre.Zones[z]}: your {Commands.Count(ours)} against {Commands.Count(theirs)}.",
+                    Detail = weFind && theyFind ? "Each side has found the other." : weFind ? "You have found them; they have not found you."
+                        : theyFind ? "They have found you; you have not found them." : "Neither side has found the other.",
+                    ButtonText = "FIGHT IN SEA POWER",
+                    Command = new DelegateCommand(_ => Session.Answer($"fight {z + 1}")),
+                };
+            }).ToList();
+            BattleHint = BattleList.Count == 0
+                ? "No battles are waiting."
+                : "Fight a battle yourself in Sea Power, or settle them all here. The day ends once every battle is settled.";
         }
     }
 }

@@ -109,15 +109,7 @@ static class Session
     static void Wire()
     {
         Commands.Out = Say;
-        Commands.FightRequested = zone =>
-        {
-            try { BattleMission.Launch(Commands.Campaign, zone); }
-            catch (Exception e)
-            {
-                Entry.Log.LogError($"Battle launch failed: {e}");
-                Say($"The battle could not be started in Sea Power: {e.Message}");
-            }
-        };
+        Commands.FightRequested = MapSession.Fight;
     }
 
     /// <summary>Runs an order and returns what was said in answer, without the echo of the order itself.</summary>
