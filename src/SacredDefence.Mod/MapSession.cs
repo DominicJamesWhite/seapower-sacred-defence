@@ -1449,26 +1449,48 @@ static class MapSession
 
     /// <summary>A menu at the pointer in the game's own menu style. An entry with a list opens a submenu, as the game's
     /// "Join Formation" lists the formations to join; an entry whose list is empty is left out.</summary>
-    internal static void MenuTree(IEnumerable<(string header, Action action, List<(string header, Action action)> sub)> items)
+    /// <summary>An entry in a right-click menu: an order, or a submenu of further entries.</summary>
+    internal sealed class MenuNode
+    {
+        public string Header;
+        public Action Action;
+        public bool Checked;
+        public List<MenuNode> Sub;
+    }
+
+    internal static void MenuTree(IEnumerable<(string header, Action action, List<(string header, Action action)> sub)> items) =>
+        MenuNodes(items.Select(i => new MenuNode
+        {
+            Header = i.header, Action = i.action,
+            Sub = i.sub?.Select(s => new MenuNode { Header = s.header, Action = s.action }).ToList(),
+        }).ToList());
+
+    /// <summary>A menu at the pointer in the game's menu style, with submenus to any depth. Empty submenus are left out.</summary>
+    internal static void MenuNodes(List<MenuNode> nodes)
     {
         var style = (panel?.TryFindResource("ContextMenuItem") ?? CampaignView.Instance?.TryFindResource("ContextMenuItem")) as Style;
-        MenuItem Item(string header, Action action)
+        MenuItem Build(MenuNode node)
+        {
+            if (node.Sub != null)
+            {
+                var children = node.Sub.Select(Build).Where(m => m != null).ToList();
+                if (children.Count == 0) return null;
+                var parent = Item(node.Header, null, false);
+                foreach (var child in children) parent.Items.Add(child);
+                return parent;
+            }
+            return Item(node.Header, node.Action, node.Checked);
+        }
+        MenuItem Item(string header, Action action, bool on)
         {
             // The game's style binds to its own menu item type; a blank data context keeps those bindings empty.
-            var item = new MenuItem { DataContext = new object(), Header = header };
+            var item = new MenuItem { DataContext = new object(), Header = header, IsChecked = on };
             if (style != null) item.Style = style;
             if (action != null) item.Click += (_, __) => Part("a menu order", () => action());
             return item;
         }
         var menu = new Noesis.ContextMenu();
-        foreach (var (header, action, sub) in items)
-        {
-            if (sub == null) { menu.Items.Add(Item(header, action)); continue; }
-            if (sub.Count == 0) continue;
-            var parent = Item(header, null);
-            foreach (var (h, a) in sub) parent.Items.Add(Item(h, a));
-            menu.Items.Add(parent);
-        }
+        foreach (var item in nodes.Select(Build).Where(m => m != null)) menu.Items.Add(item);
         if (menu.Items.Count == 0) return;
         menu.PlacementTarget = panel;
         menu.Placement = PlacementMode.MousePoint;

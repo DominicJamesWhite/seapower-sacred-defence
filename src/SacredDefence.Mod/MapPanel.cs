@@ -123,6 +123,10 @@ static class MapPanel
         public ICommand Command { get; set; }
         /// <summary>A list to choose from: the button opens it as a menu, and a row's right-click menu shows it as a submenu.</summary>
         internal List<(string text, Action action)> Sub;
+        /// <summary>The submenu it sits in on a row's right-click menu, as the game groups its unit menu. Null for the top.</summary>
+        internal string MenuGroup;
+        /// <summary>Its wording in that menu, where it differs from the button's.</summary>
+        internal string MenuText;
     }
 
     /// <summary>A unit, or a squadron of aircraft, as a row of figures in the card.</summary>
@@ -875,9 +879,33 @@ static class MapPanel
         ICommand MenuFor(Action<bool> select) => new DelegateCommand(_ =>
         {
             select?.Invoke(false);
-            var options = CardActions.Where(o => o.Enabled && o.Command != null).ToList();
-            if (options.Count > 0) MapSession.MenuTree(options.Select(o => (o.Text, o.Sub == null ? (Action)(() => o.Command.Execute(null)) : null, o.Sub)));
+            var top = new List<MapSession.MenuNode>();
+            var groups = new Dictionary<string, MapSession.MenuNode>();
+            // Info first, as in the game's unit menu; the rest in the card's order.
+            foreach (var o in CardActions.Where(o => o.Enabled && o.Command != null).OrderBy(o => o.Text == "INFO" ? 0 : 1))
+            {
+                var option = o;
+                var node = new MapSession.MenuNode
+                {
+                    Header = o.MenuText ?? MenuWords(o.Text),
+                    Checked = o.Chosen,
+                    Action = o.Sub == null ? () => option.Command.Execute(null) : null,
+                    Sub = o.Sub?.Select(s => new MapSession.MenuNode { Header = s.text, Action = s.action }).ToList(),
+                };
+                if (o.MenuGroup == null) { top.Add(node); continue; }
+                if (!groups.TryGetValue(o.MenuGroup, out var parent))
+                {
+                    parent = groups[o.MenuGroup] = new MapSession.MenuNode { Header = o.MenuGroup, Sub = new List<MapSession.MenuNode>() };
+                    top.Add(parent);
+                }
+                parent.Sub.Add(node);
+            }
+            MapSession.MenuNodes(top);
         });
+
+        /// <summary>A button's capitals in the game's menu case: "RETURN TO BASE" as "Return To Base".</summary>
+        static string MenuWords(string text) =>
+            System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant());
 
         FleetRow GroupRow(Campaign c, int id, string name, List<Unit> units, HashSet<int> sel)
         {
@@ -1259,28 +1287,37 @@ static class MapPanel
             {
                 bool mixed = ships.Any(u => u.Item.IsSubmarine) && ships.Any(u => !u.Item.IsSubmarine);
                 string word = Campaign.GroupWord(ships).ToUpperInvariant();
+                string formation = MenuWords(word);
                 if (group == 0 || picked)
                     list.Add(new Option
                     {
-                        Text = $"NEW {word}", Enabled = !mixed,
+                        Text = $"NEW {word}", Enabled = !mixed, MenuGroup = formation, MenuText = $"Create {formation}",
                         Tip = mixed ? "Submarines and surface ships cannot share a group." : "The first ship leads. Ships elsewhere sail to join it.",
                         Command = new DelegateCommand(_ => NewGroup(ships)),
                     });
                 var joinable = c.Player.Groups.Where(g => g.id != group && g.units.All(u => u.Item.IsSubmarine) == ships.All(u => u.Item.IsSubmarine) && !mixed).ToList();
                 if (group > 0 && !picked)
                 {
-                    list.Add(new Option { Text = "RENAME", Command = new DelegateCommand(_ => BeginRename()) });
-                    list.Add(Choose("MERGE", "Move every ship into another group, which keeps its name.",
-                        joinable.Select(g => (g.name, (Action)(() => Do($"merge {group} {g.id}"))))));
-                    list.Add(new Option { Text = "DISBAND", Tip = "Its ships hold where they are, unassigned.", Command = new DelegateCommand(_ => Do($"disband {group}")) });
+                    list.Add(new Option { Text = "RENAME", MenuGroup = formation, MenuText = $"Rename {formation}", Command = new DelegateCommand(_ => BeginRename()) });
+                    var merge = Choose("MERGE", "Move every ship into another group, which keeps its name.",
+                        joinable.Select(g => (g.name, (Action)(() => Do($"merge {group} {g.id}")))));
+                    merge.MenuGroup = formation;
+                    list.Add(merge);
+                    list.Add(new Option { Text = "DISBAND", MenuGroup = formation, MenuText = $"Disband {formation}", Tip = "Its ships hold where they are, unassigned.", Command = new DelegateCommand(_ => Do($"disband {group}")) });
                 }
                 else
-                    list.Add(Choose("JOIN", "Ships elsewhere sail to join it.",
-                        joinable.Select(g => (g.name, (Action)(() => Do($"join {g.id} {sids}"))))));
+                {
+                    var join = Choose("JOIN", "Ships elsewhere sail to join it.",
+                        joinable.Select(g => (g.name, (Action)(() => Do($"join {g.id} {sids}")))));
+                    join.MenuGroup = formation;
+                    join.MenuText = $"Join {formation}";
+                    list.Add(join);
+                }
                 if (ships.Any(u => u.Group > 0) && (group == 0 || picked))
-                    list.Add(new Option { Text = "DETACH", Tip = "Into a group of their own, holding where they are.", Command = new DelegateCommand(_ => Do($"detach {sids}")) });
-                list.Add(new Option { Text = "HOLD", Tip = "Stop where they are. Also cancels a move or a patrol.", Command = new DelegateCommand(_ => Do($"hold {sids}")) });
-                list.Add(new Option { Text = "RETURN TO BASE", Tip = "To the nearest port that can mend them: home for heavy damage.", Command = new DelegateCommand(_ => Do($"home {sids}")) });
+                    list.Add(new Option { Text = "DETACH", MenuGroup = formation, MenuText = $"Leave {formation}", Tip = "Into a group of their own, holding where they are.", Command = new DelegateCommand(_ => Do($"detach {sids}")) });
+                string navigate = MapSession.GameText("ContextMenu", "Navigate", "Navigate");
+                list.Add(new Option { Text = "HOLD", MenuGroup = navigate, MenuText = "Hold", Tip = "Stop where they are. Also cancels a move or a patrol.", Command = new DelegateCommand(_ => Do($"hold {sids}")) });
+                list.Add(new Option { Text = "RETURN TO BASE", MenuGroup = navigate, MenuText = MapSession.GameText("ContextMenu", "Orders_ReturnToBase", "Return To Base"), Tip = "To the nearest port that can mend them: home for heavy damage.", Command = new DelegateCommand(_ => Do($"home {sids}")) });
                 var zones = MapSession.AssignableZones(c, ships);
                 list.Add(Choose("ASSIGN", zones.Count == 0 ? "No patrol zone suits them. Make one in the fleet list." : "The ships patrol its sectors in turn.",
                     zones.Select(z => (z.Name, (Action)(() => Do($"assign {sids} {z.Id}"))))));
@@ -1307,7 +1344,7 @@ static class MapPanel
                 foreach (var (level, word, text) in new[] { (Crew.Full, "full", "100%"), (Crew.Reduced, "reduced", "50%"), (Crew.Reserve, "reserve", "15%") })
                     list.Add(new Option
                     {
-                        Text = $"CREW {text}", Chosen = crewed.All(u => u.Crew == level), Tip = CrewTip(crewed, level),
+                        Text = $"CREW {text}", MenuGroup = "Crew", MenuText = text, Chosen = crewed.All(u => u.Crew == level), Tip = CrewTip(crewed, level),
                         Command = new DelegateCommand(_ => DoAll(crewed.Where(u => u.Crew != level).Select(u => $"crew {u.Id} {word}"))),
                     });
             var refits = ships.Where(u => c.Phase == Phase.Peace && !u.InRefit).ToList();
@@ -1321,12 +1358,21 @@ static class MapPanel
                     Command = new DelegateCommand(_ => DoAll(refits.Select(u => delayed ? $"defer {u.Id} off" : $"defer {u.Id}"))),
                 });
             }
-            if (units.Count == 1 || units.Select(u => u.Item.Key).Distinct().Count() == 1)
+            string info = MapSession.GameText("ContextMenu", "Information", "Info");
+            var classes = units.GroupBy(u => u.Item.Key).Select(g => g.First()).ToList();
+            if (classes.Count == 1)
                 list.Add(new Option
                 {
-                    Text = "INFO", Tip = "The game's reference for the class. Double-click a row for its campaign details.",
+                    Text = "INFO", MenuText = info, Tip = "The game's reference for the class. Double-click a row for its campaign details.",
                     Command = new DelegateCommand(_ => { if (!MapSession.OpenReference(units[0].Item)) Details(c, units[0]); }),
                 });
+            else
+            {
+                var each = Choose("INFO", "The game's reference for each class.",
+                    classes.Select(u => (u.Item.Name, (Action)(() => { if (!MapSession.OpenReference(u.Item)) Details(c, u); }))));
+                each.MenuText = info;
+                list.Add(each);
+            }
             return list;
         }
 
