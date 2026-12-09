@@ -40,6 +40,10 @@ public class Item
     public int Troops;
     /// <summary>The ship's beam in metres, from the game's file. It is the width of water in which the ship hits a contact mine.</summary>
     public double BeamM;
+    /// <summary>People it needs: its crew, and for an aircraft its ground crew too.</summary>
+    public int Crew;
+    /// <summary>Yearly cost to run with a full crew, in millions of today's dollars.</summary>
+    public double RunningCost;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 

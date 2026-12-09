@@ -1,0 +1,29 @@
+# What items cost to run each year, in the currency and year of the figure. Sources: tools/research/running-costs.md.
+# key: a vessel or aircraft ini name.
+# amount: millions a year for a ship; for an aircraft, dollars per flying hour (measure hour).
+# measure: year (yearly cost of one ship) or hour (cost of one flying hour, fuel, parts and repair, no pay).
+# Ship figures are the earliest of each series: Royal Navy figures at September 1980 prices without major refits
+# (Hansard 9 June 1981), and US Navy figures from the Navy's cost database for 1996 (FAS copy of VAMOSC), the only
+# US figures per ship found. Items with no row here get a guess worked out in tools/catalogue.py.
+key,amount,currency,year,measure,confidence,source
+rn_ff_leander,6.1,GBP,1980,year,high,Leander Batch 3 with helicopter (Hansard 9 Jun 1981)
+rn_ff_amazon,5.6,GBP,1980,year,high,Type 21 with helicopter (Hansard 9 Jun 1981)
+rn_ddg_sheffield,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 9 Jun 1981)
+rn_ss_oberon,3.4,GBP,1980,year,high,Oberon (Hansard 9 Jun 1981)
+rn_lpd_fearless,12.5,GBP,1987,year,high,running and upkeep 1986-87 (Hansard 22 Jan 1987)
+usn_ffg_oliver_hazard_perry,13.95,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_dd_spruance,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_ddg_kidd,25,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_cg_ticonderoga,28,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_lst_newport,13.0,USD,1992,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_lpd_austin,22.5,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_lha_tarawa,75,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_f-14a,2885,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_a-6e,1876,USD,1980,hour,medium,IDA 1984 cost per flying hour; scan hard to read
+usn_a-7e,1229,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_p-3c,1286,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_s-3a,1452,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_e-2c,1073,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_sh-3h,716,USD,1980,hour,high,IDA 1984 cost per flying hour
+usaf_f-4e,2710,USD,1980,hour,high,IDA 1984 cost per flying hour
+usaf_e-3a,5489,USD,1980,hour,high,IDA 1984 cost per flying hour

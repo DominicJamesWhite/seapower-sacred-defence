@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace SacredDefence;
 
-public enum Crew { Full, Reduced, Reserve }
+/// <summary>How fully a unit is crewed. None: laid up in port, waiting for people.</summary>
+public enum Crew { Full, Reduced, Reserve, None }
 
 /// <summary>One ship, submarine, aircraft or shore site in service.</summary>
 public class Unit
@@ -74,15 +75,16 @@ public class Unit
     {
         Crew.Full => Tuning.FullReadiness,
         Crew.Reduced => Tuning.ReducedReadiness,
-        _ => Tuning.ReserveReadiness,
+        Crew.Reserve => Tuning.ReserveReadiness,
+        _ => 0,
     };
 
-    /// <summary>Yearly running cost at its crew level.</summary>
-    public double RunningCostPerYear => Item.Price * Tuning.RunningCostShare * Crew switch
+    /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
+    public double RunningCostPerYear => Item.RunningCost * Crew switch
     {
         Crew.Full => 1.0,
-        Crew.Reduced => Tuning.ReducedCrewCost,
-        _ => Tuning.ReserveCost,
+        Crew.Reduced => Tuning.ReducedCrewShare,
+        _ => Tuning.ReserveCrewShare,
     };
 }
 

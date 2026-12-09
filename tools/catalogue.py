@@ -112,6 +112,15 @@ LOADOUT_YEAR = 1980
 AIR_KINDS = ("strike", "fighter", "patrol", "aew", "helicopter")
 # A minefield in the model is this many of the game's one contact mine, priced as sea_mine in costs.csv.
 MINES_PER_FIELD = 50
+# Ground crew for each aircraft, counted with its aircrew. A modern US carrier air wing has about 1,500 people for
+# 74 to 78 aircraft: about 19 each (worked out, tools/research/crews.md). No figure for the era was found.
+GROUND_CREW_PER_AIRCRAFT = 19
+# Hours each aircraft flies a year, for its running cost. A guess: the NATO minimum for a combat pilot, about 180 hours,
+# between Soviet pilots' 100 to 160 and US pilots' 150 to 230 (tools/research/crews.md). No figure per aircraft was found.
+FLYING_HOURS_PER_YEAR = 180
+# What one person costs a year in pay, allowances, food and clothing: about 9,500 pounds in the Royal Navy in 1981-82
+# (Hansard 9 June 1981, tools/research/running-costs.md).
+PERSON_COST = (0.0095, "GBP", 1981)
 
 
 def today(amount, currency, year):
@@ -299,6 +308,55 @@ def _guesses(key, item, sections, guessed):
     return found
 
 
+def read_running():
+    """Sourced yearly running costs of ships, in millions of today's dollars, and aircraft costs per flying hour, in today's dollars."""
+    yearly, hourly = {}, {}
+    for row in read_rows("running.csv"):
+        dollars = today(float(row["amount"]), row["currency"], int(row["year"]))
+        (yearly if row["measure"] == "year" else hourly)[row["key"]] = dollars
+    return yearly, hourly
+
+
+def people(item):
+    """People an item needs: its crew, plus ground crew for an aircraft."""
+    crew = int(item["crew"]) if item.get("crew") else 0
+    return crew + (GROUND_CREW_PER_AIRCRAFT if item["kind"] in AIR_KINDS else 0)
+
+
+def running_costs(catalogue, rows):
+    """
+    Each item's yearly running cost, in millions of today's dollars, and whether it is a guess.
+    - A ship with a sourced yearly cost uses it.
+    - An aircraft with a sourced cost per flying hour flies FLYING_HOURS_PER_YEAR hours, plus the pay of its people.
+    - Any other aircraft: its cost per hour is guessed from its price, at the median ratio of cost per hour to price of the
+      sourced aircraft, plus the pay of its people.
+    - Any other ship, shore site or airbase: its people times the median yearly cost per crew member of the sourced ships.
+      Pay is a third to two-fifths of a ship's running cost, so this carries fuel and repairs in the same share.
+    """
+    yearly, hourly = read_running()
+    person = today(*PERSON_COST)
+    by_key = {c["key"]: c for c in catalogue}
+    crew_of = {r["key"]: people(r) for r in rows}
+    per_crew = sorted(yearly[k] / crew_of[k] for k in yearly if crew_of.get(k))
+    per_crew = per_crew[len(per_crew) // 2]
+    ratios = sorted(hourly[k] / by_key[k]["price"] for k in hourly if by_key.get(k, {}).get("price"))
+    ratio = ratios[len(ratios) // 2]
+    result = {}
+    for r in rows:
+        k, n = r["key"], crew_of[r["key"]]
+        if r["kind"] == "minefield":
+            result[k] = (0.0, False)
+        elif k in yearly:
+            result[k] = (yearly[k], False)
+        elif r["kind"] in AIR_KINDS:
+            price = by_key[k]["price"] or 0
+            hour, guess = (hourly[k], False) if k in hourly else (ratio * price, True)
+            result[k] = (hour * FLYING_HOURS_PER_YEAR / 1e6 + n * person, guess)
+        else:
+            result[k] = (n * per_crew, True)
+    return result
+
+
 def build_months(item):
     """Months from order to service, or None if no build time was found."""
     if not item["build_months"]:
@@ -397,8 +455,18 @@ def main():
             "unit_size": int(item["unit_size"]) if item.get("unit_size") else None,
             "troops": int(item["troops"]) if item.get("troops") else 0,
             "mines": int(item["mines"]) if item.get("mines") else 0,
+            "crew": people(item),
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
         })
+    rows = read_rows("items.csv")
+    for c, (cost, guess) in zip(catalogue, running_costs(catalogue, rows).values()):
+        c["running"] = round(cost, 3)
+        if guess:
+            c["guessed"] = sorted(set(c["guessed"]) | {"running cost"})
+    for c, r in zip(catalogue, rows):
+        c.setdefault("crew", 0)
+        if r.get("crew_measure") == "guess":
+            c["guessed"] = sorted(set(c["guessed"]) | {"crew"})
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:

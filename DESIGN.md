@@ -152,15 +152,15 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 ### People
 
-- **Crews.** Every ship, aircraft and shore site needs a crew of its real size. The nation has a pool of trained people. A new hull with no crew sits in port.
-- **Specialists.** Part of every crew is skilled: technicians, engineers, officers. Specialists take years to train, ordinary sailors months. A navy that grows fast runs short of specialists first, and its ships sail at low readiness.
-- **Training pipeline.** The player sets how many people to train each year. Training costs money and takes time, so crews must be planned years before the hulls arrive.
-- **Pilots.** Pilots are specialists with their own pipeline. They need flying hours every month to stay ready, and flying hours cost money.
-- **Conscripts.** A nation that relies on conscripts has cheap ordinary sailors but few specialists, because conscripts leave before they are fully trained.
+- **Crews.** Every ship, aircraft and shore site needs a crew of its real size, such as 17 for a Komar or 353 for a Spruance. Aircraft also need ground crew. The nation has a pool of trained people. A new unit with no one to crew it waits in port, laid up. A reduced crew or reserve frees people for other ships.
+- **Training.** The nation trains a fixed number of people each year. The player cannot change it in peace. A navy that buys hulls faster than that runs out of crews, so cheap hulls in large numbers are no longer free.
+- **War call-ups.** In war the player can recall reservists once. They report within two weeks. The player can also call up conscripts for the rest of the war. Conscripts arrive after nine weeks of basic training, and lower the readiness of every crew while they make up part of it. The attacker does both when it starts the war.
+- **Losses.** Most of a sunk ship's crew survive and return to the pool.
+- **Specialists and pilots.** Not yet modelled apart from other people.
 
 ### Keeping ships at sea
 
-- **Running costs.** Each type has its own yearly cost, from real figures, in place of a flat share of its price. Small craft cost little each, but many small craft cost a lot.
+- **Running costs.** Each type has its own yearly cost. Royal Navy and US Navy figures give it for 12 ships, and US cost per flying hour for 9 aircraft. Other items are guessed from their crew size, at the median cost per crew member of the sourced ships, because people drive running costs. A Komar costs about $2.7m a year to run against a $7m price.
 - **Maintenance cycles.** Every ship spends part of its life in refit. At any time only part of the fleet is ready. Putting off a refit keeps a ship available now and makes it wear faster.
 - **Wear and age.** Ships wear out. Running costs rise with age, and small, light hulls wear out sooner. An old ship can be refitted, kept going or scrapped.
 - **Reserve.** A ship in reserve costs a fraction of its running cost but takes months to bring back.

@@ -483,3 +483,106 @@ All poll figures are from Ipsos MORI: https://www.ipsos.com/en-uk/falklands-war-
 - **Gartner: recent deaths and the trend in deaths both lower support.** Six experiments with almost 3,000 people. Source: "The Multiple Effects of Casualties on Public Support for War: An Experimental Approach", *American Political Science Review* 102(1), 2008, pp. 95–106, https://ideas.repec.org/a/cup/apsrev/v102y2008i01p95-106_08.html. Confidence: high. Effect sizes: not found.
 - **Gelpi, Feaver and Reifler: the public pays costs if it expects to win.** "the most important consideration for the public is the expectation of success." "If the public believes that a mission will succeed, the public will support it even if the costs are high." Source: *Paying the Human Costs of War* (Princeton University Press, 2009), https://press.princeton.edu/node/21315. Confidence: high. Figures: not found.
 - **Whether one big loss weighs more than many small ones: not found.** No study was found that compares a large ship with a big crew against several small ones. Gartner (2008) is the closest: a sudden rise in deaths lowers support more than a steady rate, but the study does not test single losses.
+
+## Sea state by season: South Atlantic and Persian Gulf
+
+Sea state thresholds are 1.25 m (sea state 4), 2.5 m (sea state 5), 4 m (sea state 6) and 6 m (sea state 7). See "Sea state scale".
+
+### Summary
+
+| Area | Season | Waves above 4 m (sea state 6 or worse) | Waves above 6 m (sea state 7 or worse) | Mean wave height | Source | Confidence |
+|---|---|---|---|---|---|---|
+| Falklands, south-east of East Falkland | summer (Dec–Feb) | 8.3% | 1.1% | 2–3 m all year | Noble Energy EIS 2015, from Fugro 2005 | medium |
+| Falklands, south-east of East Falkland | autumn (Mar–May) | 16.8% | 2.6% | | as above | medium |
+| Falklands, south-east of East Falkland | winter (Jun–Aug) | 21.5% | 3.5% | | as above | medium |
+| Falklands, south-east of East Falkland | spring (Sep–Nov) | 16.9% | 2.9% | | as above | medium |
+| Falklands, south-east of East Falkland | year | 15.8% | 2.5% | | as above | medium |
+| Patagonian Shelf, between the Falklands and Argentina | | not found | not found | not found | | |
+| Persian Gulf, off Qatar | winter (Nov–Apr) | not found | not found | up to 0.76 m | Aboobacker et al. 2021 | low |
+| Persian Gulf, off Qatar | summer (May–Oct) | not found | not found | up to 0.56 m | Aboobacker et al. 2021 | low |
+| Strait of Hormuz | | not found | not found | not found | | |
+
+All Falklands seasonal figures are worked out from monthly tables. The sums are under "Falklands".
+
+For sea state 5 (2.5 m) the Falklands source gives only 2 m and 3 m steps. In winter, waves are above 2 m 82.3% of the time and above 3 m 45.9% of the time. So waves above 2.5 m occur somewhere between those two figures. Waves above 1.25 m occur between 82.3% and 99.8% of the winter (worked out, same rule).
+
+### Falklands
+
+**Source.** Noble Energy Falklands Limited, *Environmental Impact Statement (EIS) for Exploration Drilling Offshore the Falkland Islands*, Rev. 07, 9 January 2015, section 4.111–4.112 and Figures 4.16a–d, pp. 4-28 to 4-33. https://www.gov.fk/mineralresources/wp-content/uploads/sites/26/2026/03/9033_Noble-Exp.-Drilling-EIS_Rev07.pdf
+
+The EIS takes its wave data from Fugro Geos, *Falkland Oil and Gas Limited, Wind and Wave Operational Criteria*, reference C50336/3534/R0, April 2005. That report was not found online.
+
+- **Place.** One grid point at 52°30'S, 57°00'W. This is open sea south-east of East Falkland. The EIS says it lies "approximately 70 kilometres to the west-south-west from the FISA12 centre point". FISA12 is at 52.32°S, 56.02°W.
+- **Data.** "data extracted from the Fugro Oceanor WorldWaves product ... derive from operational runs of the WAM wave model performed by the European Centre for Medium-range Weather Forecasting (ECMWF), calibrated against satellite data and in-situ observations". WAM is a computer wave model. The years covered are not stated. Each month has 1,200 to 1,364 samples.
+- **Mean.** "Average wave heights vary between 2-3 metres". No mean by month is given.
+- **Season.** "Seasonality in wave height showed a more energetic wave environment between June and September, corresponding to the Southern Hemisphere winter. The general direction of wave approach is predominantly west to south-west".
+- **Extremes.** "one year return wave heights can reach up to 11 metres". A one-year return height is the highest wave height expected about once a year.
+- **Wind.** On the drilling rig Leiv Eiriksson in 2012, "average wind speed varies from approximately 10 to 25 knots, with peaks of approximately 60-65 knots in stormy conditions". The highest gust was 76 knots, in February 2012. Source: same EIS, section 4.107, p. 4-25.
+
+Confidence: medium. The tables are from a commercial wave model, quoted in a published EIS. Only one point was checked.
+
+**Percent of time wave height is above each value, by month.** Read from the tables in Figures 4.16a–d. The tables give height steps of whole metres only.
+
+| Month | Samples | Above 1 m | Above 2 m | Above 3 m | Above 4 m | Above 5 m | Above 6 m |
+|---|---|---|---|---|---|---|---|
+| Jan | 1,364 | 100.00 | 67.82 | 26.25 | 7.77 | 2.05 | 0.44 |
+| Feb | 1,244 | 99.76 | 72.91 | 30.63 | 9.73 | 4.02 | 1.69 |
+| Mar | 1,364 | 100.00 | 77.86 | 37.17 | 16.42 | 7.40 | 3.15 |
+| Apr | 1,320 | 99.92 | 80.83 | 40.53 | 17.58 | 6.14 | 2.80 |
+| May | 1,364 | 99.63 | 77.64 | 39.15 | 16.35 | 6.38 | 1.83 |
+| Jun | 1,200 | 99.83 | 80.50 | 42.25 | 19.42 | 8.25 | 3.83 |
+| Jul | 1,240 | 99.68 | 84.27 | 48.06 | 24.03 | 9.68 | 4.60 |
+| Aug | 1,240 | 100.00 | 82.18 | 47.34 | 21.13 | 7.50 | 2.18 |
+| Sep | 1,200 | 98.67 | 80.17 | 44.17 | 23.08 | 9.92 | 3.75 |
+| Oct | 1,240 | 100.00 | 75.73 | 39.92 | 17.34 | 7.90 | 3.06 |
+| Nov | 1,200 | 98.75 | 70.42 | 29.17 | 10.33 | 4.50 | 2.00 |
+| Dec | 1,240 | 99.27 | 65.40 | 27.58 | 7.42 | 2.66 | 1.29 |
+
+The roughest month is July: waves are above 4 m 24.0% of the time. The calmest is December: 7.4%.
+
+**Worked out by season.** Each season adds the sample counts in the tables, then divides by the total samples.
+
+- Summer (Dec–Feb), 1,240 + 1,364 + 1,244 = 3,848 samples. Above 4 m: 92 + 106 + 121 = 319, so 319 ÷ 3,848 = 8.3%. Above 6 m: 16 + 6 + 21 = 43, so 1.1%. Above 2 m: 811 + 925 + 907 = 2,643, so 68.7%. Above 3 m: 342 + 358 + 381 = 1,081, so 28.1%.
+- Autumn (Mar–May), 1,364 + 1,320 + 1,364 = 4,048 samples. Above 4 m: 224 + 232 + 223 = 679, so 16.8%. Above 6 m: 43 + 37 + 25 = 105, so 2.6%. Above 2 m: 1,062 + 1,067 + 1,059 = 3,188, so 78.8%. Above 3 m: 507 + 535 + 534 = 1,576, so 38.9%.
+- Winter (Jun–Aug), 1,200 + 1,240 + 1,240 = 3,680 samples. Above 4 m: 233 + 298 + 262 = 793, so 21.5%. Above 6 m: 46 + 57 + 27 = 130, so 3.5%. Above 2 m: 966 + 1,045 + 1,019 = 3,030, so 82.3%. Above 3 m: 507 + 596 + 587 = 1,690, so 45.9%.
+- Spring (Sep–Nov), 1,200 + 1,240 + 1,200 = 3,640 samples. Above 4 m: 277 + 215 + 124 = 616, so 16.9%. Above 6 m: 45 + 38 + 24 = 107, so 2.9%. Above 2 m: 962 + 939 + 845 = 2,746, so 75.4%. Above 3 m: 530 + 495 + 350 = 1,375, so 37.8%.
+- Year, 15,216 samples. Above 4 m: 2,407, so 15.8%. Above 6 m: 385, so 2.5%. Above 2 m: 11,607, so 76.3%. Above 3 m: 5,722, so 37.6%.
+
+For comparison, ANEP-11 gives sea state 6 or worse 26.0% of the year for the North Atlantic. See "How often each sea state occurs".
+
+**Not found:**
+
+- Wave figures for the Patagonian Shelf west of the Falklands, between the islands and Argentina. The Noble point is east of the islands and open to the ocean.
+- A mean wave height by season or month.
+- The Rockhopper and Navitas Sea Lion EIS (2024) and the Premier Oil EIS were not checked for wave tables. The Falkland Islands Government lists them at https://falklands.gov.fk/mineralresources/regulatory/environment/public-documents.
+- Royal Navy figures for sea state during May and June 1982. The only note found is the one under "Carrier and land aircraft": bad weather "had restricted fixed wing flying earlier in the week."
+
+### Persian Gulf and Strait of Hormuz
+
+**Seasonal mean wave height off Qatar.** "Waves in the Gulf are higher during winter than summer. The winter mean Hs is higher in the northeastern offshore boundary of the EEZ (upto 0.76 m), whereas the summer mean Hs is higher in the northern offshore boundary of the EEZ (upto 0.56 m)." Hs is significant wave height. The EEZ is Qatar's offshore economic zone, which reaches the middle of the Gulf. Winter here is November 2019 to April 2020 and summer is May to October 2019. The figures come from one year of a Copernicus wave model, not a long record. Source: V.M. Aboobacker, S. Veerasingam, E.M.A.S. Al-Ansari and P. Vethamony, "Surface waves generated by shamal and easterly winds off Qatar", poster, Qatar University Annual Research Forum (QUARFE 2021), Doha, 20 October 2021, https://doi.org/10.29117/quarfe.2021.0037. Confidence: low.
+
+**Shamal waves.** A shamal is a strong north-westerly wind that blows down the length of the Gulf.
+
+- The shamal blows "during winter and early summer".
+- Off Fuwairit, on Qatar's north coast, in 2019, "The shamal induced maximum Hs is 2.12 m and the corresponding Tp is 7.0 s." Tp is the wave period, the time between wave crests.
+- "Hs hotspots are in the central Gulf during winter shamal, while they move to the northwest region during summer shamal."
+- Easterly winds can raise higher waves than the shamal on Qatar's east coast, because they blow over "350 – 450 km" of open water.
+
+Source: Aboobacker et al. 2021, above. Confidence: low.
+
+**Storm wave heights measured off Iran.** Two storms recorded by Iranian wave stations at 25 m depth had significant wave heights of 2.26 m and 1.8 m. The stations were Khark, Taheri, Lavan and Faror, along the north coast and near the Strait of Hormuz. The shamal "changes from NW in the northwest corner of the Persian Gulf to WNW around Kish Island and then to W at the entrance to the Strait of Hormuz." Source: B. Niroomand, R. Kamalian, M. Soltanpour and M.R. Allahyar, "Study of the wave spectra in the Persian Gulf", poster, International Conference on Coastal Engineering, https://icce-ojs-tamu.tdl.org/icce/article/download/7900/pdf_929/31485. The year is not printed on the poster. Confidence: low.
+
+**Largest wave near the Abu Dhabi shore.** "the maximum value of the significant wave height, Hs, recorded at a 6 m water depth in front of Saadiyat beach, was around 2 m." The record ran from June 2015 to January 2018. Source: W. Hamza, L. Lusito, F. Ligorio, G.R. Tomasicchio and F. D'Alessandro, "Wave Climate at Shallow Waters along the Abu Dhabi Coast", *Water* 10(8), 985, 2018, https://doi.org/10.3390/w10080985. Confidence: medium for that spot. It is shallow water near the shore, not the open Gulf.
+
+**Not found:**
+
+- The share of time waves exceed 1.25 m, 2.5 m, 4 m or 6 m, in any season, for the Gulf or the Strait of Hormuz.
+- A long-term mean wave height by season for the open Gulf or the Strait.
+- How weather affected the 1987–88 tanker escort operations.
+
+These sources are likely to hold the missing figures but could not be read:
+
+- S. Langodan et al., "Winds and waves in the Arabian Gulf: Physics, characteristics and long-term hindcast", *International Journal of Climatology*, 2023, https://doi.org/10.1002/joc.8043. It is a 40-year wave model of the Gulf, 1979–2019. Behind a paywall.
+- B. Kamranzad, "Persian Gulf zone classification based on the wind and wave climate variability", *Ocean Engineering* 169, 2018, pp. 604–635. Behind a paywall.
+- Baird and Associates, "Development of a Wave Climate for the Persian Gulf", 2010. Cited by Niroomand et al. Not found online.
+- Oceanweather PERGOS-3, a wave model of the Gulf for 1960–2024, https://oceanweather.com/news/_site/spec/2025/10/03/pergos3-availability.html. Sold commercially.

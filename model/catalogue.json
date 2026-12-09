@@ -25,7 +25,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 74.0,
   "air_radar_km": 0.0,
@@ -34,7 +35,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 7.6
+  "crew": 17,
+  "beam_m": 7.6,
+  "running": 2.702
  },
  {
   "key": "wp_ptg_osa2",
@@ -61,7 +64,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 74.0,
   "air_radar_km": 22.2,
   "cruise_range_km": 0,
@@ -69,7 +74,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 7.6
+  "crew": 29,
+  "beam_m": 7.6,
+  "running": 4.61
  },
  {
   "key": "ir_ptg_combattante_II",
@@ -96,7 +103,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 86.0,
   "air_radar_km": 86.0,
   "cruise_range_km": 0,
@@ -104,7 +113,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 8.0
+  "crew": 31,
+  "beam_m": 8.0,
+  "running": 4.927
  },
  {
   "key": "fgs_ptg_tiger",
@@ -131,7 +142,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 46.0,
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
@@ -139,7 +152,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 8,
-  "beam_m": 7.2
+  "crew": 30,
+  "beam_m": 7.2,
+  "running": 4.768
  },
  {
   "key": "ins_ptg_saar_4",
@@ -166,7 +181,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 111.1,
   "air_radar_km": 111.1,
   "cruise_range_km": 0,
@@ -174,7 +191,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 7.62
+  "crew": 45,
+  "beam_m": 7.62,
+  "running": 7.153
  },
  {
   "key": "plan_ptg_type_021",
@@ -202,7 +221,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "running cost"
   ],
   "surface_radar_km": 74.0,
   "air_radar_km": 37.0,
@@ -211,7 +231,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 7.6
+  "crew": 28,
+  "beam_m": 7.6,
+  "running": 4.451
  },
  {
   "key": "wp_ss_foxtrot",
@@ -238,7 +260,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 25.0,
   "air_radar_km": 25.0,
   "cruise_range_km": 0,
@@ -246,7 +270,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 32,
-  "beam_m": 7.4
+  "crew": 77,
+  "beam_m": 7.4,
+  "running": 12.239
  },
  {
   "key": "plan_ss_romeo",
@@ -274,7 +300,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 50.0,
   "air_radar_km": 0.0,
@@ -283,7 +310,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 28,
-  "beam_m": 6.7
+  "crew": 58,
+  "beam_m": 6.7,
+  "running": 9.219
  },
  {
   "key": "fr_ss_daphne",
@@ -310,7 +339,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 46.0,
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
@@ -318,7 +349,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 6.8
+  "crew": 45,
+  "beam_m": 6.8,
+  "running": 7.153
  },
  {
   "key": "rn_ss_oberon",
@@ -353,7 +386,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 50,
-  "beam_m": 8.1
+  "crew": 64,
+  "beam_m": 8.1,
+  "running": 26.72
  },
  {
   "key": "fgs_ss_type_209-1200",
@@ -380,7 +415,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 80.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -388,7 +425,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 28,
-  "beam_m": 6.3
+  "crew": 31,
+  "beam_m": 6.3,
+  "running": 4.927
  },
  {
   "key": "wp_ss_kilo",
@@ -415,7 +454,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 37.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -423,7 +464,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 24,
-  "beam_m": 9.9
+  "crew": 60,
+  "beam_m": 9.9,
+  "running": 9.537
  },
  {
   "key": "usn_msc_adjutant",
@@ -450,7 +493,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 32.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -458,7 +503,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 8.2
+  "crew": 39,
+  "beam_m": 8.2,
+  "running": 6.199
  },
  {
   "key": "usn_mso_aggressive",
@@ -485,7 +532,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 32.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -493,7 +542,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 11.0
+  "crew": 70,
+  "beam_m": 11.0,
+  "running": 11.126
  },
  {
   "key": "wp_msc_T43",
@@ -521,7 +572,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 32.0,
   "air_radar_km": 0.0,
@@ -530,7 +582,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 16,
-  "beam_m": 8.4
+  "crew": 65,
+  "beam_m": 8.4,
+  "running": 10.332
  },
  {
   "key": "plan_ff_jianghu1",
@@ -557,7 +611,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 150.0,
   "air_radar_km": 150.0,
   "cruise_range_km": 0,
@@ -565,7 +621,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 10.8
+  "crew": 190,
+  "beam_m": 10.8,
+  "running": 30.2
  },
  {
   "key": "wp_skr_petya2",
@@ -592,7 +650,9 @@
    "antiair": 0.0,
    "antisub": 0.941
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 277.0,
   "air_radar_km": 277.0,
   "cruise_range_km": 0,
@@ -600,7 +660,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 22,
-  "beam_m": 9.2
+  "crew": 106,
+  "beam_m": 9.2,
+  "running": 16.849
  },
  {
   "key": "rn_ff_leander",
@@ -635,7 +697,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 12.5
+  "crew": 257,
+  "beam_m": 12.5,
+  "running": 47.939
  },
  {
   "key": "rn_ff_amazon",
@@ -670,7 +734,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 12.7
+  "crew": 184,
+  "beam_m": 12.7,
+  "running": 44.009
  },
  {
   "key": "usn_ff_knox_84",
@@ -697,7 +763,9 @@
    "antiair": 0.0,
    "antisub": 0.793
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 407.4,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
@@ -705,7 +773,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 14.3
+  "crew": 224,
+  "beam_m": 14.3,
+  "running": 35.605
  },
  {
   "key": "wp_skr_krivak1",
@@ -732,7 +802,9 @@
    "antiair": 0.376,
    "antisub": 1.899
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 300.0,
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
@@ -740,7 +812,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 18,
-  "beam_m": 14.2
+  "crew": 192,
+  "beam_m": 14.2,
+  "running": 30.518
  },
  {
   "key": "usn_ffg_oliver_hazard_perry",
@@ -775,7 +849,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 14.0
+  "crew": 217,
+  "beam_m": 14.0,
+  "running": 30.008
  },
  {
   "key": "wp_bpk_kashin",
@@ -802,7 +878,9 @@
    "antiair": 0.643,
    "antisub": 0.678
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 370.0,
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
@@ -810,7 +888,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 18,
-  "beam_m": 15.8
+  "crew": 266,
+  "beam_m": 15.8,
+  "running": 42.281
  },
  {
   "key": "plan_dd_luda1",
@@ -837,7 +917,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 150.0,
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
@@ -845,7 +927,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 38,
-  "beam_m": 10.8
+  "crew": 302,
+  "beam_m": 10.8,
+  "running": 48.003
  },
  {
   "key": "rn_ddg_sheffield",
@@ -880,7 +964,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 14.3
+  "crew": 253,
+  "beam_m": 14.3,
+  "running": 73.873
  },
  {
   "key": "usn_dd_spruance",
@@ -915,7 +1001,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 16.8
+  "crew": 353,
+  "beam_m": 16.8,
+  "running": 75.289
  },
  {
   "key": "usn_ddg_kidd",
@@ -950,7 +1038,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 17.0
+  "crew": 364,
+  "beam_m": 17.0,
+  "running": 53.778
  },
  {
   "key": "wp_rkr_kresta1",
@@ -977,7 +1067,9 @@
    "antiair": 0.643,
    "antisub": 0.678
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 500.0,
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
@@ -985,7 +1077,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 16.8
+  "crew": 312,
+  "beam_m": 16.8,
+  "running": 49.592
  },
  {
   "key": "wp_bpk_kara",
@@ -1012,7 +1106,9 @@
    "antiair": 0.933,
    "antisub": 0.678
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 300.0,
   "air_radar_km": 500.0,
   "cruise_range_km": 0,
@@ -1020,7 +1116,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 18.5
+  "crew": 425,
+  "beam_m": 18.5,
+  "running": 67.554
  },
  {
   "key": "usn_cg_ticonderoga",
@@ -1055,7 +1153,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 16.8
+  "crew": 379,
+  "beam_m": 16.8,
+  "running": 60.231
  },
  {
   "key": "arg_itb_exocet",
@@ -1083,7 +1183,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "crew",
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
@@ -1092,7 +1194,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 30,
+  "beam_m": 0.0,
+  "running": 4.768
  },
  {
   "key": "pla_hy-2_launcher",
@@ -1120,7 +1224,9 @@
    "antisub": 0.0
   },
   "guessed": [
+   "crew",
    "price",
+   "running cost",
    "weapon price"
   ],
   "surface_radar_km": 0.0,
@@ -1130,7 +1236,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 30,
+  "beam_m": 0.0,
+  "running": 4.768
  },
  {
   "key": "wp_silkworm_launcher",
@@ -1158,7 +1266,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "crew",
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
@@ -1167,7 +1277,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 30,
+  "beam_m": 0.0,
+  "running": 4.768
  },
  {
   "key": "wp_asc_rubezh",
@@ -1195,7 +1307,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "crew",
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 140.0,
   "air_radar_km": 0.0,
@@ -1204,7 +1318,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 3.5
+  "crew": 30,
+  "beam_m": 3.5,
+  "running": 4.768
  },
  {
   "key": "minefield",
@@ -1238,7 +1354,9 @@
   "unit_size": null,
   "guessed": [
    "build_months"
-  ]
+  ],
+  "running": 0.0,
+  "crew": 0
  },
  {
   "key": "wp_tu-16k",
@@ -1265,7 +1383,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 324.0,
   "air_radar_km": 324.0,
   "cruise_range_km": 7201,
@@ -1273,7 +1393,9 @@
   "unit_size": 11,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 26,
+  "beam_m": 0.0,
+  "running": 1.849
  },
  {
   "key": "wp_tu-22m2",
@@ -1300,7 +1422,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 445.0,
   "air_radar_km": 18.0,
   "cruise_range_km": 5100,
@@ -1308,7 +1432,9 @@
   "unit_size": 10,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 3.546
  },
  {
   "key": "wp_su-24a",
@@ -1335,7 +1461,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 150.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 2500,
@@ -1343,7 +1471,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 1.94
  },
  {
   "key": "usn_a-6e",
@@ -1378,7 +1508,9 @@
   "unit_size": 10,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 2.759
  },
  {
   "key": "usn_a-7e",
@@ -1413,7 +1545,9 @@
   "unit_size": 12,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 2.216
  },
  {
   "key": "ara_a-4q",
@@ -1440,7 +1574,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 3734,
@@ -1448,7 +1584,9 @@
   "unit_size": 8,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.338
  },
  {
   "key": "raaf_f-111c",
@@ -1475,7 +1613,9 @@
    "antiair": 0.208,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 300.0,
   "air_radar_km": 300.0,
   "cruise_range_km": 4445,
@@ -1483,7 +1623,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 3.438
  },
  {
   "key": "fr_super_etendard",
@@ -1510,7 +1652,9 @@
    "antiair": 0.164,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 111.0,
   "air_radar_km": 111.0,
   "cruise_range_km": 1441,
@@ -1518,7 +1662,9 @@
   "unit_size": 12,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 2.18
  },
  {
   "key": "raf_gr1",
@@ -1545,7 +1691,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 1333,
@@ -1553,7 +1701,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 2.75
  },
  {
   "key": "rn_frs1",
@@ -1580,7 +1730,9 @@
    "antiair": 0.174,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 200.0,
   "air_radar_km": 200.0,
   "cruise_range_km": 1333,
@@ -1588,7 +1740,9 @@
   "unit_size": 8,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.997
  },
  {
   "key": "jasdf_f-1",
@@ -1615,7 +1769,9 @@
    "antiair": 0.233,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 110.0,
   "air_radar_km": 110.0,
   "cruise_range_km": 1667,
@@ -1623,7 +1779,9 @@
   "unit_size": 18,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 2.192
  },
  {
   "key": "pla_h-6d",
@@ -1650,7 +1808,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 324.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 7201,
@@ -1658,7 +1818,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 1.969
  },
  {
   "key": "pla_q-5",
@@ -1685,7 +1847,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 1630,
@@ -1693,7 +1857,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.446
  },
  {
   "key": "wp_mig-17",
@@ -1720,7 +1886,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 1296,
@@ -1728,7 +1896,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.333
  },
  {
   "key": "wp_mig-21",
@@ -1755,7 +1925,9 @@
    "antiair": 0.043,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 20.0,
   "cruise_range_km": 1224,
@@ -1763,7 +1935,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.452
  },
  {
   "key": "wp_mig-23ms",
@@ -1790,7 +1964,9 @@
    "antiair": 0.043,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 20.0,
   "cruise_range_km": 1450,
@@ -1798,7 +1974,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.483
  },
  {
   "key": "usn_f-14a",
@@ -1833,7 +2011,9 @@
   "unit_size": 12,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 3.503
  },
  {
   "key": "usaf_f-4e",
@@ -1868,7 +2048,9 @@
   "unit_size": 12,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 21,
+  "beam_m": 0.0,
+  "running": 3.374
  },
  {
   "key": "usaf_f-5e",
@@ -1895,7 +2077,9 @@
    "antiair": 0.233,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 30.0,
   "cruise_range_km": 891,
@@ -1903,7 +2087,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.539
  },
  {
   "key": "fr_mirage_iii",
@@ -1930,7 +2116,9 @@
    "antiair": 0.269,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 74.0,
   "cruise_range_km": 1667,
@@ -1938,7 +2126,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.635
  },
  {
   "key": "pla_j-5",
@@ -1965,7 +2155,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 1982,
@@ -1973,7 +2165,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.382
  },
  {
   "key": "pla_j-7c",
@@ -2000,7 +2194,9 @@
    "antiair": 0.063,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 0.0,
   "air_radar_km": 30.0,
   "cruise_range_km": 900,
@@ -2008,7 +2204,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 1.448
  },
  {
   "key": "usn_p-3c",
@@ -2043,7 +2241,9 @@
   "unit_size": 9,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 30,
+  "beam_m": 0.0,
+  "running": 2.913
  },
  {
   "key": "usn_s-3a",
@@ -2078,7 +2278,9 @@
   "unit_size": 10,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 2.577
  },
  {
   "key": "rn_nimrod_mr2",
@@ -2105,7 +2307,9 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 370.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 9260,
@@ -2113,7 +2317,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 32,
+  "beam_m": 0.0,
+  "running": 3.307
  },
  {
   "key": "wp_il-38",
@@ -2141,7 +2347,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 277.8,
   "air_radar_km": 0.0,
@@ -2150,7 +2357,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 26,
+  "beam_m": 0.0,
+  "running": 1.894
  },
  {
   "key": "wp_tu-142m",
@@ -2178,7 +2387,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 277.8,
   "air_radar_km": 0.0,
@@ -2187,7 +2397,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 29,
+  "beam_m": 0.0,
+  "running": 2.374
  },
  {
   "key": "wp_tu-95rt",
@@ -2214,7 +2426,10 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "crew",
+   "running cost"
+  ],
   "surface_radar_km": 600.0,
   "air_radar_km": 18.0,
   "cruise_range_km": 13501,
@@ -2222,7 +2437,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 29,
+  "beam_m": 0.0,
+  "running": 2.374
  },
  {
   "key": "usn_e-2c",
@@ -2257,7 +2474,9 @@
   "unit_size": 4,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 24,
+  "beam_m": 0.0,
+  "running": 2.363
  },
  {
   "key": "usaf_e-3a",
@@ -2292,7 +2511,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 39,
+  "beam_m": 0.0,
+  "running": 6.602
  },
  {
   "key": "fr_sa-321",
@@ -2319,7 +2540,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 32.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 820,
@@ -2327,7 +2550,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 24,
+  "beam_m": 0.0,
+  "running": 1.764
  },
  {
   "key": "rn_lynx_has2",
@@ -2354,7 +2579,9 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 175.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 232,
@@ -2362,7 +2589,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 22,
+  "beam_m": 0.0,
+  "running": 1.753
  },
  {
   "key": "rn_sea_king_has5",
@@ -2389,7 +2618,9 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 100.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 1004,
@@ -2397,7 +2628,9 @@
   "unit_size": 9,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 1.792
  },
  {
   "key": "usn_sh-3h",
@@ -2432,7 +2665,9 @@
   "unit_size": 6,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 2.034
  },
  {
   "key": "wp_mi-14",
@@ -2460,7 +2695,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 200.0,
   "air_radar_km": 0.0,
@@ -2469,7 +2705,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 23,
+  "beam_m": 0.0,
+  "running": 1.622
  },
  {
   "key": "wp_ka-27",
@@ -2496,7 +2734,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 250.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 885,
@@ -2504,7 +2744,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 22,
+  "beam_m": 0.0,
+  "running": 1.55
  },
  {
   "key": "wp_sam_site_sa-2",
@@ -2532,7 +2774,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "crew",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 360.0,
@@ -2541,7 +2785,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 60,
+  "beam_m": 0.0,
+  "running": 9.537
  },
  {
   "key": "wp_sam_site_sa-3",
@@ -2570,7 +2816,9 @@
   },
   "guessed": [
    "build_months",
-   "price"
+   "crew",
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 150.0,
@@ -2579,7 +2827,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 50,
+  "beam_m": 0.0,
+  "running": 7.947
  },
  {
   "key": "wp_sa-6_launcher",
@@ -2608,7 +2858,8 @@
   },
   "guessed": [
    "build_months",
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
@@ -2617,7 +2868,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 30,
+  "beam_m": 0.0,
+  "running": 4.768
  },
  {
   "key": "usa_mim-23_launcher",
@@ -2645,7 +2898,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "crew",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
@@ -2654,7 +2909,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 50,
+  "beam_m": 0.0,
+  "running": 7.947
  },
  {
   "key": "raf_rapier_launcher",
@@ -2682,7 +2939,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "crew",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 14.5,
@@ -2691,7 +2950,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 10,
+  "beam_m": 0.0,
+  "running": 1.589
  },
  {
   "key": "fr_sam_roland_launcher",
@@ -2719,7 +2980,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "running cost"
   ],
   "surface_radar_km": 55.5,
   "air_radar_km": 55.5,
@@ -2728,7 +2990,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 3,
+  "beam_m": 0.0,
+  "running": 0.477
  },
  {
   "key": "usa_radar_tps-43",
@@ -2756,7 +3020,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "crew",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 450.0,
@@ -2765,7 +3031,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 3.179
  },
  {
   "key": "wp_cross_slot",
@@ -2793,7 +3061,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "crew",
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 80.0,
   "air_radar_km": 0.0,
@@ -2802,7 +3072,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 20,
+  "beam_m": 0.0,
+  "running": 3.179
  },
  {
   "key": "nato_small_airbase",
@@ -2830,7 +3102,9 @@
    "antisub": 0.0
   },
   "guessed": [
-   "build_months"
+   "build_months",
+   "crew",
+   "running cost"
   ],
   "surface_radar_km": 0.0,
   "air_radar_km": 0.0,
@@ -2839,7 +3113,9 @@
   "unit_size": null,
   "troops": 0,
   "mines": 0,
-  "beam_m": 0.0
+  "crew": 200,
+  "beam_m": 0.0,
+  "running": 31.79
  },
  {
   "key": "usn_lst_newport",
@@ -2874,7 +3150,9 @@
   "unit_size": null,
   "troops": 431,
   "mines": 0,
-  "beam_m": 21.2
+  "crew": 218,
+  "beam_m": 21.2,
+  "running": 31.273
  },
  {
   "key": "usn_lka_charleston",
@@ -2901,7 +3179,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 104.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -2909,7 +3189,9 @@
   "unit_size": null,
   "troops": 226,
   "mines": 0,
-  "beam_m": 25.0
+  "crew": 334,
+  "beam_m": 25.0,
+  "running": 53.089
  },
  {
   "key": "usn_lpd_austin",
@@ -2944,7 +3226,9 @@
   "unit_size": null,
   "troops": 900,
   "mines": 0,
-  "beam_m": 26.0
+  "crew": 501,
+  "beam_m": 26.0,
+  "running": 48.4
  },
  {
   "key": "usn_lha_tarawa",
@@ -2979,7 +3263,9 @@
   "unit_size": null,
   "troops": 1703,
   "mines": 0,
-  "beam_m": 40.0
+  "crew": 1015,
+  "beam_m": 40.0,
+  "running": 161.334
  },
  {
   "key": "rn_lsl_roundtable",
@@ -3006,7 +3292,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "running cost"
+  ],
   "surface_radar_km": 60.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -3014,7 +3302,9 @@
   "unit_size": null,
   "troops": 402,
   "mines": 0,
-  "beam_m": 19.6
+  "crew": 68,
+  "beam_m": 19.6,
+  "running": 10.809
  },
  {
   "key": "rn_lpd_fearless",
@@ -3049,7 +3339,9 @@
   "unit_size": null,
   "troops": 400,
   "mines": 0,
-  "beam_m": 24.4
+  "crew": 580,
+  "beam_m": 24.4,
+  "running": 56.622
  },
  {
   "key": "wp_bdk_ropucha",
@@ -3077,7 +3369,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 277.0,
   "air_radar_km": 277.0,
@@ -3086,7 +3379,9 @@
   "unit_size": null,
   "troops": 340,
   "mines": 0,
-  "beam_m": 15.0
+  "crew": 98,
+  "beam_m": 15.0,
+  "running": 15.577
  },
  {
   "key": "wp_bdk_alligator",
@@ -3114,7 +3409,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 32.0,
   "air_radar_km": 0.0,
@@ -3123,7 +3419,9 @@
   "unit_size": null,
   "troops": 376,
   "mines": 0,
-  "beam_m": 15.6
+  "crew": 69,
+  "beam_m": 15.6,
+  "running": 10.968
  },
  {
   "key": "wp_bdk_ivan_rogov",
@@ -3151,7 +3449,8 @@
    "antisub": 0.0
   },
   "guessed": [
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 300.0,
   "air_radar_km": 300.0,
@@ -3160,7 +3459,9 @@
   "unit_size": null,
   "troops": 520,
   "mines": 0,
-  "beam_m": 23.7
+  "crew": 250,
+  "beam_m": 23.7,
+  "running": 39.737
  },
  {
   "key": "plan_lst_yukan",
@@ -3189,7 +3490,8 @@
   },
   "guessed": [
    "build_months",
-   "price"
+   "price",
+   "running cost"
   ],
   "surface_radar_km": 48.0,
   "air_radar_km": 0.0,
@@ -3198,6 +3500,8 @@
   "unit_size": null,
   "troops": 200,
   "mines": 0,
-  "beam_m": 15.3
+  "crew": 130,
+  "beam_m": 15.3,
+  "running": 20.663
  }
 ]

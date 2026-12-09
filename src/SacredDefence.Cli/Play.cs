@@ -25,6 +25,9 @@ static class Play
   map                   what is in each zone
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
   buy <number> [count]  order more from the shop list
+  crew <unit> full|reduced|reserve   set a unit's crew level
+  reservists            recall your reservists, once in a war
+  conscripts            call up conscripts for the rest of the war
   next [days]           end the day, or several
   quit";
 
@@ -88,7 +91,8 @@ static class Play
             case "crew":
             {
                 var unit = Find(c, w[1]);
-                unit.Crew = w[2] switch { "full" => Crew.Full, "reduced" => Crew.Reduced, "reserve" => Crew.Reserve, _ => throw new FormatException() };
+                var why = c.SetCrew(c.Player, unit, w[2] switch { "full" => Crew.Full, "reduced" => Crew.Reduced, "reserve" => Crew.Reserve, _ => throw new FormatException() });
+                if (why != null) { Console.WriteLine(why); break; }
                 Console.WriteLine($"{unit.Name}: {unit.Crew.ToString().ToLower()} crew. Running cost {Campaign.Money(unit.RunningCostPerYear)} a year.");
                 break;
             }
@@ -104,6 +108,12 @@ static class Play
                 }
                 break;
             }
+            case "reservists":
+                Console.WriteLine(c.RecallReservists(c.Player) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
+                break;
+            case "conscripts":
+                Console.WriteLine(c.CallUpConscripts(c.Player) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
+                break;
             case "mines":
                 int mz = int.Parse(w[1]) - 1;
                 if (!c.CanMine(mz))
@@ -139,20 +149,20 @@ static class Play
 
     static void Shop(Campaign c)
     {
-        Console.WriteLine($"{"",4}{"item",-30}{"price",9}{"months",8}{"anti-ship",11}{"anti-air",10}  supplier");
+        Console.WriteLine($"{"",4}{"item",-30}{"price",9}{"a year",9}{"crew",6}{"months",8}{"anti-ship",11}{"anti-air",10}  supplier");
         int n = 1;
         foreach (var i in ShopList(c))
         {
             string guess = i.Guessed.Count > 0 ? "  (guessed: " + string.Join(", ", i.Guessed) + ")" : "";
             string refuse = c.Player.WillSell(i) ? "" : "  REFUSES";
-            Console.WriteLine($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
+            Console.WriteLine($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{Campaign.Money(i.RunningCost),9}{i.Crew,6}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
         }
     }
 
     static void Fleet(Campaign c)
     {
         foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
-            Console.WriteLine($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13} readiness {u.Readiness:P0}  {u.Crew.ToString().ToLower()} crew"
+            Console.WriteLine($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13} readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)
@@ -182,7 +192,7 @@ static class Play
 
     static void Status(Campaign c)
     {
-        Console.Write($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year.");
+        Console.Write($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}, {c.Player.Intake:N0} trained a year.");
         if (c.Phase == Phase.War) Console.Write($" Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}; you lost {Campaign.Money(c.Player.ValueLost)}.");
         if (c.Phase == Phase.Ceasefire) Console.Write($" Ceasefire: {c.CeasefireDaysLeft} days left.");
         Console.WriteLine();

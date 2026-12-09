@@ -23,6 +23,19 @@ public class Side
     /// <summary>0 to 3. Each level costs money and narrows the error in what this side knows of the enemy.</summary>
     public int IntelLevel;
 
+    // People.
+    /// <summary>People trained since the start, including those now serving and those lost.</summary>
+    public double Trained;
+    /// <summary>People trained each year.</summary>
+    public double Intake;
+    /// <summary>Crews of the starting fleet, the measure of the nation's reserve of former sailors.</summary>
+    public double StartingCrews;
+    /// <summary>Wartime conscripts among the people trained.</summary>
+    public double Conscripts;
+    public bool ReservistsRecalled;
+    /// <summary>The war day the recalled reservists arrive, or 0. The war day conscripts start to arrive, or 0.</summary>
+    public int ReservistsDueDay, ConscriptionFromDay;
+
     // Ledgers, in millions.
     public double SpentOnUnits, SpentOnRunning, SpentOnMissiles, SpentOnIntel, ValueLost;
 

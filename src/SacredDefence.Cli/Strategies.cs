@@ -39,7 +39,8 @@ class Strategy
         for (int n = 0; n < 3; n++)
         {
             double money = c.Player.Treasury - reserve;
-            var options = c.Catalogue.Where(i => Buys.ContainsKey(i.Kind) && i.CanOrder && i.Price <= money && c.Player.WillSell(i)).ToList();
+            var options = c.Catalogue.Where(i => Buys.ContainsKey(i.Kind) && i.CanOrder && i.Price <= money && c.Player.WillSell(i)
+                                                 && Campaign.CanCrew(c.Player, i)).ToList();
             if (options.Count == 0) return;
             Item pick;
             if (Biggest) pick = options.OrderByDescending(i => i.Price).First();

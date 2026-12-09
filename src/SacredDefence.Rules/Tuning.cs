@@ -8,14 +8,33 @@ public static class Tuning
 {
     // ---------- Money ----------
 
-    /// <summary>Yearly cost of crews, fuel and repairs at full readiness, as a share of purchase price.</summary>
-    public const double RunningCostShare = 0.05;
-    /// <summary>Share of the full running cost paid with a reduced crew, and in reserve.</summary>
-    public const double ReducedCrewCost = 0.5, ReserveCost = 0.15;
+    /// <summary>Share of the full crew a ship keeps when reduced, and in reserve; it pays the same share of its running cost.
+    /// A laid-up ship with no crew pays the reserve share for upkeep.</summary>
+    public const double ReducedCrewShare = 0.5, ReserveCrewShare = 0.15;
     /// <summary>Yearly cost of each intelligence level, in millions.</summary>
     public const double IntelCostPerLevel = 15;
     /// <summary>Wartime budgets rise by this factor.</summary>
     public const double WarBudgetFactor = 1.5;
+
+    // ---------- People ----------
+
+    /// <summary>Trained people beyond the starting fleet's crews on the first day, as a share of those crews. A choice.</summary>
+    public const double StartingSpareCrewShare = 0.1;
+    /// <summary>People trained each year beyond those who leave, as a share of the starting fleet's crews. A choice: the pace
+    /// at which a navy can grow.</summary>
+    public const double IntakeShareOfStartingCrews = 0.10;
+    /// <summary>Share of a sunk unit's crew lost with it. A guess from the Falklands: about 30% on the Belgrano, 7% on Sheffield
+    /// and Coventry, 12% on Ardent.</summary>
+    public const double CrewLostWhenSunk = 0.1;
+    /// <summary>Reservists recalled in war, as a share of the starting fleet's crews, and the days they take to report. A guess.</summary>
+    public const double ReservistShare = 0.3;
+    public const int ReservistDays = 14;
+    /// <summary>Conscription multiplies the yearly intake by this, after basic training: a Soviet recruit had 9 weeks
+    /// (tools/research/crews.md). The factor is a choice.</summary>
+    public const double ConscriptIntakeFactor = 3;
+    public const int ConscriptTrainingDays = 63;
+    /// <summary>Readiness lost when every crew member is a conscript. Each crew loses its share of this. A choice.</summary>
+    public const double ConscriptReadinessLoss = 0.4;
 
     // ---------- Readiness ----------
 

@@ -100,6 +100,8 @@ public partial class Campaign
             i => i.Supplier != Suppliers.Local && !i.IsMinefield);
         StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort,
             i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips));
+        StartCrews(Player);
+        StartCrews(Neighbour);
         UpdateEstimate();
         Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
     }
@@ -186,6 +188,7 @@ public partial class Campaign
             PayRunning(side, 1.0 / 12);
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
+            TrainCrews(side, 1.0 / 12);
         }
         NeighbourBuys();
         Events();
@@ -207,7 +210,7 @@ public partial class Campaign
     {
         foreach (var u in side.Afloat)
         {
-            double target = u.TargetReadiness;
+            double target = u.TargetReadiness * (1 - ConscriptShare(side) * Tuning.ConscriptReadinessLoss);
             u.Readiness = u.Readiness < target
                 ? Math.Min(target, u.Readiness + Tuning.ReadinessGainPerMonth * months)
                 : Math.Max(target, u.Readiness - Tuning.ReadinessLossPerMonth * months);
@@ -230,8 +233,13 @@ public partial class Campaign
             int zone = side == Player
                 ? order.Item.IsShore ? Theatre.Objective : Theatre.DefenderPort
                 : Theatre.AttackerPort;
+            var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
-            if (side == Player) Say($"{unit.Name} has entered service.");
+            unit.Crew = crew;
+            if (side == Player)
+                Say(crew == Crew.None ? $"{unit.Name} has been delivered, but there is no one to crew it. It waits in port."
+                    : crew == Crew.Reduced ? $"{unit.Name} has entered service with half a crew."
+                    : $"{unit.Name} has entered service.");
         }
     }
 
@@ -254,7 +262,8 @@ public partial class Campaign
         {
             var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore && !i.IsMinefield
                                             && (!i.IsLanding || WantsLandingShips)
-                                            && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve);
+                                            && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve
+                                            && CanCrew(Neighbour, i, i.IsAircraft ? OrderSize(i) : 1));
             if (item == null) break;
             for (int k = item.IsAircraft ? OrderSize(item) : 1; k > 0; k--) Buy(Neighbour, item);
         }
@@ -380,6 +389,9 @@ public partial class Campaign
         Phase = Phase.War;
         WarStartMonth = Month;
         resolveAtWarStart = Resolve();
+        // The attacker planned the war, so it calls up its reservists and conscripts at once.
+        RecallReservists(Neighbour);
+        CallUpConscripts(Neighbour);
         StartAim();
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
@@ -395,6 +407,7 @@ public partial class Campaign
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) Deliver(side, 1);
+            TrainCrews(side, 1.0 / 365);
         }
         if (WarDay % 30 == 0) NeighbourBuys();
         SpareParts();
@@ -553,7 +566,7 @@ public partial class Campaign
 
     void Move(Side side)
     {
-        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft).ToList())
+        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None).ToList())
         {
             u.Zone = Theatre.Towards(u.Zone, u.Destination);
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);

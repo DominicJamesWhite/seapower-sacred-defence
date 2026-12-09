@@ -34,6 +34,8 @@ static class CatalogueFile
                 Overfly = e.GetProperty("overfly").GetBoolean(),
                 MineLoad = e.TryGetProperty("mines", out var mines) && mines.ValueKind == JsonValueKind.Number ? mines.GetInt32() : 0,
                 BeamM = e.TryGetProperty("beam_m", out var beam) && beam.ValueKind == JsonValueKind.Number ? beam.GetDouble() : 0,
+                Crew = e.TryGetProperty("crew", out var crew) && crew.ValueKind == JsonValueKind.Number ? crew.GetInt32() : 0,
+                RunningCost = e.TryGetProperty("running", out var running) && running.ValueKind == JsonValueKind.Number ? running.GetDouble() : 0,
                 Troops = e.TryGetProperty("troops", out var troops) && troops.ValueKind == JsonValueKind.Number ? troops.GetInt32() : 0,
                 UnitSize = e.GetProperty("unit_size").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("unit_size").GetInt32(),
                 Guessed = e.GetProperty("guessed").EnumerateArray().Select(g => g.GetString()).ToList(),

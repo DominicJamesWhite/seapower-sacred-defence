@@ -51,6 +51,8 @@ static class Program
             c.AdvanceMonth();
         }
         strategy.Deploy(c);
+        c.RecallReservists(c.Player);
+        c.CallUpConscripts(c.Player);
         while ((c.Phase == Phase.War || c.Phase == Phase.Ceasefire) && c.WarDay < 5000)
         {
             if (c.WarDay % 30 == 0) strategy.Deploy(c);
