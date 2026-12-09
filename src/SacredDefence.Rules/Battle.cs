@@ -4,6 +4,18 @@ using System.Linq;
 
 namespace SacredDefence;
 
+/// <summary>What happened to one unit in a battle fought in Sea Power.</summary>
+public class UnitOutcome
+{
+    public int UnitId;
+    public bool Sunk;
+    /// <summary>Share of its strength lost, from 0 to 1.</summary>
+    public double DamageShare;
+    /// <summary>Rounds left afterwards, by weapon class.</summary>
+    public Dictionary<WeaponClass, int> Rounds = new Dictionary<WeaponClass, int>();
+    public int MissilesFired;
+}
+
 /// <summary>What happened in one battle.</summary>
 public class BattleReport
 {

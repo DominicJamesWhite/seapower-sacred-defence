@@ -422,10 +422,31 @@ public partial class Campaign
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
 
-    /// <summary>One day of war or ceasefire.</summary>
+    /// <summary>One day of war or ceasefire, with every battle settled by the auto-resolve.</summary>
     public void AdvanceDay()
     {
-        if (Phase != Phase.War && Phase != Phase.Ceasefire) return;
+        if (!BeginDay()) return;
+        foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
+        EndDay();
+    }
+
+    /// <summary>Areas where fleets meet today and a battle is due, until each is settled.</summary>
+    public readonly List<int> PendingBattles = new List<int>();
+    Dictionary<Side, HashSet<int>> foundToday;
+    double lostBeforeToday;
+
+    /// <summary>Who has found whom in an area today: the player, then the enemy.</summary>
+    public (bool player, bool enemy) FoundIn(int zone) => (foundToday[Player].Contains(zone), foundToday[Neighbour].Contains(zone));
+
+    /// <summary>
+    /// The first part of a day of war: money, upkeep, orders, movement, searching and the air war. It leaves the day's
+    /// battles in PendingBattles. Each must then be settled, by AutoBattle or by ApplyBattle with the result of a battle
+    /// fought in Sea Power, before EndDay. Returns false if there are no battles to settle: in a ceasefire, or when not at war.
+    /// </summary>
+    public bool BeginDay()
+    {
+        PendingBattles.Clear();
+        if (Phase != Phase.War && Phase != Phase.Ceasefire) return false;
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
@@ -453,10 +474,10 @@ public partial class Campaign
                 Pressure = 0;
                 Say("The ceasefire ends. The war resumes.");
             }
-            return;
+            return false;
         }
 
-        double lostBefore = Neighbour.ValueLost;
+        lostBeforeToday = Neighbour.ValueLost;
         DrawWeather();
         WarPolitics();
         CheckBaseRights();
@@ -471,7 +492,7 @@ public partial class Campaign
         LayMines();
         NeutralShipping();
         // Ships and aircraft search first. Aircraft then strike what was found, before the fleets fight.
-        var found = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
+        var found = foundToday = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
         foreach (int zone in Theatre.SeaAreas)
         {
             if (Finds(Player, Neighbour, zone)) found[Player].Add(zone);
@@ -487,11 +508,50 @@ public partial class Campaign
             bool weFind = found[Player].Contains(zone), theyFind = found[Neighbour].Contains(zone);
             bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
             if (!weFind && !theyFind && !submarines) continue;
-            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(zone));
-            if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
-            Battles.Add(report);
-            Say(Describe(report));
+            PendingBattles.Add(zone);
         }
+        return true;
+    }
+
+    /// <summary>Settles a pending battle with the auto-resolve.</summary>
+    public void AutoBattle(int zone)
+    {
+        if (!PendingBattles.Remove(zone)) return;
+        var (weFind, theyFind) = FoundIn(zone);
+        var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(zone));
+        if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
+        Battles.Add(report);
+        Say(Describe(report));
+    }
+
+    /// <summary>Settles a pending battle with the result of a battle fought in Sea Power: each unit's fate, damage and rounds.</summary>
+    public void ApplyBattle(int zone, IEnumerable<UnitOutcome> outcomes)
+    {
+        if (!PendingBattles.Remove(zone)) return;
+        var report = new BattleReport { Zone = zone, A = Player, B = Neighbour };
+        var units = Player.Units.Concat(Neighbour.Units).ToDictionary(u => u.Id);
+        foreach (var o in outcomes)
+        {
+            if (!units.TryGetValue(o.UnitId, out var u) || u.Sunk) continue;
+            foreach (var kv in o.Rounds) u.Rounds[kv.Key] = Math.Min(u.Item.LoadOf(kv.Key), Math.Max(0, kv.Value));
+            if (o.Sunk)
+            {
+                u.Sunk = true;
+                report.Sunk.Add(u);
+                (Player.Units.Contains(u) ? Player : Neighbour).ValueLost += u.Item.Price;
+            }
+            else u.Damage = Math.Max(u.Damage, o.DamageShare * u.HitPoints);
+        }
+        report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
+        Battles.Add(report);
+        Say("Fought in Sea Power. " + Describe(report));
+    }
+
+    /// <summary>The last part of a day of war, once its battles are settled: repair, rearm, control, landings, will and the end.</summary>
+    public void EndDay()
+    {
+        if (Phase != Phase.War) return;
+        foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
         foreach (var side in new[] { Player, Neighbour })
         {
             Repair(side, anywhere: false);
@@ -503,7 +563,7 @@ public partial class Campaign
         UpdateControl();
         Land();
         bool met = AimMet(out string how);
-        Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBefore) / Math.Max(1, resolveAtWarStart * 2))
+        Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBeforeToday) / Math.Max(1, resolveAtWarStart * 2))
                 * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
         Pressure += 1.0 / Tuning.DaysToCeasefire;
 
