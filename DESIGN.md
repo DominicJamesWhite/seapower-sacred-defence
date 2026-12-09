@@ -137,15 +137,6 @@ Running costs make big ships a trap for a small budget. A nation that buys one d
 
 Build times make long projects a gamble. A submarine due in 6 years may arrive after the war starts.
 
-### Political support
-
-Large, visible contracts please leaders, shipyards and voters. Support pays for:
-
-- delay, when the hegemon asks for more time
-- a stable budget, for the small nation
-
-This makes a showpiece ship useful even when it is no use in the war. A hegemon can order a carrier to keep its leaders happy while it builds minesweepers and stocks of anti-aircraft missiles in the background.
-
 ## What limits a navy
 
 Money is only one limit. Real navies were held back as much by people, docks, fuel and weather. Each limit below is modelled thinly: one or two numbers per item and a simple rule. Figures come from the research files in tools/research.
@@ -183,7 +174,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 ### Politics
 
-- **Support for the navy.** One measure, from 0 to 1, of the government's backing. It drifts back to the middle in peace. A large, visible order of $500m or more raises it.
+- **Support for the navy.** One measure, from 0 to 1, of the government's backing. It drifts back to the middle in peace. A large, visible order of $500m or more raises it. This makes a showpiece ship useful even when it is no use in the war: it buys support for a bigger budget. When the player is the hegemon, support should also buy delay, when its leaders want more time: not yet modelled.
 - **Losses and public will.** Being attacked hardens a defender's support, and its losses harden it further, as Britain's did in 1982 and Argentina's after the Belgrano. Losses count by the people lost, so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead, and it gives up when its will runs out.
 - **Limits on firing.** At the start of a war the player's forces may attack only outside the enemy's own waters. They still return fire there. Lifting the limit lets them strike the enemy's coast and ports, but outside pressure for a ceasefire grows half as fast again, and suppliers cool towards the player.
 - **Basing rights.** Not yet modelled. Both maps put the player close to home, so foreign ports matter only to a side fighting abroad.
