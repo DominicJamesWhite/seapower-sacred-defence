@@ -225,10 +225,22 @@ public partial class Campaign
         }
     }
 
+    /// <summary>
+    /// Orders advance by the months passed. A supplier's yards build only a few hulls for one customer at once: later hull
+    /// orders wait their turn, in the order they were placed. Aircraft, shore sites and mines come off production lines
+    /// and do not wait.
+    /// </summary>
     void Deliver(Side side, int monthsPassed)
     {
+        var building = new Dictionary<string, int>();
         foreach (var order in side.Orders.ToList())
         {
+            if (order.Item.IsSurface || order.Item.IsSubmarine)
+            {
+                int n = building.GetValueOrDefault(order.Item.Supplier);
+                building[order.Item.Supplier] = n + 1;
+                if (n >= Tuning.HullsBuildingPerSupplier) continue;
+            }
             order.MonthsLeft -= monthsPassed;
             if (order.MonthsLeft > 0) continue;
             side.Orders.Remove(order);

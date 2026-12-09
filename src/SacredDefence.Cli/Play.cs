@@ -195,7 +195,9 @@ static class Play
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)
-            Console.WriteLine($"      on order: {o.Item.Name}, {o.MonthsLeft} months");
+            Console.WriteLine($"      on order: {o.Item.Name}, {o.MonthsLeft} months of building left"
+                              + (c.Player.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
+                                 && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
         if (c.Player.MinesInStock > 0)
             Console.WriteLine($"      {c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
     }

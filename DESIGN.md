@@ -178,7 +178,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 ### Industry and money
 
-- **Shipyard capacity.** Each yard builds only so many hulls at once. Orders beyond that queue. A yard with no orders loses skilled workers, and its later builds take longer.
+- **Shipyard capacity.** Each supplier builds at most 3 hulls at once for one customer, as Bath Iron Works had 3 Perry-class frigates on its building ways at its peak. Later hull orders wait for a free berth. Aircraft, shore sites and mines come off production lines and do not wait. A yard with no orders loses skilled workers, and its later builds take longer: not yet modelled, because the player has no yards of their own.
 - **Competing services.** The navy's budget is a share of the defence budget. Taking more from the army and air force costs political support.
 
 ### Politics

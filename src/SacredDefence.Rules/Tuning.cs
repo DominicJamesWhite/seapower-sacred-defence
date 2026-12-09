@@ -79,6 +79,12 @@ public static class Tuning
     /// <summary>Months from ordering missiles to their arrival. A guess: no source was found for missile delivery times.</summary>
     public const int StockDeliveryMonths = 6;
 
+    // ---------- Industry ----------
+
+    /// <summary>Hulls one supplier builds for one customer at once; later orders wait. Bath Iron Works had three Perry-class
+    /// frigates on its building ways at its peak (tools/research/limits-other.md). One yard per customer is a choice.</summary>
+    public const int HullsBuildingPerSupplier = 3;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>
