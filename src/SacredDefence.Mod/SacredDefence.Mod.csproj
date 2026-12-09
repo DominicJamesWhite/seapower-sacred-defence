@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Sea Power mod. It builds the campaign rules into its own assembly, so the mod folder holds one DLL:
+    Anchor Chain loads every DLL it finds there. Game references are never copied.
+    Override the install location with -p:SeaPowerDir=... if it moves.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>11.0</LangVersion>
+    <AssemblyName>SacredDefence</AssemblyName>
+    <RootNamespace>SacredDefence.Mod</RootNamespace>
+    <Nullable>disable</Nullable>
+    <Version>0.1.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <SeaPowerDir Condition="'$(SeaPowerDir)' == ''">D:\SteamLibrary\steamapps\common\Sea Power</SeaPowerDir>
+    <ManagedDir>$(SeaPowerDir)\Sea Power_Data\Managed</ManagedDir>
+    <BepInExCore>$(SeaPowerDir)\BepInEx\core</BepInExCore>
+    <AnchorChainDll Condition="'$(AnchorChainDll)' == ''">$(SeaPowerDir)\BepInEx\backup-anchorchain-1.1.0\AnchorChainLocal\AnchorChain.dll</AnchorChainDll>
+    <ModDir>$(SeaPowerDir)\Sea Power_Data\StreamingAssets\SacredDefence</ModDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SacredDefence.Rules\*.cs" Link="Rules\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Seapower-Scripts"><HintPath>$(ManagedDir)\Seapower-Scripts.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assets"><HintPath>$(ManagedDir)\Assets.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Noesis.NoesisGUI"><HintPath>$(ManagedDir)\Noesis.NoesisGUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Mathematics"><HintPath>$(ManagedDir)\Unity.Mathematics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UniRx"><HintPath>$(ManagedDir)\UniRx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(ManagedDir)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AnchorChain"><HintPath>$(AnchorChainDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Views\*.xaml" LogicalName="SacredDefence.Views.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ModContent Include="..\..\mod\**\*" />
+    <ModContent Include="..\..\model\catalogue.json" />
+  </ItemGroup>
+
+  <!-- Copy the mod into the game. The game must be restarted to pick up code. -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(SeaPowerDir)') And '$(Deploy)' != 'false'">
+    <MakeDir Directories="$(ModDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDir)" />
+    <Copy SourceFiles="@(ModContent)" DestinationFolder="$(ModDir)" />
+    <Message Importance="high" Text="Deployed to $(ModDir)" />
+  </Target>
+
+</Project>

@@ -65,6 +65,7 @@ public class Commands
     const string PeaceHelp = @"Commands in peace:
   shop                  list what you can buy
   buy <number> [count]  order an item from the shop list
+  status                money, people, budget and support
   fleet                 list your ships, batteries and orders
   enemy                 what your intelligence says the neighbour has
   crew <unit> full|reduced|reserve   set a unit's crew level
@@ -103,6 +104,7 @@ public class Commands
             case "quit": return false;
             case "shop": Shop(); break;
             case "fleet": Fleet(); break;
+            case "status": Status(); break;
             case "enemy": Enemy(); break;
             case "map": Map(); break;
             case "suppliers":

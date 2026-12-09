@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Input;
+using Noesis;
+using SeaPower;
+using SeapowerUI;
+using SeapowerUI.ViewModels;
+using UnityEngine;
+
+namespace SacredDefence.Mod;
+
+/// <summary>
+/// The main menu's SACRED DEFENCE button, at the right edge of the screen below the middle, added to the menu's root
+/// panel. It shows only while the main menu is the menu's window. Each return to the menu builds a new menu, so the
+/// button is attached again to whichever root the menu has.
+/// </summary>
+public class MenuButton : MonoBehaviour
+{
+    const float CheckSeconds = 0.25f;
+    const float DesignHeight = 1080f;
+
+    readonly Model model = new Model();
+    FrameworkElement button;
+    FrameworkElement attachedTo;
+    float nextCheck;
+    bool failed;
+
+    internal static bool AtMainMenu =>
+        Singleton<MenuSystemViewModel>.InstanceExists(false) && !Singleton<MissionManager>.InstanceExists(false);
+
+    void Update()
+    {
+        if (failed || Time.realtimeSinceStartup < nextCheck) return;
+        nextCheck = Time.realtimeSinceStartup + CheckSeconds;
+        try { Tick(); }
+        catch (Exception e)
+        {
+            failed = true;
+            Entry.Log.LogError($"Main menu button disabled: {e}");
+        }
+    }
+
+    void Tick()
+    {
+        if (!AtMainMenu)
+        {
+            button = attachedTo = null;
+            return;
+        }
+        var menu = Singleton<MenuSystemViewModel>.Instance;
+        var root = menu.RootControl;
+        if (root == null) return;
+        if (attachedTo != root || button == null || button.Parent == null) Attach(root);
+        if (button == null) return;
+
+        bool show = menu.CurrentWindow is MainMenuView;
+        button.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        Scale(menu, root);
+    }
+
+    void Attach(FrameworkElement root)
+    {
+        var host = HostPanel(root);
+        if (host == null) return;
+        button = Views.Load("MenuButton.xaml");
+        button.DataContext = model;
+        Grid.SetRowSpan(button, 99);
+        Grid.SetColumnSpan(button, 99);
+        host.Children.Add(button);
+        attachedTo = root;
+    }
+
+    static Panel HostPanel(FrameworkElement root)
+    {
+        var queue = new Queue<DependencyObject>();
+        queue.Enqueue(root);
+        for (int visited = 0; queue.Count > 0 && visited < 512; visited++)
+        {
+            var node = queue.Dequeue();
+            if (node is Panel panel) return panel;
+            int children = VisualTreeHelper.GetChildrenCount(node);
+            for (int i = 0; i < children; i++) queue.Enqueue(VisualTreeHelper.GetChild(node, i));
+        }
+        return null;
+    }
+
+    /// <summary>Laid out at 1080p, scaled as the menu scales its pages.</summary>
+    void Scale(MenuSystemViewModel menu, FrameworkElement root)
+    {
+        float view = root.ActualWidth > 0f && Screen.width > 0 ? root.ActualWidth / Screen.width : 1f;
+        float scale = menu.ScaleValueY * view;
+        if (scale <= 0.2f || scale >= 6f) scale = Screen.height / DesignHeight;
+        if (button.LayoutTransform is ScaleTransform current && Math.Abs(current.ScaleX - scale) < 0.005f) return;
+        button.LayoutTransform = new ScaleTransform(scale, scale);
+    }
+
+    public sealed class Model : Observable
+    {
+        public ICommand OpenCommand { get; } = new DelegateCommand(_ => CampaignScreen.Show());
+    }
+}
