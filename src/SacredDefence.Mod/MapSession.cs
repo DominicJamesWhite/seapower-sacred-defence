@@ -977,6 +977,7 @@ static class MapSession
         if (zones == null) return;
         var c = Session.Commands.Campaign;
         PruneSelection(c);
+        FeedLog(c);
         Part("the zone colours", () => ColourZones(c));
         Part("the places", () => DrawPlaces(c));
 
@@ -1439,6 +1440,95 @@ static class MapSession
         var (ready, reach, km, hours) = c.StrikePreview(planes, zone);
         return $"Strike {c.Theatre.Zones[zone]} now   {reach}/{planes.Count} ready in reach"
                + (double.IsNaN(km) ? "" : $"   {km:N0} km   {MapPanel.Hours(hours)} out");
+    }
+
+    static object freeContentFor;
+
+    /// <summary>Opens a list in the game's own document window, the one its campaign events and briefings use, laid out
+    /// by one of the panel's templates. The window's layout is loaded into the campaign screen the first time. False if
+    /// it could not be opened, so the caller can use its own window.</summary>
+    internal static bool GameWindow(string header, object data, string templateKey)
+    {
+        try
+        {
+            var host = CampaignView.Instance;
+            if (host == null || panel == null || !(panel.TryFindResource(templateKey) is DataTemplate template)) return false;
+            if (!ReferenceEquals(freeContentFor, host))
+            {
+                var dict = new ResourceDictionary { Source = new Uri("Assets/Scripts/UI/Game/Views/FreeContentView.xaml", UriKind.RelativeOrAbsolute) };
+                if (dict.Count == 0 && dict.MergedDictionaries.Count == 0) return false;
+                host.Resources.MergedDictionaries.Add(dict);
+                freeContentFor = host;
+            }
+            var content = new ContentControl { Content = data, ContentTemplate = template };
+            var window = new FreeContent(new Dictionary<string, object>(), content, header, null, host);
+            WindowHostCommands.OpenWindowCommand.Execute(window, host);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Campaign map: the game's document window did not open: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>The game's airbase window for a base or carrier: its aircraft by type, how many and how many are ready,
+    /// with the game's reference a click away.</summary>
+    internal static void OpenAirbase(Campaign c, string name, List<SacredDefence.Unit> planes)
+    {
+        try
+        {
+            var rows = planes.GroupBy(u => u.Item.Key).Select(g =>
+            {
+                var item = g.First().Item;
+                return new CampaignAirbaseAircraftStatusRow
+                {
+                    Name = item.Name, TypeName = item.Type,
+                    Remaining = g.Count(),
+                    Operational = g.Count(u => u.Flight == null && u.ReadyMinute <= c.WarMinute && u.AvailableToday),
+                    OpenUnitReferenceCommand = new DelegateCommand(_ => OpenReference(item)),
+                };
+            }).ToList();
+            var window = new CampaignAirbaseStatusViewModel
+            {
+                BaseName = name, IsPlayerAirbase = true, HasAircraftInventory = true, Aircraft = rows,
+            };
+            WindowHostCommands.OpenWindowCommand.Execute(window, CampaignView.Instance);
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Campaign map: the game's airbase window did not open: {e.Message}");
+            Say("THE AIRBASE WINDOW WOULD NOT OPEN");
+        }
+    }
+
+    static int logFed;
+    static object logFedTo;
+
+    /// <summary>Copies the campaign's log into the game's own message log, newest at the top, as the game's alerts are. The
+    /// game opens it from the button at the right of its bottom bar. The last 300 entries are kept.</summary>
+    internal static void FeedLog(Campaign c)
+    {
+        try
+        {
+            var vm = Singleton<CampaignViewModel>.InstanceExists() ? Singleton<CampaignViewModel>.Instance.EventLog : null;
+            if (vm == null) return;
+            if (!ReferenceEquals(vm, logFedTo) || logFed > c.Entries.Count)
+            {
+                vm.Alerts.Clear();
+                logFed = Math.Max(0, c.Entries.Count - 300);
+                logFedTo = vm;
+            }
+            for (; logFed < c.Entries.Count; logFed++)
+            {
+                var e = c.Entries[logFed];
+                var start = new DateTime(MapClock.FirstYear + e.Month / 12, e.Month % 12 + 1, 1);
+                var when = e.Phase == Phase.Peace ? start : start.AddMinutes(e.WarMinute);
+                vm.Alerts.Insert(0, new Alert(e.Text, 0, when));
+            }
+            while (vm.Alerts.Count > 300) vm.Alerts.RemoveAt(vm.Alerts.Count - 1);
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Campaign map: the message log: {e.Message}"); }
     }
 
     /// <summary>Asks in the game's own message box, with its OK and Cancel, as the game asks before a merge. False if the

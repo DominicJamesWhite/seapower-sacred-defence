@@ -303,10 +303,9 @@ static class MapPanel
 
         string tab = "";
         string shopTab = "new";
-        string logFilter = "all";
         string sortBy = "";
-        /// <summary>Reports and log entries already seen. They last while the game runs, so a report from the tactical view shows on return.</summary>
-        static int reportsSeen = -1, logSeen = -1;
+        /// <summary>After action reports already seen. They last while the game runs, so a report from the tactical view shows on return.</summary>
+        static int reportsSeen = -1;
         float messageAt;
         readonly HashSet<string> open = new HashSet<string>();
 
@@ -316,17 +315,15 @@ static class MapPanel
         public bool HasMessage => Message.Length > 0;
         public string NextText { get; private set; } = "NEXT MONTH";
         public bool HasNext => NextText != null;
-        public string LogText { get; private set; } = "LOG";
 
         public bool ShowDrawer => tab != "";
         public bool ShowShipyard => tab == "shipyard";
         public bool ShowGovernment => tab == "government";
         public bool ShowEnemy => tab == "enemy";
         public bool ShowBattles => tab == "battles";
-        public bool ShowLog => tab == "log";
         public string DrawerTitle => tab switch
         {
-            "shipyard" => "SHIPYARD", "government" => "GOVERNMENT", "enemy" => "ENEMY", "battles" => "BATTLES", "log" => "LOG", _ => "",
+            "shipyard" => "SHIPYARD", "government" => "GOVERNMENT", "enemy" => "ENEMY", "battles" => "BATTLES", _ => "",
         };
         /// <summary>The tactical view opens in war and in a ceasefire.</summary>
         public bool ShowTactical => Session.Commands?.Campaign?.AtWar == true;
@@ -474,19 +471,12 @@ static class MapPanel
         public ICommand AutoAll { get; }
 
         // Log.
-        public List<Option> LogFilters { get; private set; } = new List<Option>();
-        public List<LogRow> LogRows { get; private set; } = new List<LogRow>();
-        public bool ShowReports => logFilter == "reports";
-        public bool ShowEntries => !ShowReports;
-        public List<ReportCard> Reports { get; private set; } = new List<ReportCard>();
-        public bool NoReports => Reports.Count == 0;
 
         public ICommand BackCommand { get; } = new DelegateCommand(_ => MapSession.Close());
         public ICommand NextCommand { get; }
         public ICommand ShipyardTab { get; }
         public ICommand GovernmentTab { get; }
         public ICommand EnemyTab { get; }
-        public ICommand LogTab { get; }
         public ICommand CloseDrawer { get; }
 
         public Model()
@@ -496,7 +486,6 @@ static class MapPanel
             ShipyardTab = new DelegateCommand(_ => Open("shipyard"));
             GovernmentTab = new DelegateCommand(_ => Open("government"));
             EnemyTab = new DelegateCommand(_ => Open("enemy"));
-            LogTab = new DelegateCommand(_ => Open("log"));
             CloseDrawer = new DelegateCommand(_ => { tab = ""; Refresh(); });
             ToggleFleet = new DelegateCommand(_ => { fleetOpen = !fleetOpen; Changed(nameof(ShowFleet)); Changed(nameof(CardLeft)); });
             NewZoneCommand = new DelegateCommand(_ => ZoneTypeMenu());
@@ -522,11 +511,10 @@ static class MapPanel
             if (c != null)
             {
                 if (reportsSeen < 0 || reportsSeen > c.Battles.Count) reportsSeen = c.Battles.Count;
-                if (logSeen < 0 || logSeen > c.Entries.Count) logSeen = c.Entries.Count;
                 if (c.PendingBattles.Count > 0) tab = "battles";
-                else if (c.Battles.Count > reportsSeen) { tab = "log"; logFilter = "reports"; }
             }
             Refresh();
+            if (c != null && c.PendingBattles.Count == 0 && c.Battles.Count > reportsSeen) OpenNewReports();
         }
 
         /// <summary>A name as one line of plain words, so it reads back from the save as it was typed.</summary>
@@ -544,7 +532,6 @@ static class MapPanel
             tab = tab == name ? "" : name;
             pendingItem = null;
             cancelling = -1;
-            if (tab == "log") logSeen = Session.Commands.Campaign.Entries.Count;
             Refresh();
         }
 
@@ -565,12 +552,12 @@ static class MapPanel
             Session.Answer("next");
             var news = c.Entries.Skip(before).Reverse().ToList();
             if (c.PendingBattles.Count > 0) tab = "battles";
-            if (news.Count > 0)
+            if (news.Count > 0 && MapSession.GameWindow(month.ToUpperInvariant(), news.Select(e => Line(e, 1)).ToList(), "LogList")) { }
+            else if (news.Count > 0)
             {
                 ReportTitle = month.ToUpperInvariant();
                 ReportRows = news.Select(e => Line(e, 1)).ToList();
                 ShowReport = true;
-                logSeen = c.Entries.Count;
                 Changed(nameof(ReportTitle));
                 Changed(nameof(ReportRows));
                 Changed(nameof(ShowReport));
@@ -615,9 +602,9 @@ static class MapPanel
 
         static readonly string[] Bound =
         {
-            nameof(StatusChips), nameof(AlertChips), nameof(Message), nameof(HasMessage), nameof(NextText), nameof(HasNext), nameof(LogText),
+            nameof(StatusChips), nameof(AlertChips), nameof(Message), nameof(HasMessage), nameof(NextText), nameof(HasNext),
             nameof(ShowTactical), nameof(ShowDrawer), nameof(ShowShipyard), nameof(ShowGovernment), nameof(ShowEnemy), nameof(ShowBattles),
-            nameof(ShowLog), nameof(DrawerTitle), nameof(ShowFleet), nameof(CardLeft),
+            nameof(DrawerTitle), nameof(ShowFleet), nameof(CardLeft),
             nameof(FleetAll), nameof(FleetSurface), nameof(FleetSubs), nameof(FleetAir), nameof(FleetHelos), nameof(FleetGround), nameof(FleetZones),
             nameof(HasFleetAll), nameof(HasFleetSurface), nameof(HasFleetSubs), nameof(HasFleetAir), nameof(HasFleetHelos), nameof(HasFleetGround),
             nameof(HasCard), nameof(CardTitle), nameof(CardTitleTip), nameof(CardChips), nameof(CardActions), nameof(CardUnits), nameof(HasCardUnits),
@@ -630,7 +617,6 @@ static class MapPanel
             nameof(IntelOptions), nameof(SupplierChips), nameof(ShowWarMeasures), nameof(WarMeasures), nameof(Debts), nameof(NoDebts),
             nameof(EnemyChips), nameof(EnemyEstimate),
             nameof(BattleCards), nameof(HasBattles), nameof(NoBattles),
-            nameof(LogFilters), nameof(LogRows), nameof(ShowReports), nameof(ShowEntries), nameof(Reports), nameof(NoReports),
         };
 
         internal void Refresh()
@@ -641,8 +627,6 @@ static class MapPanel
             var before = ListProperties.ToDictionary(p => p, p => p.GetValue(this));
             FillBar(c);
             NextText = c.PendingBattles.Count > 0 ? "BATTLES" : c.Phase == Phase.Peace ? "NEXT MONTH" : c.Phase == Phase.Over ? "CAMPAIGN OVER" : null;
-            int unread = c.Entries.Count - logSeen;
-            LogText = unread > 0 && tab != "log" ? $"LOG {Math.Min(unread, 99)}" : "LOG";
             Picked.RemoveWhere(id => !c.Player.Afloat.Any(u => u.Id == id));
             FillFleet(c);
             FillCard(c);
@@ -653,7 +637,6 @@ static class MapPanel
                 case "government": FillGovernment(c); break;
                 case "enemy": FillEnemy(c); break;
                 case "battles": FillBattles(c); break;
-                case "log": logSeen = c.Entries.Count; FillLog(c); break;
             }
             foreach (var name in Bound)
             {
@@ -825,8 +808,9 @@ static class MapPanel
         {
             var c = Session.Commands.Campaign;
             NewReports = c.Battles.Skip(Math.Max(0, reportsSeen)).Reverse().Select(r => Report(c, r)).ToList();
+            if (NewReports.Count == 0) NewReports = c.Battles.AsEnumerable().Reverse().Take(30).Select(r => Report(c, r)).ToList();
             reportsSeen = c.Battles.Count;
-            ShowNewReports = NewReports.Count > 0;
+            ShowNewReports = NewReports.Count > 0 && !MapSession.GameWindow("AFTER ACTION REPORTS", NewReports, "ReportList");
             Changed(nameof(NewReports));
             Changed(nameof(ShowNewReports));
             Refresh();
@@ -1161,6 +1145,13 @@ static class MapPanel
             }
             CardUnits = Rows(c, units);
             CardActions = Actions(c, Targets(c), group);
+            var based = sel.Kind == MapSession.SelKind.Port ? units.Where(u => u.Item.IsAircraft).ToList()
+                : units.Count == 1 && units[0].Item.IsCarrier ? c.Player.Afloat.Where(u => u.CarrierId == units[0].Id).ToList() : new List<Unit>();
+            if (based.Count > 0)
+            {
+                string baseName = sel.Kind == MapSession.SelKind.Port ? BaseName(c, sel.Port) : ShortName(units[0]);
+                CardActions.Insert(0, new Option { Text = "AIRBASE", Tip = "The base's aircraft, in the game's airbase window.", Command = new DelegateCommand(_ => MapSession.OpenAirbase(c, baseName, based)) });
+            }
         }
 
         /// <summary>The card's rows: each ship, then each squadron of aircraft.</summary>
@@ -2029,45 +2020,6 @@ static class MapPanel
             "Rounds each side has in the battle, by the game's warfare areas, and its longest anti-ship reach.\n" + string.Join("\n", Areas.Select(a => $"{a.name}: {a.full}"));
 
         // ---------- Log ----------
-
-        void FillLog(Campaign c)
-        {
-            LogFilters = new[] { ("all", "ALL"), ("war", "WAR"), ("warnings", "WARNINGS"), ("fleet", "FLEET"), ("reports", $"REPORTS {c.Battles.Count}") }.Select(f => new Option
-            {
-                Text = f.Item2,
-                Chosen = logFilter == f.Item1,
-                Command = new DelegateCommand(_ => { logFilter = f.Item1; Refresh(); }),
-            }).ToList();
-            if (logFilter == "reports")
-            {
-                reportsSeen = c.Battles.Count;
-                Reports = c.Battles.AsEnumerable().Reverse().Take(30).Select(r => Report(c, r)).ToList();
-                LogRows = new List<LogRow>();
-                return;
-            }
-            Reports = new List<ReportCard>();
-            bool Wanted(LogEntry e) => logFilter switch
-            {
-                "war" => e.Kind is LogKind.War or LogKind.Battle,
-                "warnings" => e.Kind is LogKind.Warning or LogKind.Politics,
-                "fleet" => e.Kind is LogKind.Fleet or LogKind.Delivery or LogKind.Fuel,
-                _ => true,
-            };
-            var rows = new List<LogRow>();
-            // Newest first; the same text in a row is one line with a count.
-            var entries = c.Entries.Where(Wanted).Reverse().Take(400).ToList();
-            for (int i = 0; i < entries.Count && rows.Count < 120;)
-            {
-                var e = entries[i];
-                int j = i + 1;
-                while (j < entries.Count && entries[j].Kind == e.Kind && Same(entries[j].Text, e.Text)) j++;
-                var row = Line(e, j - i);
-                if (j - i > 1) row.When = $"{Campaign.Short(entries[j - 1])}-";
-                rows.Add(row);
-                i = j;
-            }
-            LogRows = rows;
-        }
 
         static LogRow Line(LogEntry e, int n)
         {

@@ -312,6 +312,54 @@
             </Grid>
         </DataTemplate>
 
+        <!-- An after action report: who fired, hit and lost what. -->
+        <DataTemplate x:Key="ReportCardView">
+                                            <Border BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
+                                                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="70"/>
+                                                            <ColumnDefinition Width="56"/>
+                                                            <ColumnDefinition Width="56"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Column="1" Text="FIRED" Style="{StaticResource HeadRight}"/>
+                                                        <TextBlock Grid.Column="2" Text="HIT" Style="{StaticResource HeadRight}"/>
+                                                        <TextBlock Grid.Column="3" Text="LOST" Style="{StaticResource Head}" Margin="16,0,0,0"/>
+                                                        <TextBlock Grid.Row="1" Text="YOURS" Style="{StaticResource Head}"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OursFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OursHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding OursLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Damage.Heavy}"/>
+                                                        <TextBlock Grid.Row="2" Text="ENEMY" Style="{StaticResource Head}"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TheirsFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding TheirsHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding TheirsLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+
+        <!-- Lists shown in the game's own document window. -->
+        <DataTemplate x:Key="ReportList">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource ReportCardView}"/>
+            </ScrollViewer>
+        </DataTemplate>
+        <DataTemplate x:Key="LogList">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource LogRowView}"/>
+            </ScrollViewer>
+        </DataTemplate>
+
         <!-- A swatch in the legend. -->
         <Style x:Key="Swatch" TargetType="Rectangle">
             <Setter Property="Width" Value="14"/>
@@ -359,7 +407,6 @@
                     <Button Content="SHIPYARD" Command="{Binding ShipyardTab}" Focusable="False" Padding="14,8" Margin="0,0,4,0"/>
                     <Button Content="GOVERNMENT" Command="{Binding GovernmentTab}" Focusable="False" Padding="14,8" Margin="0,0,4,0"/>
                     <Button Content="ENEMY" Command="{Binding EnemyTab}" Focusable="False" Padding="14,8" Margin="0,0,4,0"/>
-                    <Button Content="{Binding LogText}" Command="{Binding LogTab}" Focusable="False" Padding="14,8" Margin="0,0,18,0" ToolTip="The figure counts unread entries."/>
                     <Button Content="TACTICAL VIEW" Command="{Binding TacticalCommand}" Visibility="{Binding ShowTactical, Converter={StaticResource Shown}}"
                             ToolTip="See the whole theatre in the tactical view. The campaign clock waits." Focusable="False" Margin="0,0,4,0" Padding="14,8"/>
                     <Button Content="{Binding NextText}" Command="{Binding NextCommand}" Focusable="False" Margin="0,0,4,0" Padding="20,8"
@@ -726,53 +773,6 @@
                                     Visibility="{Binding HasBattles, Converter={StaticResource Shown}}"/>
                         </StackPanel>
 
-                        <!-- Log, with the after action reports as a filter -->
-                        <StackPanel Visibility="{Binding ShowLog, Converter={StaticResource Shown}}">
-                            <ItemsControl ItemsSource="{Binding LogFilters}" ItemTemplate="{StaticResource OptionView}" ItemsPanel="{StaticResource Across}" Margin="0,8,0,4"/>
-                            <ItemsControl ItemsSource="{Binding LogRows}" ItemTemplate="{StaticResource LogRowView}" Visibility="{Binding ShowEntries, Converter={StaticResource Shown}}"/>
-                            <StackPanel Visibility="{Binding ShowReports, Converter={StaticResource Shown}}">
-                                <TextBlock Text="NO REPORTS YET" Style="{StaticResource Head}" Margin="0,8,0,0" Visibility="{Binding NoReports, Converter={StaticResource Shown}}"/>
-                                <ItemsControl ItemsSource="{Binding Reports}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
-                                                <StackPanel>
-                                                    <Grid Margin="0,0,0,6">
-                                                        <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
-                                                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" HorizontalAlignment="Right"/>
-                                                    </Grid>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="70"/>
-                                                            <ColumnDefinition Width="56"/>
-                                                            <ColumnDefinition Width="56"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        <TextBlock Grid.Column="1" Text="FIRED" Style="{StaticResource HeadRight}"/>
-                                                        <TextBlock Grid.Column="2" Text="HIT" Style="{StaticResource HeadRight}"/>
-                                                        <TextBlock Grid.Column="3" Text="LOST" Style="{StaticResource Head}" Margin="16,0,0,0"/>
-                                                        <TextBlock Grid.Row="1" Text="YOURS" Style="{StaticResource Head}"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OursFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OursHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding OursLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Damage.Heavy}"/>
-                                                        <TextBlock Grid.Row="2" Text="ENEMY" Style="{StaticResource Head}"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TheirsFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding TheirsHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding TheirsLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
-                                                    </Grid>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </StackPanel>
-
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
@@ -851,44 +851,7 @@
                     <Button Content="CLOSE" Command="{Binding CloseNewReports}" Focusable="False" Padding="10,3" FontSize="12" HorizontalAlignment="Right" ToolTip="Escape"/>
                 </Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding NewReports}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
-                                                <StackPanel>
-                                                    <Grid Margin="0,0,0,6">
-                                                        <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
-                                                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" HorizontalAlignment="Right"/>
-                                                    </Grid>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="70"/>
-                                                            <ColumnDefinition Width="56"/>
-                                                            <ColumnDefinition Width="56"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        <TextBlock Grid.Column="1" Text="FIRED" Style="{StaticResource HeadRight}"/>
-                                                        <TextBlock Grid.Column="2" Text="HIT" Style="{StaticResource HeadRight}"/>
-                                                        <TextBlock Grid.Column="3" Text="LOST" Style="{StaticResource Head}" Margin="16,0,0,0"/>
-                                                        <TextBlock Grid.Row="1" Text="YOURS" Style="{StaticResource Head}"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OursFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OursHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding OursLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Damage.Heavy}"/>
-                                                        <TextBlock Grid.Row="2" Text="ENEMY" Style="{StaticResource Head}"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TheirsFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding TheirsHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding TheirsLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
-                                                    </Grid>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding NewReports}" ItemTemplate="{StaticResource ReportCardView}"/>
                 </ScrollViewer>
             </DockPanel>
         </Border>
