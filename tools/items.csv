@@ -74,6 +74,26 @@ usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order,,,,,,353,source,12.5,s
 usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order,,,,,,364,source,12.5,source,yes,,,
 wp_rkr_kresta1,Kresta I cruiser,cruiser,USSR,39,keel,,,,,,312,source,11.6,source,,,,
 wp_bpk_kara,Kara cruiser,cruiser,USSR,42,keel,,,,,,425,source,16.4,source,,,,
+# Carriers: build times, crews, endurance and air wings from tools/research/carriers.md. Crew is the ship's company only:
+#   each aircraft brings its own aircrew and ground crew. Where sources differ, Navypedia's figure, as for other ships.
+#   Endurance: conventional US carriers 20 days, from GAO 1998's 8,600 nm at 18 kt. Nuclear carriers 23 days, GAO 1998's
+#   aviation fuel for a nuclear carrier: the ship's own fuel lasts years. Hermes and Invincible 16 days and Kiev 18, from
+#   their published ranges at 18 kt.
+#   Air wing: Forrestal, Kitty Hawk and America 85 (Polmar 1978). Enterprise 90 and Nimitz 89, the standard US wing.
+#   Hermes 30 and Invincible 19, as each sailed for the Falklands. 25 de Mayo 14, her A-4Qs alone. Kiev 18, as in 1975.
+#   Moskva 14 helicopters.
+#   Hermes and 25 de Mayo cannot be ordered: Hermes was laid down in 1944, and 25 de Mayo's price is a second-hand sale.
+#   Moskva has no price yet.
+usn_cv_forrestal_75,Forrestal carrier,carrier,USA,51,order,,,,,,2865,source,20,source,,,,85
+usn_cv_kitty_hawk,Kitty Hawk carrier,carrier,USA,67,order,,,,,,2900,source,20,source,,,,85
+usn_cv_america_79,America carrier,carrier,USA,50,order,,,,,,2900,source,20,source,,,,85
+usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,source,23,source,,,,90
+usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89
+rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30
+rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19
+ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14
+wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18
+wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,
 arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,30,guess,,,,,,
 pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,

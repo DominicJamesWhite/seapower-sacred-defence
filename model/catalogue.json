@@ -42,7 +42,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
-  "running": 2.702
+  "running": 2.737
  },
  {
   "key": "wp_ptg_osa2",
@@ -86,7 +86,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
-  "running": 4.61
+  "running": 4.668
  },
  {
   "key": "ir_ptg_combattante_II",
@@ -130,7 +130,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.0,
-  "running": 4.927
+  "running": 4.99
  },
  {
   "key": "fgs_ptg_tiger",
@@ -174,7 +174,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.2,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "ins_ptg_saar_4",
@@ -218,7 +218,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.62,
-  "running": 7.153
+  "running": 7.244
  },
  {
   "key": "plan_ptg_type_021",
@@ -263,7 +263,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
-  "running": 4.451
+  "running": 4.507
  },
  {
   "key": "wp_ss_foxtrot",
@@ -307,7 +307,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.4,
-  "running": 12.239
+  "running": 12.395
  },
  {
   "key": "plan_ss_romeo",
@@ -352,7 +352,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.7,
-  "running": 9.219
+  "running": 9.337
  },
  {
   "key": "fr_ss_daphne",
@@ -396,7 +396,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.8,
-  "running": 7.153
+  "running": 7.244
  },
  {
   "key": "rn_ss_oberon",
@@ -484,7 +484,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.3,
-  "running": 4.927
+  "running": 4.99
  },
  {
   "key": "wp_ss_kilo",
@@ -528,7 +528,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 9.9,
-  "running": 9.537
+  "running": 9.659
  },
  {
   "key": "usn_msc_adjutant",
@@ -573,7 +573,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.2,
-  "running": 6.199
+  "running": 6.278
  },
  {
   "key": "usn_mso_aggressive",
@@ -618,7 +618,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 11.0,
-  "running": 11.126
+  "running": 11.268
  },
  {
   "key": "wp_msc_T43",
@@ -663,7 +663,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.4,
-  "running": 10.332
+  "running": 10.464
  },
  {
   "key": "plan_ff_jianghu1",
@@ -708,7 +708,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 10.8,
-  "running": 30.2
+  "running": 30.586
  },
  {
   "key": "wp_skr_petya2",
@@ -752,7 +752,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 9.2,
-  "running": 16.849
+  "running": 17.064
  },
  {
   "key": "rn_ff_leander",
@@ -880,7 +880,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 14.3,
-  "running": 35.605
+  "running": 36.059
  },
  {
   "key": "wp_skr_krivak1",
@@ -924,7 +924,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 14.2,
-  "running": 30.518
+  "running": 30.908
  },
  {
   "key": "usn_ffg_oliver_hazard_perry",
@@ -1010,7 +1010,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.8,
-  "running": 42.281
+  "running": 42.82
  },
  {
   "key": "plan_dd_luda1",
@@ -1055,7 +1055,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 10.8,
-  "running": 48.003
+  "running": 48.616
  },
  {
   "key": "rn_ddg_sheffield",
@@ -1225,7 +1225,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 16.8,
-  "running": 49.592
+  "running": 50.225
  },
  {
   "key": "wp_bpk_kara",
@@ -1269,7 +1269,433 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 18.5,
-  "running": 67.554
+  "running": 68.416
+ },
+ {
+  "key": "usn_cv_forrestal_75",
+  "name": "Forrestal carrier",
+  "kind": "carrier",
+  "supplier": "USA",
+  "build_months": 51,
+  "hull": 2370.11,
+  "armament": 17.08,
+  "price": 2387.19,
+  "displacement": 81000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 74.1,
+  "air_radar_km": 550.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 2865,
+  "endurance_days": 20.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 85,
+  "beam_m": 73.0,
+  "running": 466.838
+ },
+ {
+  "key": "usn_cv_kitty_hawk",
+  "name": "Kitty Hawk carrier",
+  "kind": "carrier",
+  "supplier": "USA",
+  "build_months": 67,
+  "hull": 3065.34,
+  "armament": 20.5,
+  "price": 3085.84,
+  "displacement": 83000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 48,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 400.0,
+  "air_radar_km": 550.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 2900,
+  "endurance_days": 20.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 85,
+  "beam_m": 86.0,
+  "running": 466.838
+ },
+ {
+  "key": "usn_cv_america_79",
+  "name": "America carrier",
+  "kind": "carrier",
+  "supplier": "USA",
+  "build_months": 50,
+  "hull": 2744.21,
+  "armament": 102.63,
+  "price": 2846.84,
+  "displacement": 85000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 80,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 24.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.283,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 400.0,
+  "air_radar_km": 550.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 2900,
+  "endurance_days": 20.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 85,
+  "beam_m": 76.0,
+  "running": 466.838
+ },
+ {
+  "key": "usn_cvn_enterprise",
+  "name": "Enterprise nuclear carrier",
+  "kind": "carrier",
+  "supplier": "USA",
+  "build_months": 48,
+  "hull": 5145.9,
+  "armament": 17.08,
+  "price": 5162.99,
+  "displacement": 94000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 104.0,
+  "air_radar_km": 740.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 3061,
+  "endurance_days": 23.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 90,
+  "beam_m": 78.0,
+  "running": 473.247
+ },
+ {
+  "key": "usn_cvn_nimitz",
+  "name": "Nimitz nuclear carrier",
+  "kind": "carrier",
+  "supplier": "USA",
+  "build_months": 97,
+  "hull": 11157.44,
+  "armament": 30.75,
+  "price": 11188.19,
+  "displacement": 100000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 72,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 400.0,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 3131,
+  "endurance_days": 23.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 89,
+  "beam_m": 76.8,
+  "running": 626.656
+ },
+ {
+  "key": "rn_cv_centaur",
+  "name": "Hermes carrier",
+  "kind": "carrier",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 1541.04,
+  "armament": 2.3,
+  "price": 1543.33,
+  "displacement": 28700.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 85.0,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 2100,
+  "endurance_days": 16.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 30,
+  "beam_m": 44.0,
+  "running": 312.78
+ },
+ {
+  "key": "rn_cvs_invincible",
+  "name": "Invincible carrier",
+  "kind": "carrier",
+  "supplier": "UK",
+  "build_months": 87,
+  "hull": 1449.95,
+  "armament": 27.87,
+  "price": 1477.82,
+  "displacement": 22000.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 22,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 20.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.267,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 75.0,
+  "air_radar_km": 415.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 875,
+  "endurance_days": 16.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 19,
+  "beam_m": 36.0,
+  "running": 238.569
+ },
+ {
+  "key": "ara_cv_veinticinco_de_mayo",
+  "name": "Veinticinco de Mayo carrier",
+  "kind": "carrier",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 36.58,
+  "armament": 0.0,
+  "price": 36.58,
+  "displacement": 19900.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 90.0,
+  "air_radar_km": 260.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 1000,
+  "endurance_days": 36.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 14,
+  "beam_m": 24.4,
+  "running": 160.978
+ },
+ {
+  "key": "wp_takr_kiev",
+  "name": "Kiev carrier",
+  "kind": "carrier",
+  "supplier": "USSR",
+  "build_months": 77,
+  "hull": 2265.41,
+  "armament": 162.46,
+  "price": 2427.86,
+  "displacement": 41370.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 120,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 95.0,
+   "antiair": 26.3,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 6.144,
+   "antiair": 0.933,
+   "antisub": 0.678
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 500.0,
+  "air_radar_km": 500.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 1863,
+  "endurance_days": 18.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 18,
+  "beam_m": 31.0,
+  "running": 299.903
+ },
+ {
+  "key": "wp_pkr_moskva",
+  "name": "Moskva helicopter cruiser",
+  "kind": "carrier",
+  "supplier": "USSR",
+  "build_months": 72,
+  "hull": null,
+  "armament": 116.27,
+  "price": null,
+  "displacement": 15280.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 96,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 33.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.211,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "air_radar_km": 500.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 700,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 14,
+  "beam_m": 34.0,
+  "running": 112.685
  },
  {
   "key": "usn_cg_ticonderoga",
@@ -1357,7 +1783,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "pla_hy-2_launcher",
@@ -1404,7 +1830,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "wp_silkworm_launcher",
@@ -1450,7 +1876,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "wp_asc_rubezh",
@@ -1496,7 +1922,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 3.5,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "minefield",
@@ -3148,7 +3574,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 9.537
+  "running": 9.659
  },
  {
   "key": "wp_sam_site_sa-3",
@@ -3195,7 +3621,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 7.947
+  "running": 8.049
  },
  {
   "key": "wp_sa-6_launcher",
@@ -3241,7 +3667,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 4.768
+  "running": 4.829
  },
  {
   "key": "usa_mim-23_launcher",
@@ -3287,7 +3713,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 7.947
+  "running": 8.049
  },
  {
   "key": "raf_rapier_launcher",
@@ -3333,7 +3759,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 1.589
+  "running": 1.61
  },
  {
   "key": "fr_sam_roland_launcher",
@@ -3378,7 +3804,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 0.477
+  "running": 0.483
  },
  {
   "key": "usa_radar_tps-43",
@@ -3424,7 +3850,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 3.179
+  "running": 3.22
  },
  {
   "key": "wp_cross_slot",
@@ -3470,7 +3896,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 3.179
+  "running": 3.22
  },
  {
   "key": "nato_small_airbase",
@@ -3516,7 +3942,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 31.79
+  "running": 32.196
  },
  {
   "key": "usn_lst_newport",
@@ -3605,7 +4031,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 25.0,
-  "running": 53.089
+  "running": 53.767
  },
  {
   "key": "usn_lpd_austin",
@@ -3738,7 +4164,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 19.6,
-  "running": 10.809
+  "running": 10.947
  },
  {
   "key": "rn_lpd_fearless",
@@ -3828,7 +4254,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.0,
-  "running": 15.577
+  "running": 15.776
  },
  {
   "key": "wp_bdk_alligator",
@@ -3874,7 +4300,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.6,
-  "running": 10.968
+  "running": 11.108
  },
  {
   "key": "wp_bdk_ivan_rogov",
@@ -3920,7 +4346,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 23.7,
-  "running": 39.737
+  "running": 40.245
  },
  {
   "key": "plan_lst_yukan",
@@ -3967,7 +4393,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.3,
-  "running": 20.663
+  "running": 20.927
  },
  {
   "key": "usn_aoe_sacramento",
@@ -4012,7 +4438,7 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 32.6,
-  "running": 95.37
+  "running": 96.587
  },
  {
   "key": "rn_ao_leaf",
@@ -4057,6 +4483,6 @@
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
-  "running": 8.901
+  "running": 9.015
  }
 ]

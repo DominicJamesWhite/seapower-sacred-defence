@@ -27,3 +27,10 @@ usn_e-2c,1073,USD,1980,hour,high,IDA 1984 cost per flying hour
 usn_sh-3h,716,USD,1980,hour,high,IDA 1984 cost per flying hour
 usaf_f-4e,2710,USD,1980,hour,high,IDA 1984 cost per flying hour
 usaf_e-3a,5489,USD,1980,hour,high,IDA 1984 cost per flying hour
+usn_cv_forrestal_75,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
+usn_cv_kitty_hawk,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
+usn_cv_america_79,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
+usn_cvn_enterprise,220,USD,1996,year,medium,Enterprise (FAS copy of FY1996 VAMOSC)
+usn_cvn_nimitz,298,USD,1997,year,high,average nuclear carrier without its air wing (GAO NSIAD-98-1 table 3.1)
+rn_cv_centaur,39.8,GBP,1980,year,high,Hermes with her aircraft; the aircraft are counted again when bought (Hansard 9 Jun 1981)
+rn_cvs_invincible,34.6,GBP,1981,year,high,Invincible with her aircraft at 1981-82 prices; the aircraft are counted again when bought (Hansard 16 Jul 1982)
