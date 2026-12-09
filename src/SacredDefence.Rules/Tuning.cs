@@ -56,8 +56,11 @@ public static class Tuning
     /// <summary>Heavy damage is mended in a dock at this share of hit points in this many days: USS Stark took about 15
     /// months. That she lost about half her strength is a guess.</summary>
     public const double DockRepairShareOfHitPoints = 0.5, DockRepairDays = 450;
-    /// <summary>A ship heads home with this many days of fuel left: about the trip home.</summary>
+    /// <summary>Days of stores, or of endurance for a ship whose fuel is not counted, a ship keeps in hand: about the trip home.</summary>
     public const double FuelReserveDays = 1;
+    /// <summary>The share of a full load of fuel a ship keeps in hand beyond the trip to the nearest friendly port. A modelling
+    /// choice: published ranges already keep a reserve.</summary>
+    public const double FuelReserveShare = 0.1;
     /// <summary>Share of aircraft fit to fly on any day: the US Navy's mission-capable rate in 1980 was reported as 59%
     /// (tools/research/running-costs.md, low confidence).</summary>
     public const double AircraftAvailability = 0.6;

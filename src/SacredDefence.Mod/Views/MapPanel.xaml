@@ -50,6 +50,23 @@
                     <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
                     <TextBlock Text="{Binding Where}" Style="{StaticResource Dim}"/>
                     <TextBlock Text="{Binding State}" Style="{StaticResource Dim}"/>
+                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,2,0,0" ToolTip="{Binding FuelTip}"
+                                Visibility="{Binding HasFuel, Converter={StaticResource Shown}}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Foreground.Normal}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FuelLow}" Value="True">
+                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Glyph.SeaPowerRed}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Path Width="14" Height="10" Stretch="None" VerticalAlignment="Center" Margin="0,0,4,0" StrokeThickness="1.5"
+                              Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=StackPanel}}"
+                              Data="M 1,9 A 6,6 0 0 1 13,9 M 7,9 L 10,4"/>
+                        <TextBlock Text="{Binding FuelText}" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Margin="10,0,0,0">
                     <Button Focusable="False" Padding="12,4" FontSize="12" VerticalAlignment="Center" Content="{Binding CrewText}" Command="{Binding CrewCommand}" Margin="0,0,0,4"/>

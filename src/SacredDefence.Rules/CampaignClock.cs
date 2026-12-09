@@ -128,12 +128,21 @@ public partial class Campaign
         TacticalArrivals = new List<Unit>();
         if (played == null || !AtWar) return changed;
         var byId = played.ToDictionary(u => u.Id);
+        double stepHours = Tuning.StepMinutes / 60.0;
+        var reported = new HashSet<Unit>();
         foreach (var (id, x, y) in positions)
         {
             if (!byId.TryGetValue(id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            double km = Math.Sqrt((x - u.X) * (x - u.X) + (y - u.Y) * (y - u.Y));
             (u.X, u.Y) = (x, y);
             u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
+            if (AtWar) Burn(Player.Units.Contains(u) ? Player : Neighbour, u, km, stepHours);
+            reported.Add(u);
         }
+        // Ships in the tactical view that sent no position, as in a catch-up, are taken to have stayed where they were.
+        if (AtWar)
+            foreach (var u in played.Where(u => !reported.Contains(u) && u.Item.IsSurface))
+                Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
         var enemy = played.Where(u => Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -153,6 +162,8 @@ public partial class Campaign
             double hours = Tuning.StepMinutes / 60.0;
             Move(Player, hours);
             Move(Neighbour, hours);
+            FuelOrders(Player);
+            FuelOrders(Neighbour);
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
         foreach (var side in new[] { Player, Neighbour })
@@ -195,6 +206,8 @@ public partial class Campaign
         double hours = Tuning.StepMinutes / 60.0;
         Move(Player, hours);
         Move(Neighbour, hours);
+        FuelOrders(Player);
+        FuelOrders(Neighbour);
         Sweep(share);
         LayMines();
         Search(Player, Neighbour, share);
@@ -228,7 +241,7 @@ public partial class Campaign
             foreach (var side in new[] { Player, Neighbour })
             {
                 Repair(side, anywhere: true);
-                foreach (var u in side.Afloat) { u.DaysAtSea = 0; Rearm(side, u); }
+                foreach (var u in side.Afloat) { u.DaysAtSea = 0; u.Fuel = 1; Rearm(side, u); }
             }
             if (--CeasefireDaysLeft > 0) return;
             Phase = Phase.War;
@@ -352,11 +365,21 @@ public partial class Campaign
             if (u.Item.IsAircraft || played != null && played.Contains(u)) continue;
             Place(u);
             if (u.Item.IsShore) continue;
-            if (u.Crew == Crew.None || u.InRefit) continue;
+            var (x, y) = (u.X, u.Y);
+            MoveOne(side, u, hours);
+            Burn(side, u, Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)), hours);
+        }
+    }
+
+    void MoveOne(Side side, Unit u, double hours)
+    {
+        {
+            if (u.Crew == Crew.None || u.InRefit) return;
+            if (Fuel.Burns(u.Item) && u.Fuel <= 0) return;
             bool passage = Theatre.Passage >= 0 && u.Zone == Theatre.Passage;
             var (goX, goY) = Goal(u);
-            if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) continue;
-            if (!passage && Rough && u.Item.Kind == "boat") continue;
+            if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) return;
+            if (!passage && Rough && u.Item.Kind == "boat") return;
             double km = Knots(u) * Tuning.KmPerNauticalMile * hours;
             for (int legs = 0; km > 1e-6 && legs < 20 && !u.Sunk; legs++)
             {
@@ -381,7 +404,7 @@ public partial class Campaign
                     if (km <= 0) break;
                     double days = Theatre.DistanceKm(u.Zone, next) / KmPerDay(u);
                     bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
-                    if (!escorted && u.Item.EnduranceDays > 0 && days > u.Item.EnduranceDays - u.DaysAtSea) break;
+                    if (!escorted && !CanStayOut(u, days)) break;
                     u.PassageTo = next;
                     u.PassageDaysLeft = (int)Math.Ceiling(days);
                     u.Zone = u.PlacedIn = Theatre.Passage;
@@ -395,6 +418,92 @@ public partial class Campaign
                 }
             }
         }
+    }
+
+    // ---------- Fuel ----------
+
+    /// <summary>The share of fuel left, or of days at sea for a ship whose fuel is not counted; NaN if neither applies.</summary>
+    public static double FuelShare(Unit u) =>
+        Fuel.Burns(u.Item) ? u.Fuel
+        : (u.Item.IsSurface || u.Item.IsSubmarine) && u.Item.EnduranceDays > 0 ? Math.Clamp(1 - u.DaysAtSea / u.Item.EnduranceDays, 0, 1)
+        : double.NaN;
+
+    /// <summary>What the fuel left lasts, one line each: at cruising speed, stopped, and the stores left where they are limited.</summary>
+    public static List<string> FuelLasts(Unit u)
+    {
+        var lines = new List<string>();
+        if (Fuel.Burns(u.Item))
+        {
+            lines.Add($"{Fuel.Hours(u.Item, u.Fuel, Knots(u)) / 24:0.0} days at {Knots(u):0} kn");
+            lines.Add($"{Fuel.Hours(u.Item, u.Fuel, 0) / 24:0.0} days stopped");
+            if (u.Item.StoresDays > 0) lines.Add($"Stores for {Math.Max(0, u.Item.StoresDays - u.DaysAtSea):0} days");
+        }
+        else if (u.Item.EnduranceDays > 0)
+            lines.Add($"{Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days at sea left");
+        return lines;
+    }
+
+    /// <summary>
+    /// A ship at sea burns fuel for the hours gone, at the speed it made over them: km sailed ÷ hours. A ship stopped burns its
+    /// hotel load. Ships in a friendly port, laid up or in refit burn nothing.
+    /// </summary>
+    void Burn(Side side, Unit u, double km, double hours)
+    {
+        if (!Fuel.Burns(u.Item) || u.Sunk || u.Crew == Crew.None || u.InRefit || FriendlyPort(side, u.Zone)) return;
+        double knots = km / Tuning.KmPerNauticalMile / hours;
+        u.Fuel = Math.Max(0, u.Fuel - Fuel.ShareAnHour(u.Item, knots) * hours);
+    }
+
+    /// <summary>Whether a ship has fuel and stores to stay at sea some more days at its cruising speed and still keep its reserve.</summary>
+    bool CanStayOut(Unit u, double days)
+    {
+        if (!Fuel.Burns(u.Item))
+            return u.Item.EnduranceDays <= 0 || days <= u.Item.EnduranceDays - u.DaysAtSea;
+        if (u.Item.StoresDays > 0 && days > u.Item.StoresDays - u.DaysAtSea) return false;
+        return Fuel.Hours(u.Item, u.Fuel - Tuning.FuelReserveShare, Knots(u)) >= days * 24;
+    }
+
+    /// <summary>The km a ship must sail to the nearest friendly port: to its area's middle, then along the route.</summary>
+    double KmToPort(Side side, Unit u)
+    {
+        int port = NearestPort(side, u.Zone);
+        double km = Math.Sqrt(Math.Pow(Theatre.Areas[u.Zone].X - u.X, 2) + Math.Pow(Theatre.Areas[u.Zone].Y - u.Y, 2));
+        for (int at = u.Zone, legs = 0; at != port && legs < 100; legs++)
+        {
+            int next = Theatre.Towards(at, port);
+            if (next == at) break;
+            km += Theatre.DistanceKm(at, next);
+            at = next;
+        }
+        return km;
+    }
+
+    /// <summary>
+    /// The fuel a ship keeps back: enough to reach the nearest friendly port at its cruising speed, and FuelReserveShare more.
+    /// </summary>
+    public double ReserveFuel(Side side, Unit u)
+    {
+        if (!Fuel.Burns(u.Item) || u.Zone == Theatre.Passage) return 0;
+        double knots = Knots(u);
+        double hours = KmToPort(side, u) / Tuning.KmPerNauticalMile / knots;
+        return Fuel.ShareAnHour(u.Item, knots) * hours + Tuning.FuelReserveShare;
+    }
+
+    /// <summary>Each step, ships whose fuel has fallen to their reserve head for the nearest friendly port.</summary>
+    void FuelOrders(Side side)
+    {
+        var low = new List<Unit>();
+        foreach (var u in side.Afloat.Where(u => Fuel.Burns(u.Item) && !u.Refuelling && !u.Sunk && u.Zone != Theatre.Passage && !FriendlyPort(side, u.Zone)))
+        {
+            if (u.Fuel > ReserveFuel(side, u)) continue;
+            // A supply ship in the same area fills it up at midnight.
+            if (side.Afloat.Any(s => s.Item.IsSupply && s.Crew != Crew.None && !s.InRefit && s.Zone == u.Zone)) continue;
+            u.Refuelling = true;
+            u.Destination = NearestPort(side, u.Zone);
+            low.Add(u);
+        }
+        if (side == Player && low.Count > 0)
+            Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.");
     }
 
     // ---------- Searching ----------

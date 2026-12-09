@@ -37,6 +37,7 @@ static class CatalogueFile
                 Crew = e.TryGetProperty("crew", out var crew) && crew.ValueKind == JsonValueKind.Number ? crew.GetInt32() : 0,
                 RunningCost = e.TryGetProperty("running", out var running) && running.ValueKind == JsonValueKind.Number ? running.GetDouble() : 0,
                 EnduranceDays = e.TryGetProperty("endurance_days", out var endurance) && endurance.ValueKind == JsonValueKind.Number ? endurance.GetDouble() : 0,
+                StoresDays = e.TryGetProperty("stores_days", out var stores) && stores.ValueKind == JsonValueKind.Number ? stores.GetDouble() : 0,
                 TopKnots = e.TryGetProperty("top_knots", out var top) && top.ValueKind == JsonValueKind.Number ? top.GetDouble() : 0,
                 CruiseKnots = e.TryGetProperty("cruise_knots", out var cruise) && cruise.ValueKind == JsonValueKind.Number ? cruise.GetDouble() : 0,
                 ReloadAtSea = e.TryGetProperty("reload_at_sea", out var reload) && reload.ValueKind == JsonValueKind.True,
@@ -54,6 +55,8 @@ static class CatalogueFile
                 item.RoundPrice[cls] = e.GetProperty("reload").GetProperty(name).GetDouble();
                 if (e.TryGetProperty("range_km", out var ranges)) item.RangeKm[cls] = ranges.GetProperty(name).GetDouble();
             }
+            if (e.TryGetProperty("fuel_points", out var points))
+                foreach (var point in points.EnumerateArray()) item.FuelPoints.Add((point[0].GetDouble(), point[1].GetDouble()));
             items.Add(item);
         }
         return items;

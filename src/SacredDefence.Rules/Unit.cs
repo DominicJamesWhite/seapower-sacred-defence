@@ -42,6 +42,8 @@ public class Unit
     /// <summary>Days since it last left port or met a supply ship, and whether it is heading home for fuel.</summary>
     public int DaysAtSea;
     public bool Refuelling;
+    /// <summary>For a ship whose fuel is counted: the share of a full load left, from 0 to 1.</summary>
+    public double Fuel = 1;
     /// <summary>Left service at the end of its life.</summary>
     public bool Retired;
     /// <summary>On a long passage: the area it is bound for and the days left. Its zone is the theatre's passage meanwhile.</summary>

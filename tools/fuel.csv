@@ -1,0 +1,84 @@
+# Published ranges of each ship class at set speeds, for the fuel rule in tools/research/fuel-and-speed.md.
+# key: a ship key from items.csv. knots and range_nm: one published range at one speed.
+# confidence: high, medium or low, as the research notes rate it. source: where the figure comes from.
+# Where sources disagree, the rows keep the better-rated set, and the research notes give the others.
+# A class with two or more rows uses its own figures, with fuel an hour interpolated between them.
+# A class with one row assumes V0 = 14 knots: a guess. A class with no rows takes its range from endurance_days in items.csv.
+# Left out: Type 021's 350 nm (most likely a combat radius), Petya II's other figures, Kresta I's 10,500 nm at 14 kt,
+# Kara's 2,230 nm at 33 kt, Moskva's en.wikipedia set, Newport (2,500 or 14,250 nm at 14 kt), Jianghu I and Luda (no speed).
+key,knots,range_nm,confidence,source
+wp_ptg_komar,11.8,885,medium,kchf.ru; ru.wikipedia
+wp_ptg_komar,26,480,medium,kchf.ru
+wp_ptg_komar,27.5,450,medium,kchf.ru; ru.wikipedia
+wp_ptg_osa2,14,1800,medium,ru.wikipedia; kchf.ru; en.wikipedia
+wp_ptg_osa2,30,800,medium,ru.wikipedia; kchf.ru; en.wikipedia
+wp_ptg_osa2,35,500,low,en.wikipedia
+ir_ptg_combattante_II,15,2000,medium,navypedia (Greek Kymothoi class)
+fgs_ptg_tiger,15,1600,low,en.wikipedia
+fgs_ptg_tiger,36,570,low,en.wikipedia
+ins_ptg_saar_4,17.5,4000,medium,en.wikipedia; navypedia
+ins_ptg_saar_4,30,1650,medium,en.wikipedia
+plan_ptg_type_021,30,800,low,en.wikipedia
+usn_msc_adjutant,10,2500,medium,navypedia
+wp_msc_T43,10,3800,medium,russianships.info (254A); ru.wikipedia
+wp_skr_petya2,14,2000,medium,russianships.info; ru.wikipedia
+rn_ff_leander,15,4000,medium,en.wikipedia; seaforces
+rn_ff_amazon,17,4000,low,en.wikipedia
+rn_ff_amazon,18,3500,low,en.wikipedia
+rn_ff_amazon,30,1200,low,en.wikipedia
+usn_ff_knox_84,20,4500,medium,en.wikipedia; NavSource
+wp_skr_krivak1,14,4000,medium,russianships.info
+wp_skr_krivak1,18,3515,medium,russianships.info
+wp_skr_krivak1,24,3155,medium,russianships.info
+wp_skr_krivak1,32,1240,medium,russianships.info
+usn_ffg_oliver_hazard_perry,18,5000,low,en.wikipedia (USS Oliver Hazard Perry)
+usn_ffg_oliver_hazard_perry,20,4500,medium,en.wikipedia; DestroyerHistory
+wp_bpk_kashin,18,3500,medium,russianships.info; ru.wikipedia
+wp_bpk_kashin,24,3100,medium,russianships.info
+wp_bpk_kashin,30,2000,medium,russianships.info
+wp_bpk_kashin,34,1520,medium,russianships.info
+rn_ddg_sheffield,13.8,4200,medium,en.wikipedia; seaforces
+rn_ddg_sheffield,18,4000,low,losbarcosdeeugenio (D87 Newcastle)
+usn_dd_spruance,20,6000,high,FAS; NavSource; en.wikipedia
+usn_dd_spruance,30,3300,low,cmano-db; Wikipedia talk page
+usn_ddg_kidd,20,6000,medium,en.wikipedia
+usn_ddg_kidd,30,3300,low,en.wikipedia
+wp_rkr_kresta1,18,5000,medium,russianships.info; ru.wikipedia
+wp_rkr_kresta1,32,2400,medium,russianships.info; ru.wikipedia
+wp_bpk_kara,18.05,7100,medium,russianships.info; ru.wikipedia
+wp_bpk_kara,32,3000,medium,russianships.info
+usn_cg_ticonderoga,20,6000,medium,en.wikipedia; seaforces
+usn_cg_ticonderoga,30,3300,low,en.wikipedia; seaforces
+usn_cv_forrestal_75,20,12000,medium,navypedia
+usn_cv_kitty_hawk,18,8600,high,GAO 1998 table III.3 (conventional carrier)
+usn_cv_kitty_hawk,22,7800,high,GAO 1998 table III.3
+usn_cv_kitty_hawk,26,6300,high,GAO 1998 table III.3
+usn_cv_kitty_hawk,30,5100,high,GAO 1998 table III.3
+usn_cv_america_79,18,8600,high,GAO 1998 table III.3 (conventional carrier)
+usn_cv_america_79,22,7800,high,GAO 1998 table III.3
+usn_cv_america_79,26,6300,high,GAO 1998 table III.3
+usn_cv_america_79,30,5100,high,GAO 1998 table III.3
+rn_cv_centaur,18,7000,medium,en.wikipedia; seaforces
+rn_cvs_invincible,18,7000,medium,en.wikipedia; navypedia
+ara_cv_veinticinco_de_mayo,14,12000,medium,Secondi; en.wikipedia (Colossus class)
+wp_takr_kiev,18,8000,medium,russianships.info; navypedia
+wp_takr_kiev,31,4000,medium,russianships.info
+wp_pkr_moskva,19.5,4900,medium,ru.wikipedia
+wp_pkr_moskva,24,3750,medium,ru.wikipedia
+wp_pkr_moskva,29,2710,medium,ru.wikipedia
+usn_lka_charleston,16,9600,medium,navypedia
+usn_lpd_austin,20,7700,medium,navypedia
+usn_lha_tarawa,20,10000,medium,en.wikipedia; navypedia
+rn_lsl_roundtable,15,8000,low,seaforces
+rn_lpd_fearless,20,5000,low,seaforces; en.wikipedia (HMS Intrepid)
+wp_bdk_ropucha,12,4000,low,russianships.info
+wp_bdk_ropucha,16,3500,low,russianships.info
+wp_bdk_ropucha,18,3400,low,russianships.info
+wp_bdk_alligator,9,9150,low,russianships.info
+wp_bdk_alligator,16.3,7654,low,russianships.info
+wp_bdk_alligator,17.3,6312,low,russianships.info
+wp_bdk_ivan_rogov,14.38,7500,medium,russianships.info
+wp_bdk_ivan_rogov,21.3,5140,medium,russianships.info
+plan_lst_yukan,14,3000,low,en.wikipedia
+usn_aoe_sacramento,17,10000,low,losbarcosdeeugenio
+usn_aoe_sacramento,25,6000,low,losbarcosdeeugenio

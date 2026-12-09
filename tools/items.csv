@@ -18,6 +18,9 @@
 # troops: troops a landing ship carries in a normal load, from tools/research/prices-landing-ships.md. Where the source gives a range, the middle.
 # endurance_days: days a ship can stay away from port without supply: the shorter of its range divided by its cruising
 #   speed, and its stated endurance on food and stores, from tools/research/logistics.md. Published ranges keep a reserve.
+# stores_days: days a surface ship can stay at sea on its food and stores, where a source states it, from
+#   tools/research/logistics.md and tools/research/carriers.md. Empty means none was found: then only fuel limits it.
+#   Fuel for surface ships comes from tools/fuel.csv instead of endurance_days, which they still use where fuel.csv has no row.
 # endurance_measure: source, or guess where no figure was found. The guesses: Oberon 30, like the Daphne's 24 and the
 #   Type 209's 33. Adjutant and Aggressive 7, like the T-43. Jianghu I 10, like Western frigates of its size. Luda 8, like
 #   the Kashin it resembles. Landing ships 15: built for ocean passages with troops aboard.
@@ -69,106 +72,106 @@
 #   as for crews; Moskva 18, Ropucha 12 (ru.wikipedia, the only range at speed). Nuclear carriers 14: the Navy's standard
 #   planning speed for all carriers (GAO 1998). The Leaf-class tanker has no range at any speed, so it stays a guess.
 #   speed among the sourced ships of the same kind, or of all ships where none of its kind is sourced.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure
-wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,,,,,11.8,source
-wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order,,,,,,29,source,5,source,,,,,14.0,source
-ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order,,,,,,31,source,4.4,source,,,,,15.0,source
-fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order,,,,,8,30,source,4.4,source,,,,,15.0,source
-ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,39,order,,,,,,45,source,9.5,source,,,,,17.5,source
-plan_ptg_type_021,Type 021 missile boat,boat,China,12,guess,,,,,,28,source,1.1,source,,,,,30.0,source
-wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel,,,,,32,77,source,90,source,,,,,8.0,source
-plan_ss_romeo,Romeo submarine,submarine,China,15,keel,,,,,28,58,source,36,source,,,,,9.0,source
-fr_ss_daphne,Daphné submarine,submarine,France,47,order,,,,,,45,source,24,source,,,,,7.5,source
-rn_ss_oberon,Oberon submarine,submarine,UK,31,keel,,,,,50,64,source,30,guess,,,,,12,source
-fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order,,,,,28,31,source,33,source,,,,,10.0,source
-wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel,,,,,24,60,source,39,source,,,,,7.0,source
-usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel,,,,,,39,source,7,guess,,,,,10,source
-usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel,,,,,,70,source,7,guess,,,,,12,source
-wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel,,,,,16,65,source,7,source,,,,,10.0,source
-plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel,,,,,,190,source,10,guess,,,,,18,source
-wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel,,,,,22,106,source,6,source,,,,,14.0,source
-rn_ff_leander,Leander frigate,frigate,UK,46,order,,,,,,257,source,11.1,source,,,,,15.0,source
-rn_ff_amazon,Amazon frigate,frigate,UK,65,order,,,,,,184,source,9.8,source,,,,,17.0,source
-usn_ff_knox_84,Knox frigate,frigate,USA,57,order,,,,,,224,source,9.4,source,,,,,20.0,source
-wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel,,,,,18,192,source,11.8,source,,,,,14.0,source
-usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,55,order,,,,,,217,source,8.8,source,yes,,,,20.0,source
-wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel,,,,,18,266,source,8.1,source,,,,,18.0,source
-plan_dd_luda1,Luda destroyer,destroyer,China,40,keel,,,,,38,302,source,8,guess,,,,,18,source
-rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,83,order,,,,,,253,source,12.7,source,yes,,,,13.8,source
-usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order,,,,,,353,source,12.5,source,,,,,20.0,source
-usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order,,,,,,364,source,12.5,source,yes,,,,20.0,source
-wp_rkr_kresta1,Kresta I cruiser,cruiser,USSR,39,keel,,,,,,312,source,11.6,source,,,,,18.0,source
-wp_bpk_kara,Kara cruiser,cruiser,USSR,42,keel,,,,,,425,source,16.4,source,,,,,18.0,source
-usn_cv_forrestal_75,Forrestal carrier,carrier,USA,51,order,,,,,,2865,source,20,source,,,,85,18.0,source
-usn_cv_kitty_hawk,Kitty Hawk carrier,carrier,USA,67,order,,,,,,2900,source,20,source,,,,85,18.0,source
-usn_cv_america_79,America carrier,carrier,USA,50,order,,,,,,2900,source,20,source,,,,85,18.0,source
-usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,source,23,source,,,,90,14,source
-usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source
-rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source
-rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source
-ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source
-wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source
-wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source
-usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source
-arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,30,guess,,,,,,,,
-pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,
-wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,
-wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order,,,,,,30,guess,,,,,,,,
-minefield,50 contact mines,minefield,Local,1,assumed,,,,,,,,,,,,,,,
-wp_tu-16k,Tu-16K missile bomber,strike,USSR,12,order,,Strike,11,,,7,source,,,,,,,,
-wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10,,,4,source,,,,,,,,
-wp_su-24a,Su-24 strike aircraft,strike,USSR,22,order,,AntiShip,,,,2,source,,,,,,,,
-usn_a-6e,A-6E Intruder,strike,USA,,,,AntiShipHeavy,10,,,2,source,,,,,yes,,,
-usn_a-7e,A-7E Corsair II,strike,USA,19,order,,Strike,12,,,1,source,,,,,yes,,,
-ara_a-4q,A-4 Skyhawk (second-hand),strike,USA,,,,Strike,8,,,1,source,,,,,yes,,,
-raaf_f-111c,F-111C,strike,USA,59,order,,AntiShip,,,,2,source,,,,,,,,
-fr_super_etendard,Super Étendard,strike,France,27,order,,AntiShip,12,,,1,source,,,,,yes,,,
-raf_gr1,Tornado GR1,strike,UK,34,order,,AntiShip,,,,2,source,,,,,,,,
-rn_frs1,Sea Harrier FRS1,strike,UK,38,order,,Strike+AirToAir,8,,,1,source,,,,,yes,,,
-jasdf_f-1,Mitsubishi F-1,strike,Japan,27,order,,AntiShip,18,,,1,source,,,,,,,,
-pla_h-6d,H-6D missile bomber,strike,China,12,order,,AntiShip,,,,4,source,,,,,,,,
-pla_q-5,Q-5 attack aircraft,strike,China,32,order,,Strike,,,,1,source,,,,,,,,
-wp_mig-17,MiG-17,fighter,USSR,,,,Default,,,,1,source,,,,,,,,
-wp_mig-21,MiG-21,fighter,USSR,7,order,,Default,,,,1,source,,,,,,,,
-wp_mig-23ms,MiG-23MS,fighter,USSR,8,order,,Default,,,,1,source,,,,,,,,
-usn_f-14a,F-14A Tomcat,fighter,USA,24,order,,Default,12,,,2,source,,,,,yes,,,
-usaf_f-4e,F-4E Phantom II,fighter,USA,25,order,,Default,12,,,2,source,,,,,,,,
-usaf_f-5e,F-5E Tiger II,fighter,USA,38,order,,Default,,,,1,source,,,,,,,,
-fr_mirage_iii,Mirage III,fighter,France,25,order,,Default,,,,1,source,,,,,,,,
-pla_j-5,J-5 fighter,fighter,China,,,,Default,,,,1,source,,,,,,,,
-pla_j-7c,J-7 fighter,fighter,China,33,order,,Default,,,,1,source,,,,,,,,
-usn_p-3c,P-3C Orion,patrol,USA,35,order,,AntiShip+ASW,9,,,11,source,,,,,,,,
-usn_s-3a,S-3A Viking,patrol,USA,54,order,,ASW,10,,,4,source,,,,,yes,,,
-rn_nimrod_mr2,Nimrod MR2,patrol,UK,44,order,,AntiShip+ASW,,,,13,source,,,,,,,,
-wp_il-38,Il-38 patrol aircraft,patrol,USSR,,,,ASW,,,,7,source,,,,,,,,
-wp_tu-142m,Tu-142M patrol aircraft,patrol,USSR,32,order,,ASW,,,,10,source,,,,,,,,
-wp_tu-95rt,Tu-95RT scout,patrol,USSR,,,,Recon,,,,10,guess,,,,,,,,
-usn_e-2c,E-2C Hawkeye,aew,USA,,,,Default,4,,,5,source,,,,,yes,,,
-usaf_e-3a,E-3A Sentry,aew,USA,38,order,,Default,,,,20,source,,,,,,,,
-fr_sa-321,Super Frelon,helicopter,France,10,order,,AntiShipPrecision+ASWKiller,,,,5,source,,,,,yes,,,
-rn_lynx_has2,Lynx,helicopter,UK,31,order,,AntiShip_UK+ASW,,,,3,source,,,,,yes,,,
-rn_sea_king_has5,Sea King,helicopter,UK,,,,ASW,9,,,4,source,,,,,yes,,,
-usn_sh-3h,SH-3H Sea King,helicopter,USA,42,order,,ASW,6,,,4,source,,,,,yes,,,
-wp_mi-14,Mi-14 helicopter,helicopter,USSR,,,,ASW,,,,4,source,,,,,,,,
-wp_ka-27,Ka-27 helicopter,helicopter,USSR,18,order,,ASW,,,,3,source,,,,,yes,,,
-wp_sam_site_sa-2,SA-2 site,samsite,USSR,18,guess,,,,,,60,guess,,,,,,,,
-wp_sam_site_sa-3,SA-3 site,samsite,USSR,16,guess,,,,,,50,guess,,,,,,,,
-wp_sa-6_launcher,SA-6 battery,samsite,USSR,12,guess,4,,,,,30,source,,,,,,,,
-usa_mim-23_launcher,Hawk battery,samsite,USA,20,guess,6,,,,,50,guess,,,,,,,,
-raf_rapier_launcher,Rapier fire unit,samsite,UK,14,guess,,,,,,10,guess,,,,,,,,
-fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,,,,3,source,,,,,,,,
-usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,,,,20,guess,,,,,,,,
-wp_cross_slot,Cross Slot radar,radar,USSR,,,,,,,,20,guess,,,,,,,,
-nato_small_airbase,Airbase,airbase,Local,36,guess,,,,,,200,guess,,,,,,,,
-usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431,,218,source,15,guess,,,,,14,source
-usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226,,334,source,15,guess,,,,,16,source
-usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900,,501,source,15,guess,,,,,20,source
-usn_lha_tarawa,Tarawa assault ship,landing,USA,85,order,,,,1703,,1015,source,15,guess,,,,,20,source
-rn_lsl_roundtable,Round Table landing ship,landing,UK,25,order,,,,402,,68,source,15,guess,,,,,15,source
-rn_lpd_fearless,Fearless dock landing ship,landing,UK,40,keel,,,,400,,580,source,15,guess,,,,,20,source
-wp_bdk_ropucha,Ropucha landing ship,landing,USSR,14,keel,,,,340,,98,source,15,guess,,,,,12,source
-wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376,,69,source,15,guess,,,,,16,source
-wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,source,15,guess,,,,,14,source
-plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,,,,,14,source
-usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,17,source
-rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,,,,,guess
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure,stores_days
+wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,,,,,11.8,source,5
+wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order,,,,,,29,source,5,source,,,,,14.0,source,5
+ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order,,,,,,31,source,4.4,source,,,,,15.0,source,
+fgs_ptg_tiger,Tiger missile boat,boat,West Germany,22,order,,,,,8,30,source,4.4,source,,,,,15.0,source,
+ins_ptg_saar_4,Sa'ar 4 missile boat,boat,Israel,39,order,,,,,,45,source,9.5,source,,,,,17.5,source,
+plan_ptg_type_021,Type 021 missile boat,boat,China,12,guess,,,,,,28,source,1.1,source,,,,,30.0,source,
+wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel,,,,,32,77,source,90,source,,,,,8.0,source,
+plan_ss_romeo,Romeo submarine,submarine,China,15,keel,,,,,28,58,source,36,source,,,,,9.0,source,
+fr_ss_daphne,Daphné submarine,submarine,France,47,order,,,,,,45,source,24,source,,,,,7.5,source,
+rn_ss_oberon,Oberon submarine,submarine,UK,31,keel,,,,,50,64,source,30,guess,,,,,12,source,
+fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order,,,,,28,31,source,33,source,,,,,10.0,source,
+wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel,,,,,24,60,source,39,source,,,,,7.0,source,
+usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel,,,,,,39,source,7,guess,,,,,10,source,
+usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel,,,,,,70,source,7,guess,,,,,12,source,
+wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel,,,,,16,65,source,7,source,,,,,10.0,source,7
+plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel,,,,,,190,source,10,guess,,,,,18,source,
+wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel,,,,,22,106,source,6,source,,,,,14.0,source,10
+rn_ff_leander,Leander frigate,frigate,UK,46,order,,,,,,257,source,11.1,source,,,,,15.0,source,
+rn_ff_amazon,Amazon frigate,frigate,UK,65,order,,,,,,184,source,9.8,source,,,,,17.0,source,
+usn_ff_knox_84,Knox frigate,frigate,USA,57,order,,,,,,224,source,9.4,source,,,,,20.0,source,
+wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel,,,,,18,192,source,11.8,source,,,,,14.0,source,30
+usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,55,order,,,,,,217,source,8.8,source,yes,,,,20.0,source,
+wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel,,,,,18,266,source,8.1,source,,,,,18.0,source,10
+plan_dd_luda1,Luda destroyer,destroyer,China,40,keel,,,,,38,302,source,8,guess,,,,,18,source,
+rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,83,order,,,,,,253,source,12.7,source,yes,,,,13.8,source,
+usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order,,,,,,353,source,12.5,source,,,,,20.0,source,
+usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order,,,,,,364,source,12.5,source,yes,,,,20.0,source,
+wp_rkr_kresta1,Kresta I cruiser,cruiser,USSR,39,keel,,,,,,312,source,11.6,source,,,,,18.0,source,
+wp_bpk_kara,Kara cruiser,cruiser,USSR,42,keel,,,,,,425,source,16.4,source,,,,,18.0,source,30
+usn_cv_forrestal_75,Forrestal carrier,carrier,USA,51,order,,,,,,2865,source,20,source,,,,85,18.0,source,
+usn_cv_kitty_hawk,Kitty Hawk carrier,carrier,USA,67,order,,,,,,2900,source,20,source,,,,85,18.0,source,
+usn_cv_america_79,America carrier,carrier,USA,50,order,,,,,,2900,source,20,source,,,,85,18.0,source,
+usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,source,23,source,,,,90,14,source,
+usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source,
+rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source,
+rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source,
+ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,
+wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source,30
+wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source,10
+usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source,
+arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,30,guess,,,,,,,,,
+pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,,
+wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,,
+wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order,,,,,,30,guess,,,,,,,,,
+minefield,50 contact mines,minefield,Local,1,assumed,,,,,,,,,,,,,,,,
+wp_tu-16k,Tu-16K missile bomber,strike,USSR,12,order,,Strike,11,,,7,source,,,,,,,,,
+wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10,,,4,source,,,,,,,,,
+wp_su-24a,Su-24 strike aircraft,strike,USSR,22,order,,AntiShip,,,,2,source,,,,,,,,,
+usn_a-6e,A-6E Intruder,strike,USA,,,,AntiShipHeavy,10,,,2,source,,,,,yes,,,,
+usn_a-7e,A-7E Corsair II,strike,USA,19,order,,Strike,12,,,1,source,,,,,yes,,,,
+ara_a-4q,A-4 Skyhawk (second-hand),strike,USA,,,,Strike,8,,,1,source,,,,,yes,,,,
+raaf_f-111c,F-111C,strike,USA,59,order,,AntiShip,,,,2,source,,,,,,,,,
+fr_super_etendard,Super Étendard,strike,France,27,order,,AntiShip,12,,,1,source,,,,,yes,,,,
+raf_gr1,Tornado GR1,strike,UK,34,order,,AntiShip,,,,2,source,,,,,,,,,
+rn_frs1,Sea Harrier FRS1,strike,UK,38,order,,Strike+AirToAir,8,,,1,source,,,,,yes,,,,
+jasdf_f-1,Mitsubishi F-1,strike,Japan,27,order,,AntiShip,18,,,1,source,,,,,,,,,
+pla_h-6d,H-6D missile bomber,strike,China,12,order,,AntiShip,,,,4,source,,,,,,,,,
+pla_q-5,Q-5 attack aircraft,strike,China,32,order,,Strike,,,,1,source,,,,,,,,,
+wp_mig-17,MiG-17,fighter,USSR,,,,Default,,,,1,source,,,,,,,,,
+wp_mig-21,MiG-21,fighter,USSR,7,order,,Default,,,,1,source,,,,,,,,,
+wp_mig-23ms,MiG-23MS,fighter,USSR,8,order,,Default,,,,1,source,,,,,,,,,
+usn_f-14a,F-14A Tomcat,fighter,USA,24,order,,Default,12,,,2,source,,,,,yes,,,,
+usaf_f-4e,F-4E Phantom II,fighter,USA,25,order,,Default,12,,,2,source,,,,,,,,,
+usaf_f-5e,F-5E Tiger II,fighter,USA,38,order,,Default,,,,1,source,,,,,,,,,
+fr_mirage_iii,Mirage III,fighter,France,25,order,,Default,,,,1,source,,,,,,,,,
+pla_j-5,J-5 fighter,fighter,China,,,,Default,,,,1,source,,,,,,,,,
+pla_j-7c,J-7 fighter,fighter,China,33,order,,Default,,,,1,source,,,,,,,,,
+usn_p-3c,P-3C Orion,patrol,USA,35,order,,AntiShip+ASW,9,,,11,source,,,,,,,,,
+usn_s-3a,S-3A Viking,patrol,USA,54,order,,ASW,10,,,4,source,,,,,yes,,,,
+rn_nimrod_mr2,Nimrod MR2,patrol,UK,44,order,,AntiShip+ASW,,,,13,source,,,,,,,,,
+wp_il-38,Il-38 patrol aircraft,patrol,USSR,,,,ASW,,,,7,source,,,,,,,,,
+wp_tu-142m,Tu-142M patrol aircraft,patrol,USSR,32,order,,ASW,,,,10,source,,,,,,,,,
+wp_tu-95rt,Tu-95RT scout,patrol,USSR,,,,Recon,,,,10,guess,,,,,,,,,
+usn_e-2c,E-2C Hawkeye,aew,USA,,,,Default,4,,,5,source,,,,,yes,,,,
+usaf_e-3a,E-3A Sentry,aew,USA,38,order,,Default,,,,20,source,,,,,,,,,
+fr_sa-321,Super Frelon,helicopter,France,10,order,,AntiShipPrecision+ASWKiller,,,,5,source,,,,,yes,,,,
+rn_lynx_has2,Lynx,helicopter,UK,31,order,,AntiShip_UK+ASW,,,,3,source,,,,,yes,,,,
+rn_sea_king_has5,Sea King,helicopter,UK,,,,ASW,9,,,4,source,,,,,yes,,,,
+usn_sh-3h,SH-3H Sea King,helicopter,USA,42,order,,ASW,6,,,4,source,,,,,yes,,,,
+wp_mi-14,Mi-14 helicopter,helicopter,USSR,,,,ASW,,,,4,source,,,,,,,,,
+wp_ka-27,Ka-27 helicopter,helicopter,USSR,18,order,,ASW,,,,3,source,,,,,yes,,,,
+wp_sam_site_sa-2,SA-2 site,samsite,USSR,18,guess,,,,,,60,guess,,,,,,,,,
+wp_sam_site_sa-3,SA-3 site,samsite,USSR,16,guess,,,,,,50,guess,,,,,,,,,
+wp_sa-6_launcher,SA-6 battery,samsite,USSR,12,guess,4,,,,,30,source,,,,,,,,,
+usa_mim-23_launcher,Hawk battery,samsite,USA,20,guess,6,,,,,50,guess,,,,,,,,,
+raf_rapier_launcher,Rapier fire unit,samsite,UK,14,guess,,,,,,10,guess,,,,,,,,,
+fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,,,,3,source,,,,,,,,,
+usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,,,,20,guess,,,,,,,,,
+wp_cross_slot,Cross Slot radar,radar,USSR,,,,,,,,20,guess,,,,,,,,,
+nato_small_airbase,Airbase,airbase,Local,36,guess,,,,,,200,guess,,,,,,,,,
+usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431,,218,source,15,guess,,,,,14,source,
+usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226,,334,source,15,guess,,,,,16,source,
+usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900,,501,source,15,guess,,,,,20,source,
+usn_lha_tarawa,Tarawa assault ship,landing,USA,85,order,,,,1703,,1015,source,15,guess,,,,,20,source,
+rn_lsl_roundtable,Round Table landing ship,landing,UK,25,order,,,,402,,68,source,15,guess,,,,,15,source,
+rn_lpd_fearless,Fearless dock landing ship,landing,UK,40,keel,,,,400,,580,source,15,guess,,,,,20,source,
+wp_bdk_ropucha,Ropucha landing ship,landing,USSR,14,keel,,,,340,,98,source,15,guess,,,,,12,source,
+wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376,,69,source,15,guess,,,,,16,source,
+wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,source,15,guess,,,,,14,source,
+plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,,,,,14,source,
+usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,17,source,
+rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,,,,,guess,

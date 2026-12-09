@@ -405,6 +405,33 @@ def weapon_price(ammo, weapons):
     return None
 
 
+# Nuclear ships burn no fuel. They keep counting days at sea against endurance_days.
+NUCLEAR = {"usn_cvn_enterprise", "usn_cvn_nimitz"}
+
+
+def add_fuel(catalogue):
+    """
+    Each surface ship's published ranges, as [knots, nautical miles] pairs, from tools/fuel.csv.
+    A ship with no row takes one point: its endurance at its cruising speed, marked as a guess.
+    One point means the shape of its fuel curve is a guess too. tools/research/fuel-and-speed.md gives the rule.
+    """
+    points = collections.defaultdict(list)
+    for row in read_rows("fuel.csv"):
+        points[row["key"]].append([float(row["knots"]), float(row["range_nm"])])
+    surface = {"boat", "sweeper", "frigate", "destroyer", "cruiser", "carrier", "landing", "supply"}
+    for c in catalogue:
+        if c["kind"] not in surface or c["key"] in NUCLEAR:
+            c["fuel_points"] = []
+            continue
+        own = sorted(points.get(c["key"], []))
+        if not own and c["endurance_days"] and c["cruise_knots"]:
+            own = [[c["cruise_knots"], round(c["endurance_days"] * 24 * c["cruise_knots"])]]
+            c["guessed"] = sorted(set(c["guessed"]) | {"fuel range"})
+        if len(own) == 1:
+            c["guessed"] = sorted(set(c["guessed"]) | {"fuel use by speed"})
+        c["fuel_points"] = own
+
+
 def main():
     units, weapons, guessed = read_costs()
     catalogue, problems = [], []
@@ -493,6 +520,7 @@ def main():
             "mines": int(item["mines"]) if item.get("mines") else 0,
             "crew": people(item),
             "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
+            "stores_days": float(item["stores_days"]) if item.get("stores_days") else 0.0,
             "reload_at_sea": item.get("reload_at_sea") == "yes",
             "transfers_munitions": item.get("passes_munitions") == "yes",
             "carrier_capable": item.get("carrier_capable") == "yes",
@@ -526,6 +554,7 @@ def main():
             c["guessed"] = sorted(set(c["guessed"]) | {"crew"})
         if r.get("endurance_measure") == "guess":
             c["guessed"] = sorted(set(c["guessed"]) | {"endurance"})
+    add_fuel(catalogue)
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:

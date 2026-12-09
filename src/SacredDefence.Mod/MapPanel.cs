@@ -64,6 +64,12 @@ static class MapPanel
         public string Name { get; set; }
         public string Where { get; set; }
         public string State { get; set; }
+        /// <summary>Fuel left as a percentage, or null when it is not shown; what it lasts, for the tooltip; and whether the
+        /// ship is heading home for fuel.</summary>
+        public string FuelText { get; set; }
+        public string FuelTip { get; set; }
+        public bool FuelLow { get; set; }
+        public bool HasFuel => FuelText != null;
         public string CrewText { get; set; }
         public string RefitText { get; set; }
         public bool HasRefit => RefitText != null;
@@ -394,7 +400,6 @@ static class MapPanel
             if (u.InRefit) state.Add($"in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months");
             else if (u.OverdueYears > 0) state.Add($"refit overdue {u.OverdueYears * 12:0} months");
             if (u.Damage > 0) state.Add($"damaged {u.Damage / u.HitPoints:P0}");
-            if (c.Phase != Phase.Peace && u.Item.EnduranceDays > 0) state.Add($"fuel {Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days");
             foreach (var (cls, (name, _)) in Classes)
                 if (u.Item.LoadOf(cls) > 0) state.Add($"{name.Split(' ')[0].ToLowerInvariant()} {u.RoundsOf(cls)} of {u.Item.LoadOf(cls)}");
             var next = u.Crew switch { Crew.Full => "reduced", Crew.Reduced => "reserve", _ => "full" };
@@ -405,6 +410,9 @@ static class MapPanel
                 Name = u.Name,
                 Where = c.Theatre.Zones[u.Zone] + (u.Destination != u.Zone ? $", ordered to {c.Theatre.Zones[u.Destination]}" : ""),
                 State = string.Join(", ", state),
+                FuelText = c.Phase != Phase.Peace && !double.IsNaN(Campaign.FuelShare(u)) ? $"{Campaign.FuelShare(u):P0}" : null,
+                FuelTip = string.Join("\n", Campaign.FuelLasts(u)),
+                FuelLow = u.Refuelling,
                 CrewText = (u.Crew == Crew.Full ? "REDUCE CREW" : u.Crew == Crew.Reduced ? "RESERVE CREW" : "FULL CREW"),
                 CrewCommand = new DelegateCommand(_ => Do($"crew {id} {next}")),
                 RefitText = c.Phase == Phase.Peace && !u.InRefit && !u.Item.IsAircraft ? (u.RefitDeferred ? "ALLOW REFIT" : "PUT OFF REFIT") : null,

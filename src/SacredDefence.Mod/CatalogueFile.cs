@@ -33,6 +33,7 @@ static class CatalogueFile
                 Crew = Int(e, "crew"),
                 RunningCost = Num(e, "running"),
                 EnduranceDays = Num(e, "endurance_days"),
+                StoresDays = Num(e, "stores_days"),
                 TopKnots = Num(e, "top_knots"),
                 CruiseKnots = Num(e, "cruise_knots"),
                 ReloadAtSea = Bool(e, "reload_at_sea"),
@@ -50,6 +51,8 @@ static class CatalogueFile
                 item.RoundPrice[cls] = (double)e["reload"][name];
                 if (e["range_km"] != null) item.RangeKm[cls] = (double)e["range_km"][name];
             }
+            if (e["fuel_points"] is JArray points)
+                foreach (var point in points) item.FuelPoints.Add(((double)point[0], (double)point[1]));
             items.Add(item);
         }
         return items;

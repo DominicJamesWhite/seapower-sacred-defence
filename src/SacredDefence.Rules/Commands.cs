@@ -419,7 +419,7 @@ public class Commands
                               + $"  age {u.AgeYears:0}"
                               + (u.InRefit ? $"  in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months"
                                  : u.OverdueYears > 0 ? $"  refit overdue {u.OverdueYears * 12:0} months" : "")
-                              + (c.Phase != Phase.Peace && u.Item.EnduranceDays > 0 ? $"  fuel {Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days" : "")
+                              + (c.Phase != Phase.Peace && !double.IsNaN(Campaign.FuelShare(u)) ? $"  fuel {Campaign.FuelShare(u):P0} ({string.Join(", ", Campaign.FuelLasts(u))})" : "")
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)

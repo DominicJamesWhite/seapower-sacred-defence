@@ -47,8 +47,14 @@ public class Item
     public int Crew;
     /// <summary>Yearly cost to run with a full crew, in millions of today's dollars.</summary>
     public double RunningCost;
-    /// <summary>Days it can stay away from port without supply.</summary>
+    /// <summary>Days it can stay away from port without supply. A surface ship whose fuel is counted uses it only for display
+    /// when it has no stated stores limit.</summary>
     public double EnduranceDays;
+    /// <summary>For a surface ship: days at sea its food and stores last, where a source states it, or 0.</summary>
+    public double StoresDays;
+    /// <summary>For a surface ship: published ranges in nautical miles at set speeds in knots, slowest first. Empty for
+    /// submarines, nuclear ships and ships with no figures: they count days at sea instead. See Fuel.</summary>
+    public List<(double Knots, double Nm)> FuelPoints = new List<(double Knots, double Nm)>();
     /// <summary>For a ship: its top speed in knots, from the game, and its economical cruising speed, from the sources.</summary>
     public double TopKnots, CruiseKnots;
     /// <summary>Its missile launchers can be refilled at sea from a supply ship that carries munitions.</summary>

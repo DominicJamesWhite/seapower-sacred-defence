@@ -64,11 +64,14 @@ Check at 29 kt: 484 + 0.183 × 24,389 = 4,947 GPH, against 5,100 measured.
 
 **Perry, as a check.** With V₀³ = 2,800, the rule turns 4,500 nm at 20 kt into 5,070 nm at 18 kt. The lead ship's figure is 5,000 nm.
 
-The section "Ranges by class" gives V₀ for 25 more classes. The usable results run from 11.4 to 16.4 kt, centred near 14 kt. Plant type does not separate them. The proposed rule:
+The section "Ranges by class" gives V₀ for 25 more classes. The usable results run from 11.4 to 16.4 kt, centred near 14 kt. Plant type does not separate them. The campaign uses this rule:
 
-- A class with two or more trusted figures uses its own published points, and interpolates fuel per nm between them. This also handles combined plants, where one cubic curve does not fit.
-- Outside its published points, a class uses the cubic curve with its own V₀.
-- A class with one figure or none uses V₀ = 14 kt. This is a guess, based on the middle of the measured and worked-out values.
+- A class with two or more published ranges uses its own figures, with fuel an hour interpolated between them. This also handles combined plants, where one cubic curve does not fit.
+- Outside its published speeds, a class follows the cubic curve through its slowest or fastest figure. It takes V₀ from those two figures, or 14 kt if they give no V₀ between 8 and 20 kt.
+- A class with one published range uses V₀ = 14 kt. This is a guess, based on the middle of the measured and worked-out values.
+- A class with no published range takes one from its endurance in items.csv at its cruising speed. This is a guess too.
+
+tools/fuel.csv holds the figures used. src/SacredDefence.Rules/Fuel.cs applies the rule.
 
 What the rule means in play:
 

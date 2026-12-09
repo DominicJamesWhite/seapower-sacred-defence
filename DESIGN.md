@@ -116,6 +116,7 @@ When the player returns to the campaign view:
 
 While the tactical view is open, the campaign's clock runs with it. Every 10 minutes of its time, the campaign learns where each ship is and takes one step:
 
+- fuel burned by each ship, at the speed it made;
 - midnight's accounts, if midnight comes, which count days at sea;
 - the enemy's orders, every hour. An enemy ship given new orders sails its new route in the tactical view;
 - ships on a long passage, which are not in the tactical view.
@@ -198,7 +199,13 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 - **Age.** Maintenance costs more each year a ship gets older, as US overhaul costs rose about 6% a year faster than inflation. Ships serve 30 years, small craft 23 and aircraft 15, then leave service.
 - **Reserve.** A ship in reserve keeps 15% of its crew and costs 15% of its running cost. It takes about ten months to work back up to full readiness.
 - **Docks and repair.** Light damage is mended in port in about six days, as HMS Plymouth's was in 1982. Heavy damage needs a dry dock and takes over a year, as USS Stark's did. The player has 3 docks able to take a frigate, as Argentina had. The most valuable ships go first, and the rest wait.
-- **Time at sea.** Each ship can stay away from port only as long as its fuel and stores last: 3 days for a Komar, 12 for a Spruance, 90 for a Foxtrot. With a day left it heads home. A supply ship in the same area refills it.
+- **Fuel.** Each surface ship burns fuel every 10 minutes, at the rate for the speed it made. The rate comes from the class's published ranges at set speeds, such as 6,000 nm at 20 kn and 3,300 nm at 30 kn for a Spruance. A ship stopped still burns fuel for its electrical load: a Perry lasts 9.4 days at 20 kn and 31 days stopped. tools/research/fuel-and-speed.md gives the rule, and tools/fuel.csv the figures.
+  - A ship heads for the nearest friendly port once its fuel falls to the trip there plus 10% of a full load.
+  - A supply ship in the same area fills it up at midnight. Supply ships draw on the fuel they carry, so their own is not counted.
+  - In the tactical view, the speed comes from how far the ship moved in each 10 minutes.
+  - The fleet list shows a gauge and the share left. Its tooltip gives the days left at cruising speed and stopped.
+- **Stores.** Where a source gives a ship's endurance on food and stores, such as 5 days for a Komar, it heads home with a day of them left.
+- **Days at sea.** Submarines, nuclear carriers and ships with no fuel figures count days at sea instead: 39 for a Kilo, 90 for a Foxtrot. With a day left they head home.
 - **Reloading.** Most launchers of the era reload only in port. Ships with the Mk 13 or Mk 26 launcher, and the Type 42 with Sea Dart, can also reload at sea from a supply ship that carries munitions.
 - **Aircraft.** About 60% of an air arm is fit to fly on any day.
 - **War stocks.** Ships rearm from a stock of missiles and torpedoes bought in peace. Each side starts with one full reload of its fleet. New stock takes 6 months to arrive, a guess, so missiles ordered after the war starts usually come too late. Missiles are paid for when bought, not when fired.

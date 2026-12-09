@@ -6,8 +6,8 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 - **New aircraft wait for the next session.** No safe way was found to add aircraft to an airfield while a mission runs. A flight bought or delivered during a session appears in the next one.
 - **Your ships keep their tactical orders.** The campaign may give one of your ships a new order during a session, such as going home for fuel at midnight. The alert log shows it, but the ship is not steered. The order applies when you return to the campaign view, unless you have sent the ship somewhere yourself. Only enemy ships get new routes while you play.
-- **Aircraft start with full tanks.** A flight already in the air when the session opens has full fuel, however long it has flown. Its fuel is read back when you return.
-- **Ships burn no fuel in the tactical view.** Sea Power gives fuel only to aircraft. Ship fuel is not built yet.
+- **Aircraft start the tactical view with full tanks.** A flight already in the air when the session opens has full fuel, however long it has flown. Its fuel is read back when you return.
+- **Fuel in the tactical view is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should.
 
 ## Not yet tested in the game
 
@@ -22,9 +22,12 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
 
 ## Fuel model
 
-- **Ranges are missing for many classes.** 17 of 44 classes have a published range at one speed only, and 2 have none. They use a guessed V₀ of 14 knots. V₀ is the speed at which the engines burn as much fuel as everything else on board. tools/research/fuel-and-speed.md has the figures.
-- **Combined plants do not fit the fuel curve.** Ships with separate cruise and boost engines, such as the Type 21 and Petya II, burn far more above the changeover speed than one curve allows.
-- **Submarines count days at sea, not fuel.**
+- **Ranges are missing for many classes.** 13 classes have a published range at one speed only. They use a guessed V₀ of 14 knots. V₀ is the speed at which the engines burn as much fuel as everything else on board. Aggressive, Jianghu I, Luda and Newport have no usable range, so theirs is guessed from their endurance. tools/research/fuel-and-speed.md has the figures.
+- **Combined plants fit only between their figures.** Ships with separate cruise and boost engines, such as the Type 21 and Petya II, burn far more above the changeover speed than one curve allows. Between their published speeds the interpolation follows the figures. Outside them it does not.
+- **Ships in the campaign view sail only at cruising speed.** No order sets a speed yet, so a sprint or a slow patrol is possible only in the tactical view.
+- **Supply ships' own fuel is not counted.** They are taken to draw on the fuel they carry for others.
+- **Stores limit only Soviet ships.** No source gave food and stores endurance for Western, Chinese or Argentine surface ships, so only fuel limits them.
+- **Submarines and nuclear carriers count days at sea, not fuel.** Leaf has no cruising speed in the catalogue, so it counts days too.
 
 ## Campaign
 
