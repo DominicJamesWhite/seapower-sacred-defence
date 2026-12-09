@@ -281,6 +281,23 @@ def cruise_range_km(sections):
     return distance if perf.get("RangeUnits", "").strip().lower() == "km" else distance * 1.852
 
 
+# Knots in one Mach at sea level in the standard atmosphere. The game gives most aircraft speeds in Mach.
+KNOTS_PER_MACH = 661.5
+
+
+def aircraft_cruise_knots(sections):
+    """An aircraft's cruising speed in knots, from the game's cruise speed (in Mach below 5, otherwise in knots).
+    Helicopters give no cruise speed, only a top speed at sea level: that is used, and marked as a guess."""
+    cruise = sections.get("Performance", {}).get("SpeedAndRange_Cruise", "")
+    if "," in cruise:
+        v = float(re.sub(r"[^\d.]", "", cruise.split(",")[0]) or 0)
+        return round(v * KNOTS_PER_MACH if v < 5 else v, 1), False
+    for system in sections.values():
+        if "MaxSpeedAtSeaLevel" in system:
+            return float(re.sub(r"[^\d.]", "", system["MaxSpeedAtSeaLevel"].split("//")[0]) or 0), True
+    return 0.0, True
+
+
 def air_radar_km(sections):
     """The longest range of any radar the unit carries that can see aircraft, in km, as the game gives it."""
     surface_radar_km(sections)
@@ -463,8 +480,10 @@ def main():
             "air_wing": int(item["air_wing"]) if item.get("air_wing") else 0,
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
             "top_knots": 0.0 if aircraft or folder == "land_units" else float(sections.get("Physics", {}).get("MaxForwardVelocity", "0").split("//")[0] or 0),
-            "cruise_knots": float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
+            "cruise_knots": aircraft_cruise_knots(sections)[0] if aircraft else float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
         })
+        if aircraft and aircraft_cruise_knots(sections)[1]:
+            catalogue[-1]["guessed"] = sorted(set(catalogue[-1]["guessed"]) | {"cruise speed"})
     rows = read_rows("items.csv")
     for c, (cost, guess) in zip(catalogue, running_costs(catalogue, rows).values()):
         c["running"] = round(cost, 3)
