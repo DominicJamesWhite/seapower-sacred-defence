@@ -30,11 +30,11 @@ Every screen should answer one of these questions. Anything that answers none of
 
 | Name | Meaning | Shown as | Today |
 |---|---|---|---|
-| **Area** | One hexagon of the map, such as G6. Forces move between areas. | Outline and faint name on the map | The code says zone, the design says area, and the log says "off your coast". The player sees a label with no word for what it is. |
+| **Sector** | One hexagon of the map, such as G6. Forces move between sectors. | Outline and faint name on the map | The code says zone, the design says area, and the log says "off your coast". The player sees a label with no word for what it is. |
 | **Home port** | Your naval base. Ships refuel, rearm and are repaired there. | The game's port icon | "Your naval base" in one place, "port" in another |
 | **Airfield** | Where your land-based aircraft fly from | The game's airfield icon | Clear |
 | **Objective** | The place the enemy wants, such as the shipping lane or the islands | Amber outline and name on the map | Its outline colour is not explained anywhere |
-| **Control** | Who holds an area in war: you, the enemy, contested or nobody | Area fill colour | No legend and no tooltip, so the colours mean nothing to a newcomer |
+| **Control** | Who holds a sector in war: you, the enemy, contested or nobody | Sector fill colour | No legend and no tooltip, so the colours mean nothing to a newcomer |
 
 ### Your forces
 
@@ -44,10 +44,10 @@ Every screen should answer one of these questions. Anything that answers none of
 | **Unit** | One ship, submarine, aircraft or shore site | A row in a list | Clear |
 | **Class** | The type of a unit, such as Osa II | Name in the row, flag beside it | Clear |
 | **Group** | Units you have put together to move as one. It has a name. | A marker on the map | Also called "force" and "Task Group" |
-| **Unassigned** | Units in no group. Each area's unassigned ships show as one marker. | A marker on the map named "Unassigned" | Called "Reserve", which also means a crew level and a fuel margin |
+| **Unassigned** | Units in no group. Each sector's unassigned ships show as one marker. | A marker on the map named "Unassigned" | Called "Reserve", which also means a crew level and a fuel margin |
 | **Flight** | Aircraft in the air on a mission | A marker with a heading line | Clear, but a flight cannot be selected for orders |
 | **Shore site** | A missile battery, radar, SAM site or airbase on land | A dot on the coast | Clear |
-| **Minefield** | Mines laid in an area | A dot in the area | Clear |
+| **Minefield** | Mines laid in a sector | A dot in the sector | Clear |
 
 ### The state of a unit
 
@@ -57,7 +57,7 @@ Every screen should answer one of these questions. Anything that answers none of
 | **Provisions** | Days of food and stores at sea. Only some Soviet-built ships are limited by them. | Days, only when short | Called "Stores", which is also the name of a drawer about missiles |
 | **Weapons** | Rounds left of a full load, in the game's three areas: ASuW, AAW, ASW | left/full | Clear once the abbreviations are learnt; the tooltip spells them out |
 | **Damage** | Share of the unit destroyed. Light damage is mended in any friendly port, heavy only at home. | % in amber or red | Clear |
-| **Crew level** | Full, Reduced or Laid up. Fewer people cost less but make the unit less ready. | Word in the menu | "Reserve crew" is the third meaning of reserve |
+| **Crew level** | The share of a full crew aboard: 100%, 50% or 15%. Fewer people cost less but make the unit less ready. | % in the CREW column, beside the readiness chevrons | Shown as the words Full, Reduced and Reserve; "Reserve crew" is the third meaning of reserve |
 | **Readiness** | How well the crew can fight: Green, Trained or Seasoned | One to three chevrons | Clear |
 | **Refit** | Months in dock every few years. Readiness falls while it is overdue. | Status word | Clear |
 
@@ -85,11 +85,11 @@ Every screen should answer one of these questions. Anything that answers none of
 | Name | Meaning | Shown as | Today |
 |---|---|---|---|
 | **Enemy** | The other side, in peace and war | Red | Called "the neighbour" in peace and in the log, "enemy" in war |
-| **War aim** | What the enemy wants and how close it is: troops landed, days of blockade or losses inflicted | Top bar chip | Clear in war; hidden in peace, when it matters most for planning |
+| **War aim** | What the enemy wants and how close it is: troops landed, days of blockade or losses inflicted | Top bar chip. In peace, as the intelligence estimate sees it. | Hidden in peace, when it matters most for planning |
 | **Enemy will** | The enemy's will to fight. At 0% it gives up and you win. | Top bar, % | Clear |
 | **Peace pressure** | Outside pressure for a ceasefire. At 100% both sides must stop. | Top bar, % | Clear |
 | **Ceasefire** | Days when both sides repair and rearm, then the war goes on | Top bar, days left | Clear |
-| **Weapons free** | Permission to attack the enemy's own coast and ports | Government drawer | Sits under GOVERNMENT, far from the map where it matters |
+| **Weapons free** | Permission to attack the enemy's own coast and ports | Government drawer | To be reworked as rules of engagement |
 | **Contact** | An enemy force you have seen, where it was last seen | Red marker with its age | Battle cards are also titled "CONTACT" |
 | **Battle** | A fight waiting to be settled. The clock stops until it is. | Alert, and a card | Clear once the card is open |
 | **Report** | What a finished battle or air strike cost each side | Card | "After action report" in one place, "reports" in another |
@@ -102,7 +102,7 @@ Every screen should answer one of these questions. Anything that answers none of
 | **Second-hand offer** | An old hull for sale, for a limited time | Row in the shipyard | Clear |
 | **Delivery** | Something bought and not yet arrived, with months left | Shipyard list | Called "ON ORDER", while "order" also means a movement order |
 | **War stock** | Spare missiles and torpedoes held ashore, by warfare area, used to rearm | STORES drawer | Has three names: "war stock", "stores" and "reload" |
-| **Mines** | Mines held ashore, and the area they will be laid in when war starts | STORES drawer | Bought in the shipyard but placed in another drawer |
+| **Mines** | Mines held ashore, and the sector they will be laid in when war starts | STORES drawer | Bought in the shipyard but placed in another drawer |
 
 ### Time
 
@@ -121,21 +121,21 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 | Verb | Object | When | Where | What the player sees before and after |
 |---|---|---|---|---|
 | **Select** | A group, unassigned ships, a flight | Any | Map: left-click. FLEET: click a row. | The card opens. The map shows the force's route and rings its destination. |
-| **Move** | The selected force, or the units selected in its card | Any | Map: right-click an area | Before: a dashed route, arrival time and fuel on arrival. After: the route turns solid. |
+| **Move** | The selected force, or the units selected in its card | Any | Map: right-click a sector | Before: a dashed route, arrival time and fuel on arrival. After: the route turns solid. |
 | **Detach** | Units selected in the card | Any | Card: DETACH button | The units become a new group, selected on the map, ready to move |
 | **Join** | The selected force, onto another of yours | Any | Map: right-click the other force | The two markers become one |
 | **Disband** | A group | Any | Card menu | Its units become unassigned |
 | **Rename** | A group | Any | Card: right-click the name | The new name on the marker |
-| **Set crew** | A unit | Any | Card: right-click a row | Running cost before and after, in the menu |
+| **Set crew** | A unit, to 100%, 50% or 15% | Any | Card: right-click a row | Running cost and readiness before and after, in the menu |
 | **Put off refit** | A unit | Peace | Card: right-click a row | Readiness cost, in the menu |
 
 ### Aircraft
 
 | Verb | Object | When | Where | What the player sees |
 |---|---|---|---|---|
-| **Strike** | Aircraft, against an area | War | Map: right-click an area with aircraft selected, then choose | Distance and "in range" before. A flight marker after. |
-| **Patrol** | Aircraft, over an area | War | As above | As above |
-| **Guard** | Aircraft, over your own forces in an area | War | As above | As above |
+| **Strike** | Aircraft, against a sector | War | Map: right-click a sector with aircraft selected, then choose | Distance and "in range" before. A flight marker after. |
+| **Patrol** | Aircraft, over a sector | War | As above | As above |
+| **Guard** | Aircraft, over your own forces in a sector | War | As above | As above |
 | **Release** | Aircraft, back to the air staff, who choose their missions | War | Card: right-click a row | Status shows "Air staff" |
 
 ### Buying and stores
@@ -143,7 +143,7 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 | Verb | Object | When | Where | What the player sees |
 |---|---|---|---|---|
 | **Buy** | A shipyard item, a second-hand offer, war stock or mines | Any | SHIPYARD, one tab each | Price, running cost after, crew needed and delivery time, before buying |
-| **Lay mines in** | An area | Peace | Map: right-click an area while placing mines | The chosen area outlined |
+| **Lay mines in** | A sector | Peace | Map: right-click a sector while placing mines | The chosen sector outlined |
 
 ### Government
 
@@ -151,7 +151,7 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 |---|---|---|---|---|
 | **Ask for budget** | An extra 10%, 25% or 50% | Any | GOVERNMENT | Support lost each month, before choosing |
 | **Set intelligence** | None, or levels 1 to 3 | Any | GOVERNMENT | Cost a year, and how much the estimate narrows |
-| **Weapons free** | The war | War | Top bar, beside the war figures | Extra pressure for peace, and suppliers cooling |
+| **Weapons free** | The war | War | To be reworked as rules of engagement | Extra pressure for peace, and suppliers cooling |
 | **Recall reservists** | Once a war | War | GOVERNMENT | People arriving and when |
 | **Call up conscripts** | Rest of the war | War | GOVERNMENT | People arriving and when |
 
@@ -172,7 +172,7 @@ These are the words that mean more than one thing today. Each needs one meaning.
 
 1. **Reserve** has three meanings: units in no group, a crew level, and the fuel kept to get home.
    - Units in no group become **Unassigned**.
-   - The crew level becomes **Laid up**.
+   - The crew level is shown as the share of a full crew: **100%**, **50%** or **15%**.
    - The fuel margin is described in words, with no name: "fuel to get home".
 2. **Order** has three meanings: buying, a ship's movement orders, and the ORDER button.
    - Buying is **Buy**.
@@ -181,7 +181,7 @@ These are the words that mean more than one thing today. Each needs one meaning.
 3. **Stores** has two meanings: the drawer about missiles and mines, and a ship's food.
    - The drawer goes; war stock and mines move into SHIPYARD as tabs.
    - A ship's food is **Provisions**.
-4. **Zone, area, cell and place** all mean one hexagon. They become **Area**.
+4. **Zone, area, cell and place** all mean one hexagon. They become **Sector**.
 5. **Group, force, Task Group and reserve** all mean a marker you can select.
    - The player sees **Group** for named groups and **Unassigned** for the rest.
    - "Force" stays only as a column heading for both.
@@ -218,10 +218,10 @@ STORES and BATTLES stop being drawers:
 5. Every verb is done in one place. A second way in, such as a FLEET row selecting on the map, leads to that place rather than doing the verb itself.
 6. Nothing happens to the player's forces that they did not ask for, without an alert.
 
-## 7. Decisions for you
+## 7. Decisions made
 
-1. **Unassigned** or another word for units in no group? The game's own campaign uses "pools", as in Patrol Pool and Escort Pool.
-2. **Laid up** for the lowest crew level? Navies say "in reserve" for this, which is why it collides.
-3. **Area** for a hexagon? It is short and plain. "Sector" is the other common choice in naval games.
-4. Should the enemy's aim show in **peace**, as the intelligence estimate sees it?
-5. Should **Weapons free** move from GOVERNMENT to the top bar in war?
+1. Units in no group are **Unassigned**.
+2. Crew levels are shown as the share of a full crew: **100%**, **50%** and **15%**.
+3. One hexagon is a **Sector**.
+4. The enemy's war aim shows in **peace** too, as the intelligence estimate sees it.
+5. **Weapons free** will be reworked as rules of engagement, later.
