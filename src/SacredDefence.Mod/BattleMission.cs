@@ -41,14 +41,17 @@ sealed class BattlePlan
     /// <summary>Aircraft, counted by type at the end rather than matched one by one.</summary>
     public readonly List<Placed> Aircraft = new List<Placed>();
 
+    /// <summary>The theatre, whose own conversion is used when it is a real place, so a point is the same in both views.</summary>
+    public Theatre Theatre;
+
     const double KmPerDegreeLat = 110.57, KmPerDegreeLon = 111.32;
 
-    /// <summary>A point in km on the theatre's map as latitude and longitude, measured from the map's middle.</summary>
-    public (double lat, double lon) LatLonOf(double x, double y) =>
+    /// <summary>A point in km on the theatre's map as latitude and longitude.</summary>
+    public (double lat, double lon) LatLonOf(double x, double y) => Theatre?.Place != null ? Theatre.LatLonOf(x, y) :
         (Lat + (y - Y) / KmPerDegreeLat, Lon + (x - X) / (KmPerDegreeLon * Math.Cos(Lat * Math.PI / 180)));
 
     /// <summary>A latitude and longitude as km on the theatre's map.</summary>
-    public (double x, double y) KmOf(double lat, double lon) =>
+    public (double x, double y) KmOf(double lat, double lon) => Theatre?.Place != null ? Theatre.KmOf(lat, lon) :
         (X + (lon - Lon) * KmPerDegreeLon * Math.Cos(Lat * Math.PI / 180), Y + (lat - Lat) * KmPerDegreeLat);
 }
 
@@ -87,7 +90,7 @@ static class BattleMission
             return;
         }
 
-        var plan = new BattlePlan { Battle = id, Zone = battle.Zone, X = battle.X, Y = battle.Y };
+        var plan = new BattlePlan { Battle = id, Zone = battle.Zone, X = battle.X, Y = battle.Y, Theatre = c.Theatre };
         (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(battle.X, battle.Y) : (-50.5, -56.5);
         string ini = Mission(c, battle, plan);
         string path = MissionPath;
@@ -260,7 +263,7 @@ static class BattleMission
         foreach (var u in c.Fighters(side).Where(u => u.Item.IsShore).OrderBy(u => u.Id))
         {
             var s = Open(ini, counts, tf, "LandUnit", u.Item.Key, u.Readiness);
-            var at = Geo(plan, u.X, u.Y);
+            var at = MapSession.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("RadarsActive=True");

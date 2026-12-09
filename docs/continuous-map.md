@@ -1,0 +1,47 @@
+# Continuous campaign map
+
+The campaign map drops its hexagons. Ships, aircraft and bases have exact positions, the same in the campaign view and the tactical view. Ships sail along waypoints, and each waypoint shows its arrival time on the campaign clock.
+
+## What already works this way
+
+The war already runs on positions in km. Each 10-minute step moves every unit, searches by distance and radar reach, and starts a battle when a ship tracks an enemy within weapon range. The hexagons remain in routing, ports, air missions, patrol zones, mines, control of the sea, the enemy's plans, the commands and the map.
+
+## Why positions jump today
+
+- The campaign and the battle mission convert km to latitude and longitude from different centres. They drift apart by about 1% of the distance from the battle.
+- Ports, airfields and shore sites sit at the middle of their hexagon in the rules, but at their real place on the map.
+- The tactical view lines a group up 2 nm apart, while the map draws it at its average position.
+- Ships jump to a hexagon's middle after some orders.
+
+## Stages
+
+Each stage builds, and the command-line sweep runs without errors before the next starts.
+
+1. **Same positions in both views.** One conversion, ports and bases at their real places, no jumps to a hexagon's middle, each ship handed over at its own position.
+2. **Navigation.** A land mask from GEBCO depths. Routes avoid land: a path over the sea cells, then straightened. The cells stay inside the rules only.
+3. **Waypoints and arrival times.** Routes are lists of points. The map and the card show arrival times on the clock, such as "D4 14:20". Old saves still load.
+4. **Distances in place of hexagons.** Ports, supply at sea, joining a group, fuel to port, coast watchers, enemy waters, landings.
+5. **Air.** Reach from a base's real place. Strikes aim at a contact or a point. Patrols search an area.
+6. **Patrol zones as shapes.** Drawn as Sea Power draws them: left-click adds a point, right-click removes the last, Escape cancels.
+7. **Mines.** Minefields as shapes.
+8. **Control of the sea, the enemy's aims and plans.** The enemy's objective becomes a place and a radius.
+9. **Clean-up.** The hexagons leave the map and the text.
+
+## Figures that need a decision
+
+The project uses no invented figures. These are not in the code or the catalogue today.
+
+| Figure | Used for | Proposal |
+|---|---|---|
+| In port | When a ship counts as in port | A radius round the real port. Needs a decision. |
+| Supply at sea | How close a supply ship must be to refuel or rearm | Needs a decision. |
+| Joined | When a ship sailing to join a group counts as joined | Needs a decision. |
+| Objective | The radius of a landing or hold, and the width of a blockade lane | Needs a decision. |
+| Enemy waters | Where politics treats a ship as in the enemy's waters | 12 nm territorial sea, from the UN Convention on the Law of the Sea. |
+| Coast watchers | How far from the coast they see | Needs a decision or a source. |
+| Ship patrols | How ships move inside a patrol zone | Copy how Sea Power's own AI patrols a zone, from the game's code. |
+| Air search | How the chance to find a target scales with the size of the searched area | Needs a decision. |
+| Strike aim | How far a target may move before a strike finds nothing | Needs a decision. |
+| Fighter patrols | Where fighters stand over a zone or a task force | Copy Sea Power's own patrol zone behaviour. |
+
+Two theatres, Islands and Distant Islands, have no real map. They stay in the command-line tool, and their links act as the routes.

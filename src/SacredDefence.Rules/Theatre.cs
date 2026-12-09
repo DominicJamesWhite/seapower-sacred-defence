@@ -299,6 +299,15 @@ public class Theatre
         return (c.Lat + (y - c.Y) / ky, c.Lon + (x - c.X) / kx);
     }
 
+    /// <summary>Where a unit stands in an area when the rules put it there: a home port at the real port, anywhere else
+    /// at the area's middle.</summary>
+    public (double x, double y) Middle(int area)
+    {
+        if (Place != null && area == AttackerPort) return KmOf(Place.AttackerPorts[0].Lat, Place.AttackerPorts[0].Lon);
+        if (Place != null && area == DefenderPort) return KmOf(Place.DefenderPorts[0].Lat, Place.DefenderPorts[0].Lon);
+        return (Areas[area].X, Areas[area].Y);
+    }
+
     /// <summary>The sea area whose middle is nearest a point, in km on the map.</summary>
     public int AreaAt(double x, double y)
     {

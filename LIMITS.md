@@ -12,6 +12,7 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 ## Campaign view
 
+- **The campaign map is moving off hexagons.** docs/continuous-map.md has the stages. Done: one position conversion for both views, home ports at their real places, and shore sites at the same spot on the map and in the tactical view. Ships still route through hexagon middles, and ports other than the home ports still stand at a hexagon's middle.
 - **The calendar year is a placeholder.** The game's time panel shows a full date, and the campaign has no calendar of its own. The year starts at 1980, a placeholder until a start year is chosen.
 - **Contacts show where they were last seen.** An enemy marker stays where it was seen until it is seen again or 6 hours pass. Its label gives its age. The map cannot fade a marker.
 - **The preview line runs from the lead ship.** With a force selected, the pointer shows the lead ship's route to the zone under it. The arrival time is the slowest ship's.

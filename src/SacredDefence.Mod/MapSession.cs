@@ -1258,6 +1258,19 @@ static class MapSession
         }
     }
 
+    /// <summary>Where a shore site stands, the same on the map and in the tactical view: its place on the coast of its
+    /// area, by its order among the side's sites there. Null if the theatre has no real map.</summary>
+    internal static GeoPosition? ShoreSpot(Campaign c, SacredDefence.Unit u)
+    {
+        var shapes = zones ?? (c.Theatre.Place != null ? Geography.Of(c.Theatre) : null);
+        if (shapes == null || u.Zone < 0 || u.Zone >= shapes.Length) return null;
+        bool enemy = !c.Player.Afloat.Contains(u);
+        var side = enemy ? c.Neighbour : c.Player;
+        int slot = side.Afloat.Where(s => s.Zone == u.Zone && s.Item.IsShore).OrderBy(s => s.Id).ToList().IndexOf(u);
+        var zone = shapes[u.Zone];
+        return ShorePoint(enemy ? zone.TheirShore : zone.OurShore, zone, Math.Max(0, slot), enemy);
+    }
+
     static GeoPosition ShorePoint(GeoPosition[] points, ZoneShape zone, int slot, bool enemy)
     {
         if (points.Length == 0) return Around(zone.Anchor, slot + 2, 0.05, enemy);

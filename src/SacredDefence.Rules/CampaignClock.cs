@@ -305,14 +305,14 @@ public partial class Campaign
     {
         if (u.PlacedIn == u.Zone) return;
         if (u.Zone >= 0 && u.Zone < Theatre.Areas.Count && u.Zone != Theatre.Passage)
-            (u.X, u.Y) = (Theatre.Areas[u.Zone].X, Theatre.Areas[u.Zone].Y);
+            (u.X, u.Y) = Theatre.Middle(u.Zone);
         u.PlacedIn = u.Zone;
     }
 
     /// <summary>Where a unit is going in its destination: the point it was sent to there, or the area's middle. Ships sent
     /// back to their station by the rules, to refuel or lay mines, go to the middle.</summary>
     (double x, double y) Goal(Unit u) => u.Destination == u.Station && !double.IsNaN(u.GoX)
-        ? (u.GoX, u.GoY) : (Theatre.Areas[u.Destination].X, Theatre.Areas[u.Destination].Y);
+        ? (u.GoX, u.GoY) : Theatre.Middle(u.Destination);
 
     /// <summary>
     /// The points a ship will sail through to carry out its orders, in km on the map: the middle of each area on its route,
