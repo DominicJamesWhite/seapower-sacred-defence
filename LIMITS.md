@@ -47,7 +47,6 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
   - the patrol zone fills, the selection rings, the routes with stops and the dashed preview;
   - double-clicking the home port or a zone's name;
   - Escape, Enter and Ctrl+A, which the game may also act on;
-  - dragging a row from the fleet list onto the map, which the game may read as a pan;
   - a single click on a port or airbase, which works only if the game reports the place itself under the pointer;
   - JOIN and ASSIGN by clicking the target on the map;
   - INFO opening the game's reference window over the campaign view.

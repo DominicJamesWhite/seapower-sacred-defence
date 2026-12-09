@@ -875,30 +875,10 @@ static class MapSession
             : z.Type == ZoneType.MaritimePatrol || z.Type == ZoneType.AntiSurface || layers && z.Type == ZoneType.Minefield).ToList();
     }
 
-    // ---------- Dragging from the fleet list onto the map ----------
-
-    /// <summary>The units dragged from the fleet list, while the drag lasts.</summary>
-    static List<int> dragged;
-
-    internal static bool DragActive => dragged != null;
-
-    /// <summary>A drag from the fleet list has begun: its units are selected, so the map previews their route.</summary>
-    static void StartDrag(List<int> ids)
-    {
-        dragged = new List<int>(ids);
-        SelectUnits(ids, false);
-    }
-
-    /// <summary>The button is up over the map: the dragged units take the order a right-click would give them there.</summary>
-    internal static void DropOnMap(object target, GeoPosition at)
-    {
-        EndDrag();
-        Part("a drop on the map", () => OrderTo(target, at));
-    }
+    // ---------- Dragging within the fleet list ----------
 
     static void EndDrag()
     {
-        dragged = null;
         pressedRow = null;
         dragging = false;
         panelModel?.SetDrag("");
@@ -1637,9 +1617,6 @@ static class MapSession
         if (!dragging)
         {
             dragging = true;
-            var from = pressedRow;
-            Part("a drag", () => StartDrag(from.Drag));
-            pressedRow = from;
         }
     }
 
@@ -1652,7 +1629,7 @@ static class MapSession
     }
 
     /// <summary>The left button up anywhere on the panel ends a drag: on a fleet list row it drops there, elsewhere on the
-    /// panel it is cancelled. Over the map, the map's own handler drops it.</summary>
+    /// panel or over the map it is cancelled.</summary>
     static void OnPanelUp(object sender, MouseButtonEventArgs e)
     {
         if (!dragging) return;
@@ -1699,7 +1676,7 @@ static class MapSession
         bool typing = panel?.Keyboard?.FocusedElement is TextBox;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (DragActive) EndDrag();
+            if (dragging) EndDrag();
             else Part("Escape", panelModel.Escape);
         }
         else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
@@ -1802,7 +1779,6 @@ static class MapSession
         Sel = new Selection();
         Editing = null;
         Picking = null;
-        dragged = null;
         placeActions.Clear();
         fleetList = null;
         pressedRow = null;
@@ -1893,14 +1869,6 @@ static class MapRightClick
             if (!(args is MouseEventArgs mouse)) return true;
             bool move = args.RoutedEvent == UIElement.PreviewMouseMoveEvent || args.RoutedEvent == UIElement.MouseMoveEvent;
             bool down = args.RoutedEvent == UIElement.PreviewMouseDownEvent || args.RoutedEvent == UIElement.MouseDownEvent;
-            // A row dragged from the fleet list: the map previews the order, and drops it when the button comes up.
-            if (MapSession.DragActive)
-            {
-                if (mouse.LeftButton == MouseButtonState.Pressed) { if (move) MapSession.Hover(mousePosition); }
-                else MapSession.DropOnMap(v, mousePosition);
-                __result = HitTestResultBehavior.Stop;
-                return false;
-            }
             // The left button: a target, a sector while a patrol zone is drawn, or a box with Ctrl.
             if (MapSession.Boxing)
             {

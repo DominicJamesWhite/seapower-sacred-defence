@@ -41,7 +41,7 @@ In the flows below, everything said of a task force applies to a submarine group
 | **Top bar** | Date, funds, support, the enemy's war aim, alerts, NEXT MONTH, drawers | Sea Power top bar, HOI4 top bar |
 | **Drawers** | SHIPYARD, GOVERNMENT, ENEMY, LOG | RTW and HOI4 side screens |
 
-Every verb has a button in the card. Right-click on the map and drag-and-drop are faster ways to the same verbs, never the only way. No verb is reachable only from a hidden menu.
+Every verb has a button in the card. Right-click on the map and drag-and-drop within the fleet list are faster ways to the same verbs, never the only way. No verb is reachable only from a hidden menu.
 
 ## Organising forces
 
@@ -50,12 +50,12 @@ Every verb has a button in the card. Right-click on the map and drag-and-drop ar
 | **Create a task force** | 1. Select ships: drag a box on the map, Ctrl-click markers, or Ctrl-click rows in the fleet list or port panel. Ships may be in different sectors. 2. Press NEW TASK FORCE in the card. 3. Type a name in the box that opens, or keep "Task Force 4". | Sea Power Detach creates a task force; RTS box select and grouping; HOI4 "new task force" from selected ships |
 | **Gather ships from different sectors** | As above. The task force forms on the first ship selected. The others show **joining**, with an ETA and a dashed route to it. Rules. | HOI4 ships sailing to join a fleet; Sea Power deployment map |
 | **Name a task force** | Press the name in the card, or RENAME. Type. Press Enter. | Sea Power patrol zone rename and Group Name field; HOI4 click-to-rename |
-| **Add a ship** | Drag the ship's row onto the task force, in the fleet list or on the map. Or select the ship and press JOIN, then click the task force. The ship shows joining, with an ETA. | Sea Power Task Force Manager drag; HOI4 drag between fleets |
-| **Add a ship in port to a task force at sea** | As adding a ship. The route and ETA show while dragging, before the drop. | Sea Power Leave Base; HOI4 |
+| **Add a ship** | Drag the ship's row onto the task force in the fleet list. Or select the ship and press JOIN, then click the task force. The ship shows joining, with an ETA. | Sea Power Task Force Manager drag; HOI4 drag between fleets |
+| **Add a ship in port to a task force at sea** | As adding a ship. While dragging, a hint names the drop's order and the ETA. | Sea Power Leave Base; the Windows Explorer drag label, "Move to X" |
 | **Remove a ship** | Select its row in the card. Press DETACH. The ship becomes its own task force, named after it, and stops where it is. In port, it stays in port. | Sea Power Detach, word for word: "Create a single-ship task force named after this ship" |
 | **Move a ship to another task force** | Drag its row onto the other task force. | Sea Power Task Force Manager; HOI4 |
 | **Disband a task force** | Press DISBAND in the card. Each ship stops where it is as a single ship. | Sea Power Disband Group |
-| **Merge two task forces** | Drag one task force's header onto the other, in the list or on the map. A prompt asks "Merge Task Force 2 into Task Force 1?". The second keeps its name. Ships at sea show joining. | Sea Power, word for word: "Drag its header onto another task force to merge it", and "Merge X into Y?" |
+| **Merge two task forces** | Drag one task force's row onto the other in the fleet list. A prompt asks "Merge Task Force 2 into Task Force 1?". The second keeps its name. Ships at sea show joining. | Sea Power, word for word: "Drag its header onto another task force to merge it", and "Merge X into Y?" |
 | **See every task force** | Read the fleet list. Each task force is one row, with its sector, order, ETA and lowest fuel. Open it to see its ships. | Sea Power fleet roster; CMO order of battle |
 | **Find one ship** | Type in the search box at the top of the fleet list. Double-click the result to centre the map on it. | CMO order of battle; HOI4 outliner |
 | **See a ship's full details** | Double-click its row, or press INFO. Opens the game's unit reference, if the mod can call it; otherwise a details window. | Sea Power Info button (OpenInformationCommand) |
@@ -84,7 +84,7 @@ One noun covers patrols, strikes, fighter cover and minefields: the **patrol zon
 | Task | Proposed flow | Prior art |
 |---|---|---|
 | **Create a patrol zone** | 1. Press PATROL ZONE on the map. 2. Choose a type: Combat Air Patrol, Maritime Patrol, Anti-Surface Warfare or Minefield. 3. Click sectors to add or remove them. 4. Press Enter. The zone is named "CAP Zone 1" and so on. | Sea Power Patrol Zone tool: the same types, "Add/Remove Points", "CAP Zone ${Number}"; HOI4 mission regions |
-| **Assign ships or aircraft** | Drag a task force, a squadron or a whole base onto the zone. Or select them and press ASSIGN, then click the zone. Types are checked: fighters cannot join an Anti-Surface Warfare zone without strike weapons. | Sea Power "Attached Units", "Attach Airbase", "Type mismatch" |
+| **Assign ships or aircraft** | Drag a task force, a squadron or a whole base onto the zone in the fleet list. Or select them and press ASSIGN, then click the zone. Types are checked: fighters cannot join an Anti-Surface Warfare zone without strike weapons. | Sea Power "Attached Units", "Attach Airbase", "Type mismatch" |
 | **See a zone's state** | Click the zone. Its card shows aircraft on station, aircraft in reserve, ships attached and the last contact. | Sea Power "Aircraft on station", "Reserve aircraft" |
 | **Guard a task force with fighters** | Create a Combat Air Patrol zone with the task force as its parent. The zone moves with the force. Rules. | Sea Power patrol zone "Parent" and "Rotates with parent" |
 | **Strike a sector** | An Anti-Surface Warfare zone. Aircraft attack what is found there. The zone card says "waiting for a target" until something is seen. | Sea Power ASuW zone; HOI4 naval strike mission |
