@@ -177,6 +177,7 @@ static class MapSession
         Part("the zones", DrawZones);
         Part("the forces", Sync);
         Part("the panel", AddPanel);
+        Part("the game's clock", HideClock);
         Entry.Log.LogInfo("Campaign map open.");
     }
 
@@ -353,6 +354,22 @@ static class MapSession
         Sync();
     }
 
+    static UIElement clock;
+
+    /// <summary>
+    /// The game's clock and time controls, which run its campaign in real time. Ours moves in months and days, from the
+    /// NEXT button, so they are hidden while our map is open.
+    /// </summary>
+    static void HideClock()
+    {
+        if (!(CampaignView.Instance?.Content is Grid grid)) return;
+        object timeCompression = Singleton<CampaignViewModel>.Instance.TimeCompression;
+        clock = grid.Children.OfType<ContentControl>().FirstOrDefault(c =>
+            c.Content != null && (ReferenceEquals(c.Content, timeCompression) || c.Content.GetType().Name.Contains("TimeCompression")));
+        if (clock == null) Entry.Log.LogWarning("Campaign map: the game's clock was not found, so it still shows.");
+        else clock.Visibility = Visibility.Collapsed;
+    }
+
     static void AddPanel()
     {
         if (!(CampaignView.Instance?.Content is Grid grid)) throw new InvalidOperationException("The campaign screen's layout is not a grid.");
@@ -377,6 +394,11 @@ static class MapSession
         {
             if (panel != null && CampaignView.Instance?.Content is Grid grid) grid.Children.Remove(panel);
             panel = null;
+        });
+        Part("the game's clock", () =>
+        {
+            if (clock != null) clock.Visibility = Visibility.Visible;
+            clock = null;
         });
         Part("the zone", () =>
         {
