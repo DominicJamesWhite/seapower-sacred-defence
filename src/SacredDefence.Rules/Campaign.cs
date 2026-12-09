@@ -20,6 +20,8 @@ public class Scenario
     /// <summary>Dry docks able to take a frigate: Argentina had 3 or 4 (tools/research/logistics.md). The neighbour's is a
     /// guess: twice as many, for a larger navy.</summary>
     public int PlayerDocks = 3, NeighbourDocks = 6;
+    /// <summary>The theatre's name, or null for one drawn at random.</summary>
+    public string Theatre;
 }
 
 /// <summary>
@@ -90,7 +92,9 @@ public partial class Campaign
         Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         Scenario = scenario ?? new Scenario();
         rng = new Random(seed);
-        Theatre = Theatre.All[rng.Next(Theatre.All.Length)]();
+        // Drawn even when the theatre is chosen, so the rest of the campaign's draws are the same either way.
+        var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
+        Theatre = Scenario.Theatre == null ? drawn : Theatre.All.Select(make => make()).FirstOrDefault(t => t.Name == Scenario.Theatre) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;

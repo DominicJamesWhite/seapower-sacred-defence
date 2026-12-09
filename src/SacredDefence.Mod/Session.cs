@@ -47,7 +47,10 @@ static class Session
         Said?.Invoke();
     }
 
-    /// <summary>The campaign saved last, or a new one if there is none.</summary>
+    /// <summary>The theatre new campaigns are fought in: the only one with a map so far.</summary>
+    internal const string MapTheatre = "A strait";
+
+    /// <summary>The campaign saved last, or a new one if there is none or it has no map.</summary>
     internal static void Open()
     {
         if (Commands != null) return;
@@ -58,11 +61,14 @@ static class Session
             {
                 var saved = File.ReadAllLines(SavePath);
                 int seed = int.Parse(saved[0].Split(' ')[1]);
-                Start(seed);
+                // Saves from before the map have no theatre line; theirs was drawn at random.
+                string theatre = saved.Length > 1 && saved[1].StartsWith("theatre ") ? saved[1].Substring(8) : null;
+                if (theatre != MapTheatre) throw new InvalidDataException($"The saved campaign's theatre ({theatre ?? "drawn at random"}) has no map yet.");
+                Start(seed, theatre);
                 // Played again quietly, then the last few lines of the log are shown.
                 Commands.Out = _ => { };
                 Commands.FightRequested = null;
-                foreach (var line in saved.Skip(1).Where(l => l.Length > 0))
+                foreach (var line in saved.Skip(2).Where(l => l.Length > 0))
                 {
                     lines.Add(line);
                     Commands.Run(line);
@@ -75,7 +81,7 @@ static class Session
             }
             catch (Exception e)
             {
-                Entry.Log.LogError($"Could not load the saved campaign: {e}");
+                Entry.Log.LogWarning($"The saved campaign was put aside: {e.Message}");
                 File.Move(SavePath, SavePath + ".unreadable-" + DateTime.Now.ToString("yyyyMMddHHmmss"));
             }
         }
@@ -84,17 +90,20 @@ static class Session
 
     internal static void New(int seed)
     {
-        Start(seed);
+        Start(seed, MapTheatre);
         Wire();
         Save();
         Commands.Intro();
     }
 
-    static void Start(int seed)
+    static string theatre;
+
+    static void Start(int seed, string theatreName)
     {
         lines.Clear();
         output.Clear();
-        Commands = new Commands(new Campaign(catalogue, seed), Say) { StopForBattles = true };
+        theatre = theatreName;
+        Commands = new Commands(new Campaign(catalogue, seed, new Scenario { Theatre = theatreName }), Say) { StopForBattles = true };
     }
 
     static void Wire()
@@ -109,6 +118,14 @@ static class Session
                 Say($"The battle could not be started in Sea Power: {e.Message}");
             }
         };
+    }
+
+    /// <summary>Runs an order and returns what was said in answer, without the echo of the order itself.</summary>
+    internal static List<string> Answer(string line)
+    {
+        int before = output.Count;
+        Run(line);
+        return output.Skip(Math.Min(before + 1, output.Count)).ToList();
     }
 
     /// <summary>Runs a typed line and saves it if it can change the campaign.</summary>
@@ -133,6 +150,6 @@ static class Session
     static void Save()
     {
         Directory.CreateDirectory(Folder);
-        File.WriteAllLines(SavePath, new[] { $"seed {Commands.Campaign.Seed}" }.Concat(lines));
+        File.WriteAllLines(SavePath, new[] { $"seed {Commands.Campaign.Seed}", $"theatre {theatre}" }.Concat(lines));
     }
 }

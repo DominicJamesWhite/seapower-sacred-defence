@@ -21,7 +21,7 @@ namespace SacredDefence.Mod;
 /// The campaign map: the game's own campaign map scene, loaded on top of the main menu with a campaign file of our own
 /// that places nothing, so the game draws the world, its coasts and its map controls, and we draw the rest. The
 /// method follows Dynamic Campaign Mod's: load the scene, run the game's own start-up steps in order, then add our
-/// layers, map groups and panel. This is a first test: one zone, one ship and a stub orders menu.
+/// layers, map groups and panel.
 /// </summary>
 static class MapSession
 {
@@ -35,7 +35,6 @@ static class MapSession
     static string gameCampaignPath;
     static bool pathKept;
     static FrameworkElement panel, zoneLayer;
-    static GroupOfUnits testShip;
     static MapPanel.Model panelModel;
 
     /// <summary>
@@ -51,9 +50,6 @@ static class MapSession
             return folder;
         }
     }
-
-    // The test's place: the Strait of Hormuz.
-    const double CentreLat = 26.3, CentreLon = 56.5;
 
     internal static void Open()
     {
@@ -164,44 +160,66 @@ static class MapSession
 
     static void Finish()
     {
+        Part("the campaign", Session.Open);
+        var campaign = Session.Commands?.Campaign;
+        zones = campaign == null ? null : Geography.Of(campaign.Theatre);
         Part("the map", () =>
         {
             TerrainLoader.invalidateDEMChunkCache();
             CampaignViewModel.LinkMapContents();
             var map = Singleton<CampaignViewModel>.Instance.Map.Map;
-            map.Center = new GeoPosition(CentreLat, CentreLon);
-            map.Zoom = 6f;
+            map.Center = zones != null ? Geography.Centre(zones) : new GeoPosition(26.3, 56.5);
+            map.Zoom = 7f;
         });
         Part("the game's updates", () => Singleton<CampaignMain>.Instance.AllowUpdating());
         Part("the clock", () => GameTime.OnStart(isDynamicCampaign: true));
         Active = true;
-        Part("the zone", AddZone);
-        Part("the ship", AddShip);
+        Part("the zones", DrawZones);
+        Part("the forces", Sync);
         Part("the panel", AddPanel);
         Entry.Log.LogInfo("Campaign map open.");
     }
 
-    /// <summary>A test zone: the strait itself, drawn as an outlined area.</summary>
-    static void AddZone()
+    static ZoneShape[] zones;
+    /// <summary>Our map groups, each with the campaign units it stands for.</summary>
+    static readonly Dictionary<GroupOfUnits, List<int>> groups = new Dictionary<GroupOfUnits, List<int>>();
+
+    static readonly Brush ZoneEdge = new SolidColorBrush(Noesis.Color.FromArgb(200, 230, 230, 230));
+    static readonly Brush ZoneFill = new SolidColorBrush(Noesis.Color.FromArgb(25, 230, 230, 230));
+    static readonly Brush ObjectiveEdge = new SolidColorBrush(Noesis.Color.FromArgb(230, 255, 200, 80));
+    static readonly Brush ObjectiveFill = new SolidColorBrush(Noesis.Color.FromArgb(40, 255, 200, 80));
+
+    /// <summary>Each zone as an outlined area with its name; the enemy's objective in amber.</summary>
+    static void DrawZones()
     {
+        if (zones == null) return;
+        var theatre = Session.Commands.Campaign.Theatre;
         var map = Singleton<CampaignViewModel>.Instance.Map.Map;
-        var polygon = new MapPolygon
-        {
-            Locations = new[]
-            {
-                new GeoPosition(26.75, 56.05), new GeoPosition(26.75, 56.75), new GeoPosition(26.05, 56.75), new GeoPosition(26.05, 56.05),
-            },
-            Stroke = new SolidColorBrush(Noesis.Color.FromArgb(220, 255, 200, 80)),
-            StrokeThickness = 2f,
-            Fill = new SolidColorBrush(Noesis.Color.FromArgb(40, 255, 200, 80)),
-        };
         var layer = new MapControl.MapPanel();
-        layer.Children.Add(polygon);
-        var label = new TextBlock { Text = "THE STRAIT", Foreground = Brushes.White, FontSize = 14f };
-        MapControl.MapPanel.SetLocation(label, new Location(26.7, 56.1));
-        layer.Children.Add(label);
+        for (int i = 0; i < zones.Length; i++)
+        {
+            bool objective = i == theatre.Objective;
+            var polygon = new MapPolygon
+            {
+                Locations = zones[i].Outline,
+                Stroke = objective ? ObjectiveEdge : ZoneEdge,
+                StrokeThickness = objective ? 2f : 1f,
+                Fill = objective ? ObjectiveFill : ZoneFill,
+            };
+            Bind(polygon);
+            layer.Children.Add(polygon);
+            var label = new TextBlock
+            {
+                Text = theatre.Zones[i].ToUpperInvariant(),
+                Foreground = objective ? ObjectiveEdge : ZoneEdge,
+                FontSize = 12f,
+                IsHitTestVisible = false,
+            };
+            var top = zones[i].Outline.OrderByDescending(p => p._latitude).First();
+            MapControl.MapPanel.SetLocation(label, new Location(top._latitude, top._longitude));
+            layer.Children.Add(label);
+        }
         Bind(layer);
-        Bind(polygon);
         int at = map.ForegroundElements.OfType<CampaignMapViewModel>().Select(m => map.ForegroundElements.IndexOf(m)).DefaultIfEmpty(0).First();
         map.ForegroundElements.Insert(Math.Max(0, at), layer);
         zoneLayer = layer;
@@ -215,37 +233,124 @@ static class MapSession
         element.SetBinding(property, new Binding { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(MapBase), 0) });
     }
 
-    /// <summary>A test ship, shown as one of the game's own map groups.</summary>
-    static void AddShip()
+    enum Kind { Ships, Submarines, Aircraft }
+
+    /// <summary>
+    /// The player's forces as the game's map groups: one for the ships, one for the submarines and one for the aircraft
+    /// in each zone, and one more for any of them under orders to the same other zone. Shore sites are not shown yet.
+    /// </summary>
+    internal static void Sync()
     {
+        var main = Singleton<CampaignMain>.Instance;
+        foreach (var old in groups.Keys) main.GroupsToRemove.Add(old);
+        groups.Clear();
+        if (zones == null) return;
+        var c = Session.Commands.Campaign;
+        var forces = c.Player.Afloat
+            .Where(u => !u.Item.IsShore && !u.Item.IsMinefield)
+            .GroupBy(u => (kind: u.Item.IsAircraft ? Kind.Aircraft : u.Item.IsSubmarine ? Kind.Submarines : Kind.Ships, u.Zone, u.Destination));
+        foreach (var force in forces)
+        {
+            try
+            {
+                var group = MakeGroup(force.Key.kind, force.ToList(), force.Key.Zone, force.Key.Destination);
+                if (group == null) continue;
+                groups[group] = force.Select(u => u.Id).ToList();
+                main.GroupsToAdd.Add(group);
+            }
+            catch (Exception e)
+            {
+                Entry.Log.LogError($"Campaign map, a group of {force.Key.kind.ToString().ToLowerInvariant()}: {e}");
+            }
+        }
+    }
+
+    static GroupOfUnits MakeGroup(Kind kind, List<SacredDefence.Unit> units, int zone, int destination)
+    {
+        if (zone < 0 || zone >= zones.Length) return null;
         var view = Singleton<CampaignViewModel>.Instance;
-        const string type = "rn_ff_leander";
-        var group = new CampaignShip(view) { Speed = 0f, OnMission = true };
-        group.Name = "Leander frigate 21";
+        GroupOfUnits group = kind == Kind.Aircraft
+            ? new CampaignAircraft(view) { Speed = 0f, OnMission = true }
+            : new CampaignShip(view) { Speed = 0f, OnMission = true };
+        string noun = kind == Kind.Aircraft ? "aircraft" : kind == Kind.Submarines ? (units.Count == 1 ? "submarine" : "submarines") : (units.Count == 1 ? "ship" : "ships");
+        group.Name = $"{units.Count} {noun}";
         group.GroupSide = MissionEditorViewModel.Side.Blue;
-        group.Nation = "UK";
+        group.Nation = "US";
         var metadata = Singleton<UnitMetadataProvider>.Instance;
         metadata.EnsureStart();
-        var parameters = metadata.UnitData.FirstOrDefault(kv => kv.Key.Item2 == type).Value.Item2;
-        if (parameters == null) throw new InvalidOperationException($"{type} is not known to the game.");
-        var unit = new SeapowerUI.ViewModels.Unit(group, type) { UnitType = new UnitType(parameters) { IniName = type } };
-        var variant = parameters._variants?.Values.Cast<VariantInfo?>().FirstOrDefault();
-        unit.VariantAndName = variant.HasValue ? new UnitVariant(variant.Value) { VariantId = 0 } : new UnitVariant { VariantId = 0, UnitName = type, ShortName = type, DefaultName = type, NationId = "UK" };
-        unit.ParentUnitGroup = group;
-        unit.Category = UnitCategory.Vessels;
-        group.Units = new ObservableCollection<SeapowerUI.ViewModels.Unit> { unit };
-        group.GroupCategory = UnitCategory.Vessels;
-        group.VisualType = MapVisualType.Surface;
-        group.GroupFormationType = MissionEditorViewModel.FormationType.Circle;
+        var members = new ObservableCollection<SeapowerUI.ViewModels.Unit>();
+        foreach (var u in units)
+        {
+            var member = NewUnit(metadata, group, u.Item.Key, kind);
+            if (member != null) members.Add(member);
+        }
+        if (members.Count == 0) return null;
+        group.Units = members;
+        var category = kind == Kind.Aircraft ? UnitCategory.Aircrafts : kind == Kind.Submarines ? UnitCategory.Submarines : UnitCategory.Vessels;
+        group.GroupCategory = category;
+        group.VisualType = kind == Kind.Aircraft ? MapVisualType.Air : kind == Kind.Submarines ? MapVisualType.Submarine : MapVisualType.Surface;
+        group.GroupFormationType = kind == Kind.Aircraft ? MissionEditorViewModel.FormationType.Vic : MissionEditorViewModel.FormationType.Circle;
         var (posture, brush) = CampaignMain.GetVisualPostureAndColour(MissionEditorViewModel.Side.Blue);
         group.VisualPosture = posture;
         group.UnitColorBrush = brush;
-        var at = new GeoPosition(26.0, 56.9);
+        // Ships at the zone's point, submarines a little south of it and aircraft a little north, so none hides another.
+        var anchor = zones[zone].Anchor;
+        var at = new GeoPosition(anchor._latitude + (kind == Kind.Aircraft ? 0.08 : kind == Kind.Submarines ? -0.08 : 0), anchor._longitude);
         group.GroupLocation = at;
-        group.SetLocation(at);
+        if (group is CampaignShip ship) ship.SetLocation(at);
+        else if (group is CampaignAircraft aircraft) aircraft.SetLocation(at);
+        // A force under orders shows its route to where it is going.
+        if (destination != zone && destination >= 0 && destination < zones.Length)
+            group.Waypoints = new ObservableCollection<GeoPosition> { zones[destination].Anchor };
         group.SetupFormation();
-        Singleton<CampaignMain>.Instance.GroupsToAdd.Add(group);
-        testShip = group;
+        return group;
+    }
+
+    static SeapowerUI.ViewModels.Unit NewUnit(UnitMetadataProvider metadata, GroupOfUnits group, string type, Kind kind)
+    {
+        var parameters = metadata.UnitData.FirstOrDefault(kv => kv.Key.Item2 == type).Value.Item2;
+        if (parameters == null)
+        {
+            Entry.Log.LogWarning($"Campaign map: {type} is not known to the game.");
+            return null;
+        }
+        var unit = new SeapowerUI.ViewModels.Unit(group, type) { UnitType = new UnitType(parameters) { IniName = type } };
+        var variant = parameters._variants?.Values.Cast<VariantInfo?>().FirstOrDefault();
+        unit.VariantAndName = variant.HasValue ? new UnitVariant(variant.Value) { VariantId = 0 } : new UnitVariant { VariantId = 0, UnitName = type, ShortName = type, DefaultName = type, NationId = group.Nation };
+        unit.ParentUnitGroup = group;
+        unit.Category = kind == Kind.Aircraft
+            ? (parameters._objectType == ObjectBase.ObjectType.Helicopter ? UnitCategory.Helicopters : UnitCategory.Aircrafts)
+            : kind == Kind.Submarines ? UnitCategory.Submarines : UnitCategory.Vessels;
+        return unit;
+    }
+
+    /// <summary>Sends the units of one of our groups to the zone under the pointer, through the campaign's own orders.</summary>
+    internal static void OrderTo(object selected, GeoPosition at)
+    {
+        if (!(selected is GroupOfUnits group) || !groups.TryGetValue(group, out var ids))
+        {
+            Say("Select one of your forces, then right-click the zone it should go to.");
+            return;
+        }
+        int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
+        if (zone < 0)
+        {
+            Say("That is not one of the theatre's zones.");
+            return;
+        }
+        var theatre = Session.Commands.Campaign.Theatre;
+        int sent = 0;
+        string refused = null;
+        foreach (int id in ids)
+        {
+            var answer = Session.Answer($"station {id} {zone + 1}");
+            if (answer.Any(a => a.Contains("ordered to"))) sent++;
+            else refused ??= answer.FirstOrDefault();
+        }
+        Say(sent > 0
+            ? $"{sent} of {ids.Count} ordered to {theatre.Zones[zone]}." + (refused != null ? " " + refused : "")
+            : refused ?? "No orders given.");
+        Sync();
     }
 
     static void AddPanel()
@@ -260,6 +365,8 @@ static class MapSession
     }
 
     internal static void Say(string text) => panelModel?.Show(text);
+
+    internal static void RefreshPanel() => panelModel?.Refresh();
 
     /// <summary>Back to the main menu: our parts off the map, the scene unloaded, the game's campaign path put back.</summary>
     internal static void Close()
@@ -277,7 +384,8 @@ static class MapSession
             if (zoneLayer != null) map?.ForegroundElements.Remove(zoneLayer);
             zoneLayer = null;
         });
-        testShip = null;
+        foreach (var old in groups.Keys) Part("a group", () => Singleton<CampaignMain>.Instance?.GroupsToRemove.Add(old));
+        groups.Clear();
         if (sceneBefore.IsValid() && sceneBefore.isLoaded)
         {
             if (Singleton<ResourceLoader>.InstanceExists() && Singleton<ResourceLoader>.Instance.transform.parent == null)
@@ -294,7 +402,6 @@ static class MapSession
         Entry.Log.LogInfo("Campaign map closed.");
     }
 
-    internal static bool IsTestShip(object group) => group != null && ReferenceEquals(group, testShip);
 }
 
 /// <summary>
@@ -310,11 +417,7 @@ static class MapRightClick
         try
         {
             if (!(args is MouseEventArgs mouse) || mouse.RightButton != MouseButtonState.Pressed) return true;
-            var selected = __instance.ViewModel?.SelectedGroup;
-            string where = $"{mousePosition._latitude:0.00}, {mousePosition._longitude:0.00}";
-            MapSession.Say(selected is GroupOfUnits g
-                ? $"Orders for {g.Name}: move to {where}. (Orders are not built yet.)"
-                : $"Right-click at {where}. Select a ship first, then right-click where it should go.");
+            MapSession.OrderTo(__instance.ViewModel?.SelectedGroup, mousePosition);
             __result = HitTestResultBehavior.Stop;
             return false;
         }
