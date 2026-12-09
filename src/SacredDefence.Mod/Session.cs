@@ -15,7 +15,16 @@ static class Session
 {
     static readonly string Folder = Path.Combine(Application.persistentDataPath, "SacredDefence");
     static string SavePath => Path.Combine(Folder, "campaign.txt");
-    static string CataloguePath => Path.Combine(Path.GetDirectoryName(typeof(Session).Assembly.Location), "catalogue.json");
+    /// <summary>Beside the mod's DLL, or in its folder under StreamingAssets if the loader read the DLL from memory.</summary>
+    static string CataloguePath
+    {
+        get
+        {
+            string dll = typeof(Session).Assembly.Location;
+            string beside = string.IsNullOrEmpty(dll) ? null : Path.Combine(Path.GetDirectoryName(dll), "catalogue.json");
+            return beside != null && File.Exists(beside) ? beside : Path.Combine(Application.streamingAssetsPath, "SacredDefence", "catalogue.json");
+        }
+    }
 
     /// <summary>Lines that change nothing, and are not saved.</summary>
     static readonly HashSet<string> Display = new HashSet<string> { "help", "shop", "fleet", "enemy", "map", "suppliers", "status", "fight", "quit" };
