@@ -137,14 +137,6 @@ Running costs make big ships a trap for a small budget. A nation that buys one d
 
 Build times make long projects a gamble. A submarine due in 6 years may arrive after the war starts.
 
-### Readiness
-
-Ships need trained crews and spare parts to sail. Full readiness costs money every month. A player can save money by keeping ships half-crewed, and risk the war starting before they are ready.
-
-### Shipyard capacity
-
-Shipyards lose skilled workers when they get no orders. Later builds then take longer. An order placed only to keep a yard busy can pay off years later.
-
 ### Political support
 
 Large, visible contracts please leaders, shipyards and voters. Support pays for:
@@ -153,6 +145,47 @@ Large, visible contracts please leaders, shipyards and voters. Support pays for:
 - a stable budget, for the small nation
 
 This makes a showpiece ship useful even when it is no use in the war. A hegemon can order a carrier to keep its leaders happy while it builds minesweepers and stocks of anti-aircraft missiles in the background.
+
+## What limits a navy
+
+Money is only one limit. Real navies were held back as much by people, docks, fuel and weather. Each limit below is modelled thinly: one or two numbers per item and a simple rule. Figures come from the research files in tools/research.
+
+### People
+
+- **Crews.** Every ship, aircraft and shore site needs a crew of its real size. The nation has a pool of trained people. A new hull with no crew sits in port.
+- **Specialists.** Part of every crew is skilled: technicians, engineers, officers. Specialists take years to train, ordinary sailors months. A navy that grows fast runs short of specialists first, and its ships sail at low readiness.
+- **Training pipeline.** The player sets how many people to train each year. Training costs money and takes time, so crews must be planned years before the hulls arrive.
+- **Pilots.** Pilots are specialists with their own pipeline. They need flying hours every month to stay ready, and flying hours cost money.
+- **Conscripts.** A nation that relies on conscripts has cheap ordinary sailors but few specialists, because conscripts leave before they are fully trained.
+
+### Keeping ships at sea
+
+- **Running costs.** Each type has its own yearly cost, from real figures, in place of a flat share of its price. Small craft cost little each, but many small craft cost a lot.
+- **Maintenance cycles.** Every ship spends part of its life in refit. At any time only part of the fleet is ready. Putting off a refit keeps a ship available now and makes it wear faster.
+- **Wear and age.** Ships wear out. Running costs rise with age, and small, light hulls wear out sooner. An old ship can be refitted, kept going or scrapped.
+- **Reserve.** A ship in reserve costs a fraction of its running cost but takes months to bring back.
+- **Docks and repair.** Damaged ships need a dock. A nation has only a few docks big enough for a frigate. Damage waits its turn, or the ship goes abroad for repair if a friendly supplier will take it.
+- **Supply at sea.** Each ship can stay at sea for a number of days, set by its fuel and stores. Oilers and supply ships extend that for the ships they serve. Without them a fleet must return to port.
+- **Reloading.** Some launchers can be reloaded at sea from a supply ship. Others need a port or a tender. A ship that has emptied a launcher of the second kind must go home to reload it.
+- **War stocks.** Missiles in store are all there is once the war starts, unless a supplier keeps delivering. Deliveries take months.
+
+### Finding and fighting
+
+- **Scouting and targeting.** A ship can fire only at targets its side has found and can aim at. A missile's range is no use beyond the range of the radar, aircraft or helicopter that gives it a target.
+- **Coordinating many ships.** A side can fight with only so many units together in one area. Data links, such as Link 11, and command ships raise the limit.
+- **Weather.** Each area has a chance of rough seas by season. In rough seas small craft cannot fight, helicopters cannot fly from small ships, and aircraft fly fewer sorties.
+- **Range.** Each ship's range limits how far from a friendly port it can operate without supply.
+
+### Industry and money
+
+- **Shipyard capacity.** Each yard builds only so many hulls at once. Orders beyond that queue. A yard with no orders loses skilled workers, and its later builds take longer.
+- **Competing services.** The navy's budget is a share of the defence budget. Taking more from the army and air force costs political support.
+
+### Politics
+
+- **Basing rights.** Far from home, ships need a friendly port. A supplier or ally may grant one, at a political price, and may withdraw it.
+- **Rules of engagement.** Early in a war the government may limit where the navy may fire, to keep outside powers on side. Lifting the limits brings pressure for a ceasefire sooner.
+- **Losses and public will.** Each loss lowers the will to fight. Big ships with big crews weigh more than small ones.
 
 ## Doctrine
 
