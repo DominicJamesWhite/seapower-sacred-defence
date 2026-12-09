@@ -13,6 +13,7 @@ static class Play
   fleet                 list your ships, batteries and orders
   enemy                 what your intelligence says the neighbour has
   crew <unit> full|reduced|reserve   set a unit's crew level
+  defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
   station <unit> <zone> send a unit to a zone
   mines <zone>          where your minefields are laid when war starts
   intel <0-3>           set your intelligence spending
@@ -108,6 +109,13 @@ static class Play
                 }
                 break;
             }
+            case "defer":
+            {
+                var unit = Find(c, w[1]);
+                bool defer = w.Length < 3 || w[2] != "off";
+                Console.WriteLine(c.DeferRefit(unit, defer) ?? (defer ? $"{unit.Name}: refit put off. Its readiness falls while the refit is overdue." : $"{unit.Name}: refit allowed when due."));
+                break;
+            }
             case "reservists":
                 Console.WriteLine(c.RecallReservists(c.Player) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
                 break;
@@ -163,6 +171,10 @@ static class Play
     {
         foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
             Console.WriteLine($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13} readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
+                              + $"  age {u.AgeYears:0}"
+                              + (u.InRefit ? $"  in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months"
+                                 : u.OverdueYears > 0 ? $"  refit overdue {u.OverdueYears * 12:0} months" : "")
+                              + (c.Phase != Phase.Peace && u.Item.EnduranceDays > 0 ? $"  fuel {Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days" : "")
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
         foreach (var o in c.Player.Orders)

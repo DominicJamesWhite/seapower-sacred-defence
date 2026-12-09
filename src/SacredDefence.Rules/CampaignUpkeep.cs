@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SacredDefence;
+
+/// <summary>
+/// Keeping ships at sea.
+/// <list type="bullet">
+/// <item>Refits: every ship spends about a year in refit every four years, in its home port. In peace a side can put a
+/// refit off; the ship stays available but its readiness falls the longer the refit is overdue. No refit starts in war.</item>
+/// <item>Age: maintenance costs more each year a ship gets older, and a unit leaves service at the end of its life.</item>
+/// <item>Repair: light damage is mended in port in days. Heavy damage needs a dry dock, and takes many months. A side has
+/// only a few docks, so heavily damaged ships wait their turn.</item>
+/// <item>Time at sea: each ship can stay away from port only as long as its fuel and stores last. Then it must go home,
+/// unless a supply ship in the same area refills it.</item>
+/// <item>Reloading: most launchers reload only in port. A few can be refilled at sea from a supply ship that carries munitions.</item>
+/// <item>Aircraft: only part of an air arm is fit to fly on any day.</item>
+/// </list>
+/// </summary>
+public partial class Campaign
+{
+    /// <summary>Days since the campaign began: months of peace, then days of war.</summary>
+    public int Today => Month * 30 + WarDay;
+
+    static bool HasRefits(Item item) => item.IsSurface || item.IsSubmarine;
+
+    /// <summary>Service life in years, by kind.</summary>
+    static double ServiceLifeYears(Item item) =>
+        item.IsAircraft ? Tuning.AircraftLifeYears : item.Kind == "boat" ? Tuning.SmallCraftLifeYears : Tuning.ShipLifeYears;
+
+    /// <summary>Sets a new unit's age and refit date. A starting unit has a random age, up to half its life, and a random
+    /// point in its refit cycle.</summary>
+    void StartLife(Unit u, bool starting)
+    {
+        int age = starting ? rng.Next((int)(ServiceLifeYears(u.Item) * 360 / 2)) : 0;
+        u.CommissionDay = Today - age;
+        u.RefitDueDay = Today + (starting ? rng.Next(Tuning.RefitIntervalDays) : Tuning.RefitIntervalDays);
+        u.AgeYears = age / 360.0;
+    }
+
+    /// <summary>Ages units, runs refits and retires units at the end of their lives.</summary>
+    void Upkeep(Side side)
+    {
+        foreach (var u in side.Afloat.ToList())
+        {
+            u.AgeYears = (Today - u.CommissionDay) / 360.0;
+            if (Phase == Phase.Peace && u.AgeYears >= ServiceLifeYears(u.Item))
+            {
+                u.Retired = true;
+                if (side == Player) Say($"{u.Name} reaches the end of its service life and is retired.");
+                continue;
+            }
+            if (!HasRefits(u.Item)) continue;
+            if (u.InRefit)
+            {
+                if (Today < u.RefitUntilDay) continue;
+                u.RefitUntilDay = 0;
+                u.RefitDueDay = Today + Tuning.RefitIntervalDays;
+                u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
+                if (side == Player) Say($"{u.Name} leaves refit. Its crew must work up again.");
+                continue;
+            }
+            u.OverdueYears = Math.Max(0, (Today - u.RefitDueDay) / 360.0);
+            if (Phase != Phase.Peace || Today < u.RefitDueDay || u.RefitDeferred) continue;
+            u.RefitUntilDay = Today + Tuning.RefitDays;
+            u.OverdueYears = 0;
+            u.Zone = u.Destination = HomePort(side);
+            if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.");
+        }
+    }
+
+    /// <summary>Puts off or allows a unit's refit. A refit put off keeps the ship available, at the cost of readiness.</summary>
+    public string DeferRefit(Unit u, bool defer)
+    {
+        if (!HasRefits(u.Item)) return $"{u.Name} has no refits.";
+        if (u.InRefit) return $"{u.Name} is already in refit.";
+        u.RefitDeferred = defer;
+        return null;
+    }
+
+    /// <summary>Mends damage. Light damage is mended in port in days. Heavy damage needs a dock: the side's docks go to its
+    /// most valuable ships first. Anywhere is true in a ceasefire, when ships rotate home.</summary>
+    void Repair(Side side, bool anywhere)
+    {
+        var inPort = side.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsAircraft && u.Damage > 0
+                                            && (anywhere || u.Zone == HomePort(side))).ToList();
+        int docks = side == Player ? Scenario.PlayerDocks : Scenario.NeighbourDocks;
+        var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();
+        foreach (var u in heavy.Take(docks))
+            u.Damage = Math.Max(0, u.Damage - u.HitPoints * Tuning.DockRepairShareOfHitPoints / Tuning.DockRepairDays);
+        foreach (var u in inPort.Except(heavy))
+            u.Damage = Math.Max(0, u.Damage - u.HitPoints * Tuning.LightDamageShare / Tuning.LightRepairDays);
+    }
+
+    /// <summary>
+    /// Each ship away from port uses a day of its fuel and stores. One that has only a day left heads home. A supply ship in the
+    /// same area refills it, and rearms ships whose launchers can be refilled at sea if it carries munitions.
+    /// </summary>
+    void SupplyOrders(Side side)
+    {
+        int port = HomePort(side);
+        var supply = side.Afloat.Where(u => u.Item.IsSupply && u.Crew != Crew.None && !u.InRefit).ToList();
+        var low = new List<Unit>();
+        foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && u.Item.EnduranceDays > 0))
+        {
+            if (u.Zone == port)
+            {
+                u.DaysAtSea = 0;
+                if (u.Refuelling) { u.Refuelling = false; if (side == Player) u.Destination = u.Station; }
+                continue;
+            }
+            var tanker = supply.FirstOrDefault(s => s != u && s.Zone == u.Zone);
+            if (tanker != null)
+            {
+                u.DaysAtSea = 0;
+                u.Refuelling = false;
+                if (u.Item.ReloadAtSea && tanker.Item.TransfersMunitions) Rearm(side, u);
+                continue;
+            }
+            u.DaysAtSea++;
+            if (u.DaysAtSea >= u.Item.EnduranceDays - Tuning.FuelReserveDays && !u.Refuelling)
+            {
+                u.Refuelling = true;
+                low.Add(u);
+            }
+            if (u.Refuelling) u.Destination = port;
+        }
+        if (side == Player && low.Count > 0)
+            Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.");
+    }
+
+    /// <summary>Picks the aircraft fit to fly today.</summary>
+    void AircraftAvailability(Side side)
+    {
+        foreach (var u in side.Afloat.Where(u => u.Item.IsAircraft))
+            u.AvailableToday = rng.NextDouble() < Tuning.AircraftAvailability;
+    }
+}

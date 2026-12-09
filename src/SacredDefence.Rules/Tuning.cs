@@ -36,6 +36,32 @@ public static class Tuning
     /// <summary>Readiness lost when every crew member is a conscript. Each crew loses its share of this. A choice.</summary>
     public const double ConscriptReadinessLoss = 0.4;
 
+    // ---------- Upkeep ----------
+
+    /// <summary>Days between refits and days a refit takes: US ships were overhauled every 3 to 5 years, for about a year
+    /// (tools/research/running-costs.md). The model counts 360 days a year.</summary>
+    public const int RefitIntervalDays = 4 * 360, RefitDays = 360;
+    /// <summary>Readiness lost for each year a refit is overdue. A choice.</summary>
+    public const double OverdueReadinessLossPerYear = 0.2;
+    /// <summary>The share of running cost spent on maintenance, and how fast it grows each year of age beyond inflation:
+    /// dockyard work was 21% to 39% of a Perry's running cost, and US destroyer overhaul costs rose about 6% a year faster
+    /// than inflation (tools/research/running-costs.md).</summary>
+    public const double MaintenanceShare = 0.3, MaintenanceGrowthPerYear = 0.06;
+    /// <summary>Service lives in years. Ships 30: hull and machinery (CBO, 1981). Small craft 23: Osa boats built 1960 to
+    /// 1973 were mostly gone by about 1990 (worked out, middle of 17 to 30). Aircraft 15: the US planning figure (CBO, 1982).</summary>
+    public const double ShipLifeYears = 30, SmallCraftLifeYears = 23, AircraftLifeYears = 15;
+    /// <summary>Damage up to this share of a ship's hit points is light, and mended in port in this many days: HMS Plymouth
+    /// was back in action about 6 days after bomb damage in 1982. The share is a choice.</summary>
+    public const double LightDamageShare = 0.25, LightRepairDays = 6;
+    /// <summary>Heavy damage is mended in a dock at this share of hit points in this many days: USS Stark took about 15
+    /// months. That she lost about half her strength is a guess.</summary>
+    public const double DockRepairShareOfHitPoints = 0.5, DockRepairDays = 450;
+    /// <summary>A ship heads home with this many days of fuel left: about the trip home.</summary>
+    public const double FuelReserveDays = 1;
+    /// <summary>Share of aircraft fit to fly on any day: the US Navy's mission-capable rate in 1980 was reported as 59%
+    /// (tools/research/running-costs.md, low confidence).</summary>
+    public const double AircraftAvailability = 0.6;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>
@@ -165,8 +191,6 @@ public static class Tuning
     public const double WillLossPerDay = 0.004, WillRecovery = 0.1;
     /// <summary>The attacker retreats to repair below this share of its fleet's strength, and returns above the second.</summary>
     public const double RetreatBelow = 0.5, ReturnAbove = 0.85;
-    /// <summary>Damage repaired per day in port.</summary>
-    public const double RepairPerDay = 0.03;
     /// <summary>Chance per day that a supplier on bad terms stops sending spare parts, and the readiness lost each day after.</summary>
     public const double SparesCutChancePerDay = 1.0 / 60, SparesCutReadinessLossPerDay = 0.004;
 

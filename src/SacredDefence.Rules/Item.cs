@@ -44,6 +44,12 @@ public class Item
     public int Crew;
     /// <summary>Yearly cost to run with a full crew, in millions of today's dollars.</summary>
     public double RunningCost;
+    /// <summary>Days it can stay away from port without supply.</summary>
+    public double EnduranceDays;
+    /// <summary>Its missile launchers can be refilled at sea from a supply ship that carries munitions.</summary>
+    public bool ReloadAtSea;
+    /// <summary>A supply ship that can pass munitions at sea, not only fuel.</summary>
+    public bool TransfersMunitions;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 
@@ -52,10 +58,11 @@ public class Item
     public bool IsMinefield => Kind == "minefield";
     public bool IsSweeper => Kind == "sweeper";
     /// <summary>Surface ships, including boats and sweepers.</summary>
-    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "landing";
+    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "landing" or "supply";
+    public bool IsSupply => Kind == "supply";
     public bool IsLanding => Kind == "landing";
     /// <summary>Surface ships that fight: not sweepers or landing ships.</summary>
-    public bool IsWarship => IsSurface && !IsSweeper && !IsLanding;
+    public bool IsWarship => IsSurface && !IsSweeper && !IsLanding && !IsSupply;
     public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
     public bool IsSamSite => Kind == "samsite";
     public bool IsRadarSite => Kind == "radar";

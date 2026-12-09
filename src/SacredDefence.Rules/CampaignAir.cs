@@ -50,7 +50,7 @@ public partial class Campaign
     int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
     /// <summary>A side's aircraft that can fly today: not in reserve.</summary>
-    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None);
+    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday);
 
     /// <summary>Aircraft that attack ships: strike aircraft, and helicopters armed against ships.</summary>
     static bool Striker(Unit u) => u.Item.Kind == "strike" || (u.Item.Kind == "helicopter" && u.Item.LoadOf(WeaponClass.AntiShip) > 0);

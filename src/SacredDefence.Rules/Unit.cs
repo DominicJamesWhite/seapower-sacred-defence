@@ -25,6 +25,24 @@ public class Unit
     public int Station;
     /// <summary>Mines it carries to lay.</summary>
     public int MinesAboard;
+    /// <summary>The campaign day it entered service; before the start for a starting unit. Its age in years.</summary>
+    public int CommissionDay;
+    public double AgeYears;
+    /// <summary>The day its next refit is due, and the day its refit ends, or 0 when not in refit.</summary>
+    public int RefitDueDay, RefitUntilDay;
+    /// <summary>The player has put its refit off. Years its refit is overdue.</summary>
+    public bool RefitDeferred;
+    public double OverdueYears;
+    /// <summary>Days since it last left port or met a supply ship, and whether it is heading home for fuel.</summary>
+    public int DaysAtSea;
+    public bool Refuelling;
+    /// <summary>Left service at the end of its life.</summary>
+    public bool Retired;
+    /// <summary>For aircraft: fit to fly today.</summary>
+    public bool AvailableToday = true;
+
+    public bool InRefit => RefitUntilDay > 0;
+
     /// <summary>Rounds left, by weapon class.</summary>
     public Dictionary<WeaponClass, int> Rounds = new Dictionary<WeaponClass, int>();
 
@@ -71,7 +89,7 @@ public class Unit
         return cost;
     }
 
-    public double TargetReadiness => Crew switch
+    public double TargetReadiness => InRefit ? 0 : Math.Max(0, 1 - OverdueYears * Tuning.OverdueReadinessLossPerYear) * Crew switch
     {
         Crew.Full => Tuning.FullReadiness,
         Crew.Reduced => Tuning.ReducedReadiness,
@@ -79,8 +97,11 @@ public class Unit
         _ => 0,
     };
 
+    /// <summary>Maintenance costs more as a unit ages: the maintenance share of its running cost grows each year.</summary>
+    public double AgeCostFactor => 1 + Tuning.MaintenanceShare * (Math.Pow(1 + Tuning.MaintenanceGrowthPerYear, AgeYears) - 1);
+
     /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
-    public double RunningCostPerYear => Item.RunningCost * Crew switch
+    public double RunningCostPerYear => Item.RunningCost * AgeCostFactor * Crew switch
     {
         Crew.Full => 1.0,
         Crew.Reduced => Tuning.ReducedCrewShare,

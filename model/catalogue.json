@@ -36,6 +36,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 17,
+  "endurance_days": 3.1,
+  "reload_at_sea": false,
   "beam_m": 7.6,
   "running": 2.702
  },
@@ -75,6 +77,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 29,
+  "endurance_days": 5.0,
+  "reload_at_sea": false,
   "beam_m": 7.6,
   "running": 4.61
  },
@@ -114,6 +118,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 31,
+  "endurance_days": 4.4,
+  "reload_at_sea": false,
   "beam_m": 8.0,
   "running": 4.927
  },
@@ -153,6 +159,8 @@
   "troops": 0,
   "mines": 8,
   "crew": 30,
+  "endurance_days": 4.4,
+  "reload_at_sea": false,
   "beam_m": 7.2,
   "running": 4.768
  },
@@ -192,6 +200,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 45,
+  "endurance_days": 9.5,
+  "reload_at_sea": false,
   "beam_m": 7.62,
   "running": 7.153
  },
@@ -232,6 +242,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 28,
+  "endurance_days": 1.1,
+  "reload_at_sea": false,
   "beam_m": 7.6,
   "running": 4.451
  },
@@ -271,6 +283,8 @@
   "troops": 0,
   "mines": 32,
   "crew": 77,
+  "endurance_days": 90.0,
+  "reload_at_sea": false,
   "beam_m": 7.4,
   "running": 12.239
  },
@@ -311,6 +325,8 @@
   "troops": 0,
   "mines": 28,
   "crew": 58,
+  "endurance_days": 36.0,
+  "reload_at_sea": false,
   "beam_m": 6.7,
   "running": 9.219
  },
@@ -350,6 +366,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 45,
+  "endurance_days": 24.0,
+  "reload_at_sea": false,
   "beam_m": 6.8,
   "running": 7.153
  },
@@ -378,7 +396,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "endurance"
+  ],
   "surface_radar_km": 60.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -387,6 +407,8 @@
   "troops": 0,
   "mines": 50,
   "crew": 64,
+  "endurance_days": 30.0,
+  "reload_at_sea": false,
   "beam_m": 8.1,
   "running": 26.72
  },
@@ -426,6 +448,8 @@
   "troops": 0,
   "mines": 28,
   "crew": 31,
+  "endurance_days": 33.0,
+  "reload_at_sea": false,
   "beam_m": 6.3,
   "running": 4.927
  },
@@ -465,6 +489,8 @@
   "troops": 0,
   "mines": 24,
   "crew": 60,
+  "endurance_days": 39.0,
+  "reload_at_sea": false,
   "beam_m": 9.9,
   "running": 9.537
  },
@@ -494,6 +520,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 32.0,
@@ -504,6 +531,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 39,
+  "endurance_days": 7.0,
+  "reload_at_sea": false,
   "beam_m": 8.2,
   "running": 6.199
  },
@@ -533,6 +562,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 32.0,
@@ -543,6 +573,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 70,
+  "endurance_days": 7.0,
+  "reload_at_sea": false,
   "beam_m": 11.0,
   "running": 11.126
  },
@@ -583,6 +615,8 @@
   "troops": 0,
   "mines": 16,
   "crew": 65,
+  "endurance_days": 7.0,
+  "reload_at_sea": false,
   "beam_m": 8.4,
   "running": 10.332
  },
@@ -612,6 +646,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 150.0,
@@ -622,6 +657,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 190,
+  "endurance_days": 10.0,
+  "reload_at_sea": false,
   "beam_m": 10.8,
   "running": 30.2
  },
@@ -661,6 +698,8 @@
   "troops": 0,
   "mines": 22,
   "crew": 106,
+  "endurance_days": 6.0,
+  "reload_at_sea": false,
   "beam_m": 9.2,
   "running": 16.849
  },
@@ -698,6 +737,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 257,
+  "endurance_days": 11.1,
+  "reload_at_sea": false,
   "beam_m": 12.5,
   "running": 47.939
  },
@@ -735,6 +776,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 184,
+  "endurance_days": 9.8,
+  "reload_at_sea": false,
   "beam_m": 12.7,
   "running": 44.009
  },
@@ -774,6 +817,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 224,
+  "endurance_days": 9.4,
+  "reload_at_sea": false,
   "beam_m": 14.3,
   "running": 35.605
  },
@@ -813,6 +858,8 @@
   "troops": 0,
   "mines": 18,
   "crew": 192,
+  "endurance_days": 11.8,
+  "reload_at_sea": false,
   "beam_m": 14.2,
   "running": 30.518
  },
@@ -850,6 +897,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 217,
+  "endurance_days": 8.8,
+  "reload_at_sea": true,
   "beam_m": 14.0,
   "running": 30.008
  },
@@ -889,6 +938,8 @@
   "troops": 0,
   "mines": 18,
   "crew": 266,
+  "endurance_days": 8.1,
+  "reload_at_sea": false,
   "beam_m": 15.8,
   "running": 42.281
  },
@@ -918,6 +969,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 150.0,
@@ -928,6 +980,8 @@
   "troops": 0,
   "mines": 38,
   "crew": 302,
+  "endurance_days": 8.0,
+  "reload_at_sea": false,
   "beam_m": 10.8,
   "running": 48.003
  },
@@ -965,6 +1019,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 253,
+  "endurance_days": 12.7,
+  "reload_at_sea": true,
   "beam_m": 14.3,
   "running": 73.873
  },
@@ -1002,6 +1058,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 353,
+  "endurance_days": 12.5,
+  "reload_at_sea": false,
   "beam_m": 16.8,
   "running": 75.289
  },
@@ -1039,6 +1097,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 364,
+  "endurance_days": 12.5,
+  "reload_at_sea": true,
   "beam_m": 17.0,
   "running": 53.778
  },
@@ -1078,6 +1138,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 312,
+  "endurance_days": 11.6,
+  "reload_at_sea": false,
   "beam_m": 16.8,
   "running": 49.592
  },
@@ -1117,6 +1179,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 425,
+  "endurance_days": 16.4,
+  "reload_at_sea": false,
   "beam_m": 18.5,
   "running": 67.554
  },
@@ -1154,6 +1218,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 379,
+  "endurance_days": 12.5,
+  "reload_at_sea": true,
   "beam_m": 16.8,
   "running": 60.231
  },
@@ -1195,6 +1261,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1237,6 +1305,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1278,6 +1348,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1319,6 +1391,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 3.5,
   "running": 4.768
  },
@@ -1394,6 +1468,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 26,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.849
  },
@@ -1433,6 +1509,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.546
  },
@@ -1472,6 +1550,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.94
  },
@@ -1509,6 +1589,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.759
  },
@@ -1546,6 +1628,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.216
  },
@@ -1585,6 +1669,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.338
  },
@@ -1624,6 +1710,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.438
  },
@@ -1663,6 +1751,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.18
  },
@@ -1702,6 +1792,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.75
  },
@@ -1741,6 +1833,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.997
  },
@@ -1780,6 +1874,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.192
  },
@@ -1819,6 +1915,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.969
  },
@@ -1858,6 +1956,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.446
  },
@@ -1897,6 +1997,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.333
  },
@@ -1936,6 +2038,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.452
  },
@@ -1975,6 +2079,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.483
  },
@@ -2012,6 +2118,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.503
  },
@@ -2049,6 +2157,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.374
  },
@@ -2088,6 +2198,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.539
  },
@@ -2127,6 +2239,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.635
  },
@@ -2166,6 +2280,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.382
  },
@@ -2205,6 +2321,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.448
  },
@@ -2242,6 +2360,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.913
  },
@@ -2279,6 +2399,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.577
  },
@@ -2318,6 +2440,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 32,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.307
  },
@@ -2358,6 +2482,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 26,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.894
  },
@@ -2398,6 +2524,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 29,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.374
  },
@@ -2438,6 +2566,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 29,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.374
  },
@@ -2475,6 +2605,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 24,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.363
  },
@@ -2512,6 +2644,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 39,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 6.602
  },
@@ -2551,6 +2685,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 24,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.764
  },
@@ -2590,6 +2726,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.753
  },
@@ -2629,6 +2767,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.792
  },
@@ -2666,6 +2806,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 2.034
  },
@@ -2706,6 +2848,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.622
  },
@@ -2745,6 +2889,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.55
  },
@@ -2786,6 +2932,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 60,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 9.537
  },
@@ -2828,6 +2976,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 50,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 7.947
  },
@@ -2869,6 +3019,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 30,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -2910,6 +3062,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 50,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 7.947
  },
@@ -2951,6 +3105,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 10,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 1.589
  },
@@ -2991,6 +3147,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 3,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 0.477
  },
@@ -3032,6 +3190,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.179
  },
@@ -3073,6 +3233,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 3.179
  },
@@ -3114,6 +3276,8 @@
   "troops": 0,
   "mines": 0,
   "crew": 200,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
   "beam_m": 0.0,
   "running": 31.79
  },
@@ -3142,7 +3306,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "endurance"
+  ],
   "surface_radar_km": 104.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
@@ -3151,6 +3317,8 @@
   "troops": 431,
   "mines": 0,
   "crew": 218,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 21.2,
   "running": 31.273
  },
@@ -3180,6 +3348,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 104.0,
@@ -3190,6 +3359,8 @@
   "troops": 226,
   "mines": 0,
   "crew": 334,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 25.0,
   "running": 53.089
  },
@@ -3218,7 +3389,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "endurance"
+  ],
   "surface_radar_km": 407.4,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
@@ -3227,6 +3400,8 @@
   "troops": 900,
   "mines": 0,
   "crew": 501,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 26.0,
   "running": 48.4
  },
@@ -3255,7 +3430,9 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "endurance"
+  ],
   "surface_radar_km": 444.5,
   "air_radar_km": 444.5,
   "cruise_range_km": 0,
@@ -3264,6 +3441,8 @@
   "troops": 1703,
   "mines": 0,
   "crew": 1015,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 40.0,
   "running": 161.334
  },
@@ -3293,6 +3472,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "running cost"
   ],
   "surface_radar_km": 60.0,
@@ -3303,6 +3483,8 @@
   "troops": 402,
   "mines": 0,
   "crew": 68,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 19.6,
   "running": 10.809
  },
@@ -3331,7 +3513,9 @@
    "antiair": 0.143,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "endurance"
+  ],
   "surface_radar_km": 85.0,
   "air_radar_km": 85.0,
   "cruise_range_km": 0,
@@ -3340,6 +3524,8 @@
   "troops": 400,
   "mines": 0,
   "crew": 580,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 24.4,
   "running": 56.622
  },
@@ -3369,6 +3555,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "price",
    "running cost"
   ],
@@ -3380,6 +3567,8 @@
   "troops": 340,
   "mines": 0,
   "crew": 98,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 15.0,
   "running": 15.577
  },
@@ -3409,6 +3598,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "price",
    "running cost"
   ],
@@ -3420,6 +3610,8 @@
   "troops": 376,
   "mines": 0,
   "crew": 69,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 15.6,
   "running": 10.968
  },
@@ -3449,6 +3641,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "endurance",
    "price",
    "running cost"
   ],
@@ -3460,6 +3653,8 @@
   "troops": 520,
   "mines": 0,
   "crew": 250,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 23.7,
   "running": 39.737
  },
@@ -3490,6 +3685,7 @@
   },
   "guessed": [
    "build_months",
+   "endurance",
    "price",
    "running cost"
   ],
@@ -3501,6 +3697,8 @@
   "troops": 200,
   "mines": 0,
   "crew": 130,
+  "endurance_days": 15.0,
+  "reload_at_sea": false,
   "beam_m": 15.3,
   "running": 20.663
  }

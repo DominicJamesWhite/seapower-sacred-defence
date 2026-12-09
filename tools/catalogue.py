@@ -456,6 +456,8 @@ def main():
             "troops": int(item["troops"]) if item.get("troops") else 0,
             "mines": int(item["mines"]) if item.get("mines") else 0,
             "crew": people(item),
+            "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
+            "reload_at_sea": item.get("reload_at_sea") == "yes",
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
         })
     rows = read_rows("items.csv")
@@ -467,6 +469,8 @@ def main():
         c.setdefault("crew", 0)
         if r.get("crew_measure") == "guess":
             c["guessed"] = sorted(set(c["guessed"]) | {"crew"})
+        if r.get("endurance_measure") == "guess":
+            c["guessed"] = sorted(set(c["guessed"]) | {"endurance"})
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")
     for c in catalogue:

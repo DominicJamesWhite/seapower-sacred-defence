@@ -161,12 +161,13 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 ### Keeping ships at sea
 
 - **Running costs.** Each type has its own yearly cost. Royal Navy and US Navy figures give it for 12 ships, and US cost per flying hour for 9 aircraft. Other items are guessed from their crew size, at the median cost per crew member of the sourced ships, because people drive running costs. A Komar costs about $2.7m a year to run against a $7m price.
-- **Maintenance cycles.** Every ship spends part of its life in refit. At any time only part of the fleet is ready. Putting off a refit keeps a ship available now and makes it wear faster.
-- **Wear and age.** Ships wear out. Running costs rise with age, and small, light hulls wear out sooner. An old ship can be refitted, kept going or scrapped.
-- **Reserve.** A ship in reserve costs a fraction of its running cost but takes months to bring back.
-- **Docks and repair.** Damaged ships need a dock. A nation has only a few docks big enough for a frigate. Damage waits its turn, or the ship goes abroad for repair if a friendly supplier will take it.
-- **Supply at sea.** Each ship can stay at sea for a number of days, set by its fuel and stores. Oilers and supply ships extend that for the ships they serve. Without them a fleet must return to port.
-- **Reloading.** Some launchers can be reloaded at sea from a supply ship. Others need a port or a tender. A ship that has emptied a launcher of the second kind must go home to reload it.
+- **Refits.** Every ship spends about a year in refit every four years, in its home port, as US ships did. After a refit its crew must work up again. In peace the player can put a refit off. The ship stays available, but its readiness falls the longer the refit is overdue. No refit starts in war.
+- **Age.** Maintenance costs more each year a ship gets older, as US overhaul costs rose about 6% a year faster than inflation. Ships serve 30 years, small craft 23 and aircraft 15, then leave service.
+- **Reserve.** A ship in reserve keeps 15% of its crew and costs 15% of its running cost. It takes about ten months to work back up to full readiness.
+- **Docks and repair.** Light damage is mended in port in about six days, as HMS Plymouth's was in 1982. Heavy damage needs a dry dock and takes over a year, as USS Stark's did. The player has 3 docks able to take a frigate, as Argentina had. The most valuable ships go first, and the rest wait.
+- **Time at sea.** Each ship can stay away from port only as long as its fuel and stores last: 3 days for a Komar, 12 for a Spruance, 90 for a Foxtrot. With a day left it heads home. A supply ship in the same area refills it.
+- **Reloading.** Most launchers of the era reload only in port. Ships with the Mk 13 or Mk 26 launcher, and the Type 42 with Sea Dart, can also reload at sea from a supply ship that carries munitions.
+- **Aircraft.** About 60% of an air arm is fit to fly on any day.
 - **War stocks.** Missiles in store are all there is once the war starts, unless a supplier keeps delivering. Deliveries take months.
 
 ### Finding and fighting
@@ -174,7 +175,6 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 - **Scouting and targeting.** A ship can fire only at targets its side has found and can aim at. A missile's range is no use beyond the range of the radar, aircraft or helicopter that gives it a target.
 - **Coordinating many ships.** A side can fight with only so many units together in one area. Data links, such as Link 11, and command ships raise the limit.
 - **Weather.** Each area has a chance of rough seas by season. In rough seas small craft cannot fight, helicopters cannot fly from small ships, and aircraft fly fewer sorties.
-- **Range.** Each ship's range limits how far from a friendly port it can operate without supply.
 
 ### Industry and money
 

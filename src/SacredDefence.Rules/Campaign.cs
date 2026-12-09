@@ -17,6 +17,9 @@ public class Scenario
     public int MaxDelayMonths = 240;
     /// <summary>The player's troops on the objective. A modelling choice: about one battalion.</summary>
     public int Garrison = 600;
+    /// <summary>Dry docks able to take a frigate: Argentina had 3 or 4 (tools/research/logistics.md). The neighbour's is a
+    /// guess: twice as many, for a larger navy.</summary>
+    public int PlayerDocks = 3, NeighbourDocks = 6;
 }
 
 /// <summary>
@@ -121,7 +124,7 @@ public partial class Campaign
             for (int n = 0; n < count; n++)
             {
                 left -= item.Price;
-                AddUnit(side, item, 1.0, port);
+                StartLife(AddUnit(side, item, 1.0, port), starting: true);
             }
         }
     }
@@ -189,6 +192,7 @@ public partial class Campaign
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
             TrainCrews(side, 1.0 / 12);
+            Upkeep(side);
         }
         NeighbourBuys();
         Events();
@@ -236,6 +240,7 @@ public partial class Campaign
             var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             unit.Crew = crew;
+            StartLife(unit, starting: false);
             if (side == Player)
                 Say(crew == Crew.None ? $"{unit.Name} has been delivered, but there is no one to crew it. It waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} has entered service with half a crew."
@@ -408,6 +413,8 @@ public partial class Campaign
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) Deliver(side, 1);
             TrainCrews(side, 1.0 / 365);
+            Upkeep(side);
+            AircraftAvailability(side);
         }
         if (WarDay % 30 == 0) NeighbourBuys();
         SpareParts();
@@ -415,7 +422,10 @@ public partial class Campaign
         if (Phase == Phase.Ceasefire)
         {
             foreach (var side in new[] { Player, Neighbour })
-                foreach (var u in side.Afloat) { u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay); Rearm(side, u); }
+            {
+                Repair(side, anywhere: true);
+                foreach (var u in side.Afloat) { u.DaysAtSea = 0; Rearm(side, u); }
+            }
             if (--CeasefireDaysLeft <= 0)
             {
                 Phase = Phase.War;
@@ -429,6 +439,8 @@ public partial class Campaign
         AttackerOrders();
         LandingOrders();
         MinelayingOrders();
+        SupplyOrders(Player);
+        SupplyOrders(Neighbour);
         Move(Player);
         Move(Neighbour);
         Sweep();
@@ -455,11 +467,11 @@ public partial class Campaign
             Say(Describe(report));
         }
         foreach (var side in new[] { Player, Neighbour })
-            foreach (var u in side.Afloat.Where(u => u.Zone == (side == Player ? Theatre.DefenderPort : Theatre.AttackerPort) || u.Item.IsShore))
-            {
-                if (!u.Item.IsShore) u.Damage = Math.Max(0, u.Damage - Tuning.RepairPerDay);
+        {
+            Repair(side, anywhere: false);
+            foreach (var u in side.Afloat.Where(u => u.Zone == HomePort(side) || u.Item.IsShore))
                 Rearm(side, u);
-            }
+        }
 
         // Every plan needs control of the sea: the power to destroy there, while the player has none.
         UpdateControl();
@@ -566,7 +578,7 @@ public partial class Campaign
 
     void Move(Side side)
     {
-        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None).ToList())
+        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None && !u.InRefit).ToList())
         {
             u.Zone = Theatre.Towards(u.Zone, u.Destination);
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);

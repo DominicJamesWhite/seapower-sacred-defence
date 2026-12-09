@@ -39,7 +39,7 @@ public class Side
     // Ledgers, in millions.
     public double SpentOnUnits, SpentOnRunning, SpentOnMissiles, SpentOnIntel, ValueLost;
 
-    public IEnumerable<Unit> Afloat => Units.Where(u => !u.Sunk);
+    public IEnumerable<Unit> Afloat => Units.Where(u => !u.Sunk && !u.Retired);
 
     /// <summary>The purchase value of every unit still in service.</summary>
     public double FleetValue => Afloat.Sum(u => u.Item.Price);
