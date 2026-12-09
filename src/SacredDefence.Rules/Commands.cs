@@ -319,6 +319,10 @@ public class Commands
                 if (c.PendingBattles.Count > 0) { Battles(); break; }
                 if (RunOn(int.Parse(w[1]))) Status();
                 break;
+            case "clock":
+                // The map's clock: runs the war on as game time passes, without a status line each time.
+                if (c.PendingBattles.Count == 0) RunOn(int.Parse(w[1]));
+                break;
             case "fly":
             {
                 var planes = Many(w[1]);

@@ -109,6 +109,7 @@ static class MapPanel
         public string Status { get; private set; } = "";
         public string Message { get; private set; } = "Select one of your forces, then right-click the zone it should go to.";
         public string NextText { get; private set; } = "NEXT MONTH";
+        public bool HasNext => NextText != null;
 
         public bool ShowDrawer => tab != "";
         public bool ShowFleet => tab == "fleet";
@@ -239,6 +240,13 @@ static class MapPanel
         /// <summary>A name as one line of plain words, so it reads back from the save as it was typed.</summary>
         static string Clean(string name) => string.Join(" ", (name ?? "").Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
 
+        /// <summary>Opens the battles drawer, when a battle has stopped the clock.</summary>
+        internal void OpenBattles()
+        {
+            tab = "battles";
+            Refresh();
+        }
+
         void Open(string name)
         {
             tab = tab == name ? "" : name;
@@ -297,7 +305,8 @@ static class MapPanel
             Status = $"{c.When}   Money {Campaign.Money(c.Player.Treasury)}   Budget {Campaign.Money(c.PlayerBudget)} a year   Support for the navy {c.Support:P0}"
                      + (c.Phase == Phase.War || c.Phase == Phase.Ceasefire ? $"   Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}, you lost {Campaign.Money(c.Player.ValueLost)}" : "")
                      + (c.Phase == Phase.Ceasefire ? $"   Ceasefire, {c.CeasefireDaysLeft} days left" : "");
-            NextText = c.PendingBattles.Count > 0 ? "BATTLES" : c.Phase == Phase.Peace ? "NEXT MONTH" : c.Phase == Phase.Over ? "CAMPAIGN OVER" : "NEXT DAY";
+            // In war the game's time panel runs the clock, so the button shows only when battles wait.
+            NextText = c.PendingBattles.Count > 0 ? "BATTLES" : c.Phase == Phase.Peace ? "NEXT MONTH" : c.Phase == Phase.Over ? "CAMPAIGN OVER" : null;
             Picked.RemoveWhere(id => !c.Player.Afloat.Any(u => u.Id == id));
             switch (tab)
             {
@@ -310,7 +319,7 @@ static class MapPanel
             }
             foreach (var name in new[]
                      {
-                         nameof(Status), nameof(NextText), nameof(ShowTactical), nameof(ShowDrawer), nameof(ShowFleet), nameof(ShowShipyard), nameof(ShowStores),
+                         nameof(Status), nameof(NextText), nameof(HasNext), nameof(ShowTactical), nameof(ShowDrawer), nameof(ShowFleet), nameof(ShowShipyard), nameof(ShowStores),
                          nameof(ShowGovernment), nameof(ShowBattles), nameof(ShowLog), nameof(DrawerTitle), nameof(FleetHint), nameof(HasSelected),
                          nameof(SelectedTitle), nameof(SelectedUnits), nameof(SelectedIsGroup), nameof(SelectedDetail), nameof(RenameText),
                          nameof(Groups), nameof(HasGroups), nameof(Reserve), nameof(OnOrder), nameof(HasOnOrder), nameof(Shop),

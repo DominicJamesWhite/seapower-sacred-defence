@@ -228,11 +228,20 @@ static class MapSession
         public bool Enemy;
         public int Zone;
         public List<int> Units;
+        /// <summary>For a flight in the air: the flight.</summary>
+        public Flight Flight;
+        /// <summary>For enemy contacts: when the oldest was last seen, as a war minute.</summary>
+        public int SeenMinute;
         public GroupOfUnits Drawn;
+
+        /// <summary>Who it is: the same key means the same marker, which can be moved rather than drawn again.</summary>
+        public string Key => $"{(Enemy ? "e" : "p")}{Group}/{Zone}/{Flight?.Id ?? 0}/{string.Join(",", Units)}";
     }
 
     static ZoneShape[] zones;
     static readonly List<Force> forces = new List<Force>();
+    /// <summary>The keys of the forces the map was last drawn for, including any that could not be drawn.</summary>
+    static List<string> drawnKeys = new List<string>();
     static readonly List<CampaignCity> places = new List<CampaignCity>();
     static readonly List<MapPolygon> outlines = new List<MapPolygon>();
 
@@ -351,14 +360,8 @@ static class MapSession
         Part("the zone colours", () => ColourZones(c));
         Part("the places", () => DrawPlaces(c));
 
-        var mine = c.Player.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsMinefield).ToList();
-        foreach (var g in mine.Where(u => u.Group > 0 && c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Group, u.Zone)).OrderBy(g => g.Key.Group))
-            forces.Add(new Force { Group = g.Key.Group, Zone = g.Key.Zone, Units = g.Select(u => u.Id).ToList() });
-        foreach (var g in mine.Where(u => u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Zone, kind: KindOf(u))).OrderBy(g => g.Key.kind))
-            forces.Add(new Force { Zone = g.Key.Zone, Units = g.Select(u => u.Id).ToList() });
-        if (c.Phase == Phase.War || c.Phase == Phase.Ceasefire)
-            foreach (var g in c.Neighbour.Afloat.Where(u => u.Item.IsSurface).GroupBy(u => u.Zone))
-                forces.Add(new Force { Enemy = true, Zone = g.Key, Units = g.Select(u => u.Id).ToList() });
+        forces.AddRange(Forces(c));
+        drawnKeys = forces.Select(f => f.Key).ToList();
 
         foreach (var zoneForces in forces.GroupBy(f => (f.Zone, f.Enemy)))
         {
@@ -385,6 +388,112 @@ static class MapSession
         Part("the fuel range", ShowFuelRing);
     }
 
+    /// <summary>
+    /// What the map shows:
+    /// <list type="bullet">
+    /// <item>the player's named groups and each zone's reserve, at the mean of their ships' positions, or at the base in port;</item>
+    /// <item>the player's flights in the air, where they are, with their route;</item>
+    /// <item>in war, only the enemy ships and submarines the player has seen in the last 6 hours, where they were last seen.</item>
+    /// </list>
+    /// </summary>
+    static List<Force> Forces(Campaign c)
+    {
+        var list = new List<Force>();
+        var mine = c.Player.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsMinefield && u.Flight == null && u.Zone != c.Theatre.Passage).ToList();
+        foreach (var g in mine.Where(u => u.Group > 0 && c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Group, u.Zone)).OrderBy(g => g.Key.Group))
+            list.Add(new Force { Group = g.Key.Group, Zone = g.Key.Zone, Units = g.Select(u => u.Id).OrderBy(i => i).ToList() });
+        foreach (var g in mine.Where(u => u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Zone, kind: KindOf(u))).OrderBy(g => g.Key.kind))
+            list.Add(new Force { Zone = g.Key.Zone, Units = g.Select(u => u.Id).OrderBy(i => i).ToList() });
+        foreach (var f in c.Flights.Where(f => f.Side == c.Player && f.Planes.Any(u => !u.Sunk)))
+            list.Add(new Force { Zone = Math.Max(0, f.Zone), Flight = f, Units = f.Planes.Where(u => !u.Sunk).Select(u => u.Id).OrderBy(i => i).ToList() });
+        if (c.Phase == Phase.War || c.Phase == Phase.Ceasefire)
+            foreach (var g in c.ContactsOf(c.Player).Where(k => k.Unit.Item.IsSurface || k.Unit.Item.IsSubmarine).GroupBy(k => (k.Zone, sub: k.Unit.Item.IsSubmarine)))
+                list.Add(new Force { Enemy = true, Zone = g.Key.Zone, Units = g.Select(k => k.Unit.Id).OrderBy(i => i).ToList(), SeenMinute = g.Min(k => k.Minute) });
+        return list;
+    }
+
+    static GeoPosition Geo(Campaign c, double x, double y)
+    {
+        var (lat, lon) = c.Theatre.LatLonOf(x, y);
+        return new GeoPosition(lat, lon);
+    }
+
+    /// <summary>Where a force is now: a flight where it flies, contacts where they were seen, ships where they are. In a
+    /// port, ships stand at the naval base and aircraft at the airfield.</summary>
+    static GeoPosition Where(Campaign c, Force force, List<SacredDefence.Unit> units, Kind kind, int slot)
+    {
+        if (force.Flight != null) return Geo(c, force.Flight.X, force.Flight.Y);
+        if (force.Enemy)
+        {
+            var seen = c.ContactsOf(c.Player).Where(k => force.Units.Contains(k.Unit.Id)).ToList();
+            if (seen.Count > 0) return Geo(c, seen.Average(k => k.X), seen.Average(k => k.Y));
+        }
+        if (c.Theatre.IsPort(force.Zone) || kind == Kind.Aircraft || c.Theatre.Place == null) return Station(force, kind, slot);
+        return Geo(c, units.Average(u => u.X), units.Average(u => u.Y));
+    }
+
+    /// <summary>The route a force is following, as points on the map, or none.</summary>
+    static List<GeoPosition> Route(Campaign c, Force force, List<SacredDefence.Unit> units)
+    {
+        if (c.Theatre.Place == null) return new List<GeoPosition>();
+        if (force.Flight != null)
+        {
+            var f = force.Flight;
+            var (x, y) = c.Heading(f);
+            return new List<GeoPosition> { Geo(c, x, y) };
+        }
+        if (force.Enemy || units.Count == 0) return new List<GeoPosition>();
+        var lead = units.OrderByDescending(u => u.Item.Price).First();
+        return c.PathOf(lead).Select(p => Geo(c, p.x, p.y)).ToList();
+    }
+
+    /// <summary>
+    /// Moves the markers to where their forces are now, after the clock has run. If the forces have changed, such as a
+    /// group entering a new zone, a contact found or a flight landed, the map is drawn again.
+    /// </summary>
+    internal static void MoveForces()
+    {
+        if (zones == null) return;
+        var c = Session.Commands.Campaign;
+        var now = Forces(c);
+        if (!now.Select(f => f.Key).SequenceEqual(drawnKeys))
+        {
+            Sync();
+            return;
+        }
+        Part("the zone colours", () => ColourZones(c));
+        foreach (var zoneForces in forces.GroupBy(f => (f.Zone, f.Enemy)))
+        {
+            int slot = 0;
+            foreach (var force in zoneForces)
+            {
+                int n = slot++;
+                Part("a force's place", () =>
+                {
+                    var side = force.Enemy ? c.Neighbour : c.Player;
+                    var units = side.Afloat.Where(u => force.Units.Contains(u.Id)).ToList();
+                    if (units.Count == 0 || force.Drawn == null) return;
+                    var kinds = units.Select(KindOf).Distinct().ToList();
+                    var at = Where(c, force, units, kinds.Count == 1 ? kinds[0] : Kind.Ships, n);
+                    force.Drawn.GroupLocation = at;
+                    if (force.Drawn is CampaignShip ship) ship.SetLocation(at);
+                    else if (force.Drawn is CampaignAircraft aircraft) aircraft.SetLocation(at);
+                    force.Drawn.Waypoints = new ObservableCollection<GeoPosition>(Route(c, force, units));
+                    if (force.Enemy) force.Drawn.Name = ContactName(c, force, units);
+                });
+            }
+        }
+        Part("the fuel range", ShowFuelRing);
+    }
+
+    /// <summary>An enemy contact's label: what it is, and how long since it was seen.</summary>
+    static string ContactName(Campaign c, Force force, List<SacredDefence.Unit> units)
+    {
+        int minutes = c.WarMinute - force.SeenMinute;
+        string age = minutes < 60 ? $"{minutes} min" : $"{minutes / 60} h";
+        return $"{(units.All(u => u.Item.IsSubmarine) ? "Submarine" : "Contact")} {units.Count}, {age}";
+    }
+
     static GroupOfUnits Draw(Campaign c, Force force, int slot)
     {
         if (force.Zone < 0 || force.Zone >= zones.Length) return null;
@@ -393,12 +502,13 @@ static class MapSession
         if (units.Count == 0) return null;
         var kinds = units.Select(KindOf).Distinct().ToList();
         var kind = kinds.Count == 1 ? kinds[0] : Kind.Ships;
-        string name = force.Enemy ? "Enemy ships"
+        string name = force.Enemy ? ContactName(c, force, units)
+            : force.Flight != null ? $"Flight {force.Flight.Id}"
             : force.Group > 0 ? c.Player.GroupNames[force.Group]
             : kind == Kind.Aircraft ? "Reserve aircraft" : kind == Kind.Submarines ? "Reserve submarines" : "Reserve ships";
-        var at = Station(force, kind, slot);
-        var destination = units.Select(u => u.Destination).FirstOrDefault(d => d != force.Zone);
-        return MakeGroup(kind, units, name, at, units.Any(u => u.Destination != force.Zone) ? destination : -1, force.Enemy);
+        var group = MakeGroup(kind, units, name, Where(c, force, units, kind, slot), -1, force.Enemy);
+        if (group != null) group.Waypoints = new ObservableCollection<GeoPosition>(Route(c, force, units));
+        return group;
     }
 
     /// <summary>
@@ -595,9 +705,41 @@ static class MapSession
 
     static UIElement clock;
 
+    /// <summary>Shows the game's time panel while the war runs on its clock, and hides it in peace.</summary>
+    internal static void ShowClock(bool show)
+    {
+        if (clock != null) clock.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        RefreshPanel();
+    }
+
     /// <summary>
-    /// The game's clock and time controls, which run its campaign in real time. Ours moves in months and days, from the
-    /// NEXT button, so they are hidden while our map is open.
+    /// Sets the game's campaign date to the campaign's own time, so its time panel shows it. The game's date setter keeps
+    /// the old day, so the day is set on its own.
+    /// </summary>
+    internal static void SetDate(Campaign c, double seconds)
+    {
+        if (!Singleton<CampaignEnvironment>.InstanceExists()) return;
+        var env = Singleton<CampaignEnvironment>.Instance;
+        var start = new DateTime(MapClock.FirstYear + c.Month / 12, c.Month % 12 + 1, 1);
+        var now = c.Phase == Phase.Peace ? start : start.AddMinutes(c.WarMinute).AddSeconds(seconds);
+        env.Year = now.Year;
+        env.Month = now.Month;
+        env.Day = now.Day;
+        env.Hour = now.Hour;
+        env.Minutes = now.Minute;
+        env.Seconds = now.Second;
+    }
+
+    /// <summary>A battle stopped the clock: the battles drawer opens.</summary>
+    internal static void BattlesWaiting()
+    {
+        Sync();
+        panelModel?.OpenBattles();
+    }
+
+    /// <summary>
+    /// The game's clock and time controls. They are hidden in peace, which moves a month at a time from the NEXT button,
+    /// and shown in war, which runs on them. MapClock shows them.
     /// </summary>
     static void HideClock()
     {
@@ -628,6 +770,7 @@ static class MapSession
     internal static AsyncOperation Close()
     {
         if (!Active) return null;
+        Session.SaveIfDirty(now: true);
         Active = false;
         Part("the selection", () => Singleton<CampaignViewModel>.Instance.PropertyChanged -= OnViewChanged);
         foreach (var f in forces) if (f.Drawn != null) Part("a force", () => Singleton<CampaignMain>.Instance?.GroupsToRemove.Add(f.Drawn));

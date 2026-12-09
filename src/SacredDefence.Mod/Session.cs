@@ -141,6 +141,30 @@ static class Session
         }
     }
 
+    /// <summary>
+    /// Runs the war on by some minutes of the map's clock, and saves it. Back-to-back runs are saved as one line, so a long
+    /// war does not fill the save with a line for every ten minutes. They give the same campaign when played again, since
+    /// a battle stops a run and its result is saved after it.
+    /// </summary>
+    internal static void Tick(int minutes)
+    {
+        Commands.Run($"clock {minutes}");
+        if (lines.Count > 0 && lines[lines.Count - 1].StartsWith("clock ") && int.TryParse(lines[lines.Count - 1].Substring(6), out int before))
+            lines[lines.Count - 1] = $"clock {before + minutes}";
+        else lines.Add($"clock {minutes}");
+        dirty = true;
+    }
+
+    static bool dirty;
+    static float savedAt;
+
+    /// <summary>Saves the clock's runs at most once a second, and at once when asked.</summary>
+    internal static void SaveIfDirty(bool now = false)
+    {
+        if (!dirty || !now && Time.realtimeSinceStartup - savedAt < 1f) return;
+        Save();
+    }
+
     /// <summary>Runs and saves a line the mod writes, without showing it.</summary>
     internal static void RunQuietly(string line)
     {
@@ -151,6 +175,8 @@ static class Session
 
     static void Save()
     {
+        dirty = false;
+        savedAt = Time.realtimeSinceStartup;
         Directory.CreateDirectory(Folder);
         File.WriteAllLines(SavePath, new[] { $"seed {Commands.Campaign.Seed}", $"theatre {theatre}" }.Concat(lines));
     }

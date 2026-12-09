@@ -10,6 +10,11 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 - **Untested: setting an aircraft's fuel.** The tactical view writes each aircraft's fuel once it has spawned. It is not known whether the game accepts that.
 - **Fuel in the tactical view is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should.
 
+## Campaign view
+
+- **The calendar year is a placeholder.** The game's time panel shows a full date, and the campaign has no calendar of its own. The year starts at 1980, a placeholder until a start year is chosen.
+- **Contacts show where they were last seen.** An enemy marker stays where it was seen until it is seen again or 6 hours pass. Its label gives its age. The map cannot fade a marker.
+
 ## Not yet tested in the game
 
 Nothing in the tactical view has run in the game yet. These are the most likely to fail:
@@ -20,6 +25,7 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
 - **Aircraft losses.** Losses are worked out by counting each type at the end of a session, in the air and on the ground. The count has never been checked against a real mission.
 - **Shore sites and bought airbases.** Each stands in the middle of its sea cell, so some may end up on water.
 - **Fuel range ring.** Selecting one of your forces on the map should ring it with its fuel range at cruising speed. The ring is drawn round the force's place on the map, which is its zone's station, not its exact position.
+- **The war on the game's clock.** In war, the game's time panel should show and run the campaign: each 10 minutes of game time is one campaign step, and a battle pauses it. Forces should move on the map as it runs. Untested: whether the time panel's own date stays on the campaign's time, and how smooth the markers move at 3000 times.
 - **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain. A slow load would make dipping in and out painful. A smaller map is the fallback.
 
 ## Fuel model

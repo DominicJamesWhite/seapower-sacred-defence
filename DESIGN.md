@@ -77,6 +77,8 @@ Each theatre changes what is worth buying. Mines pay off in the Baltic but not i
 
 - In peacetime, each turn is one month.
 - In wartime, a clock runs in steps of 10 minutes. Ships sail at their cruising speed, aircraft fly their missions, and both sides search, every step. A battle stops the clock until it is settled.
+- In the campaign view, the war runs on the game's own time panel: pause, and speeds up to 3000 times. Each 10 minutes of game time is one step. In peace the panel is hidden, and the campaign moves a month at a time.
+- The map shows forces where they are. Your ships stand at their mean position, or at the base in port, with their route. Your flights show in the air with their heading. Enemy ships and submarines show only once seen, where they were last seen, labelled with the time since.
 - Each midnight of the war, the day's accounts are kept: money, upkeep, weather, politics, repairs, control of the sea, the enemy's aim and its will to fight.
 
 ## Battles
