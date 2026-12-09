@@ -442,7 +442,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance"
   ],
   "surface_radar_km": 60.0,
@@ -460,7 +459,7 @@
   "air_wing": 0,
   "beam_m": 8.1,
   "top_knots": 17.0,
-  "cruise_knots": 8.0,
+  "cruise_knots": 12.0,
   "running": 26.72
  },
  {
@@ -581,7 +580,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -600,7 +598,7 @@
   "air_wing": 0,
   "beam_m": 8.2,
   "top_knots": 14.0,
-  "cruise_knots": 6.7,
+  "cruise_knots": 10.0,
   "running": 6.278
  },
  {
@@ -629,7 +627,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -648,7 +645,7 @@
   "air_wing": 0,
   "beam_m": 11.0,
   "top_knots": 14.0,
-  "cruise_knots": 6.7,
+  "cruise_knots": 12.0,
   "running": 11.268
  },
  {
@@ -724,7 +721,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -743,7 +739,7 @@
   "air_wing": 0,
   "beam_m": 10.8,
   "top_knots": 26.0,
-  "cruise_knots": 13.9,
+  "cruise_knots": 18.0,
   "running": 30.586
  },
  {
@@ -1088,7 +1084,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -1107,7 +1102,7 @@
   "air_wing": 0,
   "beam_m": 10.8,
   "top_knots": 38.0,
-  "cruise_knots": 23.8,
+  "cruise_knots": 18.0,
   "running": 48.616
  },
  {
@@ -1491,9 +1486,7 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
-  "guessed": [
-   "cruise speed"
-  ],
+  "guessed": [],
   "surface_radar_km": 104.0,
   "air_radar_km": 740.0,
   "cruise_range_km": 0,
@@ -1509,7 +1502,7 @@
   "air_wing": 90,
   "beam_m": 78.0,
   "top_knots": 33.0,
-  "cruise_knots": 19.2,
+  "cruise_knots": 14.0,
   "running": 473.247
  },
  {
@@ -1537,9 +1530,7 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
-  "guessed": [
-   "cruise speed"
-  ],
+  "guessed": [],
   "surface_radar_km": 400.0,
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
@@ -1555,7 +1546,7 @@
   "air_wing": 89,
   "beam_m": 76.8,
   "top_knots": 32.0,
-  "cruise_knots": 18.7,
+  "cruise_knots": 14.0,
   "running": 626.656
  },
  {
@@ -1718,7 +1709,6 @@
    "antisub": 0.678
   },
   "guessed": [
-   "cruise speed",
    "running cost"
   ],
   "surface_radar_km": 500.0,
@@ -1736,7 +1726,7 @@
   "air_wing": 18,
   "beam_m": 31.0,
   "top_knots": 32.0,
-  "cruise_knots": 18.7,
+  "cruise_knots": 18.0,
   "running": 299.903
  },
  {
@@ -1765,7 +1755,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "running cost"
   ],
   "surface_radar_km": 300.0,
@@ -1783,7 +1772,7 @@
   "air_wing": 14,
   "beam_m": 34.0,
   "top_knots": 29.0,
-  "cruise_knots": 16.9,
+  "cruise_knots": 18.0,
   "running": 112.685
  },
  {
@@ -4159,7 +4148,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance"
   ],
   "surface_radar_km": 104.0,
@@ -4177,7 +4165,7 @@
   "air_wing": 0,
   "beam_m": 21.2,
   "top_knots": 22.0,
-  "cruise_knots": 11.6,
+  "cruise_knots": 14.0,
   "running": 31.273
  },
  {
@@ -4206,7 +4194,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -4225,7 +4212,7 @@
   "air_wing": 0,
   "beam_m": 25.0,
   "top_knots": 20.0,
-  "cruise_knots": 10.6,
+  "cruise_knots": 16.0,
   "running": 53.767
  },
  {
@@ -4254,7 +4241,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance"
   ],
   "surface_radar_km": 407.4,
@@ -4272,7 +4258,7 @@
   "air_wing": 0,
   "beam_m": 26.0,
   "top_knots": 21.0,
-  "cruise_knots": 11.1,
+  "cruise_knots": 20.0,
   "running": 48.4
  },
  {
@@ -4301,7 +4287,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance"
   ],
   "surface_radar_km": 444.5,
@@ -4319,7 +4304,7 @@
   "air_wing": 0,
   "beam_m": 40.0,
   "top_knots": 24.0,
-  "cruise_knots": 12.7,
+  "cruise_knots": 20.0,
   "running": 161.334
  },
  {
@@ -4348,7 +4333,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -4367,7 +4351,7 @@
   "air_wing": 0,
   "beam_m": 19.6,
   "top_knots": 17.0,
-  "cruise_knots": 9.0,
+  "cruise_knots": 15.0,
   "running": 10.947
  },
  {
@@ -4396,7 +4380,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance"
   ],
   "surface_radar_km": 85.0,
@@ -4414,7 +4397,7 @@
   "air_wing": 0,
   "beam_m": 24.4,
   "top_knots": 21.0,
-  "cruise_knots": 11.1,
+  "cruise_knots": 20.0,
   "running": 56.622
  },
  {
@@ -4443,7 +4426,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "price",
    "running cost"
@@ -4463,7 +4445,7 @@
   "air_wing": 0,
   "beam_m": 15.0,
   "top_knots": 17.0,
-  "cruise_knots": 9.0,
+  "cruise_knots": 12.0,
   "running": 15.776
  },
  {
@@ -4492,7 +4474,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "price",
    "running cost"
@@ -4512,7 +4493,7 @@
   "air_wing": 0,
   "beam_m": 15.6,
   "top_knots": 18.0,
-  "cruise_knots": 9.5,
+  "cruise_knots": 16.0,
   "running": 11.108
  },
  {
@@ -4541,7 +4522,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "price",
    "running cost"
@@ -4561,7 +4541,7 @@
   "air_wing": 0,
   "beam_m": 23.7,
   "top_knots": 17.0,
-  "cruise_knots": 9.0,
+  "cruise_knots": 14.0,
   "running": 40.245
  },
  {
@@ -4591,7 +4571,6 @@
   },
   "guessed": [
    "build_months",
-   "cruise speed",
    "endurance",
    "price",
    "running cost"
@@ -4611,7 +4590,7 @@
   "air_wing": 0,
   "beam_m": 15.3,
   "top_knots": 18.0,
-  "cruise_knots": 9.5,
+  "cruise_knots": 14.0,
   "running": 20.927
  },
  {
@@ -4640,7 +4619,6 @@
    "antisub": 0.0
   },
   "guessed": [
-   "cruise speed",
    "endurance",
    "running cost"
   ],
@@ -4659,7 +4637,7 @@
   "air_wing": 0,
   "beam_m": 32.6,
   "top_knots": 26.0,
-  "cruise_knots": 13.8,
+  "cruise_knots": 17.0,
   "running": 96.587
  },
  {

@@ -65,6 +65,9 @@
 # cruise_kn: a ship's economical cruising speed in knots: the speed its published range is given at, from
 #   tools/research/logistics.md, and tools/research/carriers.md for carriers (GAO 1998: conventional carriers 8,600 nm at 18 kt).
 # cruise_measure: source, or guess where none was found. tools/catalogue.py fills a guess as the median share of top
+#   Second pass (tools/research/logistics.md, "Cruising speeds, second pass"): where sources differ, Navypedia's figure,
+#   as for crews; Moskva 18, Ropucha 12 (ru.wikipedia, the only range at speed). Nuclear carriers 14: the Navy's standard
+#   planning speed for all carriers (GAO 1998). The Leaf-class tanker has no range at any speed, so it stays a guess.
 #   speed among the sourced ships of the same kind, or of all ships where none of its kind is sourced.
 key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,,,,,11.8,source
@@ -76,13 +79,13 @@ plan_ptg_type_021,Type 021 missile boat,boat,China,12,guess,,,,,,28,source,1.1,s
 wp_ss_foxtrot,Foxtrot submarine,submarine,USSR,11,keel,,,,,32,77,source,90,source,,,,,8.0,source
 plan_ss_romeo,Romeo submarine,submarine,China,15,keel,,,,,28,58,source,36,source,,,,,9.0,source
 fr_ss_daphne,Daphné submarine,submarine,France,47,order,,,,,,45,source,24,source,,,,,7.5,source
-rn_ss_oberon,Oberon submarine,submarine,UK,31,keel,,,,,50,64,source,30,guess,,,,,,guess
+rn_ss_oberon,Oberon submarine,submarine,UK,31,keel,,,,,50,64,source,30,guess,,,,,12,source
 fgs_ss_type_209-1200,Type 209 submarine,submarine,West Germany,55,order,,,,,28,31,source,33,source,,,,,10.0,source
 wp_ss_kilo,Kilo submarine,submarine,USSR,20,keel,,,,,24,60,source,39,source,,,,,7.0,source
-usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel,,,,,,39,source,7,guess,,,,,,guess
-usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel,,,,,,70,source,7,guess,,,,,,guess
+usn_msc_adjutant,Adjutant minesweeper,sweeper,USA,19,keel,,,,,,39,source,7,guess,,,,,10,source
+usn_mso_aggressive,Aggressive minesweeper,sweeper,USA,27,keel,,,,,,70,source,7,guess,,,,,12,source
 wp_msc_T43,T-43 minesweeper,sweeper,USSR,10,keel,,,,,16,65,source,7,source,,,,,10.0,source
-plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel,,,,,,190,source,10,guess,,,,,,guess
+plan_ff_jianghu1,Jianghu I frigate,frigate,China,24,keel,,,,,,190,source,10,guess,,,,,18,source
 wp_skr_petya2,Petya II frigate,frigate,USSR,18,keel,,,,,22,106,source,6,source,,,,,14.0,source
 rn_ff_leander,Leander frigate,frigate,UK,46,order,,,,,,257,source,11.1,source,,,,,15.0,source
 rn_ff_amazon,Amazon frigate,frigate,UK,65,order,,,,,,184,source,9.8,source,,,,,17.0,source
@@ -90,7 +93,7 @@ usn_ff_knox_84,Knox frigate,frigate,USA,57,order,,,,,,224,source,9.4,source,,,,,
 wp_skr_krivak1,Krivak I frigate,frigate,USSR,27,keel,,,,,18,192,source,11.8,source,,,,,14.0,source
 usn_ffg_oliver_hazard_perry,Oliver Hazard Perry frigate,frigate,USA,55,order,,,,,,217,source,8.8,source,yes,,,,20.0,source
 wp_bpk_kashin,Kashin destroyer,destroyer,USSR,34,keel,,,,,18,266,source,8.1,source,,,,,18.0,source
-plan_dd_luda1,Luda destroyer,destroyer,China,40,keel,,,,,38,302,source,8,guess,,,,,,guess
+plan_dd_luda1,Luda destroyer,destroyer,China,40,keel,,,,,38,302,source,8,guess,,,,,18,source
 rn_ddg_sheffield,Sheffield destroyer,destroyer,UK,83,order,,,,,,253,source,12.7,source,yes,,,,13.8,source
 usn_dd_spruance,Spruance destroyer,destroyer,USA,63,order,,,,,,353,source,12.5,source,,,,,20.0,source
 usn_ddg_kidd,Kidd destroyer,destroyer,USA,42,order,,,,,,364,source,12.5,source,yes,,,,20.0,source
@@ -99,13 +102,13 @@ wp_bpk_kara,Kara cruiser,cruiser,USSR,42,keel,,,,,,425,source,16.4,source,,,,,18
 usn_cv_forrestal_75,Forrestal carrier,carrier,USA,51,order,,,,,,2865,source,20,source,,,,85,18.0,source
 usn_cv_kitty_hawk,Kitty Hawk carrier,carrier,USA,67,order,,,,,,2900,source,20,source,,,,85,18.0,source
 usn_cv_america_79,America carrier,carrier,USA,50,order,,,,,,2900,source,20,source,,,,85,18.0,source
-usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,source,23,source,,,,90,,guess
-usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,,guess
+usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,source,23,source,,,,90,14,source
+usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source
 rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source
 rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source
 ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source
-wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,,guess
-wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,,guess
+wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source
+wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source
 arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,30,guess,,,,,,,,
 pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,
@@ -157,15 +160,15 @@ fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,,,,3,source,,,
 usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,,,,20,guess,,,,,,,,
 wp_cross_slot,Cross Slot radar,radar,USSR,,,,,,,,20,guess,,,,,,,,
 nato_small_airbase,Airbase,airbase,Local,36,guess,,,,,,200,guess,,,,,,,,
-usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431,,218,source,15,guess,,,,,,guess
-usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226,,334,source,15,guess,,,,,,guess
-usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900,,501,source,15,guess,,,,,,guess
-usn_lha_tarawa,Tarawa assault ship,landing,USA,85,order,,,,1703,,1015,source,15,guess,,,,,,guess
-rn_lsl_roundtable,Round Table landing ship,landing,UK,25,order,,,,402,,68,source,15,guess,,,,,,guess
-rn_lpd_fearless,Fearless dock landing ship,landing,UK,40,keel,,,,400,,580,source,15,guess,,,,,,guess
-wp_bdk_ropucha,Ropucha landing ship,landing,USSR,14,keel,,,,340,,98,source,15,guess,,,,,,guess
-wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376,,69,source,15,guess,,,,,,guess
-wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,source,15,guess,,,,,,guess
-plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,,,,,,guess
-usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,,guess
+usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431,,218,source,15,guess,,,,,14,source
+usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226,,334,source,15,guess,,,,,16,source
+usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900,,501,source,15,guess,,,,,20,source
+usn_lha_tarawa,Tarawa assault ship,landing,USA,85,order,,,,1703,,1015,source,15,guess,,,,,20,source
+rn_lsl_roundtable,Round Table landing ship,landing,UK,25,order,,,,402,,68,source,15,guess,,,,,15,source
+rn_lpd_fearless,Fearless dock landing ship,landing,UK,40,keel,,,,400,,580,source,15,guess,,,,,20,source
+wp_bdk_ropucha,Ropucha landing ship,landing,USSR,14,keel,,,,340,,98,source,15,guess,,,,,12,source
+wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376,,69,source,15,guess,,,,,16,source
+wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,source,15,guess,,,,,14,source
+plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,,,,,14,source
+usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,17,source
 rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,,,,,guess

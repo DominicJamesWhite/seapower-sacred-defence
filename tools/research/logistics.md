@@ -631,3 +631,49 @@ Not found: usn_ae_kilauea, wp_vt_boris_chilikin, ir_aor_delvar.
 - Fuel capacity in tonnes for the Leaf class, Sacramento and the T2.
 - Ships served at once for Kilauea and Boris Chilikin.
 - Any price, build dates or cargo figure for the Delvar class. Lead: Jane's Fighting Ships of the early 1980s.
+
+## Cruising speeds, second pass
+
+A ship's economical cruising speed is the speed at which its longest published range is given. "nm" means nautical miles and "kt" means knots.
+
+Navypedia pages were read on the mirror at myownonpmirror.com, because navypedia.org returned errors. Navypedia gives range as "Endurance, nm(kts)", for example "9600(16)" means 9,600 nm at 16 kt. Navypedia does not cite sources on its pages.
+
+| Key | Class | Range at speed | Cruising speed (kt) | Source | Confidence |
+|---|---|---|---|---|---|
+| rn_ss_oberon | Oberon (1957 design) | 9,000 nm at 12 kt surfaced (Navypedia). 10,350 nm "at surface cruising speed", speed not given (en.wikipedia) | 12 | Navypedia, "Oberon submarines (1957)", https://myownonpmirror.com/ships/uk/brit_ss_oberon60.html; en.wikipedia, "Oberon-class submarine" | low |
+| usn_msc_adjutant | Bluebird and Adjutant coastal minesweepers | 2,500 nm at 10 kt | 10 | Navypedia, "Bluebird coastal minesweepers (1953–1961)", https://myownonpmirror.com/ships/usa/us_ms_bluebird.html | medium |
+| usn_mso_aggressive | Aggressive ocean minesweepers | 2,400 nm at 12 kt | 12 | Navypedia, "Aggressive ocean minesweepers (1953–1958)", https://myownonpmirror.com/ships/usa/us_ms_aggressive.html | medium |
+| plan_ff_jianghu1 | Jianghu I (Type 053H) | 3,000 nm at 18 kt (Navypedia). 4,000 nm for the whole Type 053 family, speed not given (en.wikipedia) | 18 | Navypedia, "Changsha frigates (project 053H, 1974–1980)", https://myownonpmirror.com/ships/china/ch_es_changsha.html; en.wikipedia, "Type 053H frigate" | low |
+| plan_dd_luda1 | Luda (Type 051) | 2,970 nm at 18 kt (Navypedia). en.wikipedia gives the same "2,970 miles" with no speed | 18 | Navypedia, "Jinan destroyers (1971–1987)", https://myownonpmirror.com/ships/china/ch_dd_jinan.html; en.wikipedia, "Luda-class destroyer" | medium |
+| usn_cv_forrestal_75 | Forrestal | 8,600 nm at 18 kt (GAO, all conventional carriers). Navypedia 12,000 nm at 20 kt. seaforces.org 8,000 nm at 20 kt | 18 | GAO/NSIAD-98-1 (1998), table III.3, cited in carriers.md; Navypedia and seaforces.org, cited in carriers.md | high for GAO |
+| usn_cv_kitty_hawk | Kitty Hawk | 8,600 nm at 18 kt (GAO, all conventional carriers). Navypedia 12,000 nm at 20 kt | 18 | GAO/NSIAD-98-1 (1998), table III.3; Navypedia; both cited in carriers.md | high for GAO |
+| usn_cv_america_79 | America | 8,600 nm at 18 kt (GAO, all conventional carriers). Navypedia 12,000 nm at 20 kt for the Kitty Hawk class | 18 | GAO/NSIAD-98-1 (1998), table III.3; Navypedia; both cited in carriers.md | high for GAO |
+| usn_cvn_enterprise | Enterprise | No range limit from fuel. Navy presence planning uses a "standard fixed transit speed of 14 knots" for all carriers. GAO's West Coast to Persian Gulf example uses "a sustained speed of 28 knots" | 14 (standard transit); 28 (sustained high-speed transit) | GAO/NSIAD-98-1 (1998), section 2.1.3.2, footnote 15, and executive summary 0:4.1, https://www.govinfo.gov/content/pkg/GAOREPORTS-NSIAD-98-1/html/GAOREPORTS-NSIAD-98-1.htm | high |
+| usn_cvn_nimitz | Nimitz | No range limit from fuel. Same GAO figures: 14 kt standard transit, 28 kt sustained in the Persian Gulf example. Stuart Slade: a nuclear carrier's sustained speed "is close to the ships maximum speed (say 30 knots)" | 14 (standard transit); 28 (sustained high-speed transit) | GAO/NSIAD-98-1 (1998), as for Enterprise; Slade, "Speed Thrills III", NavWeaps, https://navweaps.com/index_tech/tech-028.php | high for GAO; low for Slade |
+| rn_cv_centaur | Hermes | 7,000 nm at 18 kt | 18 | en.wikipedia infobox, cited in carriers.md | medium |
+| rn_cvs_invincible | Invincible | 7,000 nm at 18 kt | 18 | en.wikipedia infobox and Navypedia, cited in carriers.md | medium |
+| ara_cv_veinticinco_de_mayo | Veinticinco de Mayo | 12,000 nm at 14 kt | 14 | Secondi and en.wikipedia "Colossus-class aircraft carrier", cited in carriers.md | medium |
+| wp_takr_kiev | Kiev (Project 1143) | 8,000 nm at 18 kt (7,160 nm at 18 kt for Novorossiysk) | 18 | Navypedia, cited in carriers.md | medium |
+| wp_pkr_moskva | Moskva (Project 1123) | 4,900 nm at 19.5 kt (ru.wikipedia). 6,000 nm at 18 kt (Navypedia). 9,000 nm at 15 kt (en.wikipedia) | 19.5 (ru.wikipedia); 18 (Navypedia); 15 (en.wikipedia) | cited in carriers.md | medium |
+| usn_lst_newport | Newport | 2,500 nm at 14 kt (en.wikipedia). 14,250 nm at 14 kt (Navypedia). The ranges differ a lot; the speed agrees | 14 | en.wikipedia, "Newport-class tank landing ship"; Navypedia, "Newport tank landing ships (1969–1972)", https://myownonpmirror.com/ships/usa/us_aws_newport.html | medium for speed; low for range |
+| usn_lka_charleston | Charleston | 9,600 nm at 16 kt | 16 | Navypedia, "Charleston amphibious cargo ships", https://myownonpmirror.com/ships/usa/us_aws_charleston.html. en.wikipedia and FAS give no range | low |
+| usn_lpd_austin | Austin | 7,700 nm at 20 kt | 20 | Navypedia, "Austin amphibious transport-docks (1965–1971)", https://myownonpmirror.com/ships/usa/us_aws_austin.html. en.wikipedia and FAS give no range | low |
+| usn_lha_tarawa | Tarawa | 10,000 nm at 20 kt. Both sources agree | 20 | en.wikipedia, "Tarawa-class amphibious assault ship"; Navypedia, https://myownonpmirror.com/ships/usa/us_aws_tarawa.html | medium |
+| rn_lsl_roundtable | Round Table (Sir Lancelot) | 8,000 nm at 15 kt (Navypedia). 9,200 nm at 15 kt for Sir Lancelot (en.wikipedia) | 15 | Navypedia, "Sir Lancelot logistic landing ships (1964–1968)", https://myownonpmirror.com/ships/uk/brit_aws_sir_lancelot.html; en.wikipedia, "RFA Sir Lancelot (L3029)" | medium |
+| rn_lpd_fearless | Fearless | 5,000 nm at 20 kt | 20 | Navypedia, "Fearless assault ships (1965–1967)", https://myownonpmirror.com/ships/uk/brit_aws_fearless.html. en.wikipedia gives no range | low |
+| wp_bdk_ropucha | Ropucha (Project 775) | 6,000 nm at 12 kt and 3,500 nm at 16 kt (ru.wikipedia). 6,100 nm at 15 kt (en.wikipedia) | 12 (ru.wikipedia); 15 (en.wikipedia) | ru.wikipedia, "Большие десантные корабли проекта 775"; en.wikipedia, "Ropucha-class landing ship" | medium |
+| wp_bdk_alligator | Alligator (Project 1171) | 4,800 nm at 16 kt. ru.wikipedia and Navypedia agree | 16 | ru.wikipedia, "Большие десантные корабли проекта 1171"; Navypedia, "BDK-10 (project 1171)", https://myownonpmirror.com/ships/russia/ru_ls_bdk10.html | medium |
+| wp_bdk_ivan_rogov | Ivan Rogov (Project 1174) | 7,500 nm at 14.5 kt (ru.wikipedia). 7,500 nm at 14 kt (en.wikipedia). 12,500 nm at 14 kt (Navypedia) | 14 | ru.wikipedia, "Большие десантные корабли проекта 1174"; en.wikipedia, "Ivan Rogov-class landing ship"; Navypedia, https://myownonpmirror.com/ships/russia/ru_ls_ivan_rogov.html | medium |
+| plan_lst_yukan | Yukan (Type 072) | 3,000 nm at 14 kt. en.wikipedia and Navypedia agree | 14 | en.wikipedia, "Type 072 landing ship"; Navypedia, "Yuntaishan tank landing ships (project 072)", https://myownonpmirror.com/ships/china/ch_ls_yuntaishan.html | medium |
+| usn_aoe_sacramento | Sacramento | "10.000 at 17 knots" and "6.000 at 25 knots", in miles of unstated kind. The page gives no source. Wikipedia, FAS and shipscribe.com give no range | 17 | Los Barcos de Eugenio, "TAOE-1 Sacramento", https://www.losbarcosdeeugenio.com/barcos/en/us/usn_TAOE1.html | low |
+| rn_ao_leaf | Leaf (support tanker) | not found. Speeds only: 14 kt (en.wikipedia infobox); 15 kt, 16.5 kt maximum, for the 1979–1984 ships (rfanostalgia.org) | not found | en.wikipedia, "Leaf-class tanker"; ships.rfanostalgia.org, "3rd Leafs" | — |
+
+Notes:
+
+- The Oberon figure of 12 kt is also Navypedia's top surfaced speed. The range at 12 kt is what Navypedia prints, but a true economical speed is probably lower. The Wikipedia figure of 10,350 nm gives no speed.
+- The GAO figures for conventional carriers are from the 1990s and apply to all conventional carriers.
+- For nuclear carriers, 14 kt is a planning speed, not a fuel limit. GAO says both carrier types "can transit to crisis areas at the same top speed".
+- The Sacramento figure is from one unsourced web page. Treat it as a lead, not a fact.
+- Navypedia and en.wikipedia ranges for the Newport differ by a factor of almost 6. One is probably wrong.
+
+Not found: rn_ao_leaf. Leads: Jane's Fighting Ships of the early 1980s, and historicalrfa.org ship pages.
