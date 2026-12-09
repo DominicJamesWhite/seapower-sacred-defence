@@ -96,7 +96,7 @@ public partial class Campaign
     void Repair(Side side, bool anywhere)
     {
         var inPort = side.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsAircraft && u.Damage > 0
-                                            && (anywhere || FriendlyPort(side, u.Zone))).ToList();
+                                            && (anywhere || InPort(side, u))).ToList();
         int docks = side == Player ? Scenario.PlayerDocks : Scenario.NeighbourDocks;
         // Docks are at home. A foreign base mends only light damage.
         var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();
@@ -110,7 +110,7 @@ public partial class Campaign
     /// <summary>
     /// Each ship away from port uses a day of its stores, and a ship whose fuel is not counted a day of its endurance. One that
     /// has only a day left heads home. Fuel is burned each step, in Burn, and a ship low on it is sent home by FuelOrders. A
-    /// supply ship in the same area refills it, and rearms ships whose launchers can be refilled at sea if it carries munitions.
+    /// supply ship alongside refills it, and rearms ships whose launchers can be refilled at sea if it carries munitions.
     /// </summary>
     void SupplyOrders(Side side)
     {
@@ -120,7 +120,7 @@ public partial class Campaign
         foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && (u.Item.EnduranceDays > 0 || Fuel.Burns(u.Item))))
         {
             if (u.PassageDaysLeft > 0) { u.DaysAtSea++; continue; }
-            if (FriendlyPort(side, u.Zone))
+            if (InPort(side, u))
             {
                 u.DaysAtSea = 0;
                 u.Fuel = 1;
@@ -128,7 +128,7 @@ public partial class Campaign
                 if (u.Refuelling) { u.Refuelling = false; if (side == Player) u.Destination = u.Station; }
                 continue;
             }
-            var tanker = supply.FirstOrDefault(s => s != u && s.Zone == u.Zone);
+            var tanker = supply.FirstOrDefault(s => s != u && Alongside(s, u));
             if (tanker != null)
             {
                 u.DaysAtSea = 0;

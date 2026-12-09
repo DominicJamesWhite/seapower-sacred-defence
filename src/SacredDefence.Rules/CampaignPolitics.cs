@@ -35,12 +35,21 @@ public partial class Campaign
         return null;
     }
 
-    /// <summary>The enemy's own waters: areas nearer its port than the player's, away from the player's coast.</summary>
-    public bool EnemyWaters(int area) =>
-        !Theatre.IsDefenderCoast(area) && Theatre.Steps(area, Theatre.AttackerPort) < Theatre.Steps(area, Theatre.DefenderPort);
+    /// <summary>The enemy's own waters. On a real map, its territorial sea: within 12 nm of its coast or islands, from the
+    /// UN Convention on the Law of the Sea, at the area's middle. Otherwise, areas nearer its port than the player's, away
+    /// from the player's coast.</summary>
+    public bool EnemyWaters(int area) => Theatre.Nav() is Navigation nav
+        ? nav.EnemyWaters(Theatre.Areas[area].X, Theatre.Areas[area].Y)
+        : !Theatre.IsDefenderCoast(area) && Theatre.Steps(area, Theatre.AttackerPort) < Theatre.Steps(area, Theatre.DefenderPort);
+
+    /// <summary>The enemy's own waters at a point: on a real map, within 12 nm of its coast; otherwise by the area there.</summary>
+    public bool EnemyWatersAt(double x, double y) => Theatre.Nav() is Navigation nav ? nav.EnemyWaters(x, y) : EnemyWaters(Theatre.AreaAt(x, y));
 
     /// <summary>Whether the player's forces may start a fight in an area today.</summary>
     public bool PlayerMayAttack(int area) => WeaponsFree || !EnemyWaters(area);
+
+    /// <summary>Whether the player's forces may start a fight at a point today.</summary>
+    public bool PlayerMayAttackAt(double x, double y) => WeaponsFree || !EnemyWatersAt(x, y);
 
     public string LiftLimits()
     {

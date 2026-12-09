@@ -271,7 +271,7 @@ public partial class Campaign
         foreach (var side in new[] { Player, Neighbour })
         {
             Repair(side, anywhere: false);
-            foreach (var u in side.Afloat.Where(u => !u.Item.IsAircraft && (FriendlyPort(side, u.Zone) || u.Item.IsShore)))
+            foreach (var u in side.Afloat.Where(u => !u.Item.IsAircraft && (InPort(side, u) || u.Item.IsShore)))
                 Rearm(side, u);
         }
 
@@ -476,7 +476,7 @@ public partial class Campaign
                     km = Advance(u, Theatre.Areas[u.Zone].X, Theatre.Areas[u.Zone].Y, km);
                     if (km <= 0) break;
                     double days = Theatre.DistanceKm(u.Zone, next) / KmPerDay(u);
-                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
+                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && Alongside(s, u));
                     if (!escorted && !CanStayOut(u, days)) break;
                     u.PassageTo = next;
                     u.PassageDaysLeft = (int)Math.Ceiling(days);
@@ -583,7 +583,7 @@ public partial class Campaign
     /// </summary>
     void Burn(Side side, Unit u, double km, double hours)
     {
-        if (!Fuel.Burns(u.Item) || u.Sunk || u.Crew == Crew.None || u.InRefit || FriendlyPort(side, u.Zone)) return;
+        if (!Fuel.Burns(u.Item) || u.Sunk || u.Crew == Crew.None || u.InRefit || InPort(side, u)) return;
         double knots = km / Tuning.KmPerNauticalMile / hours;
         u.Fuel = Math.Max(0, u.Fuel - Fuel.ShareAnHour(u.Item, knots) * hours);
     }
@@ -628,7 +628,7 @@ public partial class Campaign
     {
         var low = new List<Unit>();
         var warn = new List<Unit>();
-        foreach (var u in side.Afloat.Where(u => Fuel.Burns(u.Item) && !u.Refuelling && !u.Sunk && u.Zone != Theatre.Passage && !FriendlyPort(side, u.Zone)))
+        foreach (var u in side.Afloat.Where(u => Fuel.Burns(u.Item) && !u.Refuelling && !u.Sunk && u.Zone != Theatre.Passage && !InPort(side, u)))
         {
             double reserve = ReserveFuel(side, u);
             if (u.Fuel > reserve)
@@ -642,8 +642,8 @@ public partial class Campaign
                 }
                 continue;
             }
-            // A supply ship in the same area fills it up at midnight.
-            if (side.Afloat.Any(s => s.Item.IsSupply && s.Crew != Crew.None && !s.InRefit && s.Zone == u.Zone)) continue;
+            // A supply ship alongside fills it up at midnight.
+            if (side.Afloat.Any(s => s.Item.IsSupply && s.Crew != Crew.None && !s.InRefit && s != u && Alongside(s, u))) continue;
             u.Refuelling = true;
             u.Destination = NearestPort(side, u.Zone);
             low.Add(u);
@@ -759,7 +759,7 @@ public partial class Campaign
             {
                 if (busy.Contains(shooter)) continue;
                 var target = targets.FirstOrDefault(t => !busy.Contains(t) && Battle.InRange(shooter, t)
-                    && !(side == Player && !PlayerMayAttack(t.Zone))
+                    && !(side == Player && !PlayerMayAttackAt(t.X, t.Y))
                     && !(Recent(shooter) && Recent(t)));
                 if (target == null) continue;
                 var e = Engage(shooter, target, busy);

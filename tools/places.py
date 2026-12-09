@@ -30,6 +30,8 @@ CACHE = REPO / "tools" / "places-cache.json"
 GAME = Path(os.environ.get("SEAPOWER_DIR", r"D:\SteamLibrary\steamapps\common\Sea Power"))
 TERRAIN = GAME / "Sea Power_Data" / "StreamingAssets" / "original" / "terrain" / "data"
 MASK_KM = 2.0
+# The territorial sea reaches 12 nautical miles from the coast: UN Convention on the Law of the Sea, article 3.
+TERRITORIAL_NM = 12
 OUT = REPO / "src" / "SacredDefence.Rules" / "PlaceData.cs"
 
 PLACES = [
@@ -128,7 +130,7 @@ def game_height(lat, lon):
 
 def game_mask(south, west, kx, ky, width_km, height_km):
     """Sea and land on a grid of MASK_KM squares, from the game's own heights: '.' where most of the square is sea,
-    '#' where most is land. The first row is the southmost."""
+    '#' where most is land. The first row is the southmost. mark_enemy_waters then marks the attacker's sea 'e'."""
     rows = []
     for r in range(math.ceil(height_km / MASK_KM)):
         line = ""
@@ -141,6 +143,31 @@ def game_mask(south, west, kx, ky, width_km, height_km):
             line += "." if sea >= 5 else "#"
         rows.append(line)
     return rows
+
+
+def mark_enemy_waters(mask, sides, south, west, kx, ky):
+    """The attacker's territorial sea on the mask: each sea square within TERRITORIAL_NM of a land square of the
+    attacker's, measured between the squares' middles, becomes 'e'. The attacker's islands count as its coast."""
+    rows = [list(r) for r in mask]
+    height, width = len(rows), len(rows[0])
+    reach = TERRITORIAL_NM * 1.852 / MASK_KM
+    n = math.ceil(reach)
+    around = [(dr, dc) for dr in range(-n, n + 1) for dc in range(-n, n + 1) if math.hypot(dr, dc) <= reach]
+    for r in range(height):
+        for c in range(width):
+            if rows[r][c] != "#":
+                continue
+            if not any(0 <= r + dr < height and 0 <= c + dc < width and rows[r + dr][c + dc] != "#"
+                       for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                continue
+            point = (south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx)
+            if owner(point, sides) != "attacker":
+                continue
+            for dr, dc in around:
+                rr, cc = r + dr, c + dc
+                if 0 <= rr < height and 0 <= cc < width and rows[rr][cc] == ".":
+                    rows[rr][cc] = "e"
+    return ["".join(r) for r in rows]
 
 
 def build(place):
@@ -251,7 +278,7 @@ def build(place):
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
     return {"name": place["name"], "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sides, "lanes": lanes, "disputed": disputed,
-            "mask": game_mask(south, west, kx, ky, width_km, height_km)}
+            "mask": mark_enemy_waters(game_mask(south, west, kx, ky, width_km, height_km), place["sides"], south, west, kx, ky)}
 
 
 def cs_string(s):

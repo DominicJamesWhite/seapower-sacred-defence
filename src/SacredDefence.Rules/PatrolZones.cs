@@ -225,7 +225,18 @@ public partial class Campaign
         {
             var lead = Leader(u.Group);
             if (u.Group == 0 || lead == null || lead == u) { u.Joining = false; continue; }
-            if (u.Zone == lead.Zone) FollowLeader(u, lead);
+            if (Theatre.Nav() != null)
+            {
+                // On a real map it sails to the leader itself, and has joined within JoinedNm of it.
+                double km = Math.Sqrt((u.X - lead.X) * (u.X - lead.X) + (u.Y - lead.Y) * (u.Y - lead.Y));
+                if (km <= Tuning.JoinedNm * Tuning.KmPerNauticalMile) FollowLeader(u, lead);
+                else if (!u.Refuelling)
+                {
+                    u.Destination = u.Station = lead.Zone;
+                    (u.GoX, u.GoY) = (lead.X, lead.Y);
+                }
+            }
+            else if (u.Zone == lead.Zone) FollowLeader(u, lead);
             else if (!u.Refuelling) u.Destination = u.Station = lead.Zone;
         }
     }

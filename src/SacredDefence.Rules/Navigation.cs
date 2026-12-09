@@ -14,6 +14,7 @@ public sealed class Navigation
     readonly double step;
     readonly int cols, rows;
     readonly bool[] sea;
+    readonly bool[] enemy;
 
     public Navigation(PlaceCells place)
     {
@@ -21,9 +22,13 @@ public sealed class Navigation
         rows = place.Mask.Length;
         cols = place.Mask[0].Length;
         sea = new bool[rows * cols];
+        enemy = new bool[rows * cols];
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
-                sea[r * cols + c] = place.Mask[r][c] == '.';
+            {
+                sea[r * cols + c] = place.Mask[r][c] != '#';
+                enemy[r * cols + c] = place.Mask[r][c] == 'e';
+            }
     }
 
     bool Land(int c, int r) => Inside(c, r) && !sea[r * cols + c];
@@ -37,6 +42,13 @@ public sealed class Navigation
     {
         int c = Col(x), r = Row(y);
         return !Inside(c, r) || sea[r * cols + c];
+    }
+
+    /// <summary>True if the point is in the attacker's territorial sea: within 12 nm of its coast or islands.</summary>
+    public bool EnemyWaters(double x, double y)
+    {
+        int c = Col(x), r = Row(y);
+        return Inside(c, r) && enemy[r * cols + c];
     }
 
     /// <summary>True if a straight line between two points crosses only sea squares, apart from the squares at its two

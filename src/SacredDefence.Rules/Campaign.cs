@@ -464,7 +464,7 @@ public partial class Campaign
         var e = PendingBattles.FirstOrDefault(x => x.Id == id);
         if (e == null) return;
         PendingBattles.Remove(e);
-        var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(e.Zone));
+        var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttackAt(e.X, e.Y));
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report), LogKind.Battle, report.Zone);

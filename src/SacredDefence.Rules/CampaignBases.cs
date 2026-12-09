@@ -26,6 +26,24 @@ public partial class Campaign
     public bool FriendlyPort(Side side, int zone) =>
         zone == HomePort(side) || side == Player && zone == Theatre.ForeignBase && BaseRights;
 
+    /// <summary>Whether a ship is in a friendly port. On a real map it must be at the port itself, within one square of
+    /// the land map; otherwise anywhere in the port's area.</summary>
+    public bool InPort(Side side, Unit u)
+    {
+        if (!FriendlyPort(side, u.Zone)) return false;
+        if (Theatre.Nav() == null) return true;
+        var (px, py) = Theatre.Middle(u.Zone);
+        return Math.Sqrt((u.X - px) * (u.X - px) + (u.Y - py) * (u.Y - py)) <= Theatre.Place.MaskKm;
+    }
+
+    /// <summary>Whether a supply ship can refuel and rearm a ship: on a real map, within Sea Power's supply range of it;
+    /// otherwise in the same area.</summary>
+    public bool Alongside(Unit supply, Unit u)
+    {
+        if (Theatre.Nav() == null) return supply.Zone == u.Zone;
+        return Math.Sqrt((u.X - supply.X) * (u.X - supply.X) + (u.Y - supply.Y) * (u.Y - supply.Y)) <= Tuning.SupplyRangeNm * Tuning.KmPerNauticalMile;
+    }
+
     /// <summary>The friendly port fewest areas away.</summary>
     int NearestPort(Side side, int from)
     {

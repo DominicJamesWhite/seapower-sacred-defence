@@ -120,6 +120,14 @@ public static class Tuning
     // ---------- Movement ----------
 
     public const double KmPerNauticalMile = 1.852;
+
+    /// <summary>How close a supply ship must be to refuel or rearm a ship at sea, in nm: Sea Power's default SupplyRange
+    /// (SupplySystem.cs), as no ship in the game sets its own.</summary>
+    public const double SupplyRangeNm = 0.2;
+
+    /// <summary>How close to its group's leader a ship sailing to join counts as joined, in nm. A guess, chosen by the
+    /// user.</summary>
+    public const double JoinedNm = 5;
     /// <summary>The speed used to time trips a whole force makes, such as minelaying: 15 knots, about the middle of the
     /// sourced cruising speeds (7 to 20 knots). A choice.</summary>
     public const double TypicalTransitKnots = 15;

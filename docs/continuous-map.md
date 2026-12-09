@@ -34,11 +34,11 @@ The project uses no invented figures. These are not in the code or the catalogue
 
 | Figure | Used for | Proposal |
 |---|---|---|
-| In port | When a ship counts as in port | A radius round the real port. Needs a decision. |
-| Supply at sea | How close a supply ship must be to refuel or rearm | Needs a decision. |
-| Joined | When a ship sailing to join a group counts as joined | Needs a decision. |
+| In port | When a ship counts as in port | Decided: at the port itself, within one 2 km square. |
+| Supply at sea | How close a supply ship must be to refuel or rearm | Decided: Sea Power's own supply range. No ship in the game sets one, so its default, 0.2 nm. |
+| Joined | When a ship sailing to join a group counts as joined | Decided: within 5 nm of the leader. A guess, chosen by the user. |
 | Objective | The radius of a landing or hold, and the width of a blockade lane | Needs a decision. |
-| Enemy waters | Where politics treats a ship as in the enemy's waters | 12 nm territorial sea, from the UN Convention on the Law of the Sea. |
+| Enemy waters | Where politics treats a ship as in the enemy's waters | Decided: 12 nm territorial sea, from the UN Convention on the Law of the Sea, measured from the enemy's land on the 2 km map. |
 | Coast watchers | How far from the coast they see | Needs a decision or a source. |
 | Ship patrols | How ships move inside a patrol zone | Copy how Sea Power's own AI patrols a zone, from the game's code. |
 | Air search | How the chance to find a target scales with the size of the searched area | Needs a decision. |

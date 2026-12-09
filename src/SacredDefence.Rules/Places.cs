@@ -46,7 +46,7 @@ public class PlaceCells
     public int[] Lanes;
     public PlaceSite[] Disputed;
     /// <summary>Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km: '.' is
-    /// sea and '#' is land. Mask[0] is the southmost row, and each row runs west to east.</summary>
+    /// sea, 'e' is sea within 12 nm of the attacker's land, and '#' is land. Mask[0] is the southmost row, and each row runs west to east.</summary>
     public double MaskKm;
     public string[] Mask;
 }

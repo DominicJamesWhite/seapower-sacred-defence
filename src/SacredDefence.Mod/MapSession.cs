@@ -751,6 +751,7 @@ static class MapSession
         // On a real map the preview goes to the point under the pointer, as the order does; it is worked out again once
         // the pointer has moved a km.
         var (px, py) = c.Theatre.Place != null ? c.Theatre.KmOf(at._latitude, at._longitude) : (double.NaN, double.NaN);
+        if (!double.IsNaN(px) && zone >= 0 && c.FriendlyPort(c.Player, zone)) (px, py) = c.Theatre.Middle(zone);
         bool near = double.IsNaN(px) || Math.Abs(px - hoverX) + Math.Abs(py - hoverY) < 1;
         if (zone == hoverZone && via == hoverVia && near) return;
         hoverZone = zone;
@@ -1437,6 +1438,8 @@ static class MapSession
         int group = ships[0].Group;
         if (group > 0 && ships.All(u => u.Group == group) && WholeGroup(c, ships) == 0)
             Session.Answer($"detach {Ids(ships)}");
+        // A friendly port's area takes ships to the port itself, where they count as in port.
+        if (c.Theatre.Place != null && c.FriendlyPort(c.Player, zone)) at = Geo(c, c.Theatre.Middle(zone).x, c.Theatre.Middle(zone).y);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         string lat = at._latitude.ToString("0.####", inv), lon = at._longitude.ToString("0.####", inv);
         var sent = new List<SacredDefence.Unit>();
