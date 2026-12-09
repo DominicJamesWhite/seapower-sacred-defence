@@ -52,6 +52,7 @@ static class CatalogueFile
                 item.Load[cls] = e.GetProperty("load").GetProperty(name).GetInt32();
                 item.Warhead[cls] = e.GetProperty("warhead").GetProperty(name).GetDouble();
                 item.RoundPrice[cls] = e.GetProperty("reload").GetProperty(name).GetDouble();
+                if (e.TryGetProperty("range_km", out var ranges)) item.RangeKm[cls] = ranges.GetProperty(name).GetDouble();
             }
             items.Add(item);
         }

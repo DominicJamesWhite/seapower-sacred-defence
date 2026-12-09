@@ -643,22 +643,22 @@ static class MapSession
     }
 
     /// <summary>
-    /// Fights one of the day's battles in Sea Power. A mission loads only from the main menu, so the map closes first,
-    /// and the battle starts once its scene has gone. The map opens again after the battle, or at once if it never starts.
+    /// Fights a waiting battle in Sea Power. A mission loads only from the main menu, so the map closes first, and the
+    /// battle starts once its scene has gone. The map opens again after the battle, or at once if it never starts.
     /// </summary>
-    internal static void Fight(int zone)
+    internal static void Fight(Engagement battle)
     {
         var unload = Close();
-        BattleWatcher.Instance.StartCoroutine(FightWhenClosed(unload, zone));
+        BattleWatcher.Instance.StartCoroutine(FightWhenClosed(unload, battle.Id));
     }
 
-    static IEnumerator FightWhenClosed(AsyncOperation unload, int zone)
+    static IEnumerator FightWhenClosed(AsyncOperation unload, int battle)
     {
         while (unload != null && !unload.isDone) yield return null;
         yield return null;
         try
         {
-            BattleMission.Launch(Session.Commands.Campaign, zone);
+            BattleMission.Launch(Session.Commands.Campaign, battle);
         }
         catch (Exception e)
         {

@@ -24,6 +24,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 46.3,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "price",
    "running cost"
@@ -68,6 +73,11 @@
   },
   "reload": {
    "antiship": 0.87,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 46.3,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -117,6 +127,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -160,6 +175,11 @@
   },
   "reload": {
    "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 41.9,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -209,6 +229,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 37.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -252,6 +277,11 @@
   },
   "reload": {
    "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 46.3,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -302,6 +332,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 19.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -345,6 +380,11 @@
   },
   "reload": {
    "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 9.0,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -395,6 +435,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 12.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -438,6 +483,11 @@
   },
   "reload": {
    "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 11.1,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -487,6 +537,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 37.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -533,6 +588,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 25.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -575,6 +635,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -626,6 +691,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance",
    "running cost"
@@ -669,6 +739,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -720,6 +795,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 43.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance",
    "running cost"
@@ -767,6 +847,11 @@
    "antiair": 0.0,
    "antisub": 0.941
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 7.4
+  },
   "guessed": [
    "running cost"
   ],
@@ -813,6 +898,11 @@
    "antiair": 0.143,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 4.6,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 85.0,
   "air_radar_km": 370.0,
@@ -857,6 +947,11 @@
    "antiair": 0.143,
    "antisub": 0.536
   },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 6.7,
+   "antisub": 5.6
+  },
   "guessed": [],
   "surface_radar_km": 60.0,
   "air_radar_km": 270.0,
@@ -900,6 +995,11 @@
    "antiship": 2.898,
    "antiair": 0.0,
    "antisub": 0.793
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 14.8
   },
   "guessed": [
    "running cost"
@@ -947,6 +1047,11 @@
    "antiair": 0.376,
    "antisub": 1.899
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 10.0,
+   "antisub": 50.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -993,6 +1098,11 @@
    "antiair": 1.049,
    "antisub": 0.627
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 14.8
+  },
   "guessed": [],
   "surface_radar_km": 89.0,
   "air_radar_km": 463.0,
@@ -1037,6 +1147,11 @@
    "antiair": 0.643,
    "antisub": 0.678
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 25.0,
+   "antisub": 16.1
+  },
   "guessed": [
    "running cost"
   ],
@@ -1080,6 +1195,11 @@
   },
   "reload": {
    "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 80.0,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -1130,6 +1250,11 @@
    "antiair": 1.267,
    "antisub": 0.536
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 74.1,
+   "antisub": 5.6
+  },
   "guessed": [],
   "surface_radar_km": 75.0,
   "air_radar_km": 520.0,
@@ -1173,6 +1298,11 @@
    "antiship": 2.898,
    "antiair": 0.427,
    "antisub": 0.91
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 18.5,
+   "antisub": 14.8
   },
   "guessed": [],
   "surface_radar_km": 407.4,
@@ -1218,6 +1348,11 @@
    "antiair": 1.049,
    "antisub": 0.863
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 14.8
+  },
   "guessed": [],
   "surface_radar_km": 400.0,
   "air_radar_km": 400.0,
@@ -1261,6 +1396,11 @@
    "antiship": 8.572,
    "antiair": 0.643,
    "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 459.3,
+   "antiair": 25.0,
+   "antisub": 16.1
   },
   "guessed": [
    "running cost"
@@ -1308,6 +1448,11 @@
    "antiair": 0.933,
    "antisub": 0.678
   },
+  "range_km": {
+   "antiship": 50.0,
+   "antiair": 55.0,
+   "antisub": 16.1
+  },
   "guessed": [
    "running cost"
   ],
@@ -1354,6 +1499,11 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 8.3,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 74.1,
   "air_radar_km": 550.0,
@@ -1396,6 +1546,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 18.5,
    "antisub": 0.0
   },
   "guessed": [],
@@ -1442,6 +1597,11 @@
    "antiair": 1.283,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 83.3,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 400.0,
   "air_radar_km": 550.0,
@@ -1484,6 +1644,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.427,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 8.3,
    "antisub": 0.0
   },
   "guessed": [],
@@ -1530,6 +1695,11 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 400.0,
   "air_radar_km": 463.0,
@@ -1572,6 +1742,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 6.7,
    "antisub": 0.0
   },
   "guessed": [],
@@ -1618,6 +1793,11 @@
    "antiair": 1.267,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 74.1,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 75.0,
   "air_radar_km": 415.0,
@@ -1658,6 +1838,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -1708,6 +1893,11 @@
    "antiair": 0.933,
    "antisub": 0.678
   },
+  "range_km": {
+   "antiship": 555.6,
+   "antiair": 55.0,
+   "antisub": 16.1
+  },
   "guessed": [
    "running cost"
   ],
@@ -1752,6 +1942,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 1.211,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 55.0,
    "antisub": 0.0
   },
   "guessed": [
@@ -1800,6 +1995,11 @@
    "antiair": 1.198,
    "antisub": 0.889
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 74.1,
+   "antisub": 14.8
+  },
   "guessed": [],
   "surface_radar_km": 463.0,
   "air_radar_km": 463.0,
@@ -1841,6 +2041,11 @@
   },
   "reload": {
    "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 41.9,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -1889,6 +2094,11 @@
   },
   "reload": {
    "antiship": 1.255,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 92.6,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -1941,6 +2151,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 43.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "crew",
    "price",
@@ -1986,6 +2201,11 @@
   },
   "reload": {
    "antiship": 0.87,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 92.6,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2073,6 +2293,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 296.3,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2116,6 +2341,11 @@
   },
   "reload": {
    "antiship": 3.764,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 463.0,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2165,6 +2395,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 30.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2208,6 +2443,11 @@
   },
   "reload": {
    "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 120.4,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2255,6 +2495,11 @@
    "antiair": 0.208,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 92.0,
   "air_radar_km": 0.0,
@@ -2296,6 +2541,11 @@
   },
   "reload": {
    "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2345,6 +2595,11 @@
    "antiair": 0.208,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2391,6 +2646,11 @@
    "antiair": 0.164,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 64.8,
+   "antiair": 10.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2434,6 +2694,11 @@
   },
   "reload": {
    "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2483,6 +2748,11 @@
    "antiair": 0.174,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2529,6 +2799,11 @@
    "antiair": 0.233,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 50.0,
+   "antiair": 14.8,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2572,6 +2847,11 @@
   },
   "reload": {
    "antiship": 1.54,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 100.0,
    "antiair": 0.0,
    "antisub": 0.0
   },
@@ -2621,6 +2901,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2663,6 +2948,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -2713,6 +3003,11 @@
    "antiair": 0.043,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2757,6 +3052,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.043,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 12.0,
    "antisub": 0.0
   },
   "guessed": [
@@ -2805,6 +3105,11 @@
    "antiair": 1.847,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 203.7,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 0.0,
   "air_radar_km": 333.4,
@@ -2849,6 +3154,11 @@
    "antiair": 0.441,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 70.4,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 110.0,
   "air_radar_km": 110.0,
@@ -2891,6 +3201,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.233,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 14.8,
    "antisub": 0.0
   },
   "guessed": [
@@ -2939,6 +3254,11 @@
    "antiair": 0.269,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 20.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -2981,6 +3301,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -3031,6 +3356,11 @@
    "antiair": 0.063,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "running cost"
   ],
@@ -3077,6 +3407,11 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
   "guessed": [],
   "surface_radar_km": 370.0,
   "air_radar_km": 0.0,
@@ -3121,6 +3456,11 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 14.8
+  },
   "guessed": [],
   "surface_radar_km": 370.0,
   "air_radar_km": 0.0,
@@ -3164,6 +3504,11 @@
    "antiship": 2.898,
    "antiair": 0.0,
    "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 9.3
   },
   "guessed": [
    "running cost"
@@ -3210,6 +3555,11 @@
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 10.2
   },
   "guessed": [
    "price",
@@ -3258,6 +3608,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 10.2
+  },
   "guessed": [
    "price",
    "running cost"
@@ -3301,6 +3656,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -3352,6 +3712,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [],
   "surface_radar_km": 463.0,
   "air_radar_km": 463.0,
@@ -3392,6 +3757,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -3440,6 +3810,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 64.8,
+   "antiair": 0.0,
+   "antisub": 5.1
+  },
   "guessed": [
    "cruise speed",
    "running cost"
@@ -3486,6 +3861,11 @@
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 25.0,
+   "antiair": 0.0,
+   "antisub": 9.3
   },
   "guessed": [
    "cruise speed",
@@ -3534,6 +3914,11 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
   "guessed": [
    "cruise speed",
    "running cost"
@@ -3581,6 +3966,11 @@
    "antiair": 0.0,
    "antisub": 0.627
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 14.8
+  },
   "guessed": [
    "cruise speed"
   ],
@@ -3626,6 +4016,11 @@
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 5.0
   },
   "guessed": [
    "cruise speed",
@@ -3675,6 +4070,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 8.0
+  },
   "guessed": [
    "cruise speed",
    "running cost"
@@ -3720,6 +4120,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.312,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 50.0,
    "antisub": 0.0
   },
   "guessed": [
@@ -3768,6 +4173,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 25.0,
    "antisub": 0.0
   },
   "guessed": [
@@ -3819,6 +4229,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 24.1,
+   "antisub": 0.0
+  },
   "guessed": [
    "build_months",
    "price",
@@ -3865,6 +4280,11 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.336,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 39.8,
    "antisub": 0.0
   },
   "guessed": [
@@ -3915,6 +4335,11 @@
    "antiair": 0.057,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 9.4,
+   "antisub": 0.0
+  },
   "guessed": [
    "build_months",
    "crew",
@@ -3963,6 +4388,11 @@
    "antiair": 0.378,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 8.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "build_months",
    "running cost"
@@ -4006,6 +4436,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4058,6 +4493,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "crew",
    "price",
@@ -4102,6 +4542,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4154,6 +4599,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance"
   ],
@@ -4196,6 +4646,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4247,6 +4702,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance"
   ],
@@ -4293,6 +4753,11 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 8.3,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance"
   ],
@@ -4335,6 +4800,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4386,6 +4856,11 @@
    "antiair": 0.143,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 4.6,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance"
   ],
@@ -4428,6 +4903,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4480,6 +4960,11 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance",
    "price",
@@ -4528,6 +5013,11 @@
    "antiair": 0.229,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 10.0,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance",
    "price",
@@ -4572,6 +5062,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0
@@ -4625,6 +5120,11 @@
    "antiair": 0.427,
    "antisub": 0.0
   },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
   "guessed": [
    "endurance",
    "running cost"
@@ -4668,6 +5168,11 @@
    "antisub": 0
   },
   "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
    "antiship": 0.0,
    "antiair": 0.0,
    "antisub": 0.0

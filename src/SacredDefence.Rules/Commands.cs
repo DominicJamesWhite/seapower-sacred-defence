@@ -19,8 +19,8 @@ public class Commands
     public Action<string> Out;
     /// <summary>When set, the war's clock stops at battles so the player can fight them; otherwise they are settled at once.</summary>
     public bool StopForBattles;
-    /// <summary>Called by "fight zone" with the zone's index. Null where battles cannot be fought in Sea Power.</summary>
-    public Action<int> FightRequested;
+    /// <summary>Called by "fight" with the battle to fight. Null where battles cannot be fought in Sea Power.</summary>
+    public Action<Engagement> FightRequested;
 
     public Commands(Campaign campaign, Action<string> output)
     {
@@ -112,8 +112,8 @@ public class Commands
   conscripts            call up conscripts for the rest of the war
   next [days]           run the war to the next midnight, or several
   wait <minutes>        run the war on for a time; it stops for battles
-  auto [zone]           settle the waiting battles, or one of them, without fighting them yourself
-  fight <zone>          fight a battle in Sea Power
+  auto [number]         settle the waiting battles, or one of them, without fighting them yourself
+  fight <number>        fight a battle in Sea Power, with both whole forces; settles every waiting battle
   quit";
 
     bool Command(string[] w)
@@ -335,22 +335,22 @@ public class Commands
                 break;
             case "auto":
                 if (c.PendingBattles.Count == 0) { Out("No battles are waiting."); break; }
-                Auto(w.Length > 1 ? Zone(w[1]) : -1);
+                Auto(w.Length > 1 ? int.Parse(w[1]) : -1);
                 break;
             case "fight":
             {
-                int zone = Zone(w[1]);
-                if (!c.PendingBattles.Contains(zone)) { Out("No battle is waiting there."); break; }
+                var battle = c.PendingBattles.FirstOrDefault(e => e.Id == int.Parse(w[1]));
+                if (battle == null) { Out("No battle with that number is waiting."); break; }
                 if (FightRequested == null) { Out("Battles can only be fought in Sea Power from the game."); break; }
-                FightRequested(zone);
+                FightRequested(battle);
                 break;
             }
             case "result":
             {
-                // Written by the mod after a battle in Sea Power: the zone, then unit:sunk:damage:rounds left share:missiles fired.
-                int zone = int.Parse(w[1]);
+                // Written by the mod after a battle in Sea Power: the battle's number, then for each unit
+                // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew. Position and flew may be left out.
                 var outcomes = w.Skip(2).Select(Outcome).ToList();
-                c.ApplyBattle(zone, outcomes);
+                c.ApplyBattle(int.Parse(w[1]), outcomes);
                 Settled();
                 break;
             }
@@ -470,6 +470,12 @@ public class Commands
             DamageShare = double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture),
             MissilesFired = int.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture),
         };
+        if (p.Length > 6 && p[5] != "-")
+        {
+            o.X = double.Parse(p[5], System.Globalization.CultureInfo.InvariantCulture);
+            o.Y = double.Parse(p[6], System.Globalization.CultureInfo.InvariantCulture);
+        }
+        if (p.Length > 7) o.Flew = p[7] == "1";
         var u = OutcomeUnit(id);
         if (u != null)
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
@@ -479,7 +485,9 @@ public class Commands
 
     /// <summary>One unit's outcome as a "result" line carries it.</summary>
     public static string Encode(UnitOutcome o, double roundsLeftShare) =>
-        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare, roundsLeftShare, o.MissilesFired);
+        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}:{5}:{6}:{7}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare,
+            roundsLeftShare, o.MissilesFired, double.IsNaN(o.X) ? "-" : o.X.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+            double.IsNaN(o.Y) ? "-" : o.Y.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), o.Flew ? 1 : 0);
 
     public static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
 
@@ -504,7 +512,7 @@ public class Commands
                     Battles();
                     return false;
                 }
-                foreach (int z in c.PendingBattles.ToList()) c.AutoBattle(z);
+                foreach (var e in c.PendingBattles.ToList()) c.AutoBattle(e.Id);
             }
             c.Step();
             if (c.Log.Count > shown) Flush();
@@ -531,10 +539,10 @@ public class Commands
     }
 
     /// <summary>Settles the waiting battles, or one, by the auto-resolve.</summary>
-    void Auto(int zone)
+    void Auto(int id)
     {
-        foreach (int z in c.PendingBattles.ToList())
-            if (zone < 0 || z == zone) c.AutoBattle(z);
+        foreach (var e in c.PendingBattles.ToList())
+            if (id < 0 || e.Id == id) c.AutoBattle(e.Id);
         Settled();
     }
 
@@ -553,15 +561,18 @@ public class Commands
     /// <summary>The battles still to settle.</summary>
     void Battles()
     {
-        foreach (int z in c.PendingBattles)
-        {
-            var ours = c.Player.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
-            var theirs = c.Neighbour.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
-            var (weFind, theyFind) = c.FoundIn(z);
-            Out($"Battle in zone {z + 1}, {c.Theatre.Zones[z]}: your {Count(ours)} against {Count(theirs)}."
-                + (weFind && theyFind ? " Each side has found the other." : weFind ? " You have found them; they have not found you." : theyFind ? " They have found you; you have not found them." : " Neither side has found the other."));
-        }
-        Out(FightRequested != null ? "Type fight <zone> to fight a battle in Sea Power, or auto to settle them all." : "Type auto to settle them.");
+        foreach (var e in c.PendingBattles) Out(Describe(e));
+        Out(FightRequested != null ? "Type fight <number> to fight a battle in Sea Power, or auto to settle them all." : "Type auto to settle them.");
+    }
+
+    /// <summary>One waiting battle, in a sentence.</summary>
+    public string Describe(Engagement e)
+    {
+        var ours = e.Units.Where(u => c.Player.Units.Contains(u)).ToList();
+        var theirs = e.Units.Where(u => c.Neighbour.Units.Contains(u)).ToList();
+        return $"Battle {e.Id} near {c.Theatre.Zones[e.Zone]}: your {Count(ours)} against {Count(theirs)}."
+               + (e.PlayerFound && e.EnemyFound ? " Each side has found the other." : e.PlayerFound ? " You have found them; they have not found you."
+                  : e.EnemyFound ? " They have found you; you have not found them." : " Neither side has found the other.");
     }
 
     public static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :

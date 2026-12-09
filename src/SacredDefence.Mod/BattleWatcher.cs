@@ -9,10 +9,15 @@ using UnityEngine;
 namespace SacredDefence.Mod;
 
 /// <summary>
-/// Follows a battle fought in Sea Power. Once the mission has loaded, it finds the ship the game made for each
-/// campaign unit, then notes once a second whether each is sunk, how damaged it is and how many missiles and
-/// torpedoes it has left. When the player is back at the main menu, it hands the last notes to the campaign as a
-/// "result" order and opens the campaign map again.
+/// Follows a battle fought in Sea Power. Once the mission has loaded, it finds the unit the game made for each campaign
+/// ship, submarine and shore site. Then once a second it notes:
+/// <list type="bullet">
+/// <item>whether each is sunk, how damaged it is, how many missiles and torpedoes it has left, and where it is;</item>
+/// <item>how many aircraft of each type each side has left, in the air and on its airfields and carriers, and how many
+/// have flown.</item>
+/// </list>
+/// When the player is back at the main menu, it hands the last notes to the campaign as a "result" order and opens the
+/// campaign map again.
 /// </summary>
 public class BattleWatcher : MonoBehaviour
 {
@@ -29,9 +34,13 @@ public class BattleWatcher : MonoBehaviour
         public bool Sunk;
         public double Damage;
         public int Rounds;
+        public double Lat = double.NaN, Lon = double.NaN;
     }
 
     List<Watched> watched;
+    /// <summary>By side and aircraft type: how many are left, and every aircraft seen in the air.</summary>
+    readonly Dictionary<(int, string), int> aircraftLeft = new Dictionary<(int, string), int>();
+    readonly Dictionary<(int, string), HashSet<ObjectBase>> flown = new Dictionary<(int, string), HashSet<ObjectBase>>();
     bool inMission;
     float nextCheck, missionSeenAt;
 
@@ -55,6 +64,7 @@ public class BattleWatcher : MonoBehaviour
             // The mission's units appear over the first seconds of loading.
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
             Note();
+            CountAircraft();
             return;
         }
         if (!inMission || !MenuButton.AtMainMenu) return;
@@ -90,7 +100,37 @@ public class BattleWatcher : MonoBehaviour
             var c = w.Unit.Compartments;
             if (c != null) w.Damage = Math.Max(w.Damage, 1.0 - Math.Min(c.IntegrityPercentage, 100f - c.FloodingPercentage) / 100.0);
             w.Rounds = Rounds(w.Unit);
+            if (!w.Sunk && w.Unit._geoPosition != null) (w.Lat, w.Lon) = (w.Unit._geoPosition._latitude, w.Unit._geoPosition._longitude);
         }
+    }
+
+    /// <summary>Counts each side's aircraft by type: those in the air, and those aboard its airfields and ships that still stand.</summary>
+    void CountAircraft()
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null) return;
+        var left = new Dictionary<(int, string), int>();
+        foreach (var o in objects)
+        {
+            if (o == null || o.IsDestroyed || o._obp == null) continue;
+            int side = o._taskforce == Globals._playerTaskforce ? 1 : o._taskforce == Globals._enemyTaskforce ? 2 : 0;
+            if (side == 0) continue;
+            if (o is Aircraft { _isInFlight: true } || o is Helicopter { _isInFlight: true })
+            {
+                var key = (side, o._obp._objectIniName);
+                left[key] = left.GetValueOrDefault(key) + 1;
+                if (!flown.TryGetValue(key, out var seen)) flown[key] = seen = new HashSet<ObjectBase>();
+                seen.Add(o);
+            }
+            var deck = o._obp._flightDeck;
+            if (deck?._vehiclesOnBoard == null) continue;
+            foreach (var v in deck._vehiclesOnBoard)
+                if (v != null && v.Numbers > 0) left[(side, v._fileName)] = left.GetValueOrDefault((side, v._fileName)) + v.Numbers;
+        }
+        // An empty count means the scene is going: keep the last one.
+        if (left.Count == 0 && aircraftLeft.Count > 0) return;
+        aircraftLeft.Clear();
+        foreach (var kv in left) aircraftLeft[kv.Key] = kv.Value;
     }
 
     /// <summary>Rounds in a unit's launchers and their magazines: missiles, torpedoes and rockets, but not shells.</summary>
@@ -120,14 +160,29 @@ public class BattleWatcher : MonoBehaviour
                 DamageShare = Math.Min(1, w.Damage),
                 MissilesFired = Math.Max(0, w.StartRounds - w.Rounds),
             };
+            if (!double.IsNaN(w.Lat)) (o.X, o.Y) = plan.KmOf(w.Lat, w.Lon);
             double left = w.StartRounds > 0 ? (double)w.Rounds / w.StartRounds : 1;
             return Commands.Encode(o, left);
-        });
-        Entry.Log.LogInfo($"Battle in zone {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
-        Session.Run($"result {plan.Zone} " + string.Join(" ", parts));
+        }).ToList();
+        // Aircraft are counted by type: those missing at the end are lost, and as many as were seen in the air have flown.
+        // Those in the air at the start are counted lost and flown first.
+        int aircraftLost = 0;
+        foreach (var type in plan.Aircraft.GroupBy(a => (a.Side, a.Type)))
+        {
+            var planes = type.OrderByDescending(a => a.Airborne).ToList();
+            int lost = aircraftLeft.Count == 0 ? 0 : Math.Max(0, planes.Count - aircraftLeft.GetValueOrDefault(type.Key));
+            int flew = Math.Min(planes.Count, flown.TryGetValue(type.Key, out var seen) ? seen.Count : 0);
+            for (int i = 0; i < planes.Count; i++)
+                parts.Add(Commands.Encode(new UnitOutcome { UnitId = planes[i].UnitId, Sunk = i < lost, Flew = i < flew || planes[i].Airborne }, 1));
+            if (type.Key.Side == 1) aircraftLost += lost;
+        }
+        aircraftLeft.Clear();
+        flown.Clear();
+        Entry.Log.LogInfo($"Battle {plan.Battle} near {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
+        Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
-        MapSession.openingMessage = $"Battle in {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, {list.Count(w => w.Sunk && w.Placed.Side == 1)} of yours lost."
-                                    + (c.PendingBattles.Count > 0 ? " More battles are waiting." : "");
+        MapSession.openingMessage = $"Battle near {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
+                                    + $"{list.Count(w => w.Sunk && w.Placed.Side == 1)} of your ships and sites and {aircraftLost} of your aircraft lost.";
         MapSession.Open();
     }
 }

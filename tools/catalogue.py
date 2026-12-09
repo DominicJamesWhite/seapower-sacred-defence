@@ -232,6 +232,22 @@ def weapon_class(ammo, submarine, aircraft=False):
     return None, power
 
 
+def weapon_range_km(ammo):
+    """How far a round reaches, in km, as the game gives it: a missile's longest launch range, or a torpedo's run at its
+    slowest speed setting."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return 0.0
+    num = lambda v: float(re.sub(r"[^\d.]", "", v.split("//")[0]) or 0)
+    best = 0.0
+    for section in read_ini(path).values():
+        if "MaxLaunchRange" in section:
+            best = max(best, num(section["MaxLaunchRange"]))
+        if "SpeedSettingRanges" in section:
+            best = max([best] + [num(x) for x in section["SpeedSettingRanges"].split("//")[0].split(",") if x.strip()])
+    return round(best * 1.852, 1)
+
+
 def loadout_rounds(sections, loadout):
     """What an aircraft carries in one of its stock loadouts, with dated weapons resolved as the game does."""
     systems = sections.get("WeaponSystems", {})
@@ -415,6 +431,7 @@ def main():
         load = {c: 0 for c in CLASSES}
         power = {c: 0.0 for c in CLASSES}
         reload = {c: 0.0 for c in CLASSES}
+        reach = {c: 0.0 for c in CLASSES}
         armament = 0.0
         overfly = False
         # A ship or site carries one set of rounds. An aircraft carries the largest load of each class across its
@@ -427,6 +444,7 @@ def main():
                 cls, warhead = weapon_class(ammo, submarine, aircraft)
                 dollars = weapon_price(ammo, weapons)
                 if cls:
+                    reach[cls] = max(reach[cls], weapon_range_km(ammo))
                     this[cls][0] += n * count
                     this[cls][1] += n * count * warhead
                     this[cls][2] += n * count * (dollars or 0.0)
@@ -464,6 +482,7 @@ def main():
             "load": load,
             "warhead": {c: round(power[c] / load[c], 1) if load[c] else 0 for c in CLASSES},
             "reload": {c: round(reload[c], 3) for c in CLASSES},
+            "range_km": reach,
             "guessed": sorted(_guesses(key, item, sections, guessed)),
             "surface_radar_km": surface_radar_km(sections),
             "air_radar_km": air_radar_km(sections),

@@ -32,8 +32,6 @@ public partial class Campaign
     public int WarMinute;
     /// <summary>The war minute whose midnight accounts were last kept.</summary>
     int lastMidnight;
-    /// <summary>The war minute of the last battle in each area.</summary>
-    readonly Dictionary<int, int> lastBattle = new Dictionary<int, int>();
     /// <summary>What each side has seen of the other's units.</summary>
     readonly Dictionary<Side, Dictionary<Unit, Contact>> contacts = new Dictionary<Side, Dictionary<Unit, Contact>>();
     /// <summary>What the attacker had lost when the day began.</summary>
@@ -76,7 +74,7 @@ public partial class Campaign
         int day = WarDay;
         while (AtWar && WarDay == day)
         {
-            foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
+            foreach (var e in PendingBattles.ToList()) AutoBattle(e.Id);
             Step();
         }
     }
@@ -338,34 +336,98 @@ public partial class Campaign
     public IEnumerable<Contact> ContactsOf(Side side) =>
         contacts.TryGetValue(side, out var seen) ? seen.Values.Where(Fresh) : Enumerable.Empty<Contact>();
 
-    /// <summary>Whether a side has lately seen an enemy surface ship that is in an area now.</summary>
-    bool HasFound(Side side, int zone) => ContactsOf(side).Any(c => c.Unit.Zone == zone && c.Zone == zone && c.Unit.Item.IsSurface);
-
-    /// <summary>Who has found whom in an area: the player, then the enemy.</summary>
-    public (bool player, bool enemy) FoundIn(int zone) => (HasFound(Player, zone), HasFound(Neighbour, zone));
+    /// <summary>Whether a side has a current track on an enemy unit: seen this step or the last, good enough to fire at.</summary>
+    bool Tracked(Side side, Unit enemy) =>
+        contacts.TryGetValue(side, out var seen) && seen.TryGetValue(enemy, out var c) && !enemy.Sunk && WarMinute - c.Minute <= Tuning.StepMinutes;
 
     // ---------- Battles ----------
 
-    /// <summary>Areas where fleets meet and a battle is due, until each is settled. The clock waits for them.</summary>
-    public readonly List<int> PendingBattles = new List<int>();
+    /// <summary>Battles waiting to be settled. The clock waits for them.</summary>
+    public readonly List<Engagement> PendingBattles = new List<Engagement>();
+    int nextBattleId = 1;
+    /// <summary>The war minute each unit last fought.</summary>
+    readonly Dictionary<Unit, int> lastFought = new Dictionary<Unit, int>();
+
+    /// <summary>Whether a unit can open fire on ships: it has anti-ship rounds, a crew, and is not sheltering or held back.</summary>
+    bool CanOpenFire(Side side, Unit u) =>
+        (u.Item.IsSurface || u.Item.IsBattery || u.Item.IsSubmarine) && u.RoundsOf(WeaponClass.AntiShip) > 0 && Theatre.IsSea(u.Zone)
+        && u.Crew != Crew.None && !u.InRefit && !(Rough && u.Item.Kind == "boat");
+
+    /// <summary>Units that can take part in a battle: ships, submarines and shore sites at sea, not on passage.</summary>
+    public IEnumerable<Unit> Fighters(Side side) =>
+        side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit);
 
     /// <summary>
-    /// Where both sides have ships or sites in an area, they fight once either has found the other, or at once if a
-    /// submarine is there. Fleets that stay together fight at most once a day in each area, as they did before the clock.
+    /// A battle starts when a unit that can fire on ships has a current track on an enemy ship within its weapons' range.
+    /// Everyone within reach joins it: units within sight of one already in it, and enemies within each other's weapon
+    /// range. Units that have just fought each other do not start another battle between them for a while.
     /// </summary>
     void FindBattles()
     {
-        var ours = Player.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone)).ToLookup(u => u.Zone);
-        foreach (var theirs in Neighbour.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone)).ToLookup(u => u.Zone))
+        var busy = new HashSet<Unit>(PendingBattles.SelectMany(e => e.Units));
+        foreach (var (side, enemy) in new[] { (Player, Neighbour), (Neighbour, Player) })
         {
-            int zone = theirs.Key;
-            if (!ours.Contains(zone)) continue;
-            if (lastBattle.TryGetValue(zone, out int last) && WarMinute - last < Tuning.BattleGapMinutes) continue;
-            var (weFind, theyFind) = FoundIn(zone);
-            bool submarines = theirs.Any(u => u.Item.IsSubmarine) || ours[zone].Any(u => u.Item.IsSubmarine);
-            if (!weFind && !theyFind && !submarines) continue;
-            PendingBattles.Add(zone);
-            lastBattle[zone] = WarMinute;
+            var targets = enemy.Afloat.Where(u => u.Item.IsSurface && Theatre.IsSea(u.Zone) && Tracked(side, u)).ToList();
+            if (targets.Count == 0) continue;
+            foreach (var shooter in side.Afloat.Where(u => CanOpenFire(side, u)).ToList())
+            {
+                if (busy.Contains(shooter)) continue;
+                var target = targets.FirstOrDefault(t => !busy.Contains(t) && Battle.InRange(shooter, t)
+                    && !(side == Player && !PlayerMayAttack(t.Zone))
+                    && !(Recent(shooter) && Recent(t)));
+                if (target == null) continue;
+                var e = Engage(shooter, target, busy);
+                PendingBattles.Add(e);
+                busy.UnionWith(e.Units);
+            }
         }
     }
+
+    bool Recent(Unit u) => lastFought.TryGetValue(u, out int at) && WarMinute - at < Tuning.BattleGapMinutes;
+
+    /// <summary>A battle between a shooter and its target, with everyone within reach of either.</summary>
+    Engagement Engage(Unit shooter, Unit target, HashSet<Unit> busy)
+    {
+        var members = new HashSet<Unit> { shooter, target };
+        var free = Fighters(Player).Concat(Fighters(Neighbour)).Where(u => !busy.Contains(u) && !members.Contains(u)).ToList();
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (var u in free.ToList())
+            {
+                bool ours = Player.Units.Contains(u);
+                if (!members.Any(m => Joins(u, m, Player.Units.Contains(m) == ours))) continue;
+                members.Add(u);
+                free.Remove(u);
+                grew = true;
+            }
+        }
+        foreach (var u in members) lastFought[u] = WarMinute;
+        double x = (shooter.X + target.X) / 2, y = (shooter.Y + target.Y) / 2;
+        var e = new Engagement { Id = nextBattleId++, X = x, Y = y, Zone = Theatre.AreaAt(x, y), Minute = WarMinute, Units = members.ToList() };
+        e.PlayerFound = members.Any(u => Neighbour.Units.Contains(u) && Tracked(Player, u));
+        e.EnemyFound = members.Any(u => Player.Units.Contains(u) && Tracked(Neighbour, u));
+        return e;
+    }
+
+    /// <summary>Whether a unit joins a battle through one of its members: a friend within sight of it, or an enemy within
+    /// either's weapon range.</summary>
+    static bool Joins(Unit u, Unit member, bool friends)
+    {
+        double km = Battle.Km(u, member);
+        if (friends) return km <= Tuning.ShipHorizonKm;
+        return km <= Math.Max(Tuning.ShipHorizonKm, Math.Max(u.Item.RangeOf(WeaponClass.AntiShip), member.Item.RangeOf(WeaponClass.AntiShip)));
+    }
+}
+
+/// <summary>A battle waiting to be settled: where it is, and every unit taking part.</summary>
+public class Engagement
+{
+    public int Id;
+    /// <summary>Its middle, in km on the map, the area there, and the war minute it began.</summary>
+    public double X, Y;
+    public int Zone, Minute;
+    public List<Unit> Units;
+    /// <summary>Whether each side had a track on the other when it began.</summary>
+    public bool PlayerFound, EnemyFound;
 }

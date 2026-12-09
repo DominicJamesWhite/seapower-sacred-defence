@@ -83,12 +83,26 @@ Each theatre changes what is worth buying. Mines pay off in the Baltic but not i
 
 In wartime, each theatre is a map of sea zones linked together. Ports, airbases and shore batteries sit on the coast. Every fleet sails from zone to zone at its cruising speed, under the player's orders or the enemy's plans. The player can send a ship to a zone or to a point at sea.
 
-When two hostile fleets come within Sea Power's range of each other, the clock stops and a battle starts. The player chooses to:
+A battle starts when a ship, submarine or shore battery has a current track on an enemy ship within its weapons' range. Units close enough to fight join it:
 
-- **play it in Sea Power,** with the ships, damage and missiles each side has at that moment, or
-- **let the game resolve it,** using the auto-resolve.
+- friends within 35 km of a unit already in the battle;
+- enemies within 35 km, or within either side's anti-ship range if that is longer.
 
-After the battle, losses, damage and missiles spent carry back to the map, and the days run on.
+The clock stops, and the player chooses to:
+
+- **play it in Sea Power,** or
+- **let the game resolve it,** using the auto-resolve. Only the units in the battle fight, and each fires only at targets in range. Aircraft keep flying their missions on the clock.
+
+A battle played in Sea Power holds both sides' whole forces in the theatre, on the largest map the game allows: 5,000 nm along its longest edge, centred on the battle.
+
+- Ships, submarines and shore sites stand where the campaign has them. Ships in a group stand in a line 2 nm apart, facing the enemy.
+- Flights in the air start where they are and fly on to where they were going.
+- Aircraft ready to fly wait at their airfields and on their carriers. The player launches their own. The enemy's bases launch by themselves.
+- The time of day is the campaign's.
+
+The game warns that a map this size needs about 0.9 GB of memory for its terrain.
+
+After the battle, losses, damage, missiles spent and ships' positions carry back to the map. Aircraft that flew rearm for 4 hours. Every battle that was waiting is settled, and the clock runs on.
 
 Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.
 

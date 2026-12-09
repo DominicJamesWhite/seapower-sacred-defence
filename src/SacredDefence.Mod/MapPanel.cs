@@ -235,14 +235,14 @@ static class MapPanel
             Refresh();
         }
 
-        /// <summary>Ends the month, or the day in war. A day with battles stops for them, and the battles open.</summary>
+        /// <summary>Ends the month in peace, or runs the war to midnight. Battles stop the clock, and the battles open.</summary>
         void Next()
         {
             var c = Session.Commands.Campaign;
             if (c.PendingBattles.Count > 0)
             {
                 tab = "battles";
-                Show("Fight or settle the day's battles first.");
+                Show("Fight or settle the waiting battles first.");
                 return;
             }
             int logBefore = c.Log.Count;
@@ -544,23 +544,22 @@ static class MapPanel
 
         void FillBattles(Campaign c)
         {
-            BattleList = c.PendingBattles.Select(z =>
+            BattleList = c.PendingBattles.Select(e =>
             {
-                var ours = c.Player.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
-                var theirs = c.Neighbour.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
-                var (weFind, theyFind) = c.FoundIn(z);
+                var ours = e.Units.Where(u => c.Player.Units.Contains(u)).ToList();
+                var theirs = e.Units.Where(u => c.Neighbour.Units.Contains(u)).ToList();
                 return new Choice
                 {
-                    Text = $"{c.Theatre.Zones[z]}: your {Commands.Count(ours)} against {Commands.Count(theirs)}.",
-                    Detail = weFind && theyFind ? "Each side has found the other." : weFind ? "You have found them; they have not found you."
-                        : theyFind ? "They have found you; you have not found them." : "Neither side has found the other.",
+                    Text = $"Near {c.Theatre.Zones[e.Zone]}: your {Commands.Count(ours)} against {Commands.Count(theirs)}.",
+                    Detail = e.PlayerFound && e.EnemyFound ? "Each side has found the other." : e.PlayerFound ? "You have found them; they have not found you."
+                        : e.EnemyFound ? "They have found you; you have not found them." : "Neither side has found the other.",
                     ButtonText = "FIGHT IN SEA POWER",
-                    Command = new DelegateCommand(_ => Session.Answer($"fight {z + 1}")),
+                    Command = new DelegateCommand(_ => Session.Answer($"fight {e.Id}")),
                 };
             }).ToList();
             BattleHint = BattleList.Count == 0
                 ? "No battles are waiting."
-                : "Fight a battle yourself in Sea Power, or settle them all here. The day ends once every battle is settled.";
+                : "Fight a battle yourself in Sea Power, with your whole force in the theatre, or settle them all here. Fighting one in Sea Power settles every waiting battle. The clock waits until every battle is settled.";
         }
     }
 }

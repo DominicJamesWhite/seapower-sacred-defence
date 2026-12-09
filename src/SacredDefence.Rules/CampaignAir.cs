@@ -59,7 +59,7 @@ public partial class Campaign
     IEnumerable<Unit> ShoreFound => ContactsOf(Player).Concat(ContactsOf(Neighbour)).Select(c => c.Unit).Where(u => u.Item.IsShore);
 
     Side Enemy(Side side) => side == Player ? Neighbour : Player;
-    int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
+    public int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
     /// <summary>A side's aircraft fit to fly today: not in reserve.</summary>
     IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday
@@ -299,6 +299,30 @@ public partial class Campaign
         Flights.Remove(f);
     }
 
+    /// <summary>An aircraft back from a battle fought in Sea Power: out of its flight, at its base, and rearming if it flew.</summary>
+    void Land(Side side, Unit u, bool flew)
+    {
+        if (u.Flight != null)
+        {
+            var f = u.Flight;
+            (f.X, f.Y) = HomeOf(f);
+            var carrier = f.CarrierId > 0 ? side.Afloat.FirstOrDefault(c => c.Id == f.CarrierId) : null;
+            u.Zone = carrier?.Zone ?? f.Base;
+            f.Planes.Remove(u);
+            u.Flight = null;
+            flew = true;
+        }
+        if (!flew) return;
+        u.ReadyMinute = WarMinute + Tuning.TurnaroundMinutes;
+        Rearm(side, u);
+    }
+
+    /// <summary>A side's aircraft on the ground and ready to fly: not in the air, not rearming, and fit to fly today.</summary>
+    public IEnumerable<Unit> Grounded(Side side) => Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute);
+
+    /// <summary>Where a flight is going: its station, or home once it has turned for home.</summary>
+    public (double x, double y) Heading(Flight f) => f.Homeward ? HomeOf(f) : (Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y);
+
     /// <summary>Every flight lands at once, as when a ceasefire begins.</summary>
     void LandAllFlights()
     {
@@ -446,7 +470,7 @@ public partial class Campaign
                 if (rng.NextDouble() < Tuning.MissileReachChance * plane.Readiness)
                     missiles.Add(warhead);
         }
-        Battle.Strike(missiles, enemy, best, targetSet, rng, report);
+        Battle.Strike(missiles, enemy, u => u.Zone == best, targetSet, rng, report);
         Record(report);
     }
 

@@ -24,6 +24,9 @@ public class Item
     public Dictionary<WeaponClass, double> Warhead = new Dictionary<WeaponClass, double>();
     /// <summary>Millions of today's dollars for one round, by weapon class.</summary>
     public Dictionary<WeaponClass, double> RoundPrice = new Dictionary<WeaponClass, double>();
+    /// <summary>How far its longest-reaching round of each class goes, in km, as the game gives it: a missile's longest
+    /// launch range, a torpedo's run.</summary>
+    public Dictionary<WeaponClass, double> RangeKm = new Dictionary<WeaponClass, double>();
     /// <summary>Range of its longest radar that can see ships, in km, as the game gives it. 0 if it has none.</summary>
     public double SurfaceRadarKm;
     /// <summary>Range of its longest radar that can see aircraft, in km, as the game gives it. 0 if it has none.</summary>
@@ -83,5 +86,6 @@ public class Item
 
     public int LoadOf(WeaponClass c) => Load.TryGetValue(c, out var n) ? n : 0;
     public double WarheadOf(WeaponClass c) => Warhead.TryGetValue(c, out var w) ? w : 0;
+    public double RangeOf(WeaponClass c) => RangeKm.TryGetValue(c, out var r) ? r : 0;
     public double RoundPriceOf(WeaponClass c) => RoundPrice.TryGetValue(c, out var p) ? p : 0;
 }

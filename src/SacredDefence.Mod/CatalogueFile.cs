@@ -48,6 +48,7 @@ static class CatalogueFile
                 item.Load[cls] = (int)e["load"][name];
                 item.Warhead[cls] = (double)e["warhead"][name];
                 item.RoundPrice[cls] = (double)e["reload"][name];
+                if (e["range_km"] != null) item.RangeKm[cls] = (double)e["range_km"][name];
             }
             items.Add(item);
         }

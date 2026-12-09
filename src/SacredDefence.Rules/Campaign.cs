@@ -452,35 +452,55 @@ public partial class Campaign
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
 
-    /// <summary>Settles a pending battle with the auto-resolve.</summary>
-    public void AutoBattle(int zone)
+    /// <summary>Settles a waiting battle with the auto-resolve.</summary>
+    public void AutoBattle(int id)
     {
-        if (!PendingBattles.Remove(zone)) return;
-        var (weFind, theyFind) = FoundIn(zone);
-        var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(zone));
+        var e = PendingBattles.FirstOrDefault(x => x.Id == id);
+        if (e == null) return;
+        PendingBattles.Remove(e);
+        var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(e.Zone));
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report));
     }
 
-    /// <summary>Settles a pending battle with the result of a battle fought in Sea Power: each unit's fate, damage and rounds.</summary>
-    public void ApplyBattle(int zone, IEnumerable<UnitOutcome> outcomes)
+    /// <summary>
+    /// Settles the waiting battles with the result of a battle fought in Sea Power. The mission held both sides' whole
+    /// forces in the theatre, so it settles every battle that was waiting.
+    /// <list type="bullet">
+    /// <item>Each unit takes its fate, damage and rounds left.</item>
+    /// <item>Ships and submarines stay where the battle left them.</item>
+    /// <item>Aircraft in the air land, and aircraft that flew rearm before they fly again.</item>
+    /// </list>
+    /// </summary>
+    public void ApplyBattle(int id, IEnumerable<UnitOutcome> outcomes)
     {
-        if (!PendingBattles.Remove(zone)) return;
-        var report = new BattleReport { Zone = zone, A = Player, B = Neighbour };
+        var e = PendingBattles.FirstOrDefault(x => x.Id == id);
+        if (e == null) return;
+        PendingBattles.Clear();
+        var report = new BattleReport { Zone = e.Zone, A = Player, B = Neighbour };
         var units = Player.Units.Concat(Neighbour.Units).ToDictionary(u => u.Id);
         foreach (var o in outcomes)
         {
             if (!units.TryGetValue(o.UnitId, out var u) || u.Sunk) continue;
+            var side = Player.Units.Contains(u) ? Player : Neighbour;
+            lastFought[u] = WarMinute;
             foreach (var kv in o.Rounds) u.Rounds[kv.Key] = Math.Min(u.Item.LoadOf(kv.Key), Math.Max(0, kv.Value));
+            if (u.Item.IsAircraft) Land(side, u, o.Flew);
+            else if ((u.Item.IsSurface || u.Item.IsSubmarine) && !double.IsNaN(o.X))
+            {
+                (u.X, u.Y) = (o.X, o.Y);
+                u.Zone = u.PlacedIn = Theatre.AreaAt(o.X, o.Y);
+            }
             if (o.Sunk)
             {
                 u.Sunk = true;
                 report.Sunk.Add(u);
-                (Player.Units.Contains(u) ? Player : Neighbour).ValueLost += u.BookValue;
+                side.ValueLost += u.BookValue;
             }
             else u.Damage = Math.Max(u.Damage, o.DamageShare * u.HitPoints);
         }
+        Flights.RemoveAll(f => f.Planes.Count == 0);
         report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
         Battles.Add(report);
         Say("Fought in Sea Power. " + Describe(report));

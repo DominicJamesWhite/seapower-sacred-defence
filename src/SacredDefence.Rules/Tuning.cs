@@ -186,9 +186,10 @@ public static class Tuning
     /// <summary>How long a side keeps acting on what it saw of an enemy ship. A modelling choice: in 6 hours a ship at 15
     /// knots has sailed 170 km, about five areas, and where it was seen no longer says where it is.</summary>
     public const int ContactMinutes = 360;
-    /// <summary>Fleets that stay together in an area fight at most once in this time, as they did when the war ran a day at
-    /// a time. A modelling choice, to be checked when the war is rebalanced.</summary>
-    public const int BattleGapMinutes = 1440;
+    /// <summary>Units that have fought each other do not start another battle between them in this time, unless a new
+    /// unit comes within reach. A modelling choice: in a battle each ship fires most of its missiles, and the rest wait for
+    /// the next chance. To be checked when the war is rebalanced.</summary>
+    public const int BattleGapMinutes = 360;
     /// <summary>Time on the ground between landing and flying again: refuelling, rearming and checks. A modelling choice,
     /// to be checked when the war is rebalanced: it gives a short-range jet two or three sorties a day, and a patrol
     /// aircraft one long patrol.</summary>
