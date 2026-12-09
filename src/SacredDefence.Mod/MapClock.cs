@@ -42,6 +42,7 @@ sealed class MapClock : MonoBehaviour
         var c = Session.Commands?.Campaign;
         if (c == null) return;
         MapSession.ExpireMessage();
+        MapSession.Keys();
         bool live = c.AtWar && !c.InTactical && BattleWatcher.Plan == null;
         if (live != shown)
         {

@@ -82,13 +82,25 @@ public class Commands
   crew <unit> full|reduced|reserve   set a unit's crew level
   defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
   station <unit> <zone> send a unit to a zone
-  form <units> <name>   make a named group of units, given as numbers with commas: form 3,5,8 Strike Group
-  join <group> <units>  add units to a group
-  leave <units>         take units out of their group, back to the reserve
+  form <units> [name]   make a task force or submarine group; the first ship leads, the rest join it: form 3,5,8 Strike Group
+  join <group> <units>  add ships to a group; ships elsewhere sail to join it
+  merge <group> <into>  move every ship of one group into another
+  detach <units>        take ships out into a group of their own, holding where they are
+  disband <group>       end a group; its ships hold where they are
   rename <group> <name> rename a group
   send <group> <zone>   send a group to a zone
   groups                list your groups
-  mines <zone>          where your minefields are laid when war starts
+  hold <units>          stop where they are
+  home <units>          sail for the nearest port that can mend them
+  via <units> <zone> [lat lon]   add a stop to the end of their route
+  zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
+  zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
+  zones                 list your patrol zones
+  assign <units> <zone id>   assign ships or aircraft to a patrol zone
+  airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
+  idle <aircraft>       stand aircraft down: they stay on the ground
+  cancel <delivery>     cancel a new item on order, as numbered in deliveries
+  deliveries            what is on order
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
   intel <0-3>           set your intelligence spending
@@ -101,10 +113,28 @@ public class Commands
   map                   what is in each zone
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
   goto <units> <lat> <lon>  send units, as numbers with commas, to a point at sea
-  fly <aircraft> strike|patrol|guard <zone>   give aircraft, as numbers with commas, a mission of your own
-  fly <aircraft> auto   hand aircraft back to the air staff
+  strike <aircraft> <zone>  send the ready aircraft among these on a strike now
+  recall <flight>       turn a flight for home
   flights               what is in the air
-  form, join, leave, rename, send, groups   as in peace
+  form <units> [name]   make a task force or submarine group; the first ship leads, the rest join it: form 3,5,8 Strike Group
+  join <group> <units>  add ships to a group; ships elsewhere sail to join it
+  merge <group> <into>  move every ship of one group into another
+  detach <units>        take ships out into a group of their own, holding where they are
+  disband <group>       end a group; its ships hold where they are
+  rename <group> <name> rename a group
+  send <group> <zone>   send a group to a zone
+  groups                list your groups
+  hold <units>          stop where they are
+  home <units>          sail for the nearest port that can mend them
+  via <units> <zone> [lat lon]   add a stop to the end of their route
+  zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
+  zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
+  zones                 list your patrol zones
+  assign <units> <zone id>   assign ships or aircraft to a patrol zone
+  airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
+  idle <aircraft>       stand aircraft down: they stay on the ground
+  cancel <delivery>     cancel a new item on order, as numbered in deliveries
+  deliveries            what is on order
   buy <number> [count]  order more from the shop list
   used, buyused <offer> the second-hand market
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
@@ -198,26 +228,128 @@ public class Commands
             case "form":
             {
                 var units = Many(w[1]);
-                string name = string.Join(" ", w.Skip(2));
-                if (name.Length == 0) throw new FormatException();
-                int id = c.Player.FormGroup(name, units);
-                Out($"Group {id}, {name}: {units.Count} units.");
+                var why = c.FormGroup(units, string.Join(" ", w.Skip(2)), out int id);
+                Out(why ?? $"Group {id}, {c.Player.GroupNames[id]}: {units.Count} ships.");
                 break;
             }
             case "join":
             {
                 int id = int.Parse(w[1]);
-                if (!c.Player.GroupNames.ContainsKey(id)) { Out("No such group."); break; }
                 var units = Many(w[2]);
-                foreach (var u in units) u.Group = id;
-                Out($"{units.Count} joined {c.Player.GroupNames[id]}.");
+                Out(c.JoinGroup(id, units) ?? $"{units.Count} joining {c.Player.GroupNames[id]}.");
                 break;
             }
+            case "merge":
+            {
+                int from = int.Parse(w[1]), into = int.Parse(w[2]);
+                Out(c.MergeGroups(from, into) ?? $"Merged into {c.Player.GroupNames[into]}.");
+                break;
+            }
+            case "detach":
             case "leave":
             {
                 var units = Many(w[1]);
-                foreach (var u in units) u.Group = 0;
-                Out($"{units.Count} returned to the reserve.");
+                var why = c.Detach(units, out int id);
+                Out(why ?? $"Group {id}, {c.Player.GroupNames[id]}: {units.Count} ships, holding.");
+                break;
+            }
+            case "disband":
+                Out(c.Disband(int.Parse(w[1])) ?? "Group disbanded. Its ships hold where they are.");
+                break;
+            case "hold":
+                foreach (var u in Many(w[1])) Out(c.Hold(u) ?? $"{u.Name}: holding in {c.Theatre.Zones[u.Zone]}.");
+                break;
+            case "home":
+                foreach (var u in Many(w[1])) Out(c.ReturnToBase(u) ?? $"{u.Name}: returning to {c.Theatre.Zones[u.Destination]}.");
+                break;
+            case "via":
+            {
+                var units = Many(w[1]);
+                int zone = Zone(w[2]);
+                double x = double.NaN, y = double.NaN;
+                if (w.Length > 4 && c.Theatre.Place != null)
+                {
+                    (x, y) = c.Theatre.KmOf(double.Parse(w[3], System.Globalization.CultureInfo.InvariantCulture), double.Parse(w[4], System.Globalization.CultureInfo.InvariantCulture));
+                    zone = c.Theatre.AreaAt(x, y);
+                }
+                foreach (var u in units) Out(c.AddStop(u, zone, x, y) ?? $"{u.Name}: stop added in {c.Theatre.Zones[zone]}.");
+                break;
+            }
+            case "zone":
+            {
+                switch (w[1])
+                {
+                    case "new":
+                    {
+                        var type = w[2] switch { "cap" => ZoneType.CombatAirPatrol, "patrol" => ZoneType.MaritimePatrol, "asuw" => ZoneType.AntiSurface, "mines" => ZoneType.Minefield, _ => throw new FormatException() };
+                        var why = c.NewZone(type, Sectors(w[3]), string.Join(" ", w.Skip(4)), out int id);
+                        Out(why ?? $"Patrol zone {id}, {c.ZoneById(id).Name}.");
+                        break;
+                    }
+                    case "sectors":
+                        Out(c.SetZoneSectors(int.Parse(w[2]), Sectors(w[3])) ?? "Patrol zone changed.");
+                        break;
+                    case "rename":
+                    {
+                        var z = c.ZoneById(int.Parse(w[2]));
+                        string name = string.Join(" ", w.Skip(3));
+                        if (z == null || name.Length == 0) { Out("No such patrol zone."); break; }
+                        z.Name = name;
+                        Out($"Patrol zone {z.Id} is now {name}.");
+                        break;
+                    }
+                    case "delete":
+                        Out(c.DeleteZone(int.Parse(w[2])) ?? "Patrol zone deleted.");
+                        break;
+                    case "parent":
+                        Out(c.SetZoneParent(int.Parse(w[2]), int.Parse(w[3])) ?? "Patrol zone changed.");
+                        break;
+                    default: throw new FormatException();
+                }
+                break;
+            }
+            case "zones":
+                if (c.Player.PatrolZones.Count == 0) { Out("You have no patrol zones."); break; }
+                foreach (var z in c.Player.PatrolZones)
+                    Out($"  {z.Id,3} {z.Name}: {z.Type}, {string.Join(", ", c.SectorsOf(z).Select(a => c.Theatre.Zones[a]))}"
+                        + (z.Parent > 0 && c.Player.GroupNames.ContainsKey(z.Parent) ? $", following {c.Player.GroupNames[z.Parent]}" : "")
+                        + $". Assigned: {Count(c.Player.Afloat.Where(u => u.PatrolZone == z.Id).ToList())}.");
+                break;
+            case "assign":
+            {
+                var units = Many(w[1]);
+                int id = int.Parse(w[2]);
+                foreach (var u in units) Out(c.Assign(u, id) ?? $"{u.Name}: assigned to {c.ZoneById(id).Name}.");
+                break;
+            }
+            case "airstaff":
+                foreach (var u in Many(w[1])) Out(c.HandToAirStaff(u) ?? $"{u.Name}: the Air Staff chooses its missions.");
+                break;
+            case "idle":
+                foreach (var u in Many(w[1])) Out(c.StandDown(u) ?? $"{u.Name}: idle on the ground.");
+                break;
+            case "strike":
+            {
+                var why = c.StrikeNow(Many(w[1]), Zone(w[2]), out int sent);
+                Out(why ?? $"{sent} aircraft strike {c.Theatre.Zones[Zone(w[2])]}.");
+                break;
+            }
+            case "recall":
+                Out(c.Recall(int.Parse(w[1])) ?? "The flight turns for home.");
+                break;
+            case "deliveries":
+            {
+                int n = 1;
+                foreach (var o in c.Player.Orders)
+                    Out($"  {n++,3} {o.Item.Name}, {Months(o.MonthsLeft)} left" + (o.UsedAgeYears >= 0 ? ", second-hand" : ""));
+                break;
+            }
+            case "cancel":
+            {
+                int n = int.Parse(w[1]);
+                var order = n >= 1 && n <= c.Player.Orders.Count ? c.Player.Orders[n - 1] : null;
+                var why = order == null ? "No such order." : c.CancelOrder(order, out double refund);
+                Out(why ?? $"Cancelled: {order.Item.Name}.");
                 break;
             }
             case "rename":
@@ -232,7 +364,7 @@ public class Commands
             case "send":
             {
                 int id = int.Parse(w[1]), zone = Zone(w[2]);
-                var units = c.Player.Afloat.Where(u => u.Group == id).ToList();
+                var units = c.Player.Afloat.Where(u => u.Group == id && !u.Joining).ToList();
                 if (units.Count == 0) { Out("No such group."); break; }
                 string refused = null;
                 int sent = 0;
@@ -283,16 +415,6 @@ public class Commands
             case "conscripts":
                 Out(c.CallUpConscripts(c.Player) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
                 break;
-            case "mines":
-                int mz = Zone(w[1]);
-                if (!c.CanMine(mz))
-                {
-                    Out($"{c.Theatre.Zones[mz]} is too deep for moored mines, or is a port.");
-                    break;
-                }
-                c.Player.MineZone = mz;
-                Out($"Mines will be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts.");
-                break;
             case "intel":
                 c.Player.IntelLevel = Math.Clamp(int.Parse(w[1]), 0, 3);
                 Out($"Intelligence level {c.Player.IntelLevel}: {Campaign.Money(c.Player.IntelLevel * Tuning.IntelCostPerLevel)} a year.");
@@ -325,14 +447,11 @@ public class Commands
                 break;
             case "fly":
             {
+                // Older saves: "auto" hands aircraft to the Air Staff; a strike flies now. Patrols and guards are patrol zones now.
                 var planes = Many(w[1]);
-                Mission? mission = w[2] switch { "strike" => Mission.Strike, "patrol" => Mission.Patrol, "guard" => Mission.Guard, "auto" => null, _ => throw new FormatException() };
-                int zone = mission == null ? -1 : Zone(w[3]);
-                foreach (var u in planes)
-                {
-                    var why = c.Task(u, mission, zone);
-                    Out(why ?? (mission == null ? $"{u.Name}: the air staff chooses its missions." : $"{u.Name}: {mission.ToString().ToLower()} {(mission == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[zone]} when ready."));
-                }
+                if (w[2] == "auto") foreach (var u in planes) Out(c.HandToAirStaff(u) ?? $"{u.Name}: the Air Staff chooses its missions.");
+                else if (w[2] == "strike") Out(c.StrikeNow(planes, Zone(w[3]), out int sent) ?? $"{sent} aircraft strike.");
+                else Out("Patrols and guards are flown from patrol zones. Use zone and assign.");
                 break;
             }
             case "flights":
@@ -417,7 +536,8 @@ public class Commands
         foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
             Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13}"
                               + (u.Flight != null ? $"  in the air, {Doing(u.Flight)}" : "")
-                              + (u.Task != null ? $"  your orders: {u.Task.ToString().ToLower()} {(u.Task == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[u.TaskArea]}" : "")
+                              + (u.PatrolZone > 0 && c.ZoneById(u.PatrolZone) != null ? $"  in {c.ZoneById(u.PatrolZone).Name}" : u.Item.IsAircraft ? (u.AirStaff ? "  Air Staff" : "  idle") : "")
+                              + (u.Joining ? "  joining its group" : "")
                               + (u.Destination != u.Zone && !u.Item.IsAircraft ? $"  bound for {c.Theatre.Zones[u.Destination]}" : "")
                               + $"  readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
                               + $"  age {u.AgeYears:0}"
@@ -431,7 +551,7 @@ public class Commands
                               + (c.Player.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
                                  && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
         if (c.Player.MinesInStock > 0)
-            Out($"      {c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
+            Out($"      {c.Player.MinesInStock} mines in store" + (c.MineSectors.Count > 0 ? $", to be laid in {string.Join(", ", c.MineSectors.Select(a => c.Theatre.Zones[a]))} once war starts" : ", with no minefield zone to lay them in"));
     }
 
     void Enemy()
@@ -487,6 +607,9 @@ public class Commands
 
     /// <summary>Units given as numbers with commas, such as 3,5,8.</summary>
     List<Unit> Many(string ids) => ids.Split(',').Select(Find).Distinct().ToList();
+
+    /// <summary>Zones given by number or name, with commas.</summary>
+    List<int> Sectors(string text) => text.Split(',').Select(Zone).Distinct().ToList();
 
     Unit Find(string id) =>
         c.Player.Afloat.FirstOrDefault(u => u.Id == int.Parse(id)) ?? throw new FormatException();

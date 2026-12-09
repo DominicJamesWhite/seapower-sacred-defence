@@ -90,6 +90,13 @@ static class Session
         New(Environment.TickCount & 0x7fffffff);
     }
 
+    /// <summary>Ends the campaign open now, if any, and starts a new one.</summary>
+    internal static void Fresh()
+    {
+        catalogue ??= CatalogueFile.Load(CataloguePath);
+        New(Environment.TickCount & 0x7fffffff);
+    }
+
     internal static void New(int seed)
     {
         Start(seed, MapTheatre);

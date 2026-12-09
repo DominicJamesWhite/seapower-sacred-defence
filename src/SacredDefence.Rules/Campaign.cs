@@ -98,7 +98,6 @@ public partial class Campaign
         var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
         Theatre = Scenario.Theatre == null ? drawn : Theatre.All.Select(make => make()).FirstOrDefault(t => t.Name == Scenario.Theatre) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
-        Player.MineZone = Enumerable.Range(0, Theatre.Areas.Count).Where(CanMine).OrderBy(a => Theatre.Steps(a, Theatre.Objective)).DefaultIfEmpty(Theatre.Objective).First();
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;
 
@@ -195,6 +194,9 @@ public partial class Campaign
         unit.Destination = zone;
         unit.Station = zone;
         (unit.GoX, unit.GoY) = (x, y);
+        unit.Route.Clear();
+        unit.Joining = false;
+        if (Groupable(unit)) unit.PatrolZone = 0;
         if (Phase == Phase.Peace) unit.Zone = zone;
         return null;
     }

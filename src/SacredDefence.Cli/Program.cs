@@ -57,6 +57,7 @@ static class Program
         while ((c.Phase == Phase.War || c.Phase == Phase.Ceasefire) && c.WarDay < 5000)
         {
             if (c.WarDay % 30 == 0) strategy.Deploy(c);
+            strategy.Air(c);
             c.AdvanceDay();
         }
         return c;

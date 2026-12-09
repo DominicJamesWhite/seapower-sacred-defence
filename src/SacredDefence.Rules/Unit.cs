@@ -62,16 +62,29 @@ public class Unit
     /// </summary>
     public double BookValue => Cost * Math.Clamp((LifeYears - AgeYears) / Math.Max(1, LifeYears - CostAgeYears), 0, 1);
 
-    /// <summary>The player's named group it belongs to, or 0 for none: then it is in its zone's reserve.</summary>
+    /// <summary>The player's task force or submarine group it belongs to, or 0 for none: then it is unassigned.</summary>
     public int Group;
     /// <summary>For aircraft: fit to fly today.</summary>
     public bool AvailableToday = true;
     /// <summary>For aircraft: the flight it is in while airborne, and the war minute it can fly again after landing.</summary>
     public Flight Flight;
     public int ReadyMinute;
-    /// <summary>For the player's aircraft: a mission and area the player has given it, or none to let the air staff choose.</summary>
-    public Mission? Task;
-    public int TaskArea = -1;
+    /// <summary>The patrol zone it is assigned to, by number, or 0 for none.</summary>
+    public int PatrolZone;
+    /// <summary>For the player's aircraft: handed to the Air Staff, which chooses its missions. An aircraft in no patrol zone
+    /// and not handed to the Air Staff is idle: it stays on the ground. The enemy's aircraft are always the Air Staff's.</summary>
+    public bool AirStaff;
+    /// <summary>Sailing to join its task force or submarine group. It takes up the group's orders once in the same area as
+    /// the group's leader.</summary>
+    public bool Joining;
+    /// <summary>Stops after its destination, in order: each an area and a point in it, or NaN for the area's middle.</summary>
+    public List<(int zone, double x, double y)> Route = new List<(int, double, double)>();
+    /// <summary>On a patrol: the index of the area of its zone it is bound for, and the war minute it reached it, or -1.</summary>
+    public int PatrolLeg, PatrolSince = -1;
+    /// <summary>For a minelayer: the area it is taking its mines to, or -1.</summary>
+    public int MineTarget = -1;
+    /// <summary>The player has been warned that its fuel is running down.</summary>
+    public bool FuelWarned;
 
     public bool InRefit => RefitUntilDay > 0;
 

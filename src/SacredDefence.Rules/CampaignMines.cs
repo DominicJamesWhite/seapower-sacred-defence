@@ -40,14 +40,31 @@ public partial class Campaign
     /// <summary>The share of an area's width that the attacker's lane takes, so the share of its mines that lie in the lane.</summary>
     double LaneShare(int area) => Math.Min(1, Tuning.SweptLaneWidthKm / Theatre.Areas[area].WidthKm);
 
+    /// <summary>The areas of the player's minefield zones that can be mined.</summary>
+    public List<int> MineSectors => Player.PatrolZones.Where(z => z.Type == ZoneType.Minefield).SelectMany(z => z.Sectors).Where(CanMine).Distinct().ToList();
+
+    /// <summary>A player's minelayer assigned to a minefield zone, and the zone's areas that can be mined.</summary>
+    List<int> MinefieldOf(Unit u)
+    {
+        var z = ZoneById(u.PatrolZone);
+        return z == null || z.Type != ZoneType.Minefield ? null : z.Sectors.Where(CanMine).ToList();
+    }
+
     /// <summary>
-    /// Ships with a mine load shuttle while mines are in store: they embark mines at the home port, sail to the mine area,
-    /// lay them, and come back for more. When the store is empty they return to their stations.
+    /// Minelayers assigned to a minefield zone shuttle while mines are in store: they embark mines at the home port, sail
+    /// to the area of the zone with fewest mines, lay them, and come back for more. When the store is empty they return to
+    /// their stations.
     /// </summary>
     void MinelayingOrders()
     {
-        foreach (var u in Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft))
+        foreach (var u in Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft && !u.Refuelling))
         {
+            var field = MinefieldOf(u);
+            if (field == null || field.Count == 0)
+            {
+                u.MineTarget = -1;
+                continue;
+            }
             if (u.MinesAboard == 0 && Player.MinesInStock == 0)
             {
                 u.Destination = u.Station;
@@ -59,6 +76,7 @@ public partial class Campaign
                 {
                     u.MinesAboard = Math.Min(Player.MinesInStock, u.Item.MineLoad);
                     Player.MinesInStock -= u.MinesAboard;
+                    u.MineTarget = -1;
                 }
                 else
                 {
@@ -66,21 +84,24 @@ public partial class Campaign
                     continue;
                 }
             }
-            u.Destination = Player.MineZone;
+            if (!field.Contains(u.MineTarget))
+                u.MineTarget = field.OrderBy(a => Mines.GetValueOrDefault(a)).ThenBy(a => Theatre.Steps(a, Theatre.Objective)).First();
+            u.Destination = u.MineTarget;
         }
     }
 
-    /// <summary>Ships that have reached the mine area with mines aboard lay them.</summary>
+    /// <summary>Ships that have reached their mine area with mines aboard lay them.</summary>
     void LayMines()
     {
-        if (!CanMine(Player.MineZone)) return;
-        var layers = Player.Afloat.Where(u => u.MinesAboard > 0 && u.Zone == Player.MineZone).ToList();
-        if (layers.Count == 0) return;
-        int laid = layers.Sum(u => u.MinesAboard);
-        foreach (var u in layers) u.MinesAboard = 0;
-        Mines[Player.MineZone] = Mines.GetValueOrDefault(Player.MineZone) + laid;
-        LaneMines[Player.MineZone] = LaneMines.GetValueOrDefault(Player.MineZone) + laid * LaneShare(Player.MineZone);
-        Say($"{layers.Count} of your ships lay {laid} mines in {Theatre.InText(Player.MineZone)}. {Mines[Player.MineZone]} are there now.", LogKind.War, Player.MineZone);
+        var layers = Player.Afloat.Where(u => u.MinesAboard > 0 && u.MineTarget >= 0 && u.Zone == u.MineTarget && CanMine(u.Zone)).ToList();
+        foreach (var g in layers.GroupBy(u => u.Zone))
+        {
+            int area = g.Key, laid = g.Sum(u => u.MinesAboard);
+            foreach (var u in g) { u.MinesAboard = 0; u.MineTarget = -1; }
+            Mines[area] = Mines.GetValueOrDefault(area) + laid;
+            LaneMines[area] = LaneMines.GetValueOrDefault(area) + laid * LaneShare(area);
+            Say($"{g.Count()} of your ships lay {laid} mines in {Theatre.InText(area)}. {Mines[area]} are there now.", LogKind.War, area);
+        }
     }
 
     /// <summary>A ship entering a mined area may hit a mine in its lane. Sweepers do not: they cut mines loose ahead of them.</summary>
@@ -143,9 +164,9 @@ public partial class Campaign
     /// <summary>The mines the player could lay in an area within a number of days, from its store and its minelayers' trips.</summary>
     double MinesLayable(int area, double days)
     {
-        if (area != Player.MineZone || !CanMine(area)) return 0;
+        if (!MineSectors.Contains(area)) return 0;
         int trip = Math.Max(1, 2 * SailDays(Theatre.DefenderPort, area));
-        double capacity = Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft).Sum(u => u.Item.MineLoad) * Math.Ceiling(days / trip);
+        double capacity = Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft && MinefieldOf(u)?.Contains(area) == true).Sum(u => u.Item.MineLoad) * Math.Ceiling(days / trip);
         return Math.Min(Player.MinesInStock, capacity);
     }
 }

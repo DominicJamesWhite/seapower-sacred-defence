@@ -22,8 +22,9 @@ public class Side
     public List<Order> Orders = new List<Order>();
     /// <summary>Minefields bought and not yet laid.</summary>
     public int MinesInStock;
-    /// <summary>The zone the minefields will be laid in when war starts.</summary>
-    public int MineZone;
+    /// <summary>Patrol zones: areas where assigned ships and aircraft patrol, strike, guard or lay mines.</summary>
+    public List<PatrolZone> PatrolZones = new List<PatrolZone>();
+    public int NextPatrolZone = 1;
     /// <summary>How each supplier sees this side, from -1 to 1.</summary>
     public Dictionary<string, double> Relations = new Dictionary<string, double>();
     /// <summary>Suppliers that have stopped sending spare parts.</summary>

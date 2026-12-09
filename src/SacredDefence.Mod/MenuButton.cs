@@ -53,6 +53,7 @@ public class MenuButton : MonoBehaviour
         if (attachedTo != root || button == null || button.Parent == null) Attach(root);
         if (button == null) return;
 
+        model.Lapse();
         bool show = menu.CurrentWindow is MainMenuView;
         button.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show) return;
@@ -98,5 +99,41 @@ public class MenuButton : MonoBehaviour
     public sealed class Model : Observable
     {
         public ICommand OpenCommand { get; } = new DelegateCommand(_ => MapSession.Open());
+
+        /// <summary>NEW CAMPAIGN asks to be pressed again before it ends the saved campaign, as the game asks before
+        /// abandoning a mission. The question lapses after a few seconds.</summary>
+        public ICommand NewCommand { get; }
+        public string NewText => confirming && Time.realtimeSinceStartup - askedAt < 5f ? "PRESS AGAIN TO START OVER" : "NEW CAMPAIGN";
+        bool confirming;
+        float askedAt;
+
+        public Model()
+        {
+            NewCommand = new DelegateCommand(_ =>
+            {
+                if (!confirming || Time.realtimeSinceStartup - askedAt >= 5f)
+                {
+                    confirming = true;
+                    askedAt = Time.realtimeSinceStartup;
+                    Changed(nameof(NewText));
+                    return;
+                }
+                confirming = false;
+                Changed(nameof(NewText));
+                try { Session.Fresh(); }
+                catch (Exception e) { Entry.Log.LogError($"New campaign: {e}"); return; }
+                MapSession.Open();
+            });
+        }
+
+        /// <summary>Puts the button's words back once the question has lapsed.</summary>
+        internal void Lapse()
+        {
+            if (confirming && Time.realtimeSinceStartup - askedAt >= 5f)
+            {
+                confirming = false;
+                Changed(nameof(NewText));
+            }
+        }
     }
 }

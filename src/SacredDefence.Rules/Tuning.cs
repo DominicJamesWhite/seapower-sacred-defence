@@ -58,6 +58,11 @@ public static class Tuning
     public const double DockRepairShareOfHitPoints = 0.5, DockRepairDays = 450;
     /// <summary>Days of stores, or of endurance for a ship whose fuel is not counted, a ship keeps in hand: about the trip home.</summary>
     public const double FuelReserveDays = 1;
+    /// <summary>The player is warned this many hours of cruising before a ship must turn for home for fuel.</summary>
+    public const int FuelWarningHours = 12;
+    /// <summary>Ships on patrol stay this long in each area of their patrol zone before sailing to the next. A design choice,
+    /// not a measured figure: half a day lets a patrol cover two areas a day.</summary>
+    public const int PatrolDwellMinutes = 12 * 60;
     /// <summary>The share of a full load of fuel a ship keeps in hand beyond the trip to the nearest friendly port. A modelling
     /// choice: published ranges already keep a reserve.</summary>
     public const double FuelReserveShare = 0.1;

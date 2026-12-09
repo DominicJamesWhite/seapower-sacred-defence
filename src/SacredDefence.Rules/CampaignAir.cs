@@ -40,6 +40,9 @@ public class Flight
     /// radius of its shortest-legged aircraft.</summary>
     public double KmFlown;
 
+    /// <summary>Launched by the player's Air Staff, not by a patrol zone or a strike order.</summary>
+    public bool AirStaff;
+
     /// <summary>The share of a full load of fuel left in its shortest-legged aircraft, from 0 to 1.</summary>
     public double FuelLeft => Planes.Count == 0 ? 0 : Math.Clamp(1 - KmFlown / (2 * Planes.Min(u => u.Item.RadiusKm)), 0, 1);
 }
@@ -53,7 +56,7 @@ public class Flight
 /// <item>The other fighters guard the side's most valuable ships, and meet enemy aircraft that come while they are there.</item>
 /// <item>Anti-air sites fire at every attacker, and ships fire at aircraft that must fly over them to bomb.</item>
 /// </list>
-/// The player can give aircraft their own mission and area instead.
+/// The player's aircraft fly only when assigned to a patrol zone, sent on a strike, or handed to the Air Staff.
 /// </summary>
 public partial class Campaign
 {
@@ -121,23 +124,18 @@ public partial class Campaign
         var grounded = Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute).ToList();
         if (grounded.Count == 0) return;
 
-        foreach (var g in grounded.Where(u => u.Task != null).GroupBy(u => (mission: u.Task.Value, area: u.TaskArea)).ToList())
-        {
-            var (mission, area) = g.Key;
-            if (mission == Mission.Strike && (Worth(side, area) <= 0 || Flights.Any(f => f.Side == side && f.Mission == Mission.Strike && f.Target == area && !f.Homeward)))
-                continue;
-            var planes = g.Where(u => Reaches(side, u, area)
-                                      && (mission != Mission.Strike || u.Item.Kind == "fighter" || Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0)).ToList();
-            Launch(side, mission, area, planes);
-        }
-
-        var free = grounded.Where(u => u.Task == null).ToList();
+        // The player's aircraft fly only when told to: their patrol zones first, then those handed to the Air Staff.
+        if (side == Player) ZoneFlights(grounded);
+        var free = grounded.Where(u => u.Flight == null && (side != Player || u.AirStaff && u.PatrolZone == 0)).ToList();
         var escorts = EscortFighters(side);
         var strikers = free.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         int target = strikers.Count == 0 ? -1 : BestTarget(side, strikers);
         if (target >= 0)
-            Launch(side, Mission.Strike, target, strikers.Where(u => Reaches(side, u, target))
-                .Concat(free.Where(u => escorts.Contains(u) && Reaches(side, u, target))).ToList());
+        {
+            var package = strikers.Where(u => Reaches(side, u, target)).Concat(free.Where(u => escorts.Contains(u) && Reaches(side, u, target))).ToList();
+            Launch(side, Mission.Strike, target, package);
+            if (side == Player && package.Count > 0) Say($"Air Staff: strike on {Theatre.Zones[target]}, {Commands.Count(package)}.", LogKind.Battle, target);
+        }
 
         int cap = CapZone(side);
         Launch(side, Mission.Guard, cap, free.Where(u => u.Flight == null && u.Item.Kind == "fighter" && !escorts.Contains(u) && Reaches(side, u, cap)).ToList());
@@ -147,13 +145,16 @@ public partial class Campaign
             int zone = SearchArea(side, plane);
             if (zone >= 0) Launch(side, Mission.Patrol, zone, new List<Unit> { plane });
         }
+        if (side == Player)
+            foreach (var u in free.Where(u => u.Flight != null)) u.Flight.AirStaff = true;
     }
 
     /// <summary>The fighters a side keeps for escorting strikes, if it has strike aircraft: a share of them, by number.</summary>
     HashSet<Unit> EscortFighters(Side side)
     {
-        var fighters = side.Afloat.Where(u => u.Item.Kind == "fighter").OrderBy(u => u.Id).ToList();
-        bool strikes = side.Afloat.Any(Striker);
+        var staff = side.Afloat.Where(u => side != Player || u.AirStaff && u.PatrolZone == 0).ToList();
+        var fighters = staff.Where(u => u.Item.Kind == "fighter").OrderBy(u => u.Id).ToList();
+        bool strikes = staff.Any(Striker);
         return new HashSet<Unit>(fighters.Take(strikes ? (int)Math.Round(fighters.Count * Tuning.EscortShare) : 0));
     }
 
@@ -619,22 +620,5 @@ public partial class Campaign
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report), LogKind.Battle, report.Zone);
-    }
-
-    // ---------- The player's orders ----------
-
-    /// <summary>Gives an aircraft the player's own mission over an area, or none to hand it back to the air staff. It takes
-    /// up the order when it next lands, or at once if on the ground.</summary>
-    public string Task(Unit u, Mission? mission, int zone)
-    {
-        if (!u.Item.IsAircraft) return $"{u.Name} is not an aircraft.";
-        if (mission == null) { u.Task = null; u.TaskArea = -1; return null; }
-        if (zone < 0 || zone >= Theatre.Areas.Count || !Theatre.IsSea(zone)) return "No such zone.";
-        if (mission == Mission.Guard && u.Item.Kind != "fighter") return $"{u.Name} is not a fighter. Only fighters guard.";
-        if (mission == Mission.Strike && !Striker(u) && u.Item.Kind != "fighter") return $"{u.Name} has no weapons against ships.";
-        if (!Reaches(Player, u, zone)) return $"{Theatre.Zones[zone]} is beyond {u.Name}'s reach from its bases.";
-        u.Task = mission;
-        u.TaskArea = zone;
-        return null;
     }
 }

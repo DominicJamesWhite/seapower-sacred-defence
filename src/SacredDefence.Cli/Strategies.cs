@@ -62,11 +62,24 @@ class Strategy
     }
 
     /// <summary>Places forces: shore sites, submarines and mines at the enemy's objective, surface ships where the strategy says.
-    /// Aircraft stay at the airbase.</summary>
+    /// Minelayers are assigned to a minefield nearest the objective. Aircraft stay at the airbase, handed to the Air Staff.</summary>
     public void Deploy(Campaign c)
     {
-        c.Player.MineZone = c.Theatre.Objective;
         foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
             c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);
+        var field = c.Player.PatrolZones.FirstOrDefault(z => z.Type == ZoneType.Minefield);
+        // The minefield goes in the area nearest the objective that can be mined.
+        var area = Enumerable.Range(0, c.Theatre.Areas.Count).Where(c.CanMine).OrderBy(a => c.Theatre.Steps(a, c.Theatre.Objective)).DefaultIfEmpty(-1).First();
+        if (field == null && area >= 0 && c.NewZone(ZoneType.Minefield, new List<int> { area }, null, out int id) == null)
+            field = c.ZoneById(id);
+        if (field != null)
+            foreach (var u in c.Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft)) c.Assign(u, field.Id);
+        Air(c);
+    }
+
+    /// <summary>Hands every idle aircraft to the Air Staff.</summary>
+    public void Air(Campaign c)
+    {
+        foreach (var u in c.Player.Afloat.Where(Campaign.Idle).ToList()) c.HandToAirStaff(u);
     }
 }

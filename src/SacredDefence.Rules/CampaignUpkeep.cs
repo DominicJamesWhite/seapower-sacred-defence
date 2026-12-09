@@ -116,6 +116,7 @@ public partial class Campaign
     {
         var supply = side.Afloat.Where(u => u.Item.IsSupply && u.Crew != Crew.None && !u.InRefit).ToList();
         var low = new List<Unit>();
+        var rearmed = new List<Unit>();
         foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && (u.Item.EnduranceDays > 0 || Fuel.Burns(u.Item))))
         {
             if (u.PassageDaysLeft > 0) { u.DaysAtSea++; continue; }
@@ -123,6 +124,7 @@ public partial class Campaign
             {
                 u.DaysAtSea = 0;
                 u.Fuel = 1;
+                u.FuelWarned = false;
                 if (u.Refuelling) { u.Refuelling = false; if (side == Player) u.Destination = u.Station; }
                 continue;
             }
@@ -131,8 +133,14 @@ public partial class Campaign
             {
                 u.DaysAtSea = 0;
                 u.Fuel = 1;
+                u.FuelWarned = false;
                 u.Refuelling = false;
-                if (u.Item.ReloadAtSea && tanker.Item.TransfersMunitions) Rearm(side, u);
+                if (u.Item.ReloadAtSea && tanker.Item.TransfersMunitions)
+                {
+                    double before = u.RearmCost();
+                    Rearm(side, u);
+                    if (u.RearmCost() < before) rearmed.Add(u);
+                }
                 continue;
             }
             u.DaysAtSea++;
@@ -144,6 +152,8 @@ public partial class Campaign
             }
             if (u.Refuelling) u.Destination = NearestPort(side, u.Zone);
         }
+        if (side == Player && rearmed.Count > 0)
+            Say($"Rearmed at sea: {Commands.Count(rearmed)}.", LogKind.Fleet, rearmed[0].Zone);
         if (side == Player)
             foreach (var (what, ships) in new[] { ("stores", low.Where(u => Fuel.Burns(u.Item)).ToList()), ("fuel", low.Where(u => !Fuel.Burns(u.Item)).ToList()) })
                 if (ships.Count > 0)

@@ -227,19 +227,184 @@ static class MapSession
         Entry.Log.LogInfo("Campaign map open.");
     }
 
+
     /// <summary>Shown in the bar once the map is open, as after a battle.</summary>
     internal static string openingMessage;
 
+    // ---------- Selection ----------
+
+    internal enum SelKind { None, Units, Flight, Zone, Port }
+
+    /// <summary>What is selected: some of the player's units, a flight, a patrol zone or a port. The game's map selects one
+    /// marker at a time; this holds as many units as the player chose, from the map and the fleet list.</summary>
+    internal sealed class Selection
+    {
+        public SelKind Kind;
+        public List<int> Units = new List<int>();
+        public int Flight;
+        public int ZoneId;
+        public int Port = -1;
+    }
+
+    internal static Selection Sel = new Selection();
+
+    /// <summary>True while the map's own selection is being set from here, so the change is not taken as a click.</summary>
+    static bool muting;
+
+    /// <summary>When the markers were last drawn again.</summary>
+    static float syncedAt;
+
+    static bool Ctrl => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+    static bool Shift => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
     static void OnViewChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (Active && e.PropertyName == "SelectedGroup")
+        if (!Active || muting || e.PropertyName != "SelectedGroup") return;
+        Part("the selection", () =>
         {
-            panelModel?.SelectionChanged();
-            Part("the selection", ShowSelection);
+            var force = Clicked();
+            // The map drops its selection while markers are drawn again; only a click on open sea clears ours.
+            if (force == null && Time.realtimeSinceStartup - syncedAt < 1f) return;
+            if (force == null || force.Enemy)
+            {
+                if (!Ctrl) SetSelection(new Selection(), false);
+                return;
+            }
+            if (force.Flight != null)
+            {
+                SetSelection(new Selection { Kind = SelKind.Flight, Flight = force.Flight.Id, Units = new List<int>(force.Units) }, false);
+                return;
+            }
+            if (Ctrl && Sel.Kind == SelKind.Units)
+            {
+                Toggle(force);
+                return;
+            }
+            SetSelection(new Selection { Kind = SelKind.Units, Units = new List<int>(force.Units) }, false);
+        });
+    }
+
+    /// <summary>Adds a marker's units to the selection, or takes them out if all are in it already.</summary>
+    static void Toggle(Force force)
+    {
+        if (force == null || force.Enemy || force.Flight != null) return;
+        var units = Sel.Kind == SelKind.Units ? new List<int>(Sel.Units) : new List<int>();
+        if (force.Units.All(units.Contains)) units.RemoveAll(force.Units.Contains);
+        else units.AddRange(force.Units.Where(id => !units.Contains(id)));
+        SetSelection(units.Count == 0 ? new Selection() : new Selection { Kind = SelKind.Units, Units = units }, true);
+    }
+
+    /// <summary>The marker the game's map has selected, if it is one drawn here.</summary>
+    static Force Clicked()
+    {
+        var selected = Singleton<CampaignViewModel>.InstanceExists() ? Singleton<CampaignViewModel>.Instance.SelectedGroup : null;
+        return selected == null ? null : forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, selected));
+    }
+
+    /// <summary>Makes a selection, marks it on the map, and shows its card. The map's own selection follows it, so its
+    /// marker is highlighted as the game highlights one.</summary>
+    static void SetSelection(Selection sel, bool syncMap)
+    {
+        Sel = sel;
+        if (syncMap) MatchMap();
+        panelModel?.SelectionChanged();
+        ShowSelection();
+    }
+
+    static void MatchMap()
+    {
+        if (!Singleton<CampaignViewModel>.InstanceExists()) return;
+        var ids = SelectedIds();
+        var marker = Sel.Kind == SelKind.Flight ? forces.FirstOrDefault(f => f.Flight?.Id == Sel.Flight)
+            : forces.FirstOrDefault(f => !f.Enemy && f.Units.Any(ids.Contains));
+        muting = true;
+        try { Singleton<CampaignViewModel>.Instance.SelectedGroup = marker?.Drawn; }
+        catch (Exception e) { Entry.Log.LogWarning($"Campaign map, the selection: {e.Message}"); }
+        finally { muting = false; }
+    }
+
+    internal static void SelectUnits(IEnumerable<int> ids, bool add)
+    {
+        var list = add && Sel.Kind == SelKind.Units ? new List<int>(Sel.Units) : new List<int>();
+        var adding = ids.ToList();
+        if (add && adding.All(list.Contains)) list.RemoveAll(adding.Contains);
+        else list.AddRange(adding.Where(id => !list.Contains(id)));
+        SetSelection(list.Count == 0 ? new Selection() : new Selection { Kind = SelKind.Units, Units = list }, true);
+    }
+
+    internal static void SelectPort(int zone) => SetSelection(new Selection { Kind = SelKind.Port, Port = zone }, true);
+
+    internal static void SelectZone(int id) => SetSelection(new Selection { Kind = SelKind.Zone, ZoneId = id }, true);
+
+    internal static void ClearSelection() => SetSelection(new Selection(), true);
+
+    /// <summary>Every unit of the player's: for Ctrl+A.</summary>
+    internal static void SelectAll()
+    {
+        var c = Session.Commands?.Campaign;
+        if (c == null) return;
+        SelectUnits(c.Player.Afloat.Where(Campaign.Groupable).Select(u => u.Id), false);
+    }
+
+    /// <summary>The ids of the units selected, for the fleet list's highlights.</summary>
+    internal static HashSet<int> SelectedIds() =>
+        Sel.Kind == SelKind.Units || Sel.Kind == SelKind.Flight ? new HashSet<int>(Sel.Units) : new HashSet<int>();
+
+    /// <summary>The units the selection stands for. A port stands for the ships and aircraft in it.</summary>
+    internal static List<SacredDefence.Unit> SelectedUnits(Campaign c)
+    {
+        switch (Sel.Kind)
+        {
+            case SelKind.Units:
+            case SelKind.Flight:
+                return Sel.Units.Select(id => c.Player.Afloat.FirstOrDefault(u => u.Id == id)).Where(u => u != null).ToList();
+            case SelKind.Port:
+                return c.Player.Afloat.Where(u => u.Zone == Sel.Port && (Campaign.Groupable(u) || u.Item.IsAircraft && u.CarrierId == 0 && u.Flight == null)).ToList();
+            default:
+                return new List<SacredDefence.Unit>();
         }
     }
 
-    /// <summary>What a force drawn on the map stands for: one of the player's named groups, a zone's reserve, or the enemy.</summary>
+    /// <summary>The units an order goes to: those picked in the card, or the whole selection. A port's units take orders
+    /// only once picked.</summary>
+    static List<SacredDefence.Unit> Targets(Campaign c)
+    {
+        var all = SelectedUnits(c);
+        var picked = all.Where(u => MapPanel.Model.Picked.Contains(u.Id)).ToList();
+        if (picked.Count > 0) return picked;
+        return Sel.Kind == SelKind.Port ? new List<SacredDefence.Unit>() : all;
+    }
+
+    /// <summary>The group these units make up whole, or 0.</summary>
+    internal static int WholeGroup(Campaign c, List<SacredDefence.Unit> units)
+    {
+        if (units.Count == 0) return 0;
+        int g = units[0].Group;
+        if (g <= 0 || !c.Player.GroupNames.ContainsKey(g) || units.Any(u => u.Group != g)) return 0;
+        return c.Player.Afloat.Count(u => u.Group == g) == units.Count ? g : 0;
+    }
+
+    /// <summary>Drops from the selection whatever has gone: sunk units, a landed flight, a deleted zone.</summary>
+    static void PruneSelection(Campaign c)
+    {
+        switch (Sel.Kind)
+        {
+            case SelKind.Units:
+                Sel.Units.RemoveAll(id => !c.Player.Afloat.Any(u => u.Id == id));
+                if (Sel.Units.Count == 0) Sel = new Selection();
+                break;
+            case SelKind.Flight:
+                if (!c.Flights.Any(f => f.Id == Sel.Flight && f.Side == c.Player)) Sel = new Selection();
+                break;
+            case SelKind.Zone:
+                if (c.ZoneById(Sel.ZoneId) == null) Sel = new Selection();
+                break;
+        }
+    }
+
+    // ---------- Forces on the map ----------
+
+    /// <summary>What a marker on the map stands for: a group in one sector, a ship on its own, a flight, or enemy contacts.</summary>
     internal sealed class Force
     {
         public int Group;
@@ -250,10 +415,11 @@ static class MapSession
         public Flight Flight;
         /// <summary>For enemy contacts: when the oldest was last seen, as a war minute.</summary>
         public int SeenMinute;
+        public string Label;
         public GroupOfUnits Drawn;
 
         /// <summary>Who it is: the same key means the same marker, which can be moved rather than drawn again.</summary>
-        public string Key => $"{(Enemy ? "e" : "p")}{Group}/{Zone}/{Flight?.Id ?? 0}/{string.Join(",", Units)}";
+        public string Key => $"{(Enemy ? "e" : "p")}{Group}/{Zone}/{Flight?.Id ?? 0}/{Label}/{string.Join(",", Units)}";
     }
 
     static ZoneShape[] zones;
@@ -262,22 +428,12 @@ static class MapSession
     static List<string> drawnKeys = new List<string>();
     static readonly List<CampaignCity> places = new List<CampaignCity>();
     static readonly List<MapPolygon> outlines = new List<MapPolygon>();
-
-    /// <summary>The force selected on the map, if it is one we drew.</summary>
-    internal static Force Selected()
-    {
-        var selected = Singleton<CampaignViewModel>.InstanceExists() ? Singleton<CampaignViewModel>.Instance.SelectedGroup : null;
-        return forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, selected));
-    }
-
-    /// <summary>Selects a force on the map and moves the map to it.</summary>
-    internal static void Show(Force force)
-    {
-        if (force?.Drawn == null) return;
-        var view = Singleton<CampaignViewModel>.Instance;
-        view.SelectedGroup = force.Drawn;
-        view.Map.Map.Center = force.Drawn.GroupLocation;
-    }
+    /// <summary>The sectors of each patrol zone, filled in its type's colour.</summary>
+    static readonly List<MapPolygon> zoneFills = new List<MapPolygon>();
+    /// <summary>Rings round each selected marker.</summary>
+    static readonly List<MapPolygon> selectRings = new List<MapPolygon>();
+    /// <summary>The box drawn with Ctrl and the left button.</summary>
+    static MapPolygon box;
 
     /// <summary>Moves the map to a zone, as when a log entry or a battle is shown.</summary>
     internal static void Centre(int zone)
@@ -286,55 +442,83 @@ static class MapSession
         Part("the map centre", () => Singleton<CampaignViewModel>.Instance.Map.Map.Center = zones[zone].Base ?? zones[zone].Anchor);
     }
 
+    /// <summary>Moves the map to the marker of one of these units.</summary>
+    internal static void CentreOn(IEnumerable<int> ids)
+    {
+        var list = ids.ToList();
+        var force = forces.FirstOrDefault(f => !f.Enemy && f.Units.Any(list.Contains));
+        if (force?.Drawn != null)
+        {
+            Part("the map centre", () => Singleton<CampaignViewModel>.Instance.Map.Map.Center = force.Drawn.GroupLocation);
+            return;
+        }
+        var u = Session.Commands.Campaign.Player.Afloat.FirstOrDefault(x => list.Contains(x.Id));
+        if (u != null) Centre(u.Zone);
+    }
+
     /// <summary>Hours until a ship reaches its ordered place at cruising speed, along its route.</summary>
     internal static double HoursTo(Campaign c, SacredDefence.Unit u)
     {
         var path = c.PathOf(u);
         if (path.Count == 0) return c.Theatre.DaysBetween(u.Zone, u.Destination) * 24.0;
-        double km = 0, x = u.X, y = u.Y;
-        foreach (var (px, py) in path)
-        {
-            km += Math.Sqrt((px - x) * (px - x) + (py - y) * (py - y));
-            (x, y) = (px, py);
-        }
-        return km / Tuning.KmPerNauticalMile / Campaign.CruiseKnots(u);
+        return HoursAlong(c, u, path);
     }
 
-    /// <summary>Rings the selected force with its fuel range, in war, if any of its ships has its fuel counted.</summary>
-    static void ShowFuelRing()
+    /// <summary>Where a unit's marker is, or where the unit is.</summary>
+    static GeoPosition MarkerOf(Campaign c, SacredDefence.Unit u)
+    {
+        var force = forces.FirstOrDefault(f => !f.Enemy && f.Units.Contains(u.Id));
+        if (force?.Drawn != null) return force.Drawn.GroupLocation;
+        return c.Theatre.Place != null ? Geo(c, u.X, u.Y) : zones[u.Zone].Base ?? zones[u.Zone].Anchor;
+    }
+
+    /// <summary>Rings the selection with the fuel range of its shortest-legged ship, in war.</summary>
+    static void ShowFuelRing(Campaign c)
     {
         if (fuelRing == null) return;
         fuelRing.Visibility = Visibility.Collapsed;
-        var force = Selected();
-        var c = Session.Commands.Campaign;
-        if (force?.Drawn == null || force.Enemy || c.Phase == Phase.Peace) return;
-        var ranges = c.Player.Afloat.Where(u => force.Units.Contains(u.Id)).Select(Campaign.RangeNm).Where(r => !double.IsNaN(r)).ToList();
-        if (ranges.Count == 0) return;
-        float nm = (float)Math.Max(0, ranges.Min());
-        var centre = force.Drawn.GroupLocation;
+        if (!c.AtWar) return;
+        var ships = SelectedUnits(c).Where(u => !u.Item.IsAircraft && !double.IsNaN(Campaign.RangeNm(u))).ToList();
+        if (ships.Count == 0 || Sel.Kind == SelKind.Port) return;
+        var shortest = ships.OrderBy(Campaign.RangeNm).First();
+        float nm = (float)Math.Max(0, Campaign.RangeNm(shortest));
+        var centre = MarkerOf(c, shortest);
         fuelRing.Locations = Enumerable.Range(0, 73).Select(i => centre.GeoOffsetByDistanceOnHeading(nm, i * 5f)).ToArray();
         fuelRing.Visibility = Visibility.Visible;
     }
 
-    /// <summary>The forces drawn for one of the player's named groups.</summary>
-    internal static IEnumerable<Force> ForcesOf(int group) => forces.Where(f => !f.Enemy && f.Group == group);
-
-    /// <summary>The player's forces on the map.</summary>
-    internal static IEnumerable<Force> MyForces() => forces.Where(f => !f.Enemy);
-
-    /// <summary>The units a force on the map stands for.</summary>
-    internal static List<SacredDefence.Unit> UnitsOf(Campaign c, Force force) =>
-        (force.Enemy ? c.Neighbour : c.Player).Afloat.Where(u => force.Units.Contains(u.Id)).ToList();
-
-    /// <summary>The selected force's fuel ring, routes and destinations.</summary>
+    /// <summary>The selection's rings, fuel ring and routes, and the patrol zones' fills.</summary>
     static void ShowSelection()
     {
-        ShowFuelRing();
-        ShowRoutes();
+        var c = Session.Commands?.Campaign;
+        if (c == null || zones == null) return;
+        Part("the selection rings", () => ShowRings(c));
+        Part("the fuel ring", () => ShowFuelRing(c));
+        Part("the routes", () => ShowRoutes(c));
+        Part("the patrol zones", () => FillZones(c));
         ClearPreview();
     }
 
-    static readonly Brush RouteEdge = Solid(220, 215, 215, 215), PreviewEdge = Solid(230, 213, 168, 118);
+    static void ShowRings(Campaign c)
+    {
+        foreach (var r in selectRings) r.Visibility = Visibility.Collapsed;
+        var ids = SelectedIds();
+        var marked = Sel.Kind == SelKind.Flight ? forces.Where(f => f.Flight?.Id == Sel.Flight).ToList()
+            : forces.Where(f => !f.Enemy && f.Flight == null && f.Units.Any(ids.Contains)).ToList();
+        for (int i = 0; i < marked.Count && marked[i].Drawn != null; i++)
+        {
+            if (i >= selectRings.Count)
+            {
+                var ring = NewMark(SelectEdge);
+                if (zoneLayer is MapControl.MapPanel layer) layer.Children.Add(ring);
+                selectRings.Add(ring);
+            }
+            selectRings[i].Locations = Ring(marked[i].Drawn.GroupLocation, 5f);
+            selectRings[i].Visibility = Visibility.Visible;
+        }
+    }
+
+    static readonly Brush RouteEdge = Solid(220, 215, 215, 215), PreviewEdge = Solid(230, 213, 168, 118), SelectEdge = Solid(230, 255, 255, 255);
 
     static MapPolyline NewLine(Brush stroke, string dashes)
     {
@@ -356,32 +540,35 @@ static class MapSession
         Enumerable.Range(0, 25).Select(i => centre.GeoOffsetByDistanceOnHeading(nm, i * 15f)).ToArray();
 
     /// <summary>
-    /// Draws the route each of the selected force's ships will follow, and rings where it ends. A flight shows the line
-    /// to where it is heading. The destination zone's outline is drawn bold.
+    /// Draws the route each selected ship will follow, with its stops, and rings where it ends. A flight shows the line
+    /// to where it is heading. The destination's outline is drawn bold.
     /// </summary>
-    static void ShowRoutes()
+    static void ShowRoutes(Campaign c)
     {
         foreach (var l in routeLines) l.Visibility = Visibility.Collapsed;
         foreach (var m in destinationMarks) m.Visibility = Visibility.Collapsed;
-        var force = Selected();
-        var c = Session.Commands.Campaign;
         if (outlines.Count > 0) ColourZones(c);
-        if (force?.Drawn == null || force.Enemy || c.Theatre.Place == null) return;
+        if (c.Theatre.Place == null) return;
         var routes = new List<(List<GeoPosition> points, int zone)>();
-        if (force.Flight != null)
+        if (Sel.Kind == SelKind.Flight)
         {
-            var (hx, hy) = c.Heading(force.Flight);
-            routes.Add((new List<GeoPosition> { force.Drawn.GroupLocation, Geo(c, hx, hy) }, force.Flight.Target));
+            var f = c.Flights.FirstOrDefault(x => x.Id == Sel.Flight);
+            var marker = forces.FirstOrDefault(x => x.Flight == f);
+            if (f != null && marker?.Drawn != null)
+            {
+                var (hx, hy) = c.Heading(f);
+                routes.Add((new List<GeoPosition> { marker.Drawn.GroupLocation, Geo(c, hx, hy) }, f.Target));
+            }
         }
-        else
-            foreach (var g in UnitsOf(c, force).Where(u => !u.Item.IsAircraft).GroupBy(u => (u.Destination, Math.Round(u.GoX, 1), Math.Round(u.GoY, 1))))
+        else if (Sel.Kind == SelKind.Units)
+            foreach (var g in SelectedUnits(c).Where(u => !u.Item.IsAircraft && !u.Item.IsShore).GroupBy(u => (u.Destination, Math.Round(u.GoX, 1), Math.Round(u.GoY, 1), u.Route.Count)))
             {
                 var lead = g.OrderByDescending(u => u.Item.Price).First();
                 var path = c.PathOf(lead);
                 if (path.Count == 0) continue;
                 var points = new List<GeoPosition> { Geo(c, lead.X, lead.Y) };
                 points.AddRange(path.Select(p => Geo(c, p.x, p.y)));
-                routes.Add((points, lead.Destination));
+                routes.Add((points, lead.Route.Count > 0 ? lead.Route[^1].zone : lead.Destination));
             }
         for (int i = 0; i < routes.Count && i < routeLines.Count; i++)
         {
@@ -398,31 +585,126 @@ static class MapSession
         }
     }
 
+    // ---------- Patrol zones on the map ----------
+
+    /// <summary>A patrol zone being drawn or changed: its sectors are clicked on the map.</summary>
+    internal sealed class Edit
+    {
+        public int Id;
+        public ZoneType Type;
+        public List<int> Sectors;
+    }
+
+    internal static Edit Editing;
+
+    internal static void BeginEdit(int id, ZoneType type, List<int> sectors)
+    {
+        Editing = new Edit { Id = id, Type = type, Sectors = sectors };
+        var c = Session.Commands?.Campaign;
+        if (c != null) Part("the patrol zones", () => FillZones(c));
+        RefreshPanel();
+    }
+
+    static void ToggleSector(int zone)
+    {
+        if (Editing == null || zone < 0) return;
+        if (!Editing.Sectors.Remove(zone)) Editing.Sectors.Add(zone);
+        Part("the patrol zones", () => FillZones(Session.Commands.Campaign));
+        RefreshPanel();
+    }
+
+    internal static void FinishEdit()
+    {
+        var e = Editing;
+        if (e == null) return;
+        Editing = null;
+        panelModel?.SaveZone(e.Id, e.Type, e.Sectors);
+        Part("the patrol zones", () => FillZones(Session.Commands.Campaign));
+        RefreshPanel();
+    }
+
+    internal static void CancelEdit()
+    {
+        if (Editing == null) return;
+        Editing = null;
+        Part("the patrol zones", () => FillZones(Session.Commands.Campaign));
+        RefreshPanel();
+    }
+
+    /// <summary>The colours of the patrol zone types: air blue, sea patrol green, anti-surface orange, minefield violet.</summary>
+    static (Brush edge, Brush fill) ZoneColours(ZoneType t) => t switch
+    {
+        ZoneType.CombatAirPatrol => (CapEdge, CapFill),
+        ZoneType.MaritimePatrol => (PatrolEdge, PatrolFill),
+        ZoneType.AntiSurface => (StrikeEdge, StrikeFill),
+        _ => (MineEdge, MineFill),
+    };
+
+    /// <summary>Fills each patrol zone's sectors with its type's colour and a dashed edge. A zone being drawn is filled
+    /// brighter, and the zone selected has a solid edge.</summary>
+    static void FillZones(Campaign c)
+    {
+        if (!(zoneLayer is MapControl.MapPanel layer)) return;
+        var shown = new List<(int sector, Brush edge, Brush fill, bool bold)>();
+        foreach (var z in c.Player.PatrolZones)
+        {
+            if (Editing != null && Editing.Id == z.Id) continue;
+            var (edge, fill) = ZoneColours(z.Type);
+            bool selected = Sel.Kind == SelKind.Zone && Sel.ZoneId == z.Id;
+            foreach (int s in c.SectorsOf(z)) shown.Add((s, edge, fill, selected));
+        }
+        if (Editing != null)
+        {
+            var (edge, _) = ZoneColours(Editing.Type);
+            foreach (int s in Editing.Sectors) shown.Add((s, edge, EditFill, true));
+        }
+        for (int i = 0; i < shown.Count; i++)
+        {
+            if (i >= zoneFills.Count)
+            {
+                var poly = new MapPolygon { StrokeThickness = 1.5f, IsHitTestVisible = false, StrokeDashArray = "5,3" };
+                Bind(poly);
+                // Under the routes and rings, over the sector outlines.
+                layer.Children.Insert(Math.Min(outlines.Count, layer.Children.Count), poly);
+                zoneFills.Add(poly);
+            }
+            var (sector, e, f, bold) = shown[i];
+            if (sector < 0 || sector >= zones.Length) continue;
+            var p = zoneFills[i];
+            p.Locations = zones[sector].Outline;
+            p.Stroke = e;
+            p.Fill = f;
+            p.StrokeThickness = bold ? 2.5f : 1.5f;
+            p.Visibility = Visibility.Visible;
+        }
+        for (int i = shown.Count; i < zoneFills.Count; i++) zoneFills[i].Visibility = Visibility.Collapsed;
+    }
+
+    // ---------- Pointer ----------
+
     static int hoverZone = -1;
 
     /// <summary>
-    /// While one of your forces is selected, the pointer previews an order: the route to the zone under it, and in the
-    /// card the arrival time and the least fuel on arrival.
+    /// While ships are selected, the pointer previews an order: the route to the point under it, and in the card the
+    /// arrival time and the least fuel on arrival. Aircraft show whether the point is in their radius.
     /// </summary>
     internal static void Hover(GeoPosition at)
     {
         int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
         if (zone == hoverZone) return;
         hoverZone = zone;
-        var force = Selected();
         var c = Session.Commands.Campaign;
-        if (zone < 0 || force?.Drawn == null || force.Enemy || force.Flight != null || c.Theatre.Place == null || previewLine == null) { ClearPreview(); return; }
-        var units = Moving(c, force);
-        var ships = units.Where(u => !u.Item.IsAircraft).ToList();
+        if (zone < 0 || Editing != null || Sel.Kind != SelKind.Units && Sel.Kind != SelKind.Port || c.Theatre.Place == null || previewLine == null) { ClearPreview(); return; }
+        var units = Targets(c);
+        var ships = units.Where(u => Campaign.Groupable(u)).ToList();
         if (ships.Count == 0)
         {
-            // Aircraft: the straight line, and whether the zone is in their radius.
             var planes = units.Where(u => u.Item.IsAircraft).ToList();
             if (planes.Count == 0) { ClearPreview(); return; }
             var p0 = planes[0];
             double km = Math.Sqrt(Math.Pow(c.Theatre.Areas[zone].X - p0.X, 2) + Math.Pow(c.Theatre.Areas[zone].Y - p0.Y, 2));
             double radius = planes.Min(u => u.Item.RadiusKm);
-            DrawPreview(new List<GeoPosition> { force.Drawn.GroupLocation, Geo(c, c.Theatre.Areas[zone].X, c.Theatre.Areas[zone].Y) });
+            DrawPreview(new List<GeoPosition> { MarkerOf(c, p0), Geo(c, c.Theatre.Areas[zone].X, c.Theatre.Areas[zone].Y) });
             panelModel?.SetPreview($"{c.Theatre.Zones[zone]}   {km:N0} km   {(km <= radius ? "IN RANGE" : "OUT OF RANGE")}");
             return;
         }
@@ -433,7 +715,7 @@ static class MapSession
         points.AddRange(path.Select(p => Geo(c, p.x, p.y)));
         DrawPreview(points);
         double hours = ships.Max(u => HoursAlong(c, u, c.PathTo(u, zone)));
-        var text = $"{c.Theatre.Zones[zone]}   ETA {Hours(hours)}";
+        var text = $"{c.Theatre.Zones[zone]}   ETA {MapPanel.Hours(hours)}";
         double least = LeastFuelOnArrival(c, ships, u => HoursAlong(c, u, c.PathTo(u, zone)));
         if (!double.IsNaN(least)) text += $"   FUEL ON ARRIVAL {Math.Max(0, least):P0}";
         panelModel?.SetPreview(text);
@@ -458,16 +740,6 @@ static class MapSession
         hoverZone = -1;
         HidePreviewLine();
         panelModel?.SetPreview("");
-    }
-
-    static string Hours(double hours) => hours < 1 ? $"{hours * 60:0} min" : hours < 48 ? $"{hours:0} h" : $"{hours / 24:0.0} d";
-
-    /// <summary>The units an order goes to: those selected in the card, or the whole force.</summary>
-    static List<SacredDefence.Unit> Moving(Campaign c, Force force)
-    {
-        var all = UnitsOf(c, force);
-        var picked = all.Where(u => MapPanel.Model.Picked.Contains(u.Id)).ToList();
-        return picked.Count > 0 ? picked : all;
     }
 
     /// <summary>Hours along a route at cruising speed, from where the unit is.</summary>
@@ -496,17 +768,84 @@ static class MapSession
         });
     }
 
+    // ---------- Left button: sectors and the box ----------
+
+    static GeoPosition boxStart;
+    static object boxTarget;
+    static bool boxing, boxMoved;
+
+    /// <summary>A left press on the map. While a patrol zone is drawn it adds or removes the sector. With Ctrl it starts
+    /// a box. True if the press is taken here.</summary>
+    internal static bool LeftDown(object target, GeoPosition at)
+    {
+        if (Editing != null)
+        {
+            ToggleSector(zones == null ? -1 : Geography.ZoneAt(zones, at));
+            return true;
+        }
+        if (!Ctrl) return false;
+        boxing = true;
+        boxMoved = false;
+        boxStart = at;
+        boxTarget = target;
+        return true;
+    }
+
+    /// <summary>The pointer moves with the left button held, while a box is drawn.</summary>
+    internal static void BoxTo(GeoPosition at)
+    {
+        if (!boxing || box == null) return;
+        boxMoved = Math.Abs(at._latitude - boxStart._latitude) + Math.Abs(at._longitude - boxStart._longitude) > 0.02;
+        box.Locations = new[]
+        {
+            boxStart, new GeoPosition(boxStart._latitude, at._longitude), at, new GeoPosition(at._latitude, boxStart._longitude), boxStart,
+        };
+        box.Visibility = boxMoved ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    internal static bool Boxing => boxing;
+
+    /// <summary>The left button is up: the box adds the markers inside it to the selection. A click without a drag
+    /// adds or removes the marker under the pointer.</summary>
+    internal static void EndBox(GeoPosition at)
+    {
+        if (!boxing) return;
+        boxing = false;
+        if (box != null) box.Visibility = Visibility.Collapsed;
+        if (!boxMoved)
+        {
+            Toggle(forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, boxTarget)));
+            return;
+        }
+        double top = Math.Max(at._latitude, boxStart._latitude), bottom = Math.Min(at._latitude, boxStart._latitude);
+        double right = Math.Max(at._longitude, boxStart._longitude), left = Math.Min(at._longitude, boxStart._longitude);
+        var inside = forces.Where(f => !f.Enemy && f.Flight == null && f.Drawn != null
+                                       && f.Drawn.GroupLocation._latitude <= top && f.Drawn.GroupLocation._latitude >= bottom
+                                       && f.Drawn.GroupLocation._longitude <= right && f.Drawn.GroupLocation._longitude >= left)
+            .SelectMany(f => f.Units).ToList();
+        if (inside.Count > 0) SelectUnits(inside.Where(id => !SelectedIds().Contains(id)).ToList(), true);
+    }
+
+    // ---------- Drawing ----------
+
     static Brush Solid(byte a, byte r, byte g, byte b) => new SolidColorBrush(Noesis.Color.FromArgb(a, r, g, b));
     static readonly Brush Edge = Solid(55, 230, 230, 230), NoFill = Solid(0, 0, 0, 0);
     static readonly Brush LaneEdge = Solid(120, 255, 200, 80), LaneFill = Solid(14, 255, 200, 80);
     static readonly Brush OursEdge = Solid(200, 90, 160, 230), OursFill = Solid(22, 90, 160, 230);
     static readonly Brush TheirsEdge = Solid(200, 230, 80, 70), TheirsFill = Solid(22, 230, 80, 70);
     static readonly Brush ContestedEdge = Solid(200, 255, 200, 80), ContestedFill = Solid(22, 255, 200, 80);
+    static readonly Brush CapEdge = Solid(220, 110, 190, 255), CapFill = Solid(30, 110, 190, 255);
+    static readonly Brush PatrolEdge = Solid(220, 120, 210, 140), PatrolFill = Solid(30, 120, 210, 140);
+    static readonly Brush StrikeEdge = Solid(220, 240, 150, 70), StrikeFill = Solid(30, 240, 150, 70);
+    static readonly Brush MineEdge = Solid(220, 190, 130, 230), MineFill = Solid(30, 190, 130, 230);
+    static readonly Brush EditFill = Solid(70, 255, 255, 255);
 
     /// <summary>Each zone as a thin outline. In war its colour says who holds it. Names are the game's own map labels.</summary>
     static void DrawZones()
     {
         outlines.Clear();
+        zoneFills.Clear();
+        selectRings.Clear();
         if (zones == null) return;
         var map = Singleton<CampaignViewModel>.Instance.Map.Map;
         var layer = new MapControl.MapPanel { IsHitTestVisible = false };
@@ -533,6 +872,10 @@ static class MapSession
         previewMark = NewMark(PreviewEdge);
         layer.Children.Add(previewLine);
         layer.Children.Add(previewMark);
+        box = new MapPolygon { StrokeThickness = 1f, IsHitTestVisible = false, Stroke = SelectEdge, Fill = Solid(25, 255, 255, 255), Visibility = Visibility.Collapsed };
+        box.StrokeDashArray = "3,3";
+        Bind(box);
+        layer.Children.Add(box);
         Bind(layer);
         int at = map.ForegroundElements.OfType<CampaignMapViewModel>().Select(m => map.ForegroundElements.IndexOf(m)).DefaultIfEmpty(0).First();
         map.ForegroundElements.Insert(Math.Max(0, at), layer);
@@ -570,20 +913,20 @@ static class MapSession
     static Kind KindOf(SacredDefence.Unit u) => u.Item.IsAircraft ? Kind.Aircraft : u.Item.IsSubmarine ? Kind.Submarines : Kind.Ships;
 
     /// <summary>
-    /// Draws the campaign: zone colours, bases, airfields, shore sites and mines as the game's own map places, and forces
-    /// as the game's map groups. Each named group is one force in each zone it has units in. Units in no group make a
-    /// reserve in their zone: ships, submarines and aircraft apart. In war, the enemy's ships in each zone are one force.
+    /// Draws the campaign: zone colours, patrol zones, bases, airfields, shore sites and mines as the game's own map
+    /// places, and forces as the game's map groups.
     /// </summary>
     internal static void Sync()
     {
+        syncedAt = Time.realtimeSinceStartup;
         var main = Singleton<CampaignMain>.Instance;
-        var before = Selected();
         foreach (var f in forces) if (f.Drawn != null) main.GroupsToRemove.Add(f.Drawn);
         forces.Clear();
         foreach (var p in places) main.Cities.Remove(p);
         places.Clear();
         if (zones == null) return;
         var c = Session.Commands.Campaign;
+        PruneSelection(c);
         Part("the zone colours", () => ColourZones(c));
         Part("the places", () => DrawPlaces(c));
 
@@ -604,44 +947,36 @@ static class MapSession
             }
         }
         forces.RemoveAll(f => f.Drawn == null);
-        // The force selected before stays selected: the same group, or the force its first unit is now in.
-        if (selectAfter > 0 && forces.Any(f => !f.Enemy && f.Group == selectAfter))
-        {
-            var made = forces.First(f => !f.Enemy && f.Group == selectAfter);
-            Part("the selection", () => Singleton<CampaignViewModel>.Instance.SelectedGroup = made.Drawn);
-        }
-        else if (before != null)
-        {
-            var again = before.Group > 0 && !before.Enemy
-                ? forces.FirstOrDefault(f => !f.Enemy && f.Group == before.Group)
-                : forces.FirstOrDefault(f => f.Enemy == before.Enemy && f.Units.Contains(before.Units[0]));
-            Part("the selection", () => Singleton<CampaignViewModel>.Instance.SelectedGroup = again?.Drawn);
-        }
-        selectAfter = 0;
+        MatchMap();
         Part("the selection", ShowSelection);
     }
-
-    /// <summary>A group just formed from the card, to select once the map is drawn again.</summary>
-    static int selectAfter;
 
     /// <summary>
     /// What the map shows:
     /// <list type="bullet">
-    /// <item>the player's named groups and each zone's reserve, at the mean of their ships' positions, or at the base in port;</item>
-    /// <item>the player's flights in the air, where they are, with their route;</item>
-    /// <item>in war, only the enemy ships and submarines the player has seen in the last 6 hours, where they were last seen.</item>
+    /// <item>each task force and submarine group in each sector it has ships in, with ships sailing to join it apart;</item>
+    /// <item>each unassigned ship at sea on its own. In the home port, the port stands for them;</item>
+    /// <item>the player's flights in the air, where they are. Aircraft on the ground show only in their base's card;</item>
+    /// <item>in war, the enemy ships and submarines the player has seen in the last 6 hours, where they were last seen.</item>
     /// </list>
     /// </summary>
     static List<Force> Forces(Campaign c)
     {
         var list = new List<Force>();
-        var mine = c.Player.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsMinefield && u.Flight == null && u.Zone != c.Theatre.Passage).ToList();
-        foreach (var g in mine.Where(u => u.Group > 0 && c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Group, u.Zone)).OrderBy(g => g.Key.Group))
-            list.Add(new Force { Group = g.Key.Group, Zone = g.Key.Zone, Units = g.Select(u => u.Id).OrderBy(i => i).ToList() });
-        foreach (var g in mine.Where(u => u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group)).GroupBy(u => (u.Zone, kind: KindOf(u))).OrderBy(g => g.Key.kind))
-            list.Add(new Force { Zone = g.Key.Zone, Units = g.Select(u => u.Id).OrderBy(i => i).ToList() });
+        var ships = c.Player.Afloat.Where(u => Campaign.Groupable(u) && u.Zone != c.Theatre.Passage).ToList();
+        bool HomeShown(int zone) => zone == c.Theatre.DefenderPort && zones[zone].Base.HasValue;
+        foreach (var g in ships.Where(u => u.Group > 0 && c.Player.GroupNames.ContainsKey(u.Group) && !u.Joining).GroupBy(u => (u.Group, u.Zone)).OrderBy(g => g.Key.Group))
+            list.Add(new Force { Group = g.Key.Group, Zone = g.Key.Zone, Label = c.Player.GroupNames[g.Key.Group], Units = g.Select(u => u.Id).OrderBy(i => i).ToList() });
+        foreach (var u in ships.Where(u => u.Group > 0 && c.Player.GroupNames.ContainsKey(u.Group) && u.Joining))
+            list.Add(new Force { Group = u.Group, Zone = u.Zone, Label = $"{MapPanel.ShortName(u)}, joining {c.Player.GroupNames[u.Group]}", Units = new List<int> { u.Id } });
+        foreach (var u in ships.Where(u => (u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group)) && !HomeShown(u.Zone)).OrderBy(u => u.Id))
+            list.Add(new Force { Zone = u.Zone, Label = MapPanel.ShortName(u), Units = new List<int> { u.Id } });
         foreach (var f in c.Flights.Where(f => f.Side == c.Player && f.Planes.Any(u => !u.Sunk)))
-            list.Add(new Force { Zone = Math.Max(0, f.Zone), Flight = f, Units = f.Planes.Where(u => !u.Sunk).Select(u => u.Id).OrderBy(i => i).ToList() });
+            list.Add(new Force
+            {
+                Zone = Math.Max(0, f.Zone), Flight = f, Units = f.Planes.Where(u => !u.Sunk).Select(u => u.Id).OrderBy(i => i).ToList(),
+                Label = $"{f.Mission} {c.Theatre.Zones[f.Target]}" + (f.AirStaff ? ", Air Staff" : ""),
+            });
         if (c.Phase == Phase.War || c.Phase == Phase.Ceasefire)
             foreach (var g in c.ContactsOf(c.Player).Where(k => k.Unit.Item.IsSurface || k.Unit.Item.IsSubmarine).GroupBy(k => (k.Zone, sub: k.Unit.Item.IsSubmarine)))
                 list.Add(new Force { Enemy = true, Zone = g.Key.Zone, Units = g.Select(k => k.Unit.Id).OrderBy(i => i).ToList(), SeenMinute = g.Min(k => k.Minute) });
@@ -655,7 +990,7 @@ static class MapSession
     }
 
     /// <summary>Where a force is now: a flight where it flies, contacts where they were seen, ships where they are. In a
-    /// port, ships stand at the naval base and aircraft at the airfield.</summary>
+    /// port, ships stand at the naval base.</summary>
     static GeoPosition Where(Campaign c, Force force, List<SacredDefence.Unit> units, Kind kind, int slot)
     {
         if (force.Flight != null) return Geo(c, force.Flight.X, force.Flight.Y);
@@ -677,7 +1012,7 @@ static class MapSession
         if (zones == null) return;
         var c = Session.Commands.Campaign;
         var now = Forces(c);
-        if (!now.Select(f => f.Key).SequenceEqual(drawnKeys))
+        if (!now.Select(f => f.Key).SequenceEqual(drawnKeys) || c.Player.PatrolZones.Count != zonesDrawn)
         {
             Sync();
             return;
@@ -722,12 +1057,8 @@ static class MapSession
         if (units.Count == 0) return null;
         var kinds = units.Select(KindOf).Distinct().ToList();
         var kind = kinds.Count == 1 ? kinds[0] : Kind.Ships;
-        string name = force.Enemy ? ContactName(c, force, units)
-            : force.Flight != null ? $"Flight {force.Flight.Id}"
-            : force.Group > 0 ? c.Player.GroupNames[force.Group]
-            : kind == Kind.Aircraft ? "Reserve aircraft" : kind == Kind.Submarines ? "Reserve submarines" : "Reserve ships";
-        var group = MakeGroup(kind, units, name, Where(c, force, units, kind, slot), -1, force.Enemy);
-        return group;
+        string name = force.Enemy ? ContactName(c, force, units) : force.Label;
+        return MakeGroup(kind, units, name, Where(c, force, units, kind, slot), force.Enemy);
     }
 
     /// <summary>
@@ -750,7 +1081,7 @@ static class MapSession
         return new GeoPosition(centre._latitude + r * Math.Sin(angle * Math.PI / 180), centre._longitude + r * Math.Cos(angle * Math.PI / 180));
     }
 
-    static GroupOfUnits MakeGroup(Kind kind, List<SacredDefence.Unit> units, string name, GeoPosition at, int destination, bool enemy)
+    static GroupOfUnits MakeGroup(Kind kind, List<SacredDefence.Unit> units, string name, GeoPosition at, bool enemy)
     {
         var view = Singleton<CampaignViewModel>.Instance;
         GroupOfUnits group = kind == Kind.Aircraft
@@ -779,9 +1110,6 @@ static class MapSession
         group.GroupLocation = at;
         if (group is CampaignShip ship) ship.SetLocation(at);
         else if (group is CampaignAircraft aircraft) aircraft.SetLocation(at);
-        // A force under orders shows its route to where it is going.
-        if (destination >= 0 && destination < zones.Length)
-            group.Waypoints = new ObservableCollection<GeoPosition> { zones[destination].Base ?? zones[destination].Anchor };
         group.SetupFormation();
         return group;
     }
@@ -807,27 +1135,44 @@ static class MapSession
     /// <summary>The nations the campaign file names for each side. The map colours places and forces by them.</summary>
     const string PlayerNation = "US", EnemyNation = "Iran";
 
+    /// <summary>How many patrol zones the map last drew, so a new or deleted one draws the map again.</summary>
+    static int zonesDrawn;
+
     /// <summary>
-    /// Bases, airfields, shore sites and laid mines, as the game's own map places: the port and airfield icons, and a
-    /// dot for a shore site or a minefield. Double-clicking one says what it is. The enemy's shore sites show in war.
+    /// Bases, airfields, shore sites, laid mines and patrol zones, as the game's own map places. Double-clicking the home
+    /// port or its airfield selects the port, a shore site selects it, and a patrol zone's name selects the zone. The
+    /// enemy's shore sites show in war.
     /// </summary>
     static void DrawPlaces(Campaign c)
     {
+        zonesDrawn = c.Player.PatrolZones.Count;
         for (int z = 0; z < zones.Length; z++)
         {
             var zone = zones[z];
             bool ours = c.Theatre.IsDefenderCoast(z) && z == c.Theatre.DefenderPort, theirs = z == c.Theatre.AttackerPort;
+            int port = z;
             if (zone.Base.HasValue && (ours || theirs))
             {
-                Place(ours ? "Your naval base" : "Enemy naval base", ours, zone.Base.Value, port: true,
-                    about: ours ? "Your naval base. Ships refuel, rearm and refit here." : "The enemy's naval base.");
-                if (zone.Airfield.HasValue)
-                    Place(ours ? "Your airfield" : "Enemy airfield", ours, zone.Airfield.Value, airfield: true,
-                        about: ours ? "Your aircraft fly from here." : "The enemy's aircraft fly from here.");
+                if (ours)
+                {
+                    int ships = c.Player.Afloat.Count(u => u.Zone == z && Campaign.Groupable(u));
+                    int planes = c.Player.Afloat.Count(u => u.Zone == z && u.Item.IsAircraft && u.CarrierId == 0 && u.Flight == null);
+                    Place($"Home port  {ships} ships", true, zone.Base.Value, port: true, select: () => SelectPort(port));
+                    if (zone.Airfield.HasValue)
+                        Place($"Home airfield  {planes} aircraft", true, zone.Airfield.Value, airfield: true, select: () => SelectPort(port));
+                }
+                else
+                {
+                    Place("Enemy naval base", false, zone.Base.Value, port: true, about: "The enemy's naval base.");
+                    if (zone.Airfield.HasValue) Place("Enemy airfield", false, zone.Airfield.Value, airfield: true, about: "The enemy's aircraft fly from here.");
+                }
             }
             int slot = 0;
             foreach (var u in c.Player.Afloat.Where(u => u.Zone == z && u.Item.IsShore).OrderBy(u => u.Id))
-                Place(u.Name, true, ShorePoint(zone.OurShore, zone, slot++, false), airfield: u.Item.IsAirbase, about: About(c, u));
+            {
+                int id = u.Id;
+                Place(u.Name, true, ShorePoint(zone.OurShore, zone, slot++, false), airfield: u.Item.IsAirbase, select: () => SelectUnits(new[] { id }, false));
+            }
             if (c.Phase != Phase.Peace)
             {
                 slot = 0;
@@ -836,8 +1181,16 @@ static class MapSession
             }
             int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
             if (mines > 0)
-                Place($"Minefield, {mines} mines", true, new GeoPosition(zone.Anchor._latitude + 0.03, zone.Anchor._longitude - 0.06), neutral: true,
+                Place($"Mines {mines}", true, new GeoPosition(zone.Anchor._latitude + 0.03, zone.Anchor._longitude - 0.06), neutral: true,
                     about: $"{mines} mines laid in {c.Theatre.Zones[z]}. They threaten both sides' ships and neutral shipping.");
+        }
+        foreach (var pz in c.Player.PatrolZones)
+        {
+            var sectors = c.SectorsOf(pz);
+            if (sectors.Count == 0 || sectors[0] < 0 || sectors[0] >= zones.Length) continue;
+            var anchor = zones[sectors[0]].Anchor;
+            int id = pz.Id;
+            Place(pz.Name, true, new GeoPosition(anchor._latitude - 0.05, anchor._longitude + 0.05), neutral: true, select: () => SelectZone(id));
         }
     }
 
@@ -850,11 +1203,7 @@ static class MapSession
         return ring == 0 ? p : new GeoPosition(p._latitude + 0.03 * ring, p._longitude + (enemy ? 0.03 : -0.03) * ring);
     }
 
-    static string About(Campaign c, SacredDefence.Unit u) =>
-        $"{u.Name}, in {c.Theatre.Zones[u.Zone]}: readiness {u.Readiness:P0}, {(u.Crew == Crew.None ? "no crew" : u.Crew.ToString().ToLowerInvariant() + " crew")}"
-        + (u.Damage > 0 ? $", damaged {u.Damage / u.HitPoints:P0}" : "") + ".";
-
-    static void Place(string name, bool ours, GeoPosition at, bool port = false, bool airfield = false, bool neutral = false, string about = null)
+    static void Place(string name, bool ours, GeoPosition at, bool port = false, bool airfield = false, bool neutral = false, string about = null, Action select = null)
     {
         var city = new CampaignCity(Singleton<CampaignViewModel>.Instance, name, neutral ? "Neutral" : ours ? PlayerNation : EnemyNation, nlocation: at)
         {
@@ -864,115 +1213,157 @@ static class MapSession
             Airports = new List<CampaignAirport>(),
             Installations = new List<CampaignInstallation>(),
         };
-        city.OpenInfoCommand = new DelegateCommand(_ => Say(about ?? name));
+        city.OpenInfoCommand = new DelegateCommand(_ => { if (select != null) Part("a place", () => select()); else Say(about ?? name); });
         Singleton<CampaignMain>.Instance.Cities.Add(city);
         places.Add(city);
     }
 
+    // ---------- Right button: orders ----------
+
     /// <summary>
-    /// A right-click on the map, with one of your forces selected:
+    /// A right-click on the map, with ships or aircraft selected:
     /// <list type="bullet">
-    /// <item>on another of your forces, the selected units join it;</item>
-    /// <item>with aircraft, a menu offers strike, patrol or guard over the zone;</item>
-    /// <item>otherwise the selected units sail for the zone. Units selected in the card split off as a new group.</item>
+    /// <item>on one of your groups, ships join it; a whole group is offered a merge;</item>
+    /// <item>on a ship of your own with no group, both form a new group;</item>
+    /// <item>with aircraft, a menu offers a strike now and the patrol zones that cover the sector;</item>
+    /// <item>otherwise ships sail to the point. With Shift the point is added as a stop after the ones before.</item>
     /// </list>
+    /// Some of a group's ships, picked in the card, detach as a group of their own first.
     /// </summary>
-    internal static void OrderTo(object selected, object target, GeoPosition at)
+    internal static void OrderTo(object target, GeoPosition at)
     {
+        if (Editing != null) return;
         int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
         var c = Session.Commands.Campaign;
-        var force = forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, selected));
-        if (force == null || force.Enemy) return;
-        var units = Moving(c, force);
+        if (Sel.Kind != SelKind.Units && Sel.Kind != SelKind.Port) return;
+        var units = Targets(c);
+        if (units.Count == 0) return;
+        var ships = units.Where(Campaign.Groupable).ToList();
+        var planes = units.Where(u => u.Item.IsAircraft).ToList();
         var onto = forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, target));
-        if (onto != null && !onto.Enemy && onto != force && onto.Flight == null && force.Flight == null)
+        if (onto != null && !onto.Enemy && onto.Flight == null && ships.Count > 0 && !onto.Units.All(id => ships.Any(u => u.Id == id)))
         {
-            Merge(c, force, units, onto);
+            JoinOnto(c, ships, onto);
             return;
         }
         if (zone < 0) return;
-        if (force.Flight != null) return;
-        if (units.All(u => u.Item.IsAircraft))
+        if (ships.Count == 0)
         {
-            AirMenu(c, units, zone);
+            if (planes.Count > 0) AirMenu(c, planes, zone);
             return;
         }
-        var ships = units.Where(u => !u.Item.IsAircraft).ToList();
-        // Some of a group's ships, selected in the card, split off as a group of their own.
-        if (force.Group > 0 && ships.Count < UnitsOf(c, force).Count(u => !u.Item.IsAircraft))
-        {
-            int made = c.Player.NextGroup;
-            Session.Answer($"form {string.Join(",", ships.Select(u => u.Id))} Task Group {made}");
-            selectAfter = made;
-        }
+        // Some of a group's ships, picked in the card, split off as a group of their own.
+        int group = ships[0].Group;
+        if (group > 0 && ships.All(u => u.Group == group) && WholeGroup(c, ships) == 0)
+            Session.Answer($"detach {Ids(ships)}");
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string lat = at._latitude.ToString("0.####", inv), lon = at._longitude.ToString("0.####", inv);
         var sent = new List<SacredDefence.Unit>();
         string refused = null;
-        foreach (var u in ships)
+        bool via = Shift;
+        string order = c.Theatre.Place == null
+            ? (via ? $"via {Ids(ships)} {zone + 1}" : null)
+            : via ? $"via {Ids(ships)} {zone + 1} {lat} {lon}" : $"goto {Ids(ships)} {lat} {lon}";
+        if (order != null)
         {
-            var a = Session.Answer($"station {u.Id} {zone + 1}");
-            if (a.Any(l => l.Contains("ordered to"))) sent.Add(u);
-            else refused ??= a.FirstOrDefault();
+            var answer = Session.Answer(order);
+            foreach (var u in ships)
+                if (answer.Any(a => a.StartsWith(u.Name + ":", StringComparison.Ordinal) && (a.Contains("ordered to") || a.Contains("stop added")))) sent.Add(u);
+            refused = answer.FirstOrDefault(a => !a.Contains("ordered to") && !a.Contains("stop added"));
         }
-        MapPanel.Model.Picked.Clear();
-        Say(sent.Count == 0 ? refused ?? "No orders given." : Ordered(c, sent, zone, ships.Count, refused));
-        Sync();
-        RefreshPanel();
-    }
-
-    /// <summary>The selected units join another of your forces, and sail to it if it is elsewhere. Joining a reserve
-    /// makes a new group of both.</summary>
-    static void Merge(Campaign c, Force force, List<SacredDefence.Unit> units, Force onto)
-    {
-        var ids = units.Select(u => u.Id).ToList();
-        int group = onto.Group;
-        if (group > 0) Session.Answer($"join {group} {string.Join(",", ids)}");
         else
-        {
-            group = c.Player.NextGroup;
-            Session.Answer($"form {string.Join(",", ids.Concat(onto.Units).Distinct())} Task Group {group}");
-        }
-        foreach (var u in units.Where(u => !u.Item.IsAircraft && u.Zone != onto.Zone))
-            Session.Answer($"station {u.Id} {onto.Zone + 1}");
-        selectAfter = group;
+            foreach (var u in ships)
+            {
+                var a = Session.Answer($"station {u.Id} {zone + 1}");
+                if (a.Any(l => l.Contains("ordered to"))) sent.Add(u);
+                else refused ??= a.FirstOrDefault();
+            }
         MapPanel.Model.Picked.Clear();
-        Say($"JOINED {c.Player.GroupNames[group].ToUpperInvariant()}   {ids.Count}");
         Sync();
-        RefreshPanel();
+        Say(sent.Count == 0 ? refused ?? "NO ORDERS GIVEN" : Ordered(c, sent, zone, ships.Count, refused, via));
     }
 
-    /// <summary>A menu at the pointer: what the selected aircraft should do over the zone.</summary>
-    static void AirMenu(Campaign c, List<SacredDefence.Unit> planes, int zone)
+    static string Ids(IEnumerable<SacredDefence.Unit> units) => string.Join(",", units.Select(u => u.Id));
+
+    /// <summary>Ships dropped onto another marker of yours: they join its group, a whole group is offered a merge, and a
+    /// lone ship forms a new group with them.</summary>
+    static void JoinOnto(Campaign c, List<SacredDefence.Unit> ships, Force onto)
     {
-        string ids = string.Join(",", planes.Select(u => u.Id));
+        int whole = WholeGroup(c, ships);
+        if (onto.Group > 0)
+        {
+            string into = c.Player.GroupNames[onto.Group];
+            if (whole > 0 && whole != onto.Group)
+            {
+                Menu(new[]
+                {
+                    ($"Merge {c.Player.GroupNames[whole]} into {into}", (Action)(() => Run($"merge {whole} {onto.Group}"))),
+                    ($"Join {into}, ship by ship", (Action)(() => Run($"join {onto.Group} {Ids(ships)}"))),
+                });
+                return;
+            }
+            Run($"join {onto.Group} {Ids(ships)}");
+            return;
+        }
+        Run($"form {string.Join(",", onto.Units.Concat(ships.Select(u => u.Id)).Distinct())}");
+    }
+
+    /// <summary>Runs an order from the map, draws the map again and shows the answer.</summary>
+    static void Run(string order)
+    {
+        if (panelModel != null) { panelModel.Do(order); return; }
+        Session.Answer(order);
+        Sync();
+    }
+
+    /// <summary>A menu at the pointer.</summary>
+    internal static void Menu(IEnumerable<(string header, Action action)> items)
+    {
         var menu = new Noesis.ContextMenu();
-        foreach (var (header, mission) in new[] { ("Strike " + c.Theatre.Zones[zone], "strike"), ("Patrol " + c.Theatre.Zones[zone], "patrol"), ("Guard " + c.Theatre.Zones[zone], "guard") })
+        foreach (var (header, action) in items)
         {
             var item = new MenuItem { Header = header };
-            item.Click += (_, __) =>
-            {
-                var answer = Session.Answer($"fly {ids} {mission} {zone + 1}");
-                var refused = answer.FirstOrDefault(a => !a.Contains(" when ready."));
-                Say(refused ?? $"{mission.ToUpperInvariant()} {c.Theatre.Zones[zone]}   {planes.Count} aircraft");
-                Sync();
-                RefreshPanel();
-            };
+            item.Click += (_, __) => Part("a menu order", () => action());
             menu.Items.Add(item);
         }
+        if (menu.Items.Count == 0) return;
         menu.PlacementTarget = panel;
         menu.Placement = PlacementMode.MousePoint;
         menu.IsOpen = true;
     }
 
-    /// <summary>The answer to a move order: where to, how many, when the slowest arrives and the least fuel it will have.</summary>
-    static string Ordered(Campaign c, List<SacredDefence.Unit> sent, int zone, int asked, string refused)
+    /// <summary>A menu at the pointer: a strike now on the sector, or the patrol zones that cover it.</summary>
+    static void AirMenu(Campaign c, List<SacredDefence.Unit> planes, int zone)
     {
-        var text = $"TO {c.Theatre.Zones[zone]}   {sent.Count}/{asked}   ETA {Hours(sent.Max(u => HoursTo(c, u)))}";
+        string ids = Ids(planes);
+        var items = new List<(string, Action)>();
+        if (c.Phase == Phase.War && c.ContactsOf(c.Player).Any(k => k.Zone == zone))
+            items.Add(($"Strike {c.Theatre.Zones[zone]} now", () => Run($"strike {ids} {zone + 1}")));
+        foreach (var z in c.Player.PatrolZones.Where(z => z.Type != ZoneType.Minefield && c.SectorsOf(z).Contains(zone)))
+        {
+            int id = z.Id;
+            items.Add(($"Assign to {z.Name}", () => Run($"assign {ids} {id}")));
+        }
+        if (items.Count == 0)
+        {
+            Say($"NO CONTACT OR PATROL ZONE IN {c.Theatre.Zones[zone]}");
+            return;
+        }
+        Menu(items);
+    }
+
+    /// <summary>The answer to a move order: where to, how many, when the slowest arrives and the least fuel it will have.</summary>
+    static string Ordered(Campaign c, List<SacredDefence.Unit> sent, int zone, int asked, string refused, bool via)
+    {
+        var text = $"{(via ? "STOP" : "TO")} {c.Theatre.Zones[zone]}   {sent.Count}/{asked}   ETA {MapPanel.Hours(sent.Max(u => HoursTo(c, u)))}";
         double least = LeastFuelOnArrival(c, sent, u => HoursTo(c, u));
         if (!double.IsNaN(least)) text += $"   FUEL ON ARRIVAL {Math.Max(0, least):P0}";
         return refused != null ? text + "   " + refused : text;
     }
 
-    /// <summary>Puts back the units selected in the card after the panel is drawn again.</summary>
+    // ---------- The panel's lists ----------
+
+    /// <summary>Puts back the rows picked in the card after the panel is drawn again.</summary>
     static void RestoreCardSelection()
     {
         if (cardList == null) return;
@@ -981,12 +1372,13 @@ static class MapSession
         {
             cardList.SelectedItems.Clear();
             foreach (var item in cardList.Items)
-                if (item is MapPanel.UnitRow row && MapPanel.Model.Picked.Contains(row.Id)) cardList.SelectedItems.Add(item);
+                if (item is MapPanel.UnitRow row && row.Ids.Any(MapPanel.Model.Picked.Contains)) cardList.SelectedItems.Add(item);
         }
         finally { restoring = false; }
     }
 
     static ListBox cardList;
+    static FrameworkElement fleetList;
     static bool restoring;
 
     static void OnCardSelection(object sender, SelectionChangedEventArgs e)
@@ -994,8 +1386,107 @@ static class MapSession
         if (restoring || cardList == null) return;
         MapPanel.Model.Picked.Clear();
         foreach (var item in cardList.SelectedItems)
-            if (item is MapPanel.UnitRow row) MapPanel.Model.Picked.Add(row.Id);
+            if (item is MapPanel.UnitRow row)
+                foreach (int id in row.Ids) MapPanel.Model.Picked.Add(id);
         hoverZone = -1;
+        panelModel?.Refresh();
+    }
+
+    static void OnCardDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount < 2) return;
+        if (RowOf<MapPanel.UnitRow>(e.Source) is MapPanel.UnitRow row) panelModel?.DetailsOf(row.Id);
+    }
+
+    /// <summary>The data of the row an element of a list belongs to.</summary>
+    static T RowOf<T>(object source) where T : class
+    {
+        for (var node = source as DependencyObject; node != null; node = VisualTreeHelper.GetParent(node))
+            if (node is FrameworkElement fe && fe.DataContext is T row) return row;
+        return null;
+    }
+
+    /// <summary>True if the element, or one it sits in, has this tag.</summary>
+    static bool Tagged(object source, string tag)
+    {
+        for (var node = source as DependencyObject; node != null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is FrameworkElement fe && fe.Tag as string == tag) return true;
+            if (ReferenceEquals(node, fleetList)) return false;
+        }
+        return false;
+    }
+
+    static MapPanel.FleetRow pressedRow;
+    static Point pressedAt;
+    static bool dragging;
+
+    /// <summary>A press on a fleet list row: the arrow opens or closes it, a double-click centres the map, and a press
+    /// may start a drag.</summary>
+    static void OnFleetDown(object sender, MouseButtonEventArgs e)
+    {
+        var row = RowOf<MapPanel.FleetRow>(e.Source);
+        if (row == null || row.IsHeading) return;
+        if (Tagged(e.Source, "arrow")) { row.Toggle?.Invoke(); e.Handled = true; return; }
+        if (e.ClickCount >= 2) { row.Activate?.Invoke(); e.Handled = true; return; }
+        pressedRow = row;
+        pressedAt = e.GetPosition(fleetList);
+        dragging = false;
+    }
+
+    static void OnFleetMove(object sender, MouseEventArgs e)
+    {
+        if (pressedRow == null) return;
+        if (e.LeftButton != MouseButtonState.Pressed) { pressedRow = null; dragging = false; panelModel?.SetDrag(""); return; }
+        if (dragging || pressedRow.Drag == null) return;
+        var p = e.GetPosition(fleetList);
+        if (Math.Abs(p.X - pressedAt.X) + Math.Abs(p.Y - pressedAt.Y) < 8) return;
+        dragging = true;
+        panelModel?.SetDrag($"{pressedRow.Name}: DROP ON A GROUP, THE AIR STAFF OR A PATROL ZONE");
+    }
+
+    /// <summary>The left button up on the fleet list: a drop if a row was dragged, otherwise a click that selects the row,
+    /// or adds it to the selection with Ctrl.</summary>
+    static void OnFleetUp(object sender, MouseButtonEventArgs e)
+    {
+        var from = pressedRow;
+        bool wasDrag = dragging;
+        pressedRow = null;
+        dragging = false;
+        panelModel?.SetDrag("");
+        if (from == null) return;
+        var onto = RowOf<MapPanel.FleetRow>(e.Source);
+        if (wasDrag)
+        {
+            if (onto != null && !onto.IsHeading) Part("a drop", () => panelModel?.Drop(from, onto));
+            return;
+        }
+        if (onto == from) Part("a fleet row", () => from.Select?.Invoke(Ctrl));
+    }
+
+    /// <summary>The fleet list's mouse handlers, on the list itself so a row's own controls still work.</summary>
+    static void HookFleetList()
+    {
+        fleetList = panel.FindName("FleetList") as FrameworkElement;
+        if (fleetList == null) { Entry.Log.LogWarning("Campaign map: the fleet list was not found."); return; }
+        fleetList.PreviewMouseLeftButtonDown += OnFleetDown;
+        fleetList.PreviewMouseMove += OnFleetMove;
+        fleetList.PreviewMouseLeftButtonUp += OnFleetUp;
+    }
+
+    /// <summary>Keys on the campaign map: Escape steps back, Enter finishes a rename or a patrol zone, Ctrl+A selects
+    /// every ship. Not while a text box has the keyboard, except Enter and Escape.</summary>
+    internal static void Keys()
+    {
+        if (panelModel == null) return;
+        bool typing = panel?.Keyboard?.FocusedElement is TextBox;
+        if (Input.GetKeyDown(KeyCode.Escape)) Part("Escape", panelModel.Escape);
+        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            if (panelModel.IsRenaming) Part("Enter", panelModel.FinishRename);
+            else if (Editing != null) Part("Enter", FinishEdit);
+        }
+        else if (!typing && Ctrl && Input.GetKeyDown(KeyCode.A)) Part("Ctrl+A", SelectAll);
     }
 
     static UIElement clock;
@@ -1053,8 +1544,13 @@ static class MapSession
         panel = Views.Load("MapPanel.xaml");
         panel.DataContext = panelModel;
         cardList = panel.FindName("CardList") as ListBox;
-        if (cardList != null) cardList.SelectionChanged += OnCardSelection;
+        if (cardList != null)
+        {
+            cardList.SelectionChanged += OnCardSelection;
+            cardList.PreviewMouseLeftButtonDown += OnCardDoubleClick;
+        }
         else Entry.Log.LogWarning("Campaign map: the card's unit list was not found.");
+        HookFleetList();
         MapPanel.Model.AfterRefresh = RestoreCardSelection;
         Grid.SetRow(panel, 0);
         Grid.SetColumnSpan(panel, 2);
@@ -1079,6 +1575,13 @@ static class MapSession
         foreach (var p in places) Part("a place", () => Singleton<CampaignMain>.Instance?.Cities.Remove(p));
         places.Clear();
         outlines.Clear();
+        zoneFills.Clear();
+        selectRings.Clear();
+        box = null;
+        Sel = new Selection();
+        Editing = null;
+        fleetList = null;
+        pressedRow = null;
         fuelRing = null;
         routeLines.Clear();
         destinationMarks.Clear();
@@ -1149,8 +1652,9 @@ static class MapSession
 }
 
 /// <summary>
-/// Right-click on our campaign map. Without this the game's own handler would route the selected group along sea
-/// links, and ours has none. Only while our map is open; otherwise the game, or another mod, handles it.
+/// The mouse on our campaign map. A right-click gives orders: without this the game's own handler would route the
+/// selected group along sea links, and ours has none. A left press picks sectors while a patrol zone is drawn, and draws
+/// a selection box with Ctrl. Only while our map is open; otherwise the game, or another mod, handles it.
 /// </summary>
 [HarmonyPatch(typeof(CampaignViewModel.CampaignDefaultInteractionState), nameof(CampaignViewModel.CampaignDefaultInteractionState.MouseAction))]
 static class MapRightClick
@@ -1163,11 +1667,33 @@ static class MapRightClick
         try
         {
             if (!(args is MouseEventArgs mouse)) return true;
+            bool move = args.RoutedEvent == UIElement.PreviewMouseMoveEvent || args.RoutedEvent == UIElement.MouseMoveEvent;
+            bool down = args.RoutedEvent == UIElement.PreviewMouseDownEvent || args.RoutedEvent == UIElement.MouseDownEvent;
+            // The left button: a sector while a patrol zone is drawn, or a box with Ctrl.
+            if (MapSession.Boxing)
+            {
+                if (mouse.LeftButton == MouseButtonState.Pressed) MapSession.BoxTo(mousePosition);
+                else MapSession.EndBox(mousePosition);
+                __result = HitTestResultBehavior.Stop;
+                return false;
+            }
+            if (mouse.LeftButton == MouseButtonState.Pressed)
+            {
+                if (!down || leftHeld) return true;
+                leftHeld = true;
+                if (MapSession.LeftDown(v, mousePosition))
+                {
+                    __result = HitTestResultBehavior.Stop;
+                    return false;
+                }
+                return true;
+            }
+            leftHeld = false;
             bool pressed = mouse.RightButton == MouseButtonState.Pressed;
             if (!pressed)
             {
                 rightHeld = false;
-                if (args.RoutedEvent == UIElement.PreviewMouseMoveEvent || args.RoutedEvent == UIElement.MouseMoveEvent) MapSession.Hover(mousePosition);
+                if (move) MapSession.Hover(mousePosition);
                 return true;
             }
             // The game's own handler would route the selected group along sea links, which ours has none of. Only the
@@ -1175,15 +1701,17 @@ static class MapRightClick
             if (!rightHeld)
             {
                 rightHeld = true;
-                MapSession.OrderTo(__instance.ViewModel?.SelectedGroup, v, mousePosition);
+                MapSession.OrderTo(v, mousePosition);
             }
             __result = HitTestResultBehavior.Stop;
             return false;
         }
         catch (Exception e)
         {
-            Entry.Log.LogError($"Campaign map right-click: {e}");
+            Entry.Log.LogError($"Campaign map mouse: {e}");
             return true;
         }
     }
+
+    static bool leftHeld;
 }

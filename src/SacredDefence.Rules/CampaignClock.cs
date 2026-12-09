@@ -157,6 +157,8 @@ public partial class Campaign
             {
                 AttackerOrders();
                 LandingOrders();
+                JoinOrders();
+                PatrolOrders();
                 MinelayingOrders();
             }
             double hours = Tuning.StepMinutes / 60.0;
@@ -201,6 +203,8 @@ public partial class Campaign
         {
             AttackerOrders();
             LandingOrders();
+            JoinOrders();
+            PatrolOrders();
             MinelayingOrders();
         }
         double hours = Tuning.StepMinutes / 60.0;
@@ -315,7 +319,43 @@ public partial class Campaign
     /// then the point it was sent to. Empty if it is there already. The route stops short of a long passage, which a ship
     /// starts only from the campaign view.
     /// </summary>
-    public List<(double x, double y)> PathOf(Unit u) => PathTo(u, u.Destination);
+    public List<(double x, double y)> PathOf(Unit u)
+    {
+        var path = PathTo(u, u.Destination);
+        if (u.Route.Count == 0) return path;
+        // Each stop after the destination, from the end of the leg before it.
+        var (x, y, zone) = (u.X, u.Y, u.Zone);
+        (u.X, u.Y, u.Zone) = path.Count > 0 ? (path[^1].x, path[^1].y, u.Destination) : (u.X, u.Y, u.Zone);
+        try
+        {
+            foreach (var (z, sx, sy) in u.Route)
+            {
+                var leg = PathBetween(u.Zone, u.X, u.Y, z, sx, sy);
+                path.AddRange(leg);
+                if (leg.Count > 0) (u.X, u.Y) = leg[^1];
+                u.Zone = z;
+            }
+        }
+        finally { (u.X, u.Y, u.Zone) = (x, y, zone); }
+        return path;
+    }
+
+    /// <summary>The points from a place in one area to a point in another, through the middles of the areas between.</summary>
+    List<(double x, double y)> PathBetween(int from, double fx, double fy, int to, double tx, double ty)
+    {
+        var path = new List<(double, double)>();
+        if (double.IsNaN(tx)) (tx, ty) = (Theatre.Areas[to].X, Theatre.Areas[to].Y);
+        int at = from;
+        for (int legs = 0; at != to && legs < 40; legs++)
+        {
+            int next = Theatre.Towards(at, to);
+            if (next == at || Theatre.DaysBetween(at, next) > 1) return path;
+            path.Add((Theatre.Areas[next].X, Theatre.Areas[next].Y));
+            at = next;
+        }
+        if (Math.Abs(fx - tx) + Math.Abs(fy - ty) >= 0.5) path.Add((tx, ty));
+        return path;
+    }
 
     /// <summary>The points a ship would sail through if ordered to an area, without giving the order: for a preview.</summary>
     public List<(double x, double y)> PathTo(Unit u, int destination)
@@ -382,6 +422,11 @@ public partial class Campaign
             if (Fuel.Burns(u.Item) && u.Fuel <= 0) return;
             bool passage = Theatre.Passage >= 0 && u.Zone == Theatre.Passage;
             var (goX, goY) = Goal(u);
+            if (!passage && u.Route.Count > 0 && !u.Refuelling && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01)
+            {
+                NextStop(u);
+                (goX, goY) = Goal(u);
+            }
             if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) return;
             if (!passage && Rough && u.Item.Kind == "boat") return;
             double km = Knots(u) * Tuning.KmPerNauticalMile * hours;
@@ -510,15 +555,29 @@ public partial class Campaign
     void FuelOrders(Side side)
     {
         var low = new List<Unit>();
+        var warn = new List<Unit>();
         foreach (var u in side.Afloat.Where(u => Fuel.Burns(u.Item) && !u.Refuelling && !u.Sunk && u.Zone != Theatre.Passage && !FriendlyPort(side, u.Zone)))
         {
-            if (u.Fuel > ReserveFuel(side, u)) continue;
+            double reserve = ReserveFuel(side, u);
+            if (u.Fuel > reserve)
+            {
+                // The player hears in good time that a ship will soon have to turn for home.
+                double perHour = Fuel.ShareAnHour(u.Item, Knots(u));
+                if (side == Player && !u.FuelWarned && perHour > 0 && (u.Fuel - reserve) / perHour <= Tuning.FuelWarningHours)
+                {
+                    u.FuelWarned = true;
+                    warn.Add(u);
+                }
+                continue;
+            }
             // A supply ship in the same area fills it up at midnight.
             if (side.Afloat.Any(s => s.Item.IsSupply && s.Crew != Crew.None && !s.InRefit && s.Zone == u.Zone)) continue;
             u.Refuelling = true;
             u.Destination = NearestPort(side, u.Zone);
             low.Add(u);
         }
+        if (warn.Count > 0)
+            Say($"Fuel for {Tuning.FuelWarningHours} hours more, then home: {string.Join(", ", warn.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, warn[0].Zone);
         if (side == Player && low.Count > 0)
             Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, low[0].Zone);
     }
