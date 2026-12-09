@@ -876,13 +876,13 @@ static class MapPanel
 
         /// <summary>The orders menu for a row, as the game opens a unit's menu on a right-click: the row is selected, then the
         /// card's orders for it are offered at the pointer.</summary>
-        ICommand MenuFor(Action<bool> select) => new DelegateCommand(_ =>
+        ICommand MenuFor(Action<bool> select, bool formation = false) => new DelegateCommand(_ =>
         {
             select?.Invoke(false);
             var top = new List<MapSession.MenuNode>();
             var groups = new Dictionary<string, MapSession.MenuNode>();
             // Info first, as in the game's unit menu; the rest in the card's order.
-            foreach (var o in CardActions.Where(o => o.Enabled && o.Command != null).OrderBy(o => o.Text == "INFO" ? 0 : 1))
+            foreach (var o in CardActions.Where(o => o.Enabled && o.Command != null && !(formation && o.Text == "INFO")).OrderBy(o => o.Text == "INFO" ? 0 : 1))
             {
                 var option = o;
                 var node = new MapSession.MenuNode
@@ -919,7 +919,8 @@ static class MapPanel
                 Selected = units.All(u => sel.Contains(u.Id)),
                 Select = select,
                 FindCommand = new DelegateCommand(_ => MapSession.CentreOn(units.Select(u => u.Id))),
-                MenuCommand = MenuFor(select),
+                // The game's formation menu has no Info; a ship's row does.
+                MenuCommand = MenuFor(select, formation: true),
                 Drag = units.Select(u => u.Id).ToList(),
                 DragGroup = id,
                 DropGroup = id,
@@ -1358,7 +1359,6 @@ static class MapPanel
                     Command = new DelegateCommand(_ => DoAll(refits.Select(u => delayed ? $"defer {u.Id} off" : $"defer {u.Id}"))),
                 });
             }
-            // As in the game, Info is for a unit or a class, never for a formation.
             if (units.Select(u => u.Item.Key).Distinct().Count() == 1)
                 list.Add(new Option
                 {
