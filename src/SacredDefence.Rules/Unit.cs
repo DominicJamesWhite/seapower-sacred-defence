@@ -42,6 +42,18 @@ public class Unit
     public int PassageTo, PassageDaysLeft;
     /// <summary>For carrier aircraft: the id of the carrier it flies from, or 0.</summary>
     public int CarrierId;
+    /// <summary>What was paid for it, in millions of today's dollars, its age then, and its service life in years.</summary>
+    public double Cost;
+    public double CostAgeYears;
+    public double LifeYears = 30;
+
+    /// <summary>
+    /// What it is worth now: what was paid, written off evenly over the service life it had left when bought, as
+    /// straight-line depreciation does. A ship bought new loses a thirtieth of its price a year; one bought used loses
+    /// what was paid for it over the years it has left.
+    /// </summary>
+    public double BookValue => Cost * Math.Clamp((LifeYears - AgeYears) / Math.Max(1, LifeYears - CostAgeYears), 0, 1);
+
     /// <summary>The player's named group it belongs to, or 0 for none: then it is in its zone's reserve.</summary>
     public int Group;
     /// <summary>For aircraft: fit to fly today.</summary>
@@ -60,6 +72,7 @@ public class Unit
         Zone = zone;
         Destination = zone;
         Station = zone;
+        Cost = item.Price;
         Rearm();
     }
 
@@ -120,6 +133,6 @@ public class Order
 {
     public Item Item;
     public int MonthsLeft;
-    /// <summary>For a used hull, its age in years; otherwise -1.</summary>
-    public double UsedAgeYears = -1;
+    /// <summary>For a used hull, its age in years and what was paid for it in all; otherwise -1 and 0.</summary>
+    public double UsedAgeYears = -1, UsedPrice;
 }

@@ -26,7 +26,7 @@ public partial class Campaign
     static bool HasRefits(Item item) => item.IsSurface || item.IsSubmarine;
 
     /// <summary>Service life in years, by kind.</summary>
-    static double ServiceLifeYears(Item item) =>
+    public static double ServiceLifeYears(Item item) =>
         item.IsAircraft ? Tuning.AircraftLifeYears : item.Kind == "boat" ? Tuning.SmallCraftLifeYears : Tuning.ShipLifeYears;
 
     /// <summary>Sets a new unit's age and refit date. A starting unit has a random age, up to half its life, and a random

@@ -264,7 +264,7 @@ public partial class Campaign
     {
         if (unit.Sunk) return;
         unit.Sunk = true;
-        side.ValueLost += unit.Item.Price;
+        side.ValueLost += unit.BookValue;
         report.Sunk.Add(unit);
     }
 

@@ -131,7 +131,7 @@ public partial class Campaign
         if (t.Credit && t.Payments > 1)
             side.Debts.Add(new Debt { Supplier = o.Item.Supplier, MonthlyPayment = t.MonthlyPayment, PaymentsLeft = t.Payments - 1 });
         side.NoteBought(o.Item);
-        side.Orders.Add(new Order { Item = o.Item, MonthsLeft = t.DeliveryMonths, UsedAgeYears = o.AgeYears });
+        side.Orders.Add(new Order { Item = o.Item, MonthsLeft = t.DeliveryMonths, UsedAgeYears = o.AgeYears, UsedPrice = t.Price });
         Offers.Remove(o);
         return null;
     }

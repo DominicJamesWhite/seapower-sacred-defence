@@ -77,7 +77,7 @@ public partial class Campaign
             else if (carrier.Sunk)
             {
                 u.Sunk = true;
-                side.ValueLost += u.Item.Price;
+                side.ValueLost += u.BookValue;
                 if (side == Player) Say($"{u.Name} is lost with {carrier.Name}.");
             }
         }

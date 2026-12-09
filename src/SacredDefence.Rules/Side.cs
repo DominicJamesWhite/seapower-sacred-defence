@@ -73,8 +73,8 @@ public class Side
 
     public IEnumerable<Unit> Afloat => Units.Where(u => !u.Sunk && !u.Retired);
 
-    /// <summary>The purchase value of every unit still in service.</summary>
-    public double FleetValue => Afloat.Sum(u => u.Item.Price);
+    /// <summary>What every unit still in service is worth now, written off over its life.</summary>
+    public double FleetValue => Afloat.Sum(u => u.BookValue);
 
     public double RelationWith(string supplier) =>
         supplier == Suppliers.Local ? 1 : Relations.TryGetValue(supplier, out var r) ? r : 0.5;

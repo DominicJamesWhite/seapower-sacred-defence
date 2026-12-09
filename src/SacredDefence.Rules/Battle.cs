@@ -27,7 +27,7 @@ public class BattleReport
     public bool Air;
     public int Sorties;
 
-    public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.Item.Price);
+    public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.BookValue);
 }
 
 /// <summary>
@@ -138,7 +138,7 @@ public static class Battle
                 if (rng.NextDouble() < Tuning.SubKillChance)
                 {
                     sub.Sunk = true;
-                    side.ValueLost += sub.Item.Price;
+                    side.ValueLost += sub.BookValue;
                     report.Sunk.Add(sub);
                 }
                 else sub.Damage += sub.HitPoints / 2;
@@ -175,6 +175,6 @@ public static class Battle
         if (unit.Damage < unit.HitPoints) return;
         unit.Sunk = true;
         report.Sunk.Add(unit);
-        (report.A.Units.Contains(unit) ? report.A : report.B).ValueLost += unit.Item.Price;
+        (report.A.Units.Contains(unit) ? report.A : report.B).ValueLost += unit.BookValue;
     }
 }

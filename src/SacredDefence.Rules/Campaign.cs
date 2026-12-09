@@ -145,7 +145,7 @@ public partial class Campaign
 
     Unit AddUnit(Side side, Item item, double readiness, int zone)
     {
-        var unit = new Unit(nextUnitId++, item, readiness, zone);
+        var unit = new Unit(nextUnitId++, item, readiness, zone) { LifeYears = ServiceLifeYears(item) };
         side.Units.Add(unit);
         return unit;
     }
@@ -279,6 +279,8 @@ public partial class Campaign
                 unit.CommissionDay = Today - (int)(order.UsedAgeYears * 360);
                 unit.AgeYears = order.UsedAgeYears;
                 unit.RefitDueDay = Today;
+                unit.Cost = order.UsedPrice;
+                unit.CostAgeYears = order.UsedAgeYears;
             }
             if (side == Player)
                 Say(crew == Crew.None ? $"{unit.Name} has been delivered, but there is no one to crew it. It waits in port."
@@ -387,7 +389,7 @@ public partial class Campaign
         double damage = (theirs - lasting) * lasts + lasting * days;
         double hitPoints = fleet.Sum(u => u.HitPoints);
         damage = Math.Min(damage, hitPoints);
-        return damage * Tuning.DamageToLossShare * fleet.Sum(u => u.Item.Price) / hitPoints;
+        return damage * Tuning.DamageToLossShare * fleet.Sum(u => u.BookValue) / hitPoints;
     }
 
     /// <summary>Days the attacker expects its campaign to take, by plan.</summary>
@@ -559,7 +561,7 @@ public partial class Campaign
             {
                 u.Sunk = true;
                 report.Sunk.Add(u);
-                (Player.Units.Contains(u) ? Player : Neighbour).ValueLost += u.Item.Price;
+                (Player.Units.Contains(u) ? Player : Neighbour).ValueLost += u.BookValue;
             }
             else u.Damage = Math.Max(u.Damage, o.DamageShare * u.HitPoints);
         }
