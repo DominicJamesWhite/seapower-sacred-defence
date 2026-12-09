@@ -165,6 +165,7 @@ public partial class Campaign
         side.Treasury -= item.Price;
         side.SpentOnUnits += item.Price;
         side.NoteBought(item);
+        NoteShowpiece(side, item);
         side.Orders.Add(new Order { Item = item, MonthsLeft = item.BuildMonths });
         return null;
     }
@@ -189,7 +190,7 @@ public partial class Campaign
         if (Phase != Phase.Peace) return;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += side.BudgetPerYear / 12;
+            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) / 12;
             PayRunning(side, 1.0 / 12);
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
@@ -199,6 +200,7 @@ public partial class Campaign
         }
         NeighbourBuys();
         TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
+        PeacePolitics();
         Events();
         UpdateEstimate();
         Month++;
@@ -413,6 +415,7 @@ public partial class Campaign
         // The attacker planned the war, so it calls up its reservists and conscripts at once.
         RecallReservists(Neighbour);
         CallUpConscripts(Neighbour);
+        RallyAtWarStart();
         StartAim();
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
     }
@@ -424,7 +427,7 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
+            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); }
@@ -453,6 +456,7 @@ public partial class Campaign
 
         double lostBefore = Neighbour.ValueLost;
         DrawWeather();
+        WarPolitics();
         AttackerOrders();
         LandingOrders();
         MinelayingOrders();
@@ -478,7 +482,7 @@ public partial class Campaign
             bool weFind = found[Player].Contains(zone), theyFind = found[Neighbour].Contains(zone);
             bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
             if (!weFind && !theyFind && !submarines) continue;
-            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough);
+            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(zone));
             if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
             Battles.Add(report);
             Say(Describe(report));

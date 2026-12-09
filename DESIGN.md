@@ -179,13 +179,14 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 ### Industry and money
 
 - **Shipyard capacity.** Each supplier builds at most 3 hulls at once for one customer, as Bath Iron Works had 3 Perry-class frigates on its building ways at its peak. Later hull orders wait for a free berth. Aircraft, shore sites and mines come off production lines and do not wait. A yard with no orders loses skilled workers, and its later builds take longer: not yet modelled, because the player has no yards of their own.
-- **Competing services.** The navy's budget is a share of the defence budget. Taking more from the army and air force costs political support.
+- **Competing services.** The player can ask for up to half as much budget again. The money comes from the army and air force, so the government's support for the navy falls each month the extra lasts. At 50% extra it lasts about nine months. If support falls too low, the extra is withdrawn and the base budget is cut by a tenth.
 
 ### Politics
 
-- **Basing rights.** Far from home, ships need a friendly port. A supplier or ally may grant one, at a political price, and may withdraw it.
-- **Rules of engagement.** Early in a war the government may limit where the navy may fire, to keep outside powers on side. Lifting the limits brings pressure for a ceasefire sooner.
-- **Losses and public will.** Each loss lowers the will to fight. Big ships with big crews weigh more than small ones.
+- **Support for the navy.** One measure, from 0 to 1, of the government's backing. It drifts back to the middle in peace. A large, visible order of $500m or more raises it.
+- **Losses and public will.** Being attacked hardens a defender's support, and its losses harden it further, as Britain's did in 1982 and Argentina's after the Belgrano. Losses count by the people lost, so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead, and it gives up when its will runs out.
+- **Limits on firing.** At the start of a war the player's forces may attack only outside the enemy's own waters. They still return fire there. Lifting the limit lets them strike the enemy's coast and ports, but outside pressure for a ceasefire grows half as fast again, and suppliers cool towards the player.
+- **Basing rights.** Not yet modelled. Both maps put the player close to home, so foreign ports matter only to a side fighting abroad.
 
 ## Doctrine
 

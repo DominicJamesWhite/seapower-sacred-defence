@@ -30,7 +30,7 @@ public static class Battle
     /// has not fires only from the second round, once the enemy has given itself away. Submarines find targets by sonar.
     /// </summary>
     public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng, IEnumerable<Unit> shoreFound,
-        double weather = 1, bool rough = false)
+        double weather = 1, bool rough = false, bool aMayAttack = true)
     {
         var report = new BattleReport { Zone = zone, A = a, B = b };
         // Shore sites hide. Each side finds each enemy site at most once a battle, unless aircraft found it already.
@@ -42,12 +42,13 @@ public static class Battle
         {
             // Both sides fire before either takes damage.
             // A side fires only when the enemy has something there it can aim at: a ship, or a shore site it has found.
-            var atB = aFound || round > 0 ? Salvo(a, Targets(b, zone, found), zone, rng, report, weather, rough) : new List<double>();
+            // A side held back by its government's limits only returns fire.
+            var atB = (aFound && aMayAttack) || round > 0 ? Salvo(a, Targets(b, zone, found), zone, rng, report, weather, rough) : new List<double>();
             var atA = bFound || round > 0 ? Salvo(b, Targets(a, zone, found), zone, rng, report, weather, rough) : new List<double>();
             Strike(atB, b, zone, found, rng, report);
             Strike(atA, a, zone, found, rng, report);
         }
-        Submarines(a, b, zone, rng, report);
+        if (aMayAttack) Submarines(a, b, zone, rng, report);
         Submarines(b, a, zone, rng, report);
         return report;
     }

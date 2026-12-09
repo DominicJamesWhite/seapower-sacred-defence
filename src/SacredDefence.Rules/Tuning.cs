@@ -85,6 +85,25 @@ public static class Tuning
     /// frigates on its building ways at its peak (tools/research/limits-other.md). One yard per customer is a choice.</summary>
     public const int HullsBuildingPerSupplier = 3;
 
+    // ---------- Politics ----------
+
+    /// <summary>Support for the navy at the start, and how far it drifts back each month in peace. Choices.</summary>
+    public const double SupportStart = 0.5, SupportDriftPerMonth = 0.05;
+    /// <summary>The most extra budget the player may ask for, and the support it costs each month per unit of extra:
+    /// at the full 50% extra, about 0.04 a month. Choices.</summary>
+    public const double MaxBudgetExtra = 0.5, SupportCostPerExtraPerMonth = 0.08;
+    /// <summary>Below this, the extra budget is withdrawn and the base budget cut by the second share. Choices.</summary>
+    public const double SupportFloor = 0.2, BudgetCutWhenSupportFails = 0.1;
+    /// <summary>A contract at least this large, in millions, is a showpiece, and raises support by the second. Choices.</summary>
+    public const double ShowpiecePrice = 500, ShowpieceSupport = 0.1;
+    /// <summary>Being attacked raises the defender's support; each share of its starting crews lost raises it by the second.
+    /// Britain's government gained support after its losses in 1982; Argentina's leader said after the Belgrano that
+    /// "all that remained was to fight" (tools/research/limits-other.md). The sizes are choices.</summary>
+    public const double RallyAtWarStart = 0.2, RallyPerCrewShareLost = 0.5;
+    /// <summary>With limits on firing lifted, outside pressure for a ceasefire grows this many times faster, and each supplier's
+    /// view of the player falls by the second each day. Choices.</summary>
+    public const double WeaponsFreePressure = 0.5, WeaponsFreeIllwillPerDay = 0.002;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>

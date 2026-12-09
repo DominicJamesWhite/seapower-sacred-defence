@@ -1,0 +1,107 @@
+using System;
+using System.Linq;
+
+namespace SacredDefence;
+
+/// <summary>
+/// The government's support for the navy, from 0 to 1. It drifts back to the middle in peace.
+/// <list type="bullet">
+/// <item>Budget: the player can ask for up to half as much again. The money comes from the army and air force, and support
+/// falls each month the extra lasts. If support falls too low, the extra is withdrawn and the base budget is cut.</item>
+/// <item>Showpieces: a large, visible order raises support.</item>
+/// <item>War: being attacked hardens a defender's support, and its losses harden it further, weighted by the people lost,
+/// so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead.</item>
+/// <item>Limits on firing: at the start of a war the player's forces may attack only outside the enemy's own waters. Lifting the
+/// limit lets them strike the enemy's coast and ports, but outside powers press harder for a ceasefire and suppliers cool.</item>
+/// </list>
+/// </summary>
+public partial class Campaign
+{
+    /// <summary>The government's support for the navy, from 0 to 1.</summary>
+    public double Support = Tuning.SupportStart;
+    /// <summary>The extra budget the player has asked for, as a share of the base budget, from 0 to the maximum.</summary>
+    public double BudgetExtra;
+    /// <summary>The player may attack in the enemy's own waters.</summary>
+    public bool WeaponsFree;
+    double crewLostCounted;
+
+    /// <summary>The player's budget this year, with any extra.</summary>
+    public double PlayerBudget => Player.BudgetPerYear * (1 + BudgetExtra);
+
+    public string AskBudget(double extra)
+    {
+        if (extra < 0 || extra > Tuning.MaxBudgetExtra) return $"You can ask for up to {Tuning.MaxBudgetExtra:P0} more.";
+        BudgetExtra = extra;
+        return null;
+    }
+
+    /// <summary>The enemy's own waters: areas nearer its port than the player's, away from the player's coast.</summary>
+    public bool EnemyWaters(int area) =>
+        !Theatre.IsDefenderCoast(area) && Theatre.Steps(area, Theatre.AttackerPort) < Theatre.Steps(area, Theatre.DefenderPort);
+
+    /// <summary>Whether the player's forces may start a fight in an area today.</summary>
+    public bool PlayerMayAttack(int area) => WeaponsFree || !EnemyWaters(area);
+
+    public string LiftLimits()
+    {
+        if (Phase != Phase.War && Phase != Phase.Ceasefire) return "Limits on firing apply only in war.";
+        if (WeaponsFree) return "Your forces may already attack anywhere.";
+        WeaponsFree = true;
+        Say("The government lifts its limits: your forces may attack the enemy's coast and ports. Outside powers protest.");
+        return null;
+    }
+
+    /// <summary>A month of politics in peace: support drifts to the middle, and an extra budget costs support.</summary>
+    void PeacePolitics()
+    {
+        Support += (Tuning.SupportStart - Support) * Tuning.SupportDriftPerMonth;
+        Support -= BudgetExtra * Tuning.SupportCostPerExtraPerMonth;
+        CheckSupport();
+    }
+
+    /// <summary>A day of politics in war: the player's losses harden support; an extra budget still costs it; lifted limits
+    /// bring outside pressure and cool suppliers.</summary>
+    void WarPolitics()
+    {
+        double lost = Player.Units.Where(u => u.Sunk).Sum(u => u.Item.Crew * CrewShare(u.Crew));
+        if (lost > crewLostCounted && Player.StartingCrews > 0)
+        {
+            Support = Math.Min(1, Support + (lost - crewLostCounted) / Player.StartingCrews * Tuning.RallyPerCrewShareLost);
+            crewLostCounted = lost;
+        }
+        Support -= BudgetExtra * Tuning.SupportCostPerExtraPerMonth / 30;
+        CheckSupport();
+        if (WeaponsFree)
+        {
+            Pressure += Tuning.WeaponsFreePressure / Tuning.DaysToCeasefire;
+            foreach (var s in Suppliers.All.Where(s => s != Suppliers.Local))
+                Player.Relations[s] = Math.Max(-1, Player.RelationWith(s) - Tuning.WeaponsFreeIllwillPerDay);
+        }
+    }
+
+    void CheckSupport()
+    {
+        Support = Math.Max(0, Math.Min(1, Support));
+        if (Support >= Tuning.SupportFloor || BudgetExtra == 0 && Support > 0) return;
+        if (BudgetExtra > 0) Say("The government withdraws the navy's extra money: the army and air force have won the argument.");
+        BudgetExtra = 0;
+        Player.BudgetPerYear *= 1 - Tuning.BudgetCutWhenSupportFails;
+        Support = Tuning.SupportFloor + 0.1;
+        Say($"The navy's budget is cut to {Money(Player.BudgetPerYear)} a year.");
+    }
+
+    /// <summary>Being attacked rallies the country behind its forces.</summary>
+    void RallyAtWarStart()
+    {
+        Support = Math.Min(1, Support + Tuning.RallyAtWarStart);
+        crewLostCounted = Player.Units.Where(u => u.Sunk).Sum(u => u.Item.Crew * CrewShare(u.Crew));
+    }
+
+    /// <summary>A large, visible contract pleases leaders, shipyards and voters.</summary>
+    void NoteShowpiece(Side side, Item item)
+    {
+        if (side != Player || item.Price < Tuning.ShowpiecePrice) return;
+        Support = Math.Min(1, Support + Tuning.ShowpieceSupport);
+        Say($"The order for a {item.Name} makes the front pages. Support for the navy rises.");
+    }
+}

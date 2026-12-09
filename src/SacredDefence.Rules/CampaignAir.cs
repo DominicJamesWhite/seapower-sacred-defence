@@ -139,7 +139,7 @@ public partial class Campaign
         double bestValue = 0;
         for (int zone = 0; zone < Theatre.Zones.Length; zone++)
         {
-            if (Theatre.IsPort(zone)) continue;
+            if (Theatre.IsPort(zone) || side == Player && !PlayerMayAttack(zone)) continue;
             double value = (found.Contains(zone) ? enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).Sum(u => u.Item.Price) : 0)
                            + shoreFoundBy[side].Where(u => u.Zone == zone && !u.Sunk).Sum(u => u.Item.Price);
             if (value > bestValue && strikers.Any(u => Reaches(side, u, zone))) { best = zone; bestValue = value; }

@@ -17,6 +17,7 @@ static class Play
   station <unit> <zone> send a unit to a zone
   mines <zone>          where your minefields are laid when war starts
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
+  budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
   intel <0-3>           set your intelligence spending
   suppliers             how each supplier sees you
   next [months]         end the month, or several
@@ -29,6 +30,8 @@ static class Play
   buy <number> [count]  order more from the shop list
   stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   crew <unit> full|reduced|reserve   set a unit's crew level
+  budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
+  weaponsfree           let your forces attack the enemy's own waters; outside powers will press harder
   reservists            recall your reservists, once in a war
   conscripts            call up conscripts for the rest of the war
   next [days]           end the day, or several
@@ -133,6 +136,12 @@ static class Play
                 }
                 break;
             }
+            case "budget":
+                Console.WriteLine(c.AskBudget(double.Parse(w[1]) / 100) ?? $"Budget {Campaign.Money(c.PlayerBudget)} a year. Support for the navy {c.Support:P0}.");
+                break;
+            case "weaponsfree":
+                Console.WriteLine(c.LiftLimits() ?? "Your forces may now attack anywhere.");
+                break;
             case "reservists":
                 Console.WriteLine(c.RecallReservists(c.Player) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
                 break;
@@ -223,7 +232,7 @@ static class Play
 
     static void Status(Campaign c)
     {
-        Console.Write($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}, {c.Player.Intake:N0} trained a year.");
+        Console.Write($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}, {c.Player.Intake:N0} trained a year. Budget {Campaign.Money(c.PlayerBudget)} a year; support for the navy {c.Support:P0}.");
         if (c.Phase == Phase.War) Console.Write($" Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}; you lost {Campaign.Money(c.Player.ValueLost)}.");
         if (c.Phase == Phase.Ceasefire) Console.Write($" Ceasefire: {c.CeasefireDaysLeft} days left.");
         Console.WriteLine();
