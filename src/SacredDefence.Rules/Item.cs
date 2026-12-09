@@ -50,6 +50,9 @@ public class Item
     public bool ReloadAtSea;
     /// <summary>A supply ship that can pass munitions at sea, not only fuel.</summary>
     public bool TransfersMunitions;
+    /// <summary>For a carrier: aircraft its air wing holds. For an aircraft: whether it can fly from a carrier.</summary>
+    public int AirWing;
+    public bool CarrierCapable;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
 
@@ -58,7 +61,9 @@ public class Item
     public bool IsMinefield => Kind == "minefield";
     public bool IsSweeper => Kind == "sweeper";
     /// <summary>Surface ships, including boats and sweepers.</summary>
-    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "landing" or "supply";
+    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "carrier" or "landing" or "supply";
+    public bool IsCarrier => Kind == "carrier";
+    public bool IsAirbase => Kind == "airbase";
     public bool IsSupply => Kind == "supply";
     public bool IsLanding => Kind == "landing";
     /// <summary>Surface ships that fight: not sweepers or landing ships.</summary>
@@ -66,8 +71,8 @@ public class Item
     public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
     public bool IsSamSite => Kind == "samsite";
     public bool IsRadarSite => Kind == "radar";
-    /// <summary>Things that stand on the coast: shore batteries, anti-air sites and radars.</summary>
-    public bool IsShore => IsBattery || IsSamSite || IsRadarSite;
+    /// <summary>Things that stand on the coast: shore batteries, anti-air sites, radars and airbases.</summary>
+    public bool IsShore => IsBattery || IsSamSite || IsRadarSite || IsAirbase;
     /// <summary>Whether it can be ordered: it needs a sourced or marked build time.</summary>
     public bool CanOrder => BuildMonths > 0;
 

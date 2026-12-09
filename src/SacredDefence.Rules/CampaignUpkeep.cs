@@ -66,6 +66,7 @@ public partial class Campaign
             u.RefitUntilDay = Today + Tuning.RefitDays;
             u.OverdueYears = 0;
             u.Zone = u.Destination = HomePort(side);
+            u.PassageDaysLeft = 0;
             if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.");
         }
     }
@@ -84,10 +85,12 @@ public partial class Campaign
     void Repair(Side side, bool anywhere)
     {
         var inPort = side.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsAircraft && u.Damage > 0
-                                            && (anywhere || u.Zone == HomePort(side))).ToList();
+                                            && (anywhere || FriendlyPort(side, u.Zone))).ToList();
         int docks = side == Player ? Scenario.PlayerDocks : Scenario.NeighbourDocks;
+        // Docks are at home. A foreign base mends only light damage.
         var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();
-        foreach (var u in heavy.Take(docks))
+        var docked = heavy.Where(u => anywhere || u.Zone == HomePort(side)).Take(docks).ToList();
+        foreach (var u in docked)
             u.Damage = Math.Max(0, u.Damage - u.HitPoints * Tuning.DockRepairShareOfHitPoints / Tuning.DockRepairDays);
         foreach (var u in inPort.Except(heavy))
             u.Damage = Math.Max(0, u.Damage - u.HitPoints * Tuning.LightDamageShare / Tuning.LightRepairDays);
@@ -99,12 +102,12 @@ public partial class Campaign
     /// </summary>
     void SupplyOrders(Side side)
     {
-        int port = HomePort(side);
         var supply = side.Afloat.Where(u => u.Item.IsSupply && u.Crew != Crew.None && !u.InRefit).ToList();
         var low = new List<Unit>();
         foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && u.Item.EnduranceDays > 0))
         {
-            if (u.Zone == port)
+            if (u.PassageDaysLeft > 0) { u.DaysAtSea++; continue; }
+            if (FriendlyPort(side, u.Zone))
             {
                 u.DaysAtSea = 0;
                 if (u.Refuelling) { u.Refuelling = false; if (side == Player) u.Destination = u.Station; }
@@ -124,7 +127,7 @@ public partial class Campaign
                 u.Refuelling = true;
                 low.Add(u);
             }
-            if (u.Refuelling) u.Destination = port;
+            if (u.Refuelling) u.Destination = NearestPort(side, u.Zone);
         }
         if (side == Player && low.Count > 0)
             Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.");

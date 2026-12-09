@@ -38,6 +38,10 @@ public class Unit
     public bool Refuelling;
     /// <summary>Left service at the end of its life.</summary>
     public bool Retired;
+    /// <summary>On a long passage: the area it is bound for and the days left. Its zone is the theatre's passage meanwhile.</summary>
+    public int PassageTo, PassageDaysLeft;
+    /// <summary>For carrier aircraft: the id of the carrier it flies from, or 0.</summary>
+    public int CarrierId;
     /// <summary>For aircraft: fit to fly today.</summary>
     public bool AvailableToday = true;
 

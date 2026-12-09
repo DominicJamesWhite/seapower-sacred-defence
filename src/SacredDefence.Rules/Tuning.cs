@@ -104,6 +104,11 @@ public static class Tuning
     /// view of the player falls by the second each day. Choices.</summary>
     public const double WeaponsFreePressure = 0.5, WeaponsFreeIllwillPerDay = 0.002;
 
+    // ---------- Bases ----------
+
+    /// <summary>A foreign base's owner grants basing rights while its view of the player is at least this. A choice.</summary>
+    public const double BaseRightsAbove = 0.3;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>

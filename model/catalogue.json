@@ -39,6 +39,8 @@
   "endurance_days": 3.1,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.6,
   "running": 2.702
  },
@@ -81,6 +83,8 @@
   "endurance_days": 5.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.6,
   "running": 4.61
  },
@@ -123,6 +127,8 @@
   "endurance_days": 4.4,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 8.0,
   "running": 4.927
  },
@@ -165,6 +171,8 @@
   "endurance_days": 4.4,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.2,
   "running": 4.768
  },
@@ -207,6 +215,8 @@
   "endurance_days": 9.5,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.62,
   "running": 7.153
  },
@@ -250,6 +260,8 @@
   "endurance_days": 1.1,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.6,
   "running": 4.451
  },
@@ -292,6 +304,8 @@
   "endurance_days": 90.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 7.4,
   "running": 12.239
  },
@@ -335,6 +349,8 @@
   "endurance_days": 36.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 6.7,
   "running": 9.219
  },
@@ -377,6 +393,8 @@
   "endurance_days": 24.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 6.8,
   "running": 7.153
  },
@@ -419,6 +437,8 @@
   "endurance_days": 30.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 8.1,
   "running": 26.72
  },
@@ -461,6 +481,8 @@
   "endurance_days": 33.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 6.3,
   "running": 4.927
  },
@@ -503,6 +525,8 @@
   "endurance_days": 39.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 9.9,
   "running": 9.537
  },
@@ -546,6 +570,8 @@
   "endurance_days": 7.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 8.2,
   "running": 6.199
  },
@@ -589,6 +615,8 @@
   "endurance_days": 7.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 11.0,
   "running": 11.126
  },
@@ -632,6 +660,8 @@
   "endurance_days": 7.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 8.4,
   "running": 10.332
  },
@@ -675,6 +705,8 @@
   "endurance_days": 10.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 10.8,
   "running": 30.2
  },
@@ -717,6 +749,8 @@
   "endurance_days": 6.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 9.2,
   "running": 16.849
  },
@@ -757,6 +791,8 @@
   "endurance_days": 11.1,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 12.5,
   "running": 47.939
  },
@@ -797,6 +833,8 @@
   "endurance_days": 9.8,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 12.7,
   "running": 44.009
  },
@@ -839,6 +877,8 @@
   "endurance_days": 9.4,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 14.3,
   "running": 35.605
  },
@@ -881,6 +921,8 @@
   "endurance_days": 11.8,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 14.2,
   "running": 30.518
  },
@@ -921,6 +963,8 @@
   "endurance_days": 8.8,
   "reload_at_sea": true,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 14.0,
   "running": 30.008
  },
@@ -963,6 +1007,8 @@
   "endurance_days": 8.1,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 15.8,
   "running": 42.281
  },
@@ -1006,6 +1052,8 @@
   "endurance_days": 8.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 10.8,
   "running": 48.003
  },
@@ -1046,6 +1094,8 @@
   "endurance_days": 12.7,
   "reload_at_sea": true,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 14.3,
   "running": 73.873
  },
@@ -1086,6 +1136,8 @@
   "endurance_days": 12.5,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 16.8,
   "running": 75.289
  },
@@ -1126,6 +1178,8 @@
   "endurance_days": 12.5,
   "reload_at_sea": true,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 17.0,
   "running": 53.778
  },
@@ -1168,6 +1222,8 @@
   "endurance_days": 11.6,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 16.8,
   "running": 49.592
  },
@@ -1210,6 +1266,8 @@
   "endurance_days": 16.4,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 18.5,
   "running": 67.554
  },
@@ -1250,6 +1308,8 @@
   "endurance_days": 12.5,
   "reload_at_sea": true,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 16.8,
   "running": 60.231
  },
@@ -1294,6 +1354,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1339,6 +1401,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1383,6 +1447,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -1427,6 +1493,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 3.5,
   "running": 4.768
  },
@@ -1505,6 +1573,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.849
  },
@@ -1547,6 +1617,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.546
  },
@@ -1589,6 +1661,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.94
  },
@@ -1629,6 +1703,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.759
  },
@@ -1669,6 +1745,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.216
  },
@@ -1711,6 +1789,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.338
  },
@@ -1753,6 +1833,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.438
  },
@@ -1795,6 +1877,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.18
  },
@@ -1837,6 +1921,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.75
  },
@@ -1879,6 +1965,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.997
  },
@@ -1921,6 +2009,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.192
  },
@@ -1963,6 +2053,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.969
  },
@@ -2005,6 +2097,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.446
  },
@@ -2047,6 +2141,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.333
  },
@@ -2089,6 +2185,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.452
  },
@@ -2131,6 +2229,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.483
  },
@@ -2171,6 +2271,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.503
  },
@@ -2211,6 +2313,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.374
  },
@@ -2253,6 +2357,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.539
  },
@@ -2295,6 +2401,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.635
  },
@@ -2337,6 +2445,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.382
  },
@@ -2379,6 +2489,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.448
  },
@@ -2419,6 +2531,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.913
  },
@@ -2459,6 +2573,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.577
  },
@@ -2501,6 +2617,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.307
  },
@@ -2544,6 +2662,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.894
  },
@@ -2587,6 +2707,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.374
  },
@@ -2630,6 +2752,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.374
  },
@@ -2670,6 +2794,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.363
  },
@@ -2710,6 +2836,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 6.602
  },
@@ -2752,6 +2880,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.764
  },
@@ -2794,6 +2924,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.753
  },
@@ -2836,6 +2968,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.792
  },
@@ -2876,6 +3010,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 2.034
  },
@@ -2919,6 +3055,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.622
  },
@@ -2961,6 +3099,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.55
  },
@@ -3005,6 +3145,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 9.537
  },
@@ -3050,6 +3192,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 7.947
  },
@@ -3094,6 +3238,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 4.768
  },
@@ -3138,6 +3284,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 7.947
  },
@@ -3182,6 +3330,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 1.589
  },
@@ -3225,6 +3375,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 0.477
  },
@@ -3269,6 +3421,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.179
  },
@@ -3313,6 +3467,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 3.179
  },
@@ -3357,6 +3513,8 @@
   "endurance_days": 0.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 31.79
  },
@@ -3399,6 +3557,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 21.2,
   "running": 31.273
  },
@@ -3442,6 +3602,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 25.0,
   "running": 53.089
  },
@@ -3484,6 +3646,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 26.0,
   "running": 48.4
  },
@@ -3526,6 +3690,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 40.0,
   "running": 161.334
  },
@@ -3569,6 +3735,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 19.6,
   "running": 10.809
  },
@@ -3611,6 +3779,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 24.4,
   "running": 56.622
  },
@@ -3655,6 +3825,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 15.0,
   "running": 15.577
  },
@@ -3699,6 +3871,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 15.6,
   "running": 10.968
  },
@@ -3743,6 +3917,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 23.7,
   "running": 39.737
  },
@@ -3788,6 +3964,8 @@
   "endurance_days": 15.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 15.3,
   "running": 20.663
  },
@@ -3831,6 +4009,8 @@
   "endurance_days": 30.0,
   "reload_at_sea": false,
   "transfers_munitions": true,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 32.6,
   "running": 95.37
  },
@@ -3874,6 +4054,8 @@
   "endurance_days": 30.0,
   "reload_at_sea": false,
   "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
   "beam_m": 0.0,
   "running": 8.901
  }

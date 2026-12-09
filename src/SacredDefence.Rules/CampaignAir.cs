@@ -59,12 +59,11 @@ public partial class Campaign
     /// <summary>Aircraft that search: patrol aircraft, radar aircraft, and helicopters with no weapons against ships.</summary>
     static bool Searcher(Unit u) => u.Item.Kind == "patrol" || u.Item.Kind == "aew" || (u.Item.Kind == "helicopter" && u.Item.LoadOf(WeaponClass.AntiShip) == 0);
 
-    bool Reaches(Side side, Unit u, int zone) => u.Item.RadiusKm >= Theatre.DistanceKm(HomePort(side), zone);
 
     /// <summary>Where a side's fighters patrol: over its most valuable ships at sea, or over its own coast if none are out.</summary>
     int CapZone(Side side)
     {
-        var atSea = side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsShore) && !Theatre.IsPort(u.Zone)).ToList();
+        var atSea = side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsShore) && !Theatre.IsPort(u.Zone) && Theatre.IsSea(u.Zone)).ToList();
         if (atSea.Count == 0) return Theatre.Objective;
         return atSea.GroupBy(u => u.Zone).OrderByDescending(g => g.Sum(u => u.Item.Price)).First().Key;
     }
@@ -82,7 +81,7 @@ public partial class Campaign
     void Patrols(Side side, Side enemy, HashSet<int> found, (int zone, List<Unit> fighters, bool warned) enemyCap)
     {
         int enemyPort = HomePort(enemy);
-        var zones = Enumerable.Range(0, Theatre.Zones.Length).Where(z => !Theatre.IsPort(z))
+        var zones = Theatre.SeaAreas.Where(z => !Theatre.IsPort(z))
             .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
         int next = 0;
         foreach (var plane in Ready(side).Where(Searcher).ToList())
@@ -139,7 +138,7 @@ public partial class Campaign
         double bestValue = 0;
         for (int zone = 0; zone < Theatre.Zones.Length; zone++)
         {
-            if (Theatre.IsPort(zone) || side == Player && !PlayerMayAttack(zone)) continue;
+            if (Theatre.IsPort(zone) || !Theatre.IsSea(zone) || side == Player && !PlayerMayAttack(zone)) continue;
             double value = (found.Contains(zone) ? enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).Sum(u => u.Item.Price) : 0)
                            + shoreFoundBy[side].Where(u => u.Zone == zone && !u.Sunk).Sum(u => u.Item.Price);
             if (value > bestValue && strikers.Any(u => Reaches(side, u, zone))) { best = zone; bestValue = value; }

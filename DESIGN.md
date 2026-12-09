@@ -115,7 +115,7 @@ In this era, aircraft decided naval wars as much as ships did. The two great nav
 
 How it works:
 
-- **Airbases** stand on the coast. They can be bought, defended by anti-air missile sites, and attacked. A **carrier** is an airbase that moves with its fleet.
+- **Airbases** stand on the coast. They can be bought and placed on the player's coast or islands, defended by anti-air missile sites, and attacked. Aircraft fly from the nearest base their side can use. A **carrier** is an airbase that moves with its fleet: it takes as many carrier aircraft as its air wing holds, and those aboard are lost if it sinks.
 - **Aircraft are bought by the airframe**, in any number. Each type has a role: strike, fighter, patrol, radar or helicopter. It carries only the game's own stock loadouts for that type. The enemy orders in its air arm's real unit size, such as 10 Tu-22Ms or 12 F-14s.
 - **Range** comes from the game's cruise range for the type. An aircraft reaches any zone within about a third of it.
 - **Patrol aircraft** search one zone each a day. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
@@ -177,7 +177,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 - **Support for the navy.** One measure, from 0 to 1, of the government's backing. It drifts back to the middle in peace. A large, visible order of $500m or more raises it. This makes a showpiece ship useful even when it is no use in the war: it buys support for a bigger budget. When the player is the hegemon, support should also buy delay, when its leaders want more time: not yet modelled.
 - **Losses and public will.** Being attacked hardens a defender's support, and its losses harden it further, as Britain's did in 1982 and Argentina's after the Belgrano. Losses count by the people lost, so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead, and it gives up when its will runs out.
 - **Limits on firing.** At the start of a war the player's forces may attack only outside the enemy's own waters. They still return fire there. Lifting the limit lets them strike the enemy's coast and ports, but outside pressure for a ceasefire grows half as fast again, and suppliers cool towards the player.
-- **Basing rights.** Not yet modelled. Both maps put the player close to home, so foreign ports matter only to a side fighting abroad.
+- **Basing rights.** On the distant islands map, the player's home port is about 20 days' sailing away, by way of a friendly foreign island base, as Ascension was in 1982. One supplier owns the base. While its view of the player stays good, the player's ships refuel, rearm and mend light damage there, and aircraft fly from it. If relations fall, for example after lifting limits on firing, the rights are withdrawn.
 
 ## Doctrine
 

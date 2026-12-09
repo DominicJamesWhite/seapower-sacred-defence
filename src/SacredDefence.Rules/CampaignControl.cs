@@ -19,7 +19,7 @@ public partial class Campaign
 
     void UpdateControl()
     {
-        for (int area = 0; area < Theatre.Areas.Count; area++)
+        foreach (int area in Theatre.SeaAreas)
             Controls[area] = ControlOf(area);
     }
 

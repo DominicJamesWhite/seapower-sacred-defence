@@ -18,6 +18,9 @@ public class Area
     public double WidthKm, DepthM;
     /// <summary>Whether the defender's trade passes through it.</summary>
     public bool Trade;
+    /// <summary>A friendly foreign port: the player's ships may refuel and rearm there, and aircraft fly from it, while its
+    /// owner grants basing rights.</summary>
+    public bool Foreign;
 }
 
 /// <summary>
@@ -36,6 +39,21 @@ public class Theatre
     public Plan[] Plans;
 
     public string[] Zones => Areas.Select(a => a.Name).ToArray();
+
+    /// <summary>The area that stands for ships on a long passage between two areas, or -1 if the map has none. It is linked to
+    /// nothing, and no one fights, searches or strikes there.</summary>
+    public int Passage = -1;
+    /// <summary>A friendly foreign port, or -1 if the map has none.</summary>
+    public int ForeignBase = -1;
+    /// <summary>Days of sailing on links longer than one day.</summary>
+    readonly Dictionary<(int, int), int> linkDays = new Dictionary<(int, int), int>();
+
+    /// <summary>Days to sail from one area to the next on a link.</summary>
+    public int DaysBetween(int a, int b) => linkDays.TryGetValue((a, b), out var d) ? d : 1;
+
+    /// <summary>Areas where ships can be found and fought: every area except the passage.</summary>
+    public bool IsSea(int area) => area != Passage;
+    public IEnumerable<int> SeaAreas => Enumerable.Range(0, Areas.Count).Where(IsSea);
 
     /// <summary>Chance of rough seas (sea state 6 or worse, waves over 4 m) and of severe seas (7 or worse, over 6 m) on a
     /// day, by month from January. Zero unless the map sets them.</summary>
@@ -56,7 +74,7 @@ public class Theatre
     }
 
     /// <summary>All the maps, for a campaign to choose from.</summary>
-    public static readonly Func<Theatre>[] All = { Strait, Islands };
+    public static readonly Func<Theatre>[] All = { Strait, Islands, DistantIslands };
 
     /// <summary>
     /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
@@ -103,13 +121,42 @@ public class Theatre
         return t;
     }
 
+    /// <summary>
+    /// Islands you hold on the far side of the world, near the enemy's coast, as the Falklands were for Britain. Your home
+    /// port is about 20 days' sailing away, by way of a friendly foreign island base, as Ascension was. The base lies 3,300
+    /// nautical miles from the islands and 3,700 from home (tools/research/logistics.md): 9 and 10 days at 15 knots, the
+    /// passage speed chosen here. Ships with too little fuel for a passage need a supply ship with them. Your aircraft reach
+    /// the islands only from carriers, or from an airbase bought on the islands themselves.
+    /// The seas are the Falklands'.
+    /// </summary>
+    public static Theatre DistantIslands()
+    {
+        var t = new Theatre { Name = "Distant islands", Aim = "the islands", Plans = new[] { Plan.Land, Plan.Blockade, Plan.Strike } };
+        t.Add("The enemy's port", 0, 0, width: 10, depth: 20);
+        t.Add("Off the enemy's coast", 120, 0, width: 200, depth: 100);
+        t.Add("The islands", 300, 100, width: 60, depth: 100, defenderCoast: true);
+        t.Add("Open sea", 450, 0, width: 300, depth: 3000);
+        t.Add("The friendly island base", 6550, 0, width: 50, depth: 3000);
+        t.Add("Off your coast", 13300, 0, width: 150, depth: 100, defenderCoast: true, trade: true);
+        t.Add("Your port", 13400, 0, width: 10, depth: 20, defenderCoast: true, trade: true);
+        t.Add("On passage", 0, -1000, width: 1000, depth: 4000);
+        t.Link(0, 1); t.Link(1, 2); t.Link(1, 3); t.Link(2, 3);
+        t.Link(3, 4, days: 9); t.Link(4, 5, days: 10); t.Link(5, 6);
+        (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 6, 2);
+        (t.ForeignBase, t.Passage) = (4, 7);
+        t.Areas[4].Foreign = true;
+        t.SouthernSeasons(new[] { 0.083, 0.168, 0.215, 0.169 }, new[] { 0.011, 0.026, 0.035, 0.029 });
+        return t;
+    }
+
     void Add(string name, double x, double y, double width, double depth, bool defenderCoast = false, bool trade = false) =>
         Areas.Add(new Area { Name = name, X = x, Y = y, WidthKm = width, DepthM = depth, DefenderCoast = defenderCoast, Trade = trade });
 
-    void Link(int a, int b)
+    void Link(int a, int b, int days = 1)
     {
         Areas[a].Links.Add(b);
         Areas[b].Links.Add(a);
+        if (days > 1) linkDays[(a, b)] = linkDays[(b, a)] = days;
     }
 
     /// <summary>Straight-line distance between the middles of two areas, in km.</summary>
@@ -117,7 +164,7 @@ public class Theatre
         Math.Sqrt(Math.Pow(Areas[a].X - Areas[b].X, 2) + Math.Pow(Areas[a].Y - Areas[b].Y, 2));
 
     /// <summary>Days of sailing from one area to another.</summary>
-    public int Steps(int from, int to) => Route(from, to).Count;
+    public int Steps(int from, int to) => from == to ? 0 : Route(from, to) is var r && r.Count > 0 ? r.Count : 1000;
 
     /// <summary>The next area on the shortest route from one area towards another.</summary>
     public int Towards(int from, int to)
@@ -146,7 +193,7 @@ public class Theatre
         return route;
     }
 
-    public bool IsPort(int area) => area == AttackerPort || area == DefenderPort;
+    public bool IsPort(int area) => area == AttackerPort || area == DefenderPort || area == ForeignBase;
 
     /// <summary>Areas where the defender's shore sites can stand: those its coast or islands border.</summary>
     public bool IsDefenderCoast(int area) => Areas[area].DefenderCoast;

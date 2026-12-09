@@ -107,6 +107,7 @@ public partial class Campaign
         StartCrews(Neighbour);
         StartStocks(Player);
         StartStocks(Neighbour);
+        ChooseBaseOwner();
         UpdateEstimate();
         Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
     }
@@ -173,7 +174,7 @@ public partial class Campaign
     /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone)
     {
-        if (zone < 0 || zone >= Theatre.Zones.Length) return "No such zone.";
+        if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         unit.Destination = zone;
@@ -201,6 +202,7 @@ public partial class Campaign
         NeighbourBuys();
         TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
         PeacePolitics();
+        CheckBaseRights();
         Events();
         UpdateEstimate();
         Month++;
@@ -457,6 +459,7 @@ public partial class Campaign
         double lostBefore = Neighbour.ValueLost;
         DrawWeather();
         WarPolitics();
+        CheckBaseRights();
         AttackerOrders();
         LandingOrders();
         MinelayingOrders();
@@ -469,13 +472,15 @@ public partial class Campaign
         NeutralShipping();
         // Ships and aircraft search first. Aircraft then strike what was found, before the fleets fight.
         var found = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
-        for (int zone = 0; zone < Theatre.Zones.Length; zone++)
+        foreach (int zone in Theatre.SeaAreas)
         {
             if (Finds(Player, Neighbour, zone)) found[Player].Add(zone);
             if (Finds(Neighbour, Player, zone)) found[Neighbour].Add(zone);
         }
+        AssignCarriers(Player);
+        AssignCarriers(Neighbour);
         AirDay(found);
-        for (int zone = 0; zone < Theatre.Zones.Length; zone++)
+        foreach (int zone in Theatre.SeaAreas)
         {
             bool mine = Player.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft), theirs = Neighbour.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft);
             if (!mine || !theirs) continue;
@@ -490,7 +495,7 @@ public partial class Campaign
         foreach (var side in new[] { Player, Neighbour })
         {
             Repair(side, anywhere: false);
-            foreach (var u in side.Afloat.Where(u => u.Zone == HomePort(side) || u.Item.IsShore))
+            foreach (var u in side.Afloat.Where(u => FriendlyPort(side, u.Zone) || u.Item.IsShore))
                 Rearm(side, u);
         }
 
@@ -604,10 +609,27 @@ public partial class Campaign
 
     void Move(Side side)
     {
-        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None && !u.InRefit
-                                          && !(Rough && u.Item.Kind == "boat")).ToList())
+        foreach (var u in side.Afloat.Where(u => (u.Zone != u.Destination || u.PassageDaysLeft > 0) && !u.Item.IsShore && !u.Item.IsAircraft
+                                          && u.Crew != Crew.None && !u.InRefit).ToList())
         {
-            u.Zone = Theatre.Towards(u.Zone, u.Destination);
+            // A ship on a long passage sails on whatever the weather.
+            if (u.PassageDaysLeft > 0)
+            {
+                if (--u.PassageDaysLeft == 0) u.Zone = u.PassageTo;
+                continue;
+            }
+            if (Rough && u.Item.Kind == "boat") continue;
+            int next = Theatre.Towards(u.Zone, u.Destination);
+            int days = Theatre.DaysBetween(u.Zone, next);
+            if (days > 1)
+            {
+                // A ship sets out on a long passage only with fuel for it, or with a supply ship alongside.
+                bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
+                if (!escorted && u.Item.EnduranceDays > 0 && days > u.Item.EnduranceDays - u.DaysAtSea) continue;
+                (u.PassageTo, u.PassageDaysLeft, u.Zone) = (next, days - 1, Theatre.Passage);
+                continue;
+            }
+            u.Zone = next;
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
         }
     }

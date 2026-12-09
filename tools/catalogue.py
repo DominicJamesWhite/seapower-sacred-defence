@@ -459,6 +459,8 @@ def main():
             "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
             "reload_at_sea": item.get("reload_at_sea") == "yes",
             "transfers_munitions": item.get("passes_munitions") == "yes",
+            "carrier_capable": item.get("carrier_capable") == "yes",
+            "air_wing": int(item["air_wing"]) if item.get("air_wing") else 0,
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
         })
     rows = read_rows("items.csv")

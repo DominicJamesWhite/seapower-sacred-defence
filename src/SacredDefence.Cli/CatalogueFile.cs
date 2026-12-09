@@ -39,6 +39,8 @@ static class CatalogueFile
                 EnduranceDays = e.TryGetProperty("endurance_days", out var endurance) && endurance.ValueKind == JsonValueKind.Number ? endurance.GetDouble() : 0,
                 ReloadAtSea = e.TryGetProperty("reload_at_sea", out var reload) && reload.ValueKind == JsonValueKind.True,
                 TransfersMunitions = e.TryGetProperty("transfers_munitions", out var munitions) && munitions.ValueKind == JsonValueKind.True,
+                AirWing = e.TryGetProperty("air_wing", out var wing) && wing.ValueKind == JsonValueKind.Number ? wing.GetInt32() : 0,
+                CarrierCapable = e.TryGetProperty("carrier_capable", out var cc) && cc.ValueKind == JsonValueKind.True,
                 Troops = e.TryGetProperty("troops", out var troops) && troops.ValueKind == JsonValueKind.Number ? troops.GetInt32() : 0,
                 UnitSize = e.GetProperty("unit_size").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("unit_size").GetInt32(),
                 Guessed = e.GetProperty("guessed").EnumerateArray().Select(g => g.GetString()).ToList(),
