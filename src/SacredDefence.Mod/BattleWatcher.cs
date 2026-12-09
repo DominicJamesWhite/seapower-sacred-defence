@@ -212,7 +212,7 @@ public class BattleWatcher : MonoBehaviour
         });
         var c = Session.Commands.Campaign;
         if (c == null) return;
-        int logBefore = c.Log.Count;
+        int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
         Session.RunQuietly("tactical step " + string.Join(" ", at));
@@ -236,17 +236,16 @@ public class BattleWatcher : MonoBehaviour
     readonly Dictionary<ObjectBase, ObjectBase.WeaponStatus> held = new Dictionary<ObjectBase, ObjectBase.WeaponStatus>();
 
     /// <summary>
-    /// The campaign's news from a step, in the game's alert log.
+    /// The campaign's news from a step, in the game's alert log: only what matters in a fight, which is the war itself,
+    /// deliveries, the weather and politics. Fleet and fuel notes wait for the campaign view's log.
     /// </summary>
     void News(Campaign c, int logBefore, Phase phaseBefore)
     {
         try
         {
-            foreach (var entry in c.Log.Skip(logBefore))
-            {
-                int colon = entry.IndexOf(": ", StringComparison.Ordinal);
-                Globals._mainGameViewModel?.RaiseAlert(colon > 0 && colon < 30 ? entry.Substring(colon + 2) : entry);
-            }
+            foreach (var entry in c.Entries.Skip(logBefore))
+                if (entry.Kind is LogKind.War or LogKind.Delivery or LogKind.Weather or LogKind.Politics)
+                    Globals._mainGameViewModel?.RaiseAlert("Campaign: " + entry.Text);
         }
         catch (Exception e)
         {
@@ -357,7 +356,7 @@ public class BattleWatcher : MonoBehaviour
         tip.padding = new RectOffset(8, 8, 6, 6);
         tip.normal.textColor = figure.normal.textColor;
         var box = new Rect(at.x, at.yMax + 6 * scale, 300 * scale, 58 * scale);
-        GUI.Box(box, $"Contact broken {QuietFor:0} minutes ago.\nEnd the mission from the pause menu to return to the campaign view.", tip);
+        GUI.Box(box, $"Contact broken {QuietFor:0} min ago.\nEnd the mission from the pause menu to go back.", tip);
     }
 
     /// <summary>A ring with a slash through it, in the game's light grey.</summary>
@@ -507,9 +506,8 @@ public class BattleWatcher : MonoBehaviour
         held.Clear();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
-        MapSession.openingMessage = (plan.Battle == 0 ? "Back from the tactical view: " : $"Battle near {c.Theatre.Zones[plan.Zone]} over: ")
-                                    + $"{list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
-                                    + $"{list.Count(w => w.Sunk && w.Placed.Side == 1)} of your ships and sites and {aircraftLost} of your aircraft lost.";
+        MapSession.openingMessage = $"ENEMY SUNK {list.Count(w => w.Sunk && w.Placed.Side == 2)}   "
+                                    + $"YOURS LOST {list.Count(w => w.Sunk && w.Placed.Side == 1)}   AIRCRAFT LOST {aircraftLost}";
         MapSession.Open();
     }
 }

@@ -246,7 +246,7 @@ public partial class Campaign
             if (--CeasefireDaysLeft > 0) return;
             Phase = Phase.War;
             Pressure = 0;
-            Say("The ceasefire ends. The war resumes.");
+            Say("The ceasefire ends. The war resumes.", LogKind.War);
         }
 
         lostBeforeToday = Neighbour.ValueLost;
@@ -290,7 +290,7 @@ public partial class Campaign
             Ceasefires++;
             Will = Math.Min(1, Will + Tuning.WillRecovery);
             LandAllFlights();
-            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.");
+            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.", LogKind.War);
         }
     }
 
@@ -516,7 +516,7 @@ public partial class Campaign
             low.Add(u);
         }
         if (side == Player && low.Count > 0)
-            Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.");
+            Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, low[0].Zone);
     }
 
     // ---------- Searching ----------

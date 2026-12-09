@@ -463,7 +463,12 @@ public partial class Campaign
             int fired = Math.Min(2, weapons);
             plane.Rounds[WeaponClass.AntiSub] = weapons - fired;
             report.TorpedoesFired += fired;
-            if (rng.NextDouble() < Tuning.SubKillChance) Lose(sub, enemy, report);
+            report.Fire(side, fired);
+            if (rng.NextDouble() < Tuning.SubKillChance)
+            {
+                report.Hits(side);
+                Lose(sub, enemy, report);
+            }
             else sub.Damage += sub.HitPoints / 2;
         }
     }
@@ -489,7 +494,7 @@ public partial class Campaign
 
         var package = f.Planes.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         var escort = f.Planes.Where(u => !package.Contains(u)).ToList();
-        var report = new BattleReport { Zone = best, A = Player, B = Neighbour, Air = true, Sorties = package.Count };
+        var report = new BattleReport { Zone = best, A = Player, B = Neighbour, Air = true, Sorties = package.Count, By = side };
 
         var guards = GuardsOver(enemy, best);
         if (guards.Count > 0)
@@ -521,6 +526,7 @@ public partial class Campaign
             plane.Rounds[WeaponClass.AntiShip] = 0;
             double warhead = plane.Item.WarheadOf(WeaponClass.AntiShip);
             report.MissilesFired += rounds;
+            report.Fire(side, rounds);
             if (plane.Item.Overfly)
             {
                 // Bombs: each may hit a ship or a seen site below. Point defence does not stop a bomb.
@@ -530,6 +536,7 @@ public partial class Campaign
                     var targets = enemy.Afloat.Where(u => u.Zone == best && (u.Item.IsSurface || targetSet.Contains(u))).ToList();
                     if (targets.Count == 0) break;
                     report.MissilesHit++;
+                    report.Hits(side);
                     Battle.Hit(Battle.Pick(targets, rng), warhead, report);
                 }
                 continue;
@@ -611,7 +618,7 @@ public partial class Campaign
     {
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
-        Say(Describe(report));
+        Say(Describe(report), LogKind.Battle, report.Zone);
     }
 
     // ---------- The player's orders ----------

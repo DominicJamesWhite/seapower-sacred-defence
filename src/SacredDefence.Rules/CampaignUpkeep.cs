@@ -59,7 +59,7 @@ public partial class Campaign
             if (Phase == Phase.Peace && u.AgeYears >= ServiceLifeYears(u.Item))
             {
                 u.Retired = true;
-                if (side == Player) Say($"{u.Name} reaches the end of its service life and is retired.");
+                if (side == Player) Say($"{u.Name} reaches the end of its service life and is retired.", LogKind.Fleet);
                 continue;
             }
             if (!HasRefits(u.Item)) continue;
@@ -69,7 +69,7 @@ public partial class Campaign
                 u.RefitUntilDay = 0;
                 u.RefitDueDay = Today + Tuning.RefitIntervalDays;
                 u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
-                if (side == Player) Say($"{u.Name} leaves refit. Its crew must work up again.");
+                if (side == Player) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
                 continue;
             }
             u.OverdueYears = Math.Max(0, (Today - u.RefitDueDay) / 360.0);
@@ -78,7 +78,7 @@ public partial class Campaign
             u.OverdueYears = 0;
             u.Zone = u.Destination = HomePort(side);
             u.PassageDaysLeft = 0;
-            if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.");
+            if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.", LogKind.Fleet);
         }
     }
 
@@ -147,7 +147,7 @@ public partial class Campaign
         if (side == Player)
             foreach (var (what, ships) in new[] { ("stores", low.Where(u => Fuel.Burns(u.Item)).ToList()), ("fuel", low.Where(u => !Fuel.Burns(u.Item)).ToList()) })
                 if (ships.Count > 0)
-                    Say($"Low on {what}, heading for port: {string.Join(", ", ships.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.");
+                    Say($"Low on {what}, heading for port: {string.Join(", ", ships.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, ships[0].Zone);
     }
 
     /// <summary>Picks the aircraft fit to fly today.</summary>

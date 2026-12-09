@@ -36,6 +36,17 @@ public class BattleReport
     /// <summary>An air strike rather than a fight between fleets, and the aircraft that attacked.</summary>
     public bool Air;
     public int Sorties;
+    /// <summary>For an air strike: the side whose aircraft attacked.</summary>
+    public Side By;
+    /// <summary>Missiles, bombs and torpedoes each side fired, and how many hit.</summary>
+    readonly Dictionary<Side, int> fired = new Dictionary<Side, int>(), hit = new Dictionary<Side, int>();
+
+    public int FiredBy(Side side) => fired.TryGetValue(side, out var n) ? n : 0;
+    public int HitBy(Side side) => hit.TryGetValue(side, out var n) ? n : 0;
+    public void Fire(Side side, int n) => fired[side] = FiredBy(side) + n;
+    public void Hits(Side side, int n = 1) => hit[side] = HitBy(side) + n;
+    /// <summary>The other side of the battle.</summary>
+    public Side Other(Side side) => side == A ? B : A;
 
     public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.BookValue);
 }
@@ -106,6 +117,7 @@ public static class Battle
             allowed -= fired;
             u.Rounds[WeaponClass.AntiShip] = rounds - fired;
             report.MissilesFired += fired;
+            report.Fire(side, fired);
             for (int i = 0; i < fired; i++)
                 if (rng.NextDouble() < Tuning.MissileReachChance * u.Readiness * u.Strength * (u.Item.IsShore ? 1 : weather))
                     flying.Add(u.Item.WarheadOf(WeaponClass.AntiShip));
@@ -139,6 +151,7 @@ public static class Battle
             if (!stopped) stopped = rng.NextDouble() < Tuning.PointDefenceChance;
             if (stopped) continue;
             report.MissilesHit++;
+            report.Hits(report.Other(target));
             Hit(Pick(targets.Where(u => !u.Sunk).ToList(), rng), warhead, report);
         }
     }
@@ -165,12 +178,14 @@ public static class Battle
             int fired = Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip));
             sub.Rounds[WeaponClass.AntiShip] = sub.RoundsOf(WeaponClass.AntiShip) - fired;
             report.TorpedoesFired += fired;
+            report.Fire(side, fired);
             for (int i = 0; i < fired; i++)
             {
                 var alive = targets.Where(u => !u.Sunk).ToList();
                 if (alive.Count == 0) break;
                 if (rng.NextDouble() >= Tuning.TorpedoHitChance * sub.Readiness) continue;
                 report.TorpedoesHit++;
+                report.Hits(side);
                 Hit(Pick(alive, rng), sub.Item.WarheadOf(WeaponClass.AntiShip), report);
             }
         }

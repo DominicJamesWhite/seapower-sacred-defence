@@ -109,7 +109,7 @@ public partial class Campaign
         int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
         Landed += troops;
         unloaded.UnionWith(ships);
-        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed} of the {TroopsNeeded} it needs are ashore.");
+        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.", LogKind.War, Theatre.Objective);
     }
 
     /// <summary>Whether the attacker has met its aim today. Updates the plan's own count.</summary>

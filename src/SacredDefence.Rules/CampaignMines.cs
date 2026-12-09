@@ -80,7 +80,7 @@ public partial class Campaign
         foreach (var u in layers) u.MinesAboard = 0;
         Mines[Player.MineZone] = Mines.GetValueOrDefault(Player.MineZone) + laid;
         LaneMines[Player.MineZone] = LaneMines.GetValueOrDefault(Player.MineZone) + laid * LaneShare(Player.MineZone);
-        Say($"{layers.Count} of your ships lay {laid} mines in {Theatre.InText(Player.MineZone)}. {Mines[Player.MineZone]} are there now.");
+        Say($"{layers.Count} of your ships lay {laid} mines in {Theatre.InText(Player.MineZone)}. {Mines[Player.MineZone]} are there now.", LogKind.War, Player.MineZone);
     }
 
     /// <summary>A ship entering a mined area may hit a mine in its lane. Sweepers do not: they cut mines loose ahead of them.</summary>
@@ -92,7 +92,7 @@ public partial class Campaign
         knownMines.Add(u.Zone);
         var report = new BattleReport { Zone = u.Zone, A = Player, B = Neighbour };
         Battle.Hit(u, Tuning.MineWarhead, report);
-        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)} and sinks." : $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}.");
+        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)} and sinks." : $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}.", LogKind.Battle, u.Zone);
     }
 
     /// <summary>Sweepers clear the lane through the area they are in, a share of a day's work each step.</summary>

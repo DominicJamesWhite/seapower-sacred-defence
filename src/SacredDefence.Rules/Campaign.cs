@@ -69,6 +69,8 @@ public partial class Campaign
 
     /// <summary>Messages for the player, oldest first.</summary>
     public readonly List<string> Log = new List<string>();
+    /// <summary>The same entries as Log, with what kind of news each is and where it happened.</summary>
+    public readonly List<LogEntry> Entries = new List<LogEntry>();
     public readonly List<BattleReport> Battles = new List<BattleReport>();
     /// <summary>What the player believes the neighbour has, by kind: a low and high estimate.</summary>
     public readonly Dictionary<string, (int low, int high)> EnemyEstimate = new Dictionary<string, (int, int)>();
@@ -268,7 +270,7 @@ public partial class Campaign
             if (order.Item.IsMinefield)
             {
                 side.MinesInStock += Tuning.MinesPerField;
-                if (side == Player) Say($"{Tuning.MinesPerField} mines have arrived.");
+                if (side == Player) Say($"{Tuning.MinesPerField} mines delivered. {Player.MinesInStock} in store.", LogKind.Delivery);
                 continue;
             }
             int zone = side == Player
@@ -288,9 +290,9 @@ public partial class Campaign
                 unit.CostAgeYears = order.UsedAgeYears;
             }
             if (side == Player)
-                Say(crew == Crew.None ? $"{unit.Name} has been delivered, but there is no one to crew it. It waits in port."
-                    : crew == Crew.Reduced ? $"{unit.Name} has entered service with half a crew."
-                    : $"{unit.Name} has entered service.");
+                Say(crew == Crew.None ? $"{unit.Name} delivered. No crew: it waits in port."
+                    : crew == Crew.Reduced ? $"{unit.Name} enters service with half a crew."
+                    : $"{unit.Name} enters service.", LogKind.Delivery, unit.Zone);
         }
     }
 
@@ -328,13 +330,13 @@ public partial class Campaign
             {
                 Tension *= 1.2;
                 Say(Pick("A fishing boat is fired on near the border.", "The neighbour's new leader makes a speech about lost islands.",
-                    "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."));
+                    "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."), LogKind.Warning);
             }
             else
             {
                 Tension *= 0.85;
                 Say(Pick("The neighbour's moderates win an election.", "Talks on fishing rights make progress.",
-                    "The neighbour's economy is in trouble; its papers talk of cuts."));
+                    "The neighbour's economy is in trouble; its papers talk of cuts."), LogKind.Warning);
             }
         }
         if (rng.NextDouble() < Tuning.LeakChance)
@@ -343,12 +345,14 @@ public partial class Campaign
             if (rng.NextDouble() < 0.5)
             {
                 int yearsLeft = Math.Max(0, (EarliestWarMonth - Month) / 12) + (lie ? rng.Next(-2, 3) : 0);
-                Say($"The neighbour's foreign minister tells a newspaper the navy will be \"ready to defend our rights\" within {Math.Max(1, yearsLeft)} years.");
+                Say(yearsLeft <= 1
+            ? "The neighbour's foreign minister says its navy will be \"ready to defend our rights\" within a year."
+            : $"The neighbour's foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.", LogKind.Warning);
             }
             else if (Neighbour.Orders.Count > 0 && !lie)
-                Say($"A defence magazine reports the neighbour has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.");
+                Say($"A defence magazine reports the neighbour has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.", LogKind.Warning);
             else
-                Say($"A defence magazine reports the neighbour has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.");
+                Say($"A defence magazine reports the neighbour has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.", LogKind.Warning);
         }
     }
 
@@ -419,7 +423,7 @@ public partial class Campaign
         }
         if (cost <= resolve * 1.5 && rng.NextDouble() < 0.3)
             Say(Pick("The neighbour calls up its naval reserves for \"exercises\".", "Satellite photos show the neighbour's fleet fuelling in port.",
-                "The neighbour's embassy sends its families home.", "Neighbour warships exercise off your coast."));
+                "The neighbour's embassy sends its families home.", "Neighbour warships exercise off your coast."), LogKind.Warning);
     }
 
     void UpdateEstimate()
@@ -449,7 +453,7 @@ public partial class Campaign
         WarMinute = lastMidnight = 0;
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         StartOfDay();
-        Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
+        Say($"War. The neighbour attacks. It wants {AimDescription}.", LogKind.War);
     }
 
     /// <summary>Settles a waiting battle with the auto-resolve.</summary>
@@ -461,7 +465,7 @@ public partial class Campaign
         var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttack(e.Zone));
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
-        Say(Describe(report));
+        Say(Describe(report), LogKind.Battle, report.Zone);
     }
 
     /// <summary>
@@ -507,10 +511,15 @@ public partial class Campaign
         Flights.RemoveAll(f => f.Planes.Count == 0);
         FlyOn();
         report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
+        foreach (var o in outcomes.Where(o => o.MissilesFired > 0))
+        {
+            var unit = Player.Units.Concat(Neighbour.Units).FirstOrDefault(u => u.Id == o.UnitId);
+            if (unit != null) report.Fire(Player.Units.Contains(unit) ? Player : Neighbour, o.MissilesFired);
+        }
         if (report.Sunk.Count > 0 || report.MissilesFired > 0)
         {
             Battles.Add(report);
-            Say("Fought in the tactical view. " + Describe(report));
+            Say(Describe(report), LogKind.Battle, report.Zone);
         }
         // A tactical view that stepped the clock as it went has nothing to catch up. One that did not, or a saved result
         // from before, runs the clock on now, with the units it played held still.
@@ -523,7 +532,7 @@ public partial class Campaign
     {
         Phase = Phase.Over;
         PlayerWon = playerWon;
-        Say(message);
+        Say(message, LogKind.War);
     }
 
     /// <summary>Refills a unit's magazines from the side's war stock, as far as the stock goes. Rounds with no price yet
@@ -551,7 +560,7 @@ public partial class Campaign
             if (!Player.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
             if (rng.NextDouble() >= Tuning.SparesCutChancePerDay) continue;
             Player.SparesCut.Add(supplier);
-            Say($"{supplier} stops sending spare parts and missiles for its ships.");
+            Say($"{supplier} stops sending spare parts and missiles for its ships.", LogKind.Warning);
         }
         foreach (var u in Player.Afloat.Where(u => Player.SparesCut.Contains(u.Item.Supplier)))
             u.Readiness = Math.Max(0, u.Readiness - Tuning.SparesCutReadinessLossPerDay);
@@ -567,12 +576,12 @@ public partial class Campaign
         if (!retreating && share < Tuning.RetreatBelow)
         {
             retreating = true;
-            Say("The neighbour's fleet turns for home to repair.");
+            Say("The enemy fleet turns for home to repair.", LogKind.War);
         }
         else if (retreating && share >= Tuning.ReturnAbove && armed && fleet.All(u => u.Zone == Theatre.AttackerPort))
         {
             retreating = false;
-            Say("The neighbour's fleet sails again.");
+            Say("The enemy fleet sails again.", LogKind.War);
         }
         // The fleet sails for its goal, but stops short of the first area on the way it knows to be mined too thickly.
         int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, PlanArea)).First().Zone;
@@ -587,20 +596,28 @@ public partial class Campaign
 
     // ---------- Results ----------
 
+    /// <summary>
+    /// A battle report in a few short sentences that say whose forces did what: "Enemy air strike: G6, 28 aircraft.
+    /// You fired 12, 4 hit. Enemy fired 40, 9 hit. You lost: Osa II missile boat 7, 2 Komar missile boats. Enemy lost: 3 Q-5s."
+    /// </summary>
     public string Describe(BattleReport r)
     {
-        var parts = new List<string> { r.Air ? (r.Sorties > 0 ? $"Air strike on {Theatre.Zones[r.Zone]}:" : $"Air patrol over {Theatre.Zones[r.Zone]}:") : $"Battle in {Theatre.Zones[r.Zone]}:" };
-        if (r.Sorties > 0) parts.Add($"{r.Sorties} aircraft attacked.");
-        if (r.MissilesFired > 0) parts.Add($"{r.MissilesFired} missiles fired, {r.MissilesHit} hit.");
-        if (r.TorpedoesFired > 0) parts.Add($"{r.TorpedoesFired} torpedoes fired, {r.TorpedoesHit} hit.");
+        string place = Theatre.InText(r.Zone);
+        string head = r.Air
+            ? r.Sorties > 0 ? $"{(r.By == Player ? "Your" : "Enemy")} air strike: {place}, {r.Sorties} aircraft." : $"Air fight: {place}."
+            : $"Battle: {place}.";
+        var parts = new List<string> { head };
+        foreach (var side in new[] { Player, Neighbour })
+        {
+            int fired = r.FiredBy(side), hit = r.HitBy(side);
+            if (fired > 0) parts.Add($"{(side == Player ? "You" : "Enemy")} fired {fired}, {hit} hit.");
+        }
         string Lost(IEnumerable<Unit> units) => string.Join(", ", units.GroupBy(u => u.Item.Name)
-            .Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"));
+            .Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}{(g.Key.EndsWith("s") ? "" : "s")}"));
         var ours = r.Sunk.Where(u => Player.Units.Contains(u)).ToList();
         var theirs = r.Sunk.Where(u => Neighbour.Units.Contains(u)).ToList();
-        if (theirs.Any(u => !u.Item.IsAircraft)) parts.Add($"Enemy sunk or destroyed: {Lost(theirs.Where(u => !u.Item.IsAircraft))}.");
-        if (theirs.Any(u => u.Item.IsAircraft)) parts.Add($"Enemy aircraft shot down: {Lost(theirs.Where(u => u.Item.IsAircraft))}.");
-        if (ours.Any(u => !u.Item.IsAircraft)) parts.Add($"You lost: {Lost(ours.Where(u => !u.Item.IsAircraft))}.");
-        if (ours.Any(u => u.Item.IsAircraft)) parts.Add($"Your aircraft shot down: {Lost(ours.Where(u => u.Item.IsAircraft))}.");
+        if (ours.Count > 0) parts.Add($"You lost: {Lost(ours)}.");
+        if (theirs.Count > 0) parts.Add($"Enemy lost: {Lost(theirs)}.");
         return string.Join(" ", parts);
     }
 
@@ -609,7 +626,41 @@ public partial class Campaign
 
     public string When => Phase == Phase.Peace ? $"Year {Month / 12 + 1}, month {Month % 12 + 1}" : $"War day {WarMinute / Tuning.MinutesPerDay + 1}, {Clock}";
 
-    void Say(string message) => Log.Add($"{When}: {message}");
+    void Say(string message, LogKind kind = LogKind.News, int zone = -1)
+    {
+        Log.Add($"{When}: {message}");
+        Entries.Add(new LogEntry { Phase = Phase, Month = Month, WarMinute = WarMinute, Text = message, Kind = kind, Zone = zone });
+    }
+
+    /// <summary>The time of an entry, short: "D3 14:20" in war, "Y3 M2" in peace.</summary>
+    public static string Short(LogEntry e) => e.Phase == Phase.Peace
+        ? $"Y{e.Month / 12 + 1} M{e.Month % 12 + 1}"
+        : $"D{e.WarMinute / Tuning.MinutesPerDay + 1} {e.WarMinute % Tuning.MinutesPerDay / 60:00}:{e.WarMinute % 60:00}";
+
+    /// <summary>
+    /// How far the enemy is towards its aim, as a short label, a figure and a line for the tooltip: troops ashore against
+    /// those it needs, days of blockade, or the share of your forces destroyed.
+    /// </summary>
+    public (string label, string value, string detail) AimProgress
+    {
+        get
+        {
+            switch (WarPlan)
+            {
+                case Plan.Land:
+                    return ("TROOPS", $"{Landed:N0}/{TroopsNeeded:N0}",
+                        $"Enemy troops ashore on {Theatre.ObjectiveLabel}. With {TroopsNeeded:N0} ashore and supplied for {Tuning.DaysToHoldGoal} days, the enemy wins. Held {GoalDaysHeld} days.");
+                case Plan.Blockade:
+                    return ("BLOCKADE", $"{BlockadeDays}/{Tuning.BlockadeDaysToWin} d",
+                        $"Days the enemy has held your trade route. At {Tuning.BlockadeDaysToWin} days your economy collapses and the enemy wins.");
+                default:
+                    double lost = Player.ValueLost - playerLostAtWarStart;
+                    double share = lost / Math.Max(1, playerValueAtWarStart);
+                    return ("LOSSES", $"{share:P0}/{Tuning.StrikeShareToWin:P0}",
+                        $"Share of your forces the enemy has destroyed. At {Tuning.StrikeShareToWin:P0}, if it lost less than it destroyed, the enemy wins.");
+            }
+        }
+    }
 
     string Pick(params string[] options) => options[rng.Next(options.Length)];
 

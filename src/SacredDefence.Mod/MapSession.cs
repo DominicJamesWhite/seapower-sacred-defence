@@ -131,7 +131,20 @@ static class MapSession
         var shapes = c == null ? null : Geography.Of(c.Theatre);
         if (shapes == null) return "";
         var text = new StringBuilder();
-        // Cells are too many to name on the map. The objective is labelled where the enemy aims.
+        // Each cell's name, faint, in its top-left corner, so a log entry or an order can be found on the map.
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        for (int z = 0; z < shapes.Length && z < c.Theatre.Zones.Length; z++)
+        {
+            var outline = shapes[z].Outline;
+            if (outline == null || outline.Length == 0) continue;
+            double top = outline.Max(p => p._latitude), left = outline.Min(p => p._longitude);
+            text.AppendLine($"[{c.Theatre.Zones[z]}]");
+            text.AppendLine(string.Format(inv, "Location={0:0.####}, {1:0.####}", top - 0.025, left + 0.035));
+            text.AppendLine("Colour=110,230,230,230");
+            text.AppendLine("FontSize=9");
+            text.AppendLine();
+        }
+        // The objective is labelled where the enemy aims.
         if (c.Theatre.ObjectiveName != null)
         {
             var at = shapes[c.Theatre.Objective].Anchor;
@@ -259,6 +272,27 @@ static class MapSession
         var view = Singleton<CampaignViewModel>.Instance;
         view.SelectedGroup = force.Drawn;
         view.Map.Map.Center = force.Drawn.GroupLocation;
+    }
+
+    /// <summary>Moves the map to a zone, as when a log entry or a battle is shown.</summary>
+    internal static void Centre(int zone)
+    {
+        if (zones == null || zone < 0 || zone >= zones.Length) return;
+        Part("the map centre", () => Singleton<CampaignViewModel>.Instance.Map.Map.Center = zones[zone].Base ?? zones[zone].Anchor);
+    }
+
+    /// <summary>Hours until a ship reaches its ordered place at cruising speed, along its route.</summary>
+    internal static double HoursTo(Campaign c, SacredDefence.Unit u)
+    {
+        var path = c.PathOf(u);
+        if (path.Count == 0) return c.Theatre.DaysBetween(u.Zone, u.Destination) * 24.0;
+        double km = 0, x = u.X, y = u.Y;
+        foreach (var (px, py) in path)
+        {
+            km += Math.Sqrt((px - x) * (px - x) + (py - y) * (py - y));
+            (x, y) = (px, py);
+        }
+        return km / Tuning.KmPerNauticalMile / Campaign.CruiseKnots(u);
     }
 
     /// <summary>Rings the selected force with its fuel range, in war, if any of its ships has its fuel counted.</summary>
@@ -657,50 +691,78 @@ static class MapSession
     internal static void OrderTo(object selected, GeoPosition at)
     {
         int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
+        var c = Session.Commands.Campaign;
+        if (MapPanel.Model.AirOrder is var (planes, mission))
+        {
+            MapPanel.Model.AirOrder = null;
+            if (zone < 0) { Say("Not a zone. Air order cancelled."); return; }
+            var answer = Session.Answer($"fly {string.Join(",", planes)} {mission} {zone + 1}");
+            var refused = answer.FirstOrDefault(a => !a.Contains(" when ready."));
+            Say(refused ?? $"{mission.ToUpperInvariant()} {c.Theatre.Zones[zone]}: {planes.Count} aircraft");
+            Sync();
+            RefreshPanel();
+            return;
+        }
         var force = forces.FirstOrDefault(f => ReferenceEquals(f.Drawn, selected));
         if (MapPanel.Model.Picked.Count == 0 && (force == null || force.Enemy))
         {
-            Say(force != null ? "That is an enemy force. Select one of yours, then right-click the zone it should go to."
-                : "Select one of your forces, or tick units in FLEET, then right-click the zone they should go to.");
+            Say(force != null ? "Enemy contact. Select one of your forces." : "Select a force, or tick units in FLEET.");
             return;
         }
         if (zone < 0)
         {
-            Say("That is not one of the theatre's zones.");
+            Say("Not a zone.");
             return;
         }
-        var c = Session.Commands.Campaign;
-        List<string> answer;
-        if (MapPanel.Model.Picked.Count > 0)
+        var ids = MapPanel.Model.Picked.Count > 0 ? MapPanel.Model.Picked.ToList() : force.Units;
+        string refusedOne = null;
+        var sent = new List<SacredDefence.Unit>();
+        if (MapPanel.Model.Picked.Count == 0 && force.Group > 0)
         {
-            var ids = MapPanel.Model.Picked.ToList();
-            int sent = 0;
-            string refused = null;
+            Session.Answer($"send {force.Group} {zone + 1}");
+            sent = c.Player.Afloat.Where(u => u.Group == force.Group && u.Destination == zone).ToList();
+            if (sent.Count == 0) refusedOne = "No orders given.";
+        }
+        else
             foreach (int id in ids)
             {
                 var a = Session.Answer($"station {id} {zone + 1}");
-                if (a.Any(l => l.Contains("ordered to"))) sent++;
-                else refused ??= a.FirstOrDefault();
+                var u = c.Player.Afloat.FirstOrDefault(x => x.Id == id);
+                if (u != null && a.Any(l => l.Contains("ordered to"))) sent.Add(u);
+                else refusedOne ??= a.FirstOrDefault();
             }
-            answer = new List<string> { sent > 0 ? $"{sent} of {ids.Count} ordered to {c.Theatre.Zones[zone]}." + (refused != null ? " " + refused : "") : refused ?? "No orders given." };
-            if (sent > 0) MapPanel.Model.Picked.Clear();
-        }
-        else if (force.Group > 0) answer = Session.Answer($"send {force.Group} {zone + 1}");
-        else
-        {
-            int sent = 0;
-            string refused = null;
-            foreach (int id in force.Units)
-            {
-                var a = Session.Answer($"station {id} {zone + 1}");
-                if (a.Any(l => l.Contains("ordered to"))) sent++;
-                else refused ??= a.FirstOrDefault();
-            }
-            answer = new List<string> { sent > 0 ? $"{sent} of {force.Units.Count} ordered to {c.Theatre.Zones[zone]}." + (refused != null ? " " + refused : "") : refused ?? "No orders given." };
-        }
-        Say(string.Join(" ", answer));
+        if (sent.Count > 0 && MapPanel.Model.Picked.Count > 0) MapPanel.Model.Picked.Clear();
+        Say(sent.Count == 0 ? refusedOne ?? "No orders given." : Ordered(c, sent, zone, ids.Count, refusedOne));
         Sync();
         RefreshPanel();
+    }
+
+    /// <summary>The answer to a move order: where to, how many, when the slowest arrives and the least fuel it will have.</summary>
+    static string Ordered(Campaign c, List<SacredDefence.Unit> sent, int zone, int asked, string refused)
+    {
+        var text = $"TO {c.Theatre.Zones[zone]}   {sent.Count}/{asked}";
+        var ships = sent.Where(u => !u.Item.IsAircraft).ToList();
+        if (ships.Count > 0)
+        {
+            double hours = ships.Max(u => HoursTo(c, u));
+            text += $"   ETA {(hours < 1 ? $"{hours * 60:0} min" : hours < 48 ? $"{hours:0} h" : $"{hours / 24:0.0} d")}";
+            if (c.Phase != Phase.Peace)
+            {
+                var fuel = ships.Select(u => (u, share: Campaign.FuelShare(u))).Where(t => !double.IsNaN(t.share)).ToList();
+                if (fuel.Count > 0)
+                {
+                    // Fuel on arrival: the share now less what the trip burns, from the range left.
+                    double least = fuel.Min(t =>
+                    {
+                        double range = Campaign.RangeNm(t.u), trip = HoursTo(c, t.u) * Campaign.CruiseKnots(t.u);
+                        // Range is in proportion to the fuel above the reserve, at a steady speed.
+                        return double.IsNaN(range) || range <= 0 ? t.share : t.u.Fuel - trip / range * (t.u.Fuel - Tuning.FuelReserveShare);
+                    });
+                    text += $"   FUEL ON ARRIVAL {Math.Max(0, least):P0}";
+                }
+            }
+        }
+        return refused != null ? text + "   " + refused : text;
     }
 
     static UIElement clock;
@@ -765,6 +827,8 @@ static class MapSession
     internal static void Say(string text) => panelModel?.Show(text);
 
     internal static void RefreshPanel() => panelModel?.Refresh();
+
+    internal static void ExpireMessage() => panelModel?.ExpireMessage();
 
     /// <summary>Back to the main menu: our parts off the map, the scene unloaded, the game's campaign path put back.</summary>
     internal static AsyncOperation Close()

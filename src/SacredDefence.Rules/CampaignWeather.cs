@@ -33,7 +33,7 @@ public partial class Campaign
         if (SeaState != was)
             Say(SeaState == 7 ? "A storm: severe seas. Ships can barely fight, and small craft stay in shelter."
                 : SeaState == 6 ? "Rough seas. Small craft stay in shelter, ships' helicopters cannot fly and troops cannot land."
-                : "The seas calm.");
+                : "The seas calm.", LogKind.Weather);
     }
 
     public bool Rough => SeaState >= 6;

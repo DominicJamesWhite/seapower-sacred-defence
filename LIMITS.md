@@ -14,6 +14,9 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 - **The calendar year is a placeholder.** The game's time panel shows a full date, and the campaign has no calendar of its own. The year starts at 1980, a placeholder until a start year is chosen.
 - **Contacts show where they were last seen.** An enemy marker stays where it was seen until it is seen again or 6 hours pass. Its label gives its age. The map cannot fade a marker.
+- **A move order shows its time and fuel only once given.** Right-clicking a zone gives the arrival time and the least fuel on arrival in the message bar. Nothing shows them before you click.
+- **Zones out of fuel range are not dimmed.** The fuel ring round the selected force shows its range. The zones beyond it look the same as the rest.
+- **Fuel on arrival assumes a steady speed.** It takes the share of fuel above the reserve that the trip uses at cruising speed.
 
 ## Not yet tested in the game
 
@@ -26,6 +29,8 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
 - **Shore sites and bought airbases.** Each stands in the middle of its sea cell, so some may end up on water.
 - **Fuel range ring.** Selecting one of your forces on the map should ring it with its fuel range at cruising speed. The ring is drawn round the force's place on the map, which is its zone's station, not its exact position.
 - **The war on the game's clock.** In war, the game's time panel should show and run the campaign: each 10 minutes of game time is one campaign step, and a battle pauses it. Forces should move on the map as it runs. Untested: whether the time panel's own date stays on the campaign's time, and how smooth the markers move at 3000 times.
+- **The campaign view's panel.** The top bar, fleet columns, right-click menus, battle and report cards, the filtered log and the shipyard tables have never been drawn by the game. Most likely to fail: the right-click menus on unit rows, the crew chevrons and the found/not found eyes. If the panel fails to load, the campaign view shows no bar at all, and BepInEx/LogOutput.log names the line.
+- **Cell names on the map.** Each cell's name is a faint label in its top-left corner. Labels may crowd at low zoom.
 - **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain. A slow load would make dipping in and out painful. A smaller map is the fallback.
 
 ## Fuel model

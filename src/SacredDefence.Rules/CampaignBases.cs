@@ -106,7 +106,7 @@ public partial class Campaign
             {
                 u.Sunk = true;
                 side.ValueLost += u.BookValue;
-                if (side == Player) Say($"{u.Name} is lost with {carrier.Name}.");
+                if (side == Player) Say($"{u.Name} is lost with {carrier.Name}.", LogKind.Battle, carrier.Zone);
             }
         }
         foreach (var carrier in carriers.Where(c => !c.Sunk && !c.Retired && c.Crew != Crew.None && !c.InRefit))

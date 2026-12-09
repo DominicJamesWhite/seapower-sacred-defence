@@ -47,7 +47,7 @@ public partial class Campaign
         if (Phase != Phase.War && Phase != Phase.Ceasefire) return "Limits on firing apply only in war.";
         if (WeaponsFree) return "Your forces may already attack anywhere.";
         WeaponsFree = true;
-        Say("The government lifts its limits: your forces may attack the enemy's coast and ports. Outside powers protest.");
+        Say("The government lifts its limits: your forces may attack the enemy's coast and ports. Outside powers protest.", LogKind.Politics);
         return null;
     }
 
@@ -83,11 +83,11 @@ public partial class Campaign
     {
         Support = Math.Max(0, Math.Min(1, Support));
         if (Support >= Tuning.SupportFloor || BudgetExtra == 0 && Support > 0) return;
-        if (BudgetExtra > 0) Say("The government withdraws the navy's extra money: the army and air force have won the argument.");
+        if (BudgetExtra > 0) Say("The government withdraws the navy's extra money: the army and air force have won the argument.", LogKind.Politics);
         BudgetExtra = 0;
         Player.BudgetPerYear *= 1 - Tuning.BudgetCutWhenSupportFails;
         Support = Tuning.SupportFloor + 0.1;
-        Say($"The navy's budget is cut to {Money(Player.BudgetPerYear)} a year.");
+        Say($"The navy's budget is cut to {Money(Player.BudgetPerYear)} a year.", LogKind.Politics);
     }
 
     /// <summary>Being attacked rallies the country behind its forces.</summary>
@@ -102,6 +102,6 @@ public partial class Campaign
     {
         if (side != Player || item.Price < Tuning.ShowpiecePrice) return;
         Support = Math.Min(1, Support + Tuning.ShowpieceSupport);
-        Say($"The order for a {item.Name} makes the front pages. Support for the navy rises.");
+        Say($"The order for a {item.Name} makes the front pages. Support for the navy rises.", LogKind.Politics);
     }
 }

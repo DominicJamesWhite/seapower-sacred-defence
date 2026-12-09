@@ -150,10 +150,9 @@ static class BattleMission
         ini.AppendLine($"Name=Sacred Defence - {what.ToLowerInvariant()} near {place}, {c.When}");
         ini.AppendLine($"Description={what} near {place}, with both sides' whole forces in the theatre.");
         ini.AppendLine("Taskforce1StartMessage=<size=40>Sacred Defence</size>|" +
-                       $"{what} near {place}, {c.When.ToLowerInvariant()}." +
-                       "\\nEverything you have in the theatre is here: your ships where they are, your flights in the air, and your aircraft ready at their airfields and carriers." +
-                       (limited ? "\\nYour government allows you only to return fire here." : "") +
-                       "\\nEnd the mission from the pause menu to return to the campaign view. The time you spend here passes in the campaign too.|Good luck");
+                       $"{what} near {place}, {c.When.ToLowerInvariant()}. Your whole force in the theatre is here." +
+                       (limited ? "\\nReturn fire only: weapons free is not ordered." : "") +
+                       "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
         ini.AppendLine();
         ini.AppendLine("[General]");
         ini.AppendLine("Type=Scenario");
