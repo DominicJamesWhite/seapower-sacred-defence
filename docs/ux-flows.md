@@ -22,7 +22,9 @@ Each name is Sea Power's own.
 | **Submarine Group** | Submarines that move as one | The player | Mission editor "Add Submarine Group" |
 | **Squadron** | Aircraft of one type at one base or ship | The campaign. The player cannot make or split one. | Air Ops "Squadron" |
 | **Air Group** | Every squadron at one base or ship | The campaign | "Air Group", "Edit the aircraft types and squadron strengths carried by this platform" |
-| **Flight** | Aircraft in the air on one mission | The air staff, when it launches aircraft | "${leaderName} Flight" |
+| **Flight** | Aircraft in the air on one mission | Launched by a patrol zone, a strike order or the Air Staff | "${leaderName} Flight" |
+
+| **Air Staff** | Squadrons the player has handed over. The Air Staff chooses their missions every 30 minutes of war: strikes on the best target seen, escorts, fighter cover and searches. | The player, squadron by squadron | Sea Power port view "To Patrol Pool" |
 
 Surface ships and submarines never share a grouping. Aircraft are grouped by where they are based. A patrol zone does the work of grouping aircraft for a task.
 
@@ -86,7 +88,7 @@ One noun covers patrols, strikes, fighter cover and minefields: the **patrol zon
 | **See a zone's state** | Click the zone. Its card shows aircraft on station, aircraft in reserve, ships attached and the last contact. | Sea Power "Aircraft on station", "Reserve aircraft" |
 | **Guard a task force with fighters** | Create a Combat Air Patrol zone with the task force as its parent. The zone moves with the force. Rules. | Sea Power patrol zone "Parent" and "Rotates with parent" |
 | **Strike a sector** | An Anti-Surface Warfare zone. Aircraft attack what is found there. The zone card says "waiting for a target" until something is seen. | Sea Power ASuW zone; HOI4 naval strike mission |
-| **Change or remove a zone** | Select it. Press EDIT to add or remove sectors, RENAME, or DELETE. Its units return to automatic. | Sea Power "Delete zone", rename |
+| **Change or remove a zone** | Select it. Press EDIT to add or remove sectors, RENAME, or DELETE. Its units return to **Idle**. | Sea Power "Delete zone", rename |
 
 ## Aircraft
 
@@ -95,8 +97,12 @@ One noun covers patrols, strikes, fighter cover and minefields: the **patrol zon
 | **Find your aircraft** | Each airfield and carrier shows a count of aircraft on its icon. Click it to open the port panel, which lists squadrons. The fleet list shows them under each base. | Sea Power airbase status view and Task Force Air Ops |
 | **Patrol or strike over sectors** | Assign the squadron to a patrol zone. | Sea Power patrol zones |
 | **Strike one contact now** | Select a squadron or base. Right-click the contact. Choose STRIKE. Range and the flight's time out show before the click. Rules. | CMO attack order; HOI4 port strike |
-| **Escort a strike** | Automatic. The zone card shows how many fighters fly as escorts. | CMO automatic escorts |
-| **Let the air staff decide** | Aircraft in no zone are **Automatic** and the air staff uses them. Removing a squadron from a zone makes it automatic. | Sea Power campaign Patrol Pool; patrol zone "Automation" |
+| **Escort a strike** | Assign fighters to the same Anti-Surface Warfare zone as the strike aircraft. They fly as escorts. Under the Air Staff, it chooses escorts itself. | CMO strike escorts |
+| **Know which aircraft have orders** | Every squadron is in one of three states, shown by an icon on its row and on its base: **Idle**, a patrol zone, or **Air Staff**. Idle aircraft stay on the ground. A campaign starts with every squadron Idle. | Sea Power airbase status; RTS idle units |
+| **Hand squadrons to the Air Staff** | Select one or more squadrons, or a whole Air Group. Press AIR STAFF in the card. Or drag them onto the Air Staff entry in the fleet list. The fleet list's Air Staff entry lists every squadron under its control. | Sea Power port view "To Patrol Pool" |
+| **Take squadrons back** | Select them. Press IDLE, or assign them to a patrol zone. | Sea Power port view, removing from a pool |
+| **See what the Air Staff is doing** | Flights it launches carry the Air Staff icon on the map. Each launch writes a log entry: "Air Staff: strike on G6, 4 Q-5". | CMO message log |
+| **Notice idle aircraft in war** | An IDLE AIRCRAFT alert in the top bar counts the squadrons with no orders. Pressing it selects them. | RTS idle worker button |
 | **See what a flight is doing** | Click the flight marker. Its card shows mission, base and time left. | Sea Power tactical view; CMO |
 | **Recall a flight** | Select it. Press RETURN TO BASE. Rules. | Sea Power "Return to Base" |
 
@@ -155,6 +161,8 @@ Every flow above has a source. These parts have no close one and need a second l
 2. **Patrol zones built from sectors.** Sea Power's zones are drawn freely. Sectors are needed because the rules move forces and fight battles by sector. HOI4 sea regions are the nearest match.
 3. **Minefield as a patrol zone type.** Sea Power's zones have no minefield type. It keeps one tool for "these units work in these sectors". It could be its own MINEFIELD tool instead.
 
+4. **The Air Staff.** A real military term, but no game shows it as a place to hand aircraft to. Sea Power's Patrol Pool is the nearest match. Kept because the player must choose to let the campaign fly their aircraft, and needs a name for what they hand them to.
+
 These parts of the current build have no prior art and this proposal removes them:
 
 - One "Unassigned" marker per sector holding every ship not in a group.
@@ -162,6 +170,7 @@ These parts of the current build have no prior art and this proposal removes the
 - A ship that leaves its group and keeps sailing to the group's old destination.
 - Rename hidden in a right-click on a title.
 - Air orders given one aircraft and one sector at a time, as standing orders with no sign of it.
+- Aircraft with no orders flown by the Air Staff without the player choosing it.
 - STORES and BATTLES drawers.
 
 ## Rules changes needed
@@ -174,9 +183,11 @@ These parts of the current build have no prior art and this proposal removes the
 6. Recalling a flight.
 7. Cancelling a delivery, with a refund.
 8. Minefields over several sectors.
+9. Aircraft with no orders stay on the ground. The Air Staff flies only squadrons handed to it. Older saves replay differently.
 
 ## Decisions made
 
 1. Groupings are named **Task Force**, **Submarine Group**, **Squadron**, **Air Group** and **Flight**.
 2. The fleet list stays open down the left side.
 3. No undo. An order stands once given.
+4. The **Air Staff** flies only squadrons the player hands to it. Aircraft with no orders are **Idle**.

@@ -34,6 +34,8 @@ The inventory comes from the code: the 37 orders the campaign accepts, the data 
 | **Unassigned** | Ships and submarines in no task force or submarine group | Its own marker, named after the ship | Each sector's unassigned ships show as one marker called "Reserve", which also means a crew level and a fuel margin |
 | **Squadron** | Aircraft of one type at one base or ship | A row in the port panel | Aircraft are listed one by one |
 | **Air Group** | Every squadron at one base or ship | A count on the base's icon | Aircraft share an Unassigned marker by the base |
+| **Air Staff** | The planners who fly the squadrons the player hands to them | An Air Staff icon on the squadron, its base and its flights | Flies every aircraft without orders, with no sign of it |
+| **Idle** | A squadron with no orders. It stays on the ground. | An Idle icon, and an IDLE AIRCRAFT alert in war | Does not exist: aircraft with no orders go to the air staff |
 | **Flight** | Aircraft in the air on a mission | A marker with a heading line | Clear, but a flight cannot be selected for orders |
 | **Shore site** | A missile battery, radar, SAM site or airbase on land | A dot on the coast | Clear |
 | **Minefield** | Mines laid in a sector | A dot in the sector | Clear |
@@ -125,7 +127,8 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 | **Strike** | Aircraft, against a sector | War | Map: right-click a sector with aircraft selected, then choose | Distance and "in range" before. A flight marker after. |
 | **Patrol** | Aircraft, over a sector | War | As above | As above |
 | **Guard** | Aircraft, over your own forces in a sector | War | As above | As above |
-| **Release** | Aircraft, back to the air staff, who choose their missions | War | Card: right-click a row | Status shows "Air staff" |
+| **Hand to Air Staff** | Squadrons or an Air Group. The Air Staff then chooses their missions. | Any | Card: AIR STAFF button. Fleet list: drag onto Air Staff. | An Air Staff icon on the squadron and on its flights |
+| **Stand down** | Squadrons, back to Idle on the ground | Any | Card: IDLE button | An Idle icon on the squadron |
 
 ### Buying and stores
 
@@ -206,3 +209,4 @@ STORES and BATTLES stop being drawers:
 5. **Weapons free** will be reworked as rules of engagement, later.
 6. Groupings are **Task Force**, **Submarine Group**, **Squadron**, **Air Group** and **Flight**, as in Sea Power.
 7. The fleet list stays open down the left side. No undo.
+8. The **Air Staff** flies only squadrons the player hands to it. Aircraft with no orders are **Idle** and stay on the ground.
