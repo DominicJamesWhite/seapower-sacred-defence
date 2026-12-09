@@ -82,6 +82,9 @@ public class BattleWatcher : MonoBehaviour
             Note();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
+            // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
+            if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
+            else if (held.Count > 0) ResumeFire();
             if (InContact()) lastContact = elapsed;
             while (elapsed - stepped >= StepSeconds)
             {
@@ -180,8 +183,14 @@ public class BattleWatcher : MonoBehaviour
             var (x, y) = plan.KmOf(w.Lat, w.Lon);
             return FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
         });
-        Session.RunQuietly("tactical step " + string.Join(" ", at));
         var c = Session.Commands.Campaign;
+        int logBefore = c.Log.Count;
+        var phaseBefore = c.Phase;
+        int seaBefore = c.SeaState;
+        Session.RunQuietly("tactical step " + string.Join(" ", at));
+        News(c, logBefore, phaseBefore);
+        if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
+            Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
         foreach (var u in Session.Commands.Retasked)
         {
             var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
@@ -192,6 +201,49 @@ public class BattleWatcher : MonoBehaviour
             w.Ordered = false;
             Order(w);
         }
+    }
+
+    /// <summary>Weapon settings held while a ceasefire or the war's end stops the fighting, to give back when it resumes.</summary>
+    readonly Dictionary<ObjectBase, ObjectBase.WeaponStatus> held = new Dictionary<ObjectBase, ObjectBase.WeaponStatus>();
+
+    /// <summary>
+    /// The campaign's news from a step, in the game's alert log.
+    /// </summary>
+    void News(Campaign c, int logBefore, Phase phaseBefore)
+    {
+        try
+        {
+            foreach (var entry in c.Log.Skip(logBefore))
+            {
+                int colon = entry.IndexOf(": ", StringComparison.Ordinal);
+                Globals._mainGameViewModel?.RaiseAlert(colon > 0 && colon < 30 ? entry.Substring(colon + 2) : entry);
+            }
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Campaign news in the tactical view: {e.Message}");
+        }
+    }
+
+    /// <summary>While a ceasefire lasts, or once the war is over, every unit on both sides holds its fire. When a ceasefire
+    /// ends, each takes back the setting it had.</summary>
+    void HoldFire()
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null) return;
+        foreach (var o in objects)
+        {
+            if (o == null || o.IsDestroyed || (o._taskforce != Globals._playerTaskforce && o._taskforce != Globals._enemyTaskforce)) continue;
+            if (!held.ContainsKey(o)) held[o] = o._weaponStatus;
+            o._weaponStatus = ObjectBase.WeaponStatus.Hold;
+        }
+    }
+
+    void ResumeFire()
+    {
+        foreach (var kv in held)
+            if (kv.Key != null && !kv.Key.IsDestroyed) kv.Key._weaponStatus = kv.Value;
+        held.Clear();
     }
 
     /// <summary>Takes away a unit's waypoints.</summary>
@@ -394,6 +446,7 @@ public class BattleWatcher : MonoBehaviour
         // The last part of a step counts as a whole one if it is at least half.
         if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }
         elapsed = lastContact = stepped = 0;
+        held.Clear();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
         MapSession.openingMessage = (plan.Battle == 0 ? "Back from the tactical view: " : $"Battle near {c.Theatre.Zones[plan.Zone]} over: ")
