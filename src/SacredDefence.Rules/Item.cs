@@ -31,6 +31,11 @@ public class Item
     public Dictionary<WeaponClass, double> RangeKm = new Dictionary<WeaponClass, double>();
     /// <summary>Range of its longest radar that can see ships, in km, as the game gives it. 0 if it has none.</summary>
     public double SurfaceRadarKm;
+    /// <summary>The longest seeker range of its anti-ship missiles, in km, from the game's weapon files. 0 for bombs only.</summary>
+    public double SeekerKm;
+    /// <summary>How far away it can be identified by eye, in km: the game's VisualIdentificationRange, or its fallback of
+    /// 15 nm.</summary>
+    public double VisualIdKm;
     /// <summary>Range of its longest radar that can see aircraft, in km, as the game gives it. 0 if it has none.</summary>
     public double AirRadarKm;
     /// <summary>An aircraft's range at cruise speed, in km, as the game gives it.</summary>

@@ -24,6 +24,8 @@ public class Flight
     /// <summary>The area it is sent to, and the area it flies to: the same, except for a patrol whose radar reaches the
     /// target from one area nearer home.</summary>
     public int Target, Station;
+    /// <summary>For a strike on a real map, the point it aims at: where its target was last seen. NaN otherwise.</summary>
+    public double AimX = double.NaN, AimY = double.NaN;
     public List<Unit> Planes = new List<Unit>();
     /// <summary>Where it is, in km on the theatre's map, and the area below it.</summary>
     public double X, Y;
@@ -219,6 +221,9 @@ public partial class Campaign
             };
             (f.X, f.Y) = carrier != null ? (carrier.X, carrier.Y) : (Theatre.Areas[baseArea].X, Theatre.Areas[baseArea].Y);
             f.Planes.AddRange(group);
+            if (mission == Mission.Strike && Theatre.Nav() != null
+                && ContactsOf(side).Where(c => c.Zone == zone).OrderByDescending(c => c.Minute).FirstOrDefault() is Contact seen)
+                (f.AimX, f.AimY) = (seen.X, seen.Y);
             if (mission == Mission.Patrol)
             {
                 // A radar that sees the target from further back searches from as far towards home as it can, out of the
@@ -253,8 +258,9 @@ public partial class Campaign
         f.KmFlown += km;
         if (!f.OnStation && !f.Homeward)
         {
-            km = FlyTo(f, Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y, km);
-            if (KmBetween(f.X, f.Y, f.Station) < 0.01) Arrive(f);
+            var (gx, gy) = Goal(f);
+            km = FlyTo(f, gx, gy, km);
+            if (Math.Abs(f.X - gx) + Math.Abs(f.Y - gy) < 0.01) Arrive(f);
         }
         else if (f.OnStation)
         {
@@ -390,7 +396,10 @@ public partial class Campaign
     public IEnumerable<Unit> Grounded(Side side) => Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute);
 
     /// <summary>Where a flight is going: its station, or home once it has turned for home.</summary>
-    public (double x, double y) Heading(Flight f) => f.Homeward ? HomeOf(f) : (Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y);
+    public (double x, double y) Heading(Flight f) => f.Homeward ? HomeOf(f) : Goal(f);
+
+    /// <summary>Where a flight is flying out to: its aim point, or its station's middle.</summary>
+    (double x, double y) Goal(Flight f) => double.IsNaN(f.AimX) ? (Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y) : (f.AimX, f.AimY);
 
     /// <summary>Every flight lands at once, as when a ceasefire begins.</summary>
     void LandAllFlights()
@@ -486,7 +495,16 @@ public partial class Campaign
         var enemy = Enemy(side);
         int best = f.Target;
         var targetSet = new HashSet<Unit>(ContactsOf(side).Select(c => c.Unit).Where(u => u.Item.IsShore));
-        if (!enemy.Afloat.Any(u => u.Zone == best && (u.Item.IsSurface || targetSet.Contains(u))))
+        // With an aim point, a missile finds targets within its seeker's range of it, a bomb within the aircraft's own sight.
+        // Without one, anything in the target area.
+        bool aimed = !double.IsNaN(f.AimX);
+        double Sight(Unit plane) => plane.Item.Overfly || plane.Item.SeekerKm <= 0 ? Reach(plane) : plane.Item.SeekerKm;
+        bool Within(Unit u, double km) => (u.X - f.AimX) * (u.X - f.AimX) + (u.Y - f.AimY) * (u.Y - f.AimY) <= km * km;
+        var armed = f.Planes.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
+        double widest = armed.Count == 0 ? 0 : armed.Max(Sight);
+        double missileSight = armed.Where(u => !u.Item.Overfly).Select(Sight).DefaultIfEmpty(0).Max();
+        Func<Unit, bool> there = aimed ? u => Within(u, widest) : u => u.Zone == best;
+        if (!enemy.Afloat.Any(u => there(u) && (u.Item.IsSurface || targetSet.Contains(u))))
         {
             // The crews report the area empty: ships seen there have gone.
             Forget(side, best);
@@ -534,7 +552,7 @@ public partial class Campaign
                 for (int i = 0; i < rounds; i++)
                 {
                     if (rng.NextDouble() >= Tuning.BombHitChance * plane.Readiness) continue;
-                    var targets = enemy.Afloat.Where(u => u.Zone == best && (u.Item.IsSurface || targetSet.Contains(u))).ToList();
+                    var targets = enemy.Afloat.Where(u => (aimed ? Within(u, Sight(plane)) : u.Zone == best) && (u.Item.IsSurface || targetSet.Contains(u))).ToList();
                     if (targets.Count == 0) break;
                     report.MissilesHit++;
                     report.Hits(side);
@@ -546,7 +564,7 @@ public partial class Campaign
                 if (rng.NextDouble() < Tuning.MissileReachChance * plane.Readiness)
                     missiles.Add(warhead);
         }
-        Battle.Strike(missiles, enemy, u => u.Zone == best, targetSet, rng, report);
+        Battle.Strike(missiles, enemy, aimed ? u => Within(u, missileSight) : u => u.Zone == best, targetSet, rng, report);
         Record(report);
     }
 

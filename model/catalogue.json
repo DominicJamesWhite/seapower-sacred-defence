@@ -35,6 +35,8 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "seeker_km": 24.1,
+  "visual_id_km": 13.9,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -102,6 +104,8 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "seeker_km": 24.1,
+  "visual_id_km": 13.9,
   "air_radar_km": 22.2,
   "cruise_range_km": 0,
   "overfly": false,
@@ -170,6 +174,8 @@
    "running cost"
   ],
   "surface_radar_km": 86.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 13.9,
   "air_radar_km": 86.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -229,6 +235,8 @@
    "running cost"
   ],
   "surface_radar_km": 46.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 13.9,
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -292,6 +300,8 @@
    "running cost"
   ],
   "surface_radar_km": 111.1,
+  "seeker_km": 37.0,
+  "visual_id_km": 13.9,
   "air_radar_km": 111.1,
   "cruise_range_km": 0,
   "overfly": false,
@@ -357,6 +367,8 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "seeker_km": 24.1,
+  "visual_id_km": 13.9,
   "air_radar_km": 37.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -416,6 +428,8 @@
    "running cost"
   ],
   "surface_radar_km": 25.0,
+  "seeker_km": 0.9,
+  "visual_id_km": 9.3,
   "air_radar_km": 25.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -471,6 +485,8 @@
    "running cost"
   ],
   "surface_radar_km": 50.0,
+  "seeker_km": 0.4,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -525,6 +541,8 @@
    "running cost"
   ],
   "surface_radar_km": 46.0,
+  "seeker_km": 1.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 46.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -579,6 +597,8 @@
    "endurance"
   ],
   "surface_radar_km": 60.0,
+  "seeker_km": 0.6,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -633,6 +653,8 @@
    "running cost"
   ],
   "surface_radar_km": 80.0,
+  "seeker_km": 0.9,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -687,6 +709,8 @@
    "running cost"
   ],
   "surface_radar_km": 37.0,
+  "seeker_km": 1.9,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -743,6 +767,8 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -805,6 +831,8 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -866,6 +894,8 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -928,6 +958,8 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "seeker_km": 22.2,
+  "visual_id_km": 16.7,
   "air_radar_km": 150.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -988,6 +1020,8 @@
    "running cost"
   ],
   "surface_radar_km": 277.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.9,
   "air_radar_km": 277.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1047,6 +1081,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1104,6 +1140,8 @@
   },
   "guessed": [],
   "surface_radar_km": 60.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 20.4,
   "air_radar_km": 270.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1172,6 +1210,8 @@
    "running cost"
   ],
   "surface_radar_km": 407.4,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1231,6 +1271,8 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1300,6 +1342,8 @@
   },
   "guessed": [],
   "surface_radar_km": 89.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1363,6 +1407,8 @@
    "running cost"
   ],
   "surface_radar_km": 370.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1437,6 +1483,8 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 16.7,
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1494,6 +1542,8 @@
   },
   "guessed": [],
   "surface_radar_km": 75.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 520.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1555,6 +1605,8 @@
   },
   "guessed": [],
   "surface_radar_km": 407.4,
+  "seeker_km": 37.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1616,6 +1668,8 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 400.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1679,6 +1733,8 @@
    "running cost"
   ],
   "surface_radar_km": 500.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 24.1,
   "air_radar_km": 370.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1742,6 +1798,8 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "seeker_km": 33.3,
+  "visual_id_km": 24.1,
   "air_radar_km": 500.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1805,6 +1863,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 74.1,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 550.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1862,6 +1922,8 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 550.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -1931,6 +1993,8 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 550.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2000,6 +2064,8 @@
   },
   "guessed": [],
   "surface_radar_km": 104.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 740.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2052,6 +2118,8 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2106,6 +2174,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 520.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2165,6 +2235,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 75.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 415.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2225,6 +2297,8 @@
    "running cost"
   ],
   "surface_radar_km": 90.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 260.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2284,6 +2358,8 @@
    "running cost"
   ],
   "surface_radar_km": 500.0,
+  "seeker_km": 46.3,
+  "visual_id_km": 27.8,
   "air_radar_km": 500.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2347,6 +2423,8 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 500.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2412,6 +2490,8 @@
   },
   "guessed": [],
   "surface_radar_km": 463.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 463.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2477,6 +2557,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 7.4,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2534,6 +2616,8 @@
    "weapon price"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2590,6 +2674,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 22.2,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2646,6 +2732,8 @@
    "running cost"
   ],
   "surface_radar_km": 140.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 4.6,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2691,6 +2779,8 @@
    "antisub": 0
   },
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 0.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -2737,6 +2827,8 @@
    "running cost"
   ],
   "surface_radar_km": 324.0,
+  "seeker_km": 296.3,
+  "visual_id_km": 16.7,
   "air_radar_km": 324.0,
   "cruise_range_km": 7201,
   "overfly": false,
@@ -2791,6 +2883,8 @@
    "running cost"
   ],
   "surface_radar_km": 445.0,
+  "seeker_km": 74.1,
+  "visual_id_km": 16.7,
   "air_radar_km": 18.0,
   "cruise_range_km": 5100,
   "overfly": false,
@@ -2845,6 +2939,8 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 2500,
   "overfly": false,
@@ -2897,6 +2993,8 @@
   },
   "guessed": [],
   "surface_radar_km": 277.8,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 3960,
   "overfly": false,
@@ -2949,6 +3047,8 @@
   },
   "guessed": [],
   "surface_radar_km": 92.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 3680,
   "overfly": true,
@@ -3003,6 +3103,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 3734,
   "overfly": true,
@@ -3057,6 +3159,8 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 300.0,
   "cruise_range_km": 4445,
   "overfly": false,
@@ -3111,6 +3215,8 @@
    "running cost"
   ],
   "surface_radar_km": 111.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 111.0,
   "cruise_range_km": 1441,
   "overfly": false,
@@ -3165,6 +3271,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 1333,
   "overfly": true,
@@ -3219,6 +3327,8 @@
    "running cost"
   ],
   "surface_radar_km": 200.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 200.0,
   "cruise_range_km": 1333,
   "overfly": true,
@@ -3273,6 +3383,8 @@
    "running cost"
   ],
   "surface_radar_km": 110.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 110.0,
   "cruise_range_km": 1667,
   "overfly": false,
@@ -3327,6 +3439,8 @@
    "running cost"
   ],
   "surface_radar_km": 324.0,
+  "seeker_km": 24.1,
+  "visual_id_km": 16.7,
   "air_radar_km": 0.0,
   "cruise_range_km": 7201,
   "overfly": false,
@@ -3381,6 +3495,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 1630,
   "overfly": true,
@@ -3435,6 +3551,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 1296,
   "overfly": false,
@@ -3489,6 +3607,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 20.0,
   "cruise_range_km": 1224,
   "overfly": false,
@@ -3543,6 +3663,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 20.0,
   "cruise_range_km": 1450,
   "overfly": false,
@@ -3595,6 +3717,8 @@
   },
   "guessed": [],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 333.4,
   "cruise_range_km": 2700,
   "overfly": false,
@@ -3647,6 +3771,8 @@
   },
   "guessed": [],
   "surface_radar_km": 110.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 110.0,
   "cruise_range_km": 2343,
   "overfly": false,
@@ -3701,6 +3827,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 30.0,
   "cruise_range_km": 891,
   "overfly": false,
@@ -3755,6 +3883,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 74.0,
   "cruise_range_km": 1667,
   "overfly": false,
@@ -3809,6 +3939,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 1982,
   "overfly": false,
@@ -3863,6 +3995,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 30.0,
   "cruise_range_km": 900,
   "overfly": false,
@@ -3915,6 +4049,8 @@
   },
   "guessed": [],
   "surface_radar_km": 370.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 13.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 8951,
   "overfly": false,
@@ -3967,6 +4103,8 @@
   },
   "guessed": [],
   "surface_radar_km": 370.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 5121,
   "overfly": false,
@@ -4021,6 +4159,8 @@
    "running cost"
   ],
   "surface_radar_km": 370.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 0.0,
   "cruise_range_km": 9260,
   "overfly": false,
@@ -4076,6 +4216,8 @@
    "running cost"
   ],
   "surface_radar_km": 277.8,
+  "seeker_km": 0.0,
+  "visual_id_km": 14.8,
   "air_radar_km": 0.0,
   "cruise_range_km": 9501,
   "overfly": false,
@@ -4131,6 +4273,8 @@
    "running cost"
   ],
   "surface_radar_km": 277.8,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 0.0,
   "cruise_range_km": 10051,
   "overfly": false,
@@ -4186,6 +4330,8 @@
    "running cost"
   ],
   "surface_radar_km": 600.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 18.0,
   "cruise_range_km": 13501,
   "overfly": false,
@@ -4238,6 +4384,8 @@
   },
   "guessed": [],
   "surface_radar_km": 463.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.9,
   "air_radar_km": 463.0,
   "cruise_range_km": 2700,
   "overfly": false,
@@ -4290,6 +4438,8 @@
   },
   "guessed": [],
   "surface_radar_km": 120.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 550.0,
   "cruise_range_km": 9260,
   "overfly": false,
@@ -4345,6 +4495,8 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 18.5,
   "air_radar_km": 0.0,
   "cruise_range_km": 820,
   "overfly": false,
@@ -4400,6 +4552,8 @@
    "running cost"
   ],
   "surface_radar_km": 175.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 232,
   "overfly": false,
@@ -4455,6 +4609,8 @@
    "running cost"
   ],
   "surface_radar_km": 100.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
   "air_radar_km": 0.0,
   "cruise_range_km": 1004,
   "overfly": false,
@@ -4509,6 +4665,8 @@
    "cruise speed"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
   "air_radar_km": 0.0,
   "cruise_range_km": 1004,
   "overfly": false,
@@ -4565,6 +4723,8 @@
    "running cost"
   ],
   "surface_radar_km": 200.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 969,
   "overfly": false,
@@ -4620,6 +4780,8 @@
    "running cost"
   ],
   "surface_radar_km": 250.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 885,
   "overfly": false,
@@ -4676,6 +4838,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 360.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -4733,6 +4897,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 150.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -4789,6 +4955,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.0,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -4845,6 +5013,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -4901,6 +5071,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 2.8,
   "air_radar_km": 14.5,
   "cruise_range_km": 0,
   "overfly": false,
@@ -4956,6 +5128,8 @@
    "running cost"
   ],
   "surface_radar_km": 55.5,
+  "seeker_km": 0.0,
+  "visual_id_km": 2.8,
   "air_radar_km": 55.5,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5012,6 +5186,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 14.8,
   "air_radar_km": 450.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5068,6 +5244,8 @@
    "running cost"
   ],
   "surface_radar_km": 80.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 5.6,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5124,6 +5302,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5180,6 +5360,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 104.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5241,6 +5423,8 @@
    "running cost"
   ],
   "surface_radar_km": 104.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5301,6 +5485,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 407.4,
+  "seeker_km": 0.0,
+  "visual_id_km": 24.1,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5361,6 +5547,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 444.5,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 444.5,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5422,6 +5610,8 @@
    "running cost"
   ],
   "surface_radar_km": 60.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5482,6 +5672,8 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
   "air_radar_km": 85.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5543,6 +5735,8 @@
    "running cost"
   ],
   "surface_radar_km": 277.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 277.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5612,6 +5806,8 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5681,6 +5877,8 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 300.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5748,6 +5946,8 @@
    "running cost"
   ],
   "surface_radar_km": 48.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5808,6 +6008,8 @@
    "running cost"
   ],
   "surface_radar_km": 407.4,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 407.4,
   "cruise_range_km": 0,
   "overfly": false,
@@ -5872,6 +6074,8 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
   "air_radar_km": 0.0,
   "cruise_range_km": 0,
   "overfly": false,

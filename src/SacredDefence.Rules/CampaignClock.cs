@@ -700,10 +700,16 @@ public partial class Campaign
             double miss = 1;
             foreach (var (x, y, reach, chance) in eyes)
                 if ((t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y) <= reach * reach) miss *= 1 - chance;
-            if (side == Player && Theatre.IsDefenderCoast(t.Zone)) miss *= coastMiss;
+            if (side == Player && CoastWatchersSee(t)) miss *= coastMiss;
             if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
         }
     }
+
+    /// <summary>Whether the player's coast watchers can see an enemy ship: on a real map, within the range the game lets it
+    /// be identified by eye of the player's land; otherwise in an area off the player's coast.</summary>
+    bool CoastWatchersSee(Unit t) => Theatre.Nav() is Navigation nav
+        ? nav.KmFromDefenderLand(t.X, t.Y) <= t.Item.VisualIdKm
+        : Theatre.IsDefenderCoast(t.Zone);
 
     /// <summary>A side sees enemy units now, where they are.</summary>
     void Spot(Side side, IEnumerable<Unit> units)

@@ -26,6 +26,8 @@ static class CatalogueFile
                 Price = (double)e["price"],
                 Displacement = (double)e["displacement"],
                 SurfaceRadarKm = (double)e["surface_radar_km"],
+                SeekerKm = Num(e, "seeker_km"),
+                VisualIdKm = Num(e, "visual_id_km"),
                 AirRadarKm = (double)e["air_radar_km"],
                 CruiseRangeKm = (double)e["cruise_range_km"],
                 Overfly = (bool)e["overfly"],

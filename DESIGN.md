@@ -155,6 +155,9 @@ All the time, each side's scouts search from where they are, out to their reach:
 - helicopters from ships, which search near their own fleet
 - submarines and ships, which report what they meet
 - shore radars
+- the player's coast watchers, who report enemy ships off the coast with a 20% chance a day. On a real map they see a ship within the range at which the game lets it be identified by eye, such as 15 nm for a large ship, from the player's land and islands.
+
+A strike flies to where its target was last seen. There a missile finds ships within its seeker's range of that point, from the game's weapon files, such as 20 nm for a Harpoon. A bomb finds ships within the aircraft's own search reach.
 
 A fleet that is not found cannot be struck by aircraft or batteries. It can still fight ships that meet it in the same zone.
 

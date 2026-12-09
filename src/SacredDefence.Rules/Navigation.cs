@@ -15,6 +15,7 @@ public sealed class Navigation
     readonly int cols, rows;
     readonly bool[] sea;
     readonly bool[] enemy;
+    readonly bool[] defender;
 
     public Navigation(PlaceCells place)
     {
@@ -23,11 +24,13 @@ public sealed class Navigation
         cols = place.Mask[0].Length;
         sea = new bool[rows * cols];
         enemy = new bool[rows * cols];
+        defender = new bool[rows * cols];
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
-                sea[r * cols + c] = place.Mask[r][c] != '#';
+                sea[r * cols + c] = place.Mask[r][c] == '.' || place.Mask[r][c] == 'e';
                 enemy[r * cols + c] = place.Mask[r][c] == 'e';
+                defender[r * cols + c] = place.Mask[r][c] == 'd';
             }
     }
 
@@ -42,6 +45,25 @@ public sealed class Navigation
     {
         int c = Col(x), r = Row(y);
         return !Inside(c, r) || sea[r * cols + c];
+    }
+
+    double[] fromDefender;
+
+    /// <summary>
+    /// The km from a point to the defender's nearest land, its islands included: for coast watchers. Measured eight ways
+    /// across the squares, which can run up to about 8% over the straight line. Infinity if the map has no land of the
+    /// defender's.
+    /// </summary>
+    public double KmFromDefenderLand(double x, double y)
+    {
+        if (fromDefender == null)
+        {
+            var starts = new List<int>();
+            for (int i = 0; i < defender.Length; i++) if (defender[i]) starts.Add(i);
+            fromDefender = Field(starts, everywhere: true);
+        }
+        int c = Math.Clamp(Col(x), 0, cols - 1), r = Math.Clamp(Row(y), 0, rows - 1);
+        return fromDefender[r * cols + c] * step;
     }
 
     /// <summary>True if the point is in the attacker's territorial sea: within 12 nm of its coast or islands.</summary>
@@ -166,7 +188,7 @@ public sealed class Navigation
         double straight = Math.Sqrt((tx - fx) * (tx - fx) + (ty - fy) * (ty - fy));
         if (Clear(fx, fy, tx, ty)) return straight;
         var key = (Math.Round(tx, 2), Math.Round(ty, 2));
-        if (!fields.TryGetValue(key, out var field)) fields[key] = field = Field(NearestSea(tx, ty));
+        if (!fields.TryGetValue(key, out var field)) fields[key] = field = Field(new List<int> { NearestSea(tx, ty) }, everywhere: false);
         int at = NearestSea(fx, fy);
         if (double.IsInfinity(field[at])) return double.PositiveInfinity;
         var (mx, my) = Middle(at);
@@ -176,14 +198,18 @@ public sealed class Navigation
 
     readonly Dictionary<(double, double), double[]> fields = new();
 
-    /// <summary>Every sea square's distance from one square, in squares, over the sea eight ways: Dijkstra's method.</summary>
-    double[] Field(int goal)
+    /// <summary>Every square's distance from the nearest of some squares, in squares, eight ways: Dijkstra's method. Over
+    /// the sea only, or across land and sea alike.</summary>
+    double[] Field(List<int> starts, bool everywhere)
     {
         var cost = new double[rows * cols];
         Array.Fill(cost, double.PositiveInfinity);
-        cost[goal] = 0;
         var open = new Heap();
-        open.Enqueue(goal, 0);
+        foreach (int s in starts)
+        {
+            cost[s] = 0;
+            open.Enqueue(s, 0);
+        }
         while (open.Count > 0)
         {
             var (at, d) = open.DequeueWithCost();
@@ -196,8 +222,8 @@ public sealed class Navigation
                     int nc = c + dc, nr = r + dr;
                     if (!Inside(nc, nr)) continue;
                     int n = nr * cols + nc;
-                    if (!sea[n]) continue;
-                    if (dr != 0 && dc != 0 && (!sea[r * cols + nc] || !sea[nr * cols + c])) continue;
+                    if (!everywhere && !sea[n]) continue;
+                    if (!everywhere && dr != 0 && dc != 0 && (!sea[r * cols + nc] || !sea[nr * cols + c])) continue;
                     double g = d + (dr != 0 && dc != 0 ? 1.41421356 : 1);
                     if (g >= cost[n]) continue;
                     cost[n] = g;

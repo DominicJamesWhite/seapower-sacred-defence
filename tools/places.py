@@ -118,8 +118,10 @@ def game_mask(south, west, kx, ky, width_km, height_km):
 
 def mark_enemy_waters(mask, sides, south, west, kx, ky):
     """The attacker's territorial sea on the mask: each sea square within TERRITORIAL_NM of a land square of the
-    attacker's, measured between the squares' middles, becomes 'e'. The attacker's islands count as its coast."""
+    attacker's, measured between the squares' middles, becomes 'e'. The attacker's islands count as its coast. The
+    defender's land becomes 'd', for distances from its coast."""
     rows = [list(r) for r in mask]
+    attackers = []
     height, width = len(rows), len(rows[0])
     reach = TERRITORIAL_NM * 1.852 / MASK_KM
     n = math.ceil(reach)
@@ -132,12 +134,17 @@ def mark_enemy_waters(mask, sides, south, west, kx, ky):
                        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 continue
             point = (south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx)
-            if owner(point, sides) != "attacker":
-                continue
-            for dr, dc in around:
-                rr, cc = r + dr, c + dc
-                if 0 <= rr < height and 0 <= cc < width and rows[rr][cc] == ".":
-                    rows[rr][cc] = "e"
+            if owner(point, sides) == "attacker":
+                attackers.append((r, c))
+    for r in range(height):
+        for c in range(width):
+            if rows[r][c] == "#" and owner((south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx), sides) == "defender":
+                rows[r][c] = "d"
+    for r, c in attackers:
+        for dr, dc in around:
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < height and 0 <= cc < width and rows[rr][cc] == ".":
+                rows[rr][cc] = "e"
     return ["".join(r) for r in rows]
 
 

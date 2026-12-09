@@ -244,6 +244,29 @@ def weapon_class(ammo, submarine, aircraft=False):
     return None, power
 
 
+def weapon_seeker_km(ammo):
+    """How far a round's seeker sees, in km, as the game gives it: the longer of its active and passive seeker ranges.
+    0 for a round with no seeker, such as an unguided bomb."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return 0.0
+    num = lambda v: float(re.sub(r"[^\d.]", "", v.split("//")[0]) or 0)
+    best = 0.0
+    for section in read_ini(path).values():
+        for k in ("SeekerActiveRange", "SeekerPassiveRange"):
+            if k in section:
+                best = max(best, num(section[k]))
+    return round(best * 1.852, 1)
+
+
+def visual_id_km(sections):
+    """How far away the game lets a unit be identified by eye, in km: its VisualIdentificationRange, given in nm. A unit
+    without one gets the game's own fallback of 15 nm (SimpleObjectParameters.cs)."""
+    value = sections.get("SensorData", {}).get("VisualIdentificationRange", "")
+    value = re.sub(r"[^\d.]", "", value)
+    return round((float(value) if value else 15.0) * 1.852, 1)
+
+
 def weapon_range_km(ammo):
     """How far a round reaches, in km, as the game gives it: a missile's longest launch range, or a torpedo's run at its
     slowest speed setting."""
@@ -459,7 +482,7 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
-                "surface_radar_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
+                "surface_radar_km": 0.0, "seeker_km": 0.0, "visual_id_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
                 "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
@@ -471,6 +494,7 @@ def main():
         power = {c: 0.0 for c in CLASSES}
         reload = {c: 0.0 for c in CLASSES}
         reach = {c: 0.0 for c in CLASSES}
+        seeker = 0.0
         armament = 0.0
         overfly = False
         # A ship or site carries one set of rounds. An aircraft carries the largest load of each class across its
@@ -484,6 +508,8 @@ def main():
                 dollars = weapon_price(ammo, weapons)
                 if cls:
                     reach[cls] = max(reach[cls], weapon_range_km(ammo))
+                    if cls == "antiship":
+                        seeker = max(seeker, weapon_seeker_km(ammo))
                     this[cls][0] += n * count
                     this[cls][1] += n * count * warhead
                     this[cls][2] += n * count * (dollars or 0.0)
@@ -525,6 +551,8 @@ def main():
             "range_km": reach,
             "guessed": sorted(_guesses(key, item, sections, guessed)),
             "surface_radar_km": surface_radar_km(sections),
+            "seeker_km": seeker,
+            "visual_id_km": visual_id_km(sections),
             "air_radar_km": air_radar_km(sections),
             "cruise_range_km": round(cruise_range_km(sections)) if aircraft else 0,
             "overfly": overfly,
