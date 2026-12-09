@@ -29,8 +29,11 @@ The inventory comes from the code: the 37 orders the campaign accepts, the data 
 | **Navy** | Everything you own | FLEET drawer | Clear |
 | **Unit** | One ship, submarine, aircraft or shore site | A row in a list | Clear |
 | **Class** | The type of a unit, such as Osa II | Name in the row, flag beside it | Clear |
-| **Group** | Units you have put together to move as one. It has a name. | A marker on the map | Also called "force" and "Task Group" |
-| **Unassigned** | Units in no group. Each sector's unassigned ships show as one marker. | A marker on the map named "Unassigned" | Called "Reserve", which also means a crew level and a fuel margin |
+| **Task Force** | Surface ships you have put together to move as one. It has a name. | A marker on the map | Called "group", "force" and "Task Group" |
+| **Submarine Group** | Submarines you have put together to move as one. It has a name. | A marker on the map | Shares one marker per sector with other submarines |
+| **Unassigned** | Ships and submarines in no task force or submarine group | Its own marker, named after the ship | Each sector's unassigned ships show as one marker called "Reserve", which also means a crew level and a fuel margin |
+| **Squadron** | Aircraft of one type at one base or ship | A row in the port panel | Aircraft are listed one by one |
+| **Air Group** | Every squadron at one base or ship | A count on the base's icon | Aircraft share an Unassigned marker by the base |
 | **Flight** | Aircraft in the air on a mission | A marker with a heading line | Clear, but a flight cannot be selected for orders |
 | **Shore site** | A missile battery, radar, SAM site or airbase on land | A dot on the coast | Clear |
 | **Minefield** | Mines laid in a sector | A dot in the sector | Clear |
@@ -169,8 +172,9 @@ These are the words that mean more than one thing today. Each needs one meaning.
    - A ship's food is **Provisions**.
 4. **Zone, area, cell and place** all mean one hexagon. They become **Sector**.
 5. **Group, force, Task Group and reserve** all mean a marker you can select.
-   - The player sees **Group** for named groups and **Unassigned** for the rest.
-   - "Force" stays only as a column heading for both.
+   - Surface ships form a **Task Force** and submarines a **Submarine Group**. Ships in neither are **Unassigned**.
+   - Aircraft are in a **Squadron**, part of a base's **Air Group**, and fly as a **Flight**.
+   - "Force" stays only as a column heading.
 6. **Neighbour and enemy** both mean the other side. It becomes **Enemy**.
 7. **Contact and battle**: a contact is an enemy you have seen, and a battle is a fight waiting to be settled. Battle cards stop saying CONTACT.
 8. **Splitting off happens without being asked.** Today a right-click with some units selected quietly makes a new group. It becomes an explicit **Detach**.
@@ -200,3 +204,5 @@ STORES and BATTLES stop being drawers:
 3. One hexagon is a **Sector**.
 4. The enemy's war aim shows in **peace** too, as the intelligence estimate sees it.
 5. **Weapons free** will be reworked as rules of engagement, later.
+6. Groupings are **Task Force**, **Submarine Group**, **Squadron**, **Air Group** and **Flight**, as in Sea Power.
+7. The fleet list stays open down the left side. No undo.

@@ -12,6 +12,22 @@ Prior art comes first from Sea Power itself, then from other naval and strategy 
 
 A **Rules** mark means the flow needs a change to the campaign rules, not only to the interface.
 
+## Names for groupings
+
+Each name is Sea Power's own.
+
+| Name | Holds | Made by | Sea Power source |
+|---|---|---|---|
+| **Task Force** | Surface ships that move as one | The player | Task Force Manager, deployment map |
+| **Submarine Group** | Submarines that move as one | The player | Mission editor "Add Submarine Group" |
+| **Squadron** | Aircraft of one type at one base or ship | The campaign. The player cannot make or split one. | Air Ops "Squadron" |
+| **Air Group** | Every squadron at one base or ship | The campaign | "Air Group", "Edit the aircraft types and squadron strengths carried by this platform" |
+| **Flight** | Aircraft in the air on one mission | The air staff, when it launches aircraft | "${leaderName} Flight" |
+
+Surface ships and submarines never share a grouping. Aircraft are grouped by where they are based. A patrol zone does the work of grouping aircraft for a task.
+
+In the flows below, everything said of a task force applies to a submarine group too. The card's button reads NEW TASK FORCE or NEW SUBMARINE GROUP to match the selection. If the selection mixes surface ships and submarines, the button is off, and its tooltip says why.
+
 ## Layout
 
 | Place | Holds | Prior art |
@@ -159,8 +175,8 @@ These parts of the current build have no prior art and this proposal removes the
 7. Cancelling a delivery, with a refund.
 8. Minefields over several sectors.
 
-## Open questions
+## Decisions made
 
-1. **Task force or group?** Sea Power's campaign port view says "Group". Its Task Force Manager, deployment map and Air Ops say "Task Force". This proposal uses **task force**.
-2. **Fleet list always open, or a drawer?** This proposal keeps it open down the left side, as CMO and HOI4 do. It takes about 260 pixels of the map.
-3. **Undo in peace?** Sea Power's deployment map has UNDO. The save is a list of orders, so the last order of the month could be taken back. Not proposed yet.
+1. Groupings are named **Task Force**, **Submarine Group**, **Squadron**, **Air Group** and **Flight**.
+2. The fleet list stays open down the left side.
+3. No undo. An order stands once given.
