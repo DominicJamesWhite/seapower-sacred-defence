@@ -38,13 +38,16 @@ static class MapSession
     static GroupOfUnits testShip;
     static MapPanel.Model panelModel;
 
-    /// <summary>Plain folder: the game's ini reader breaks on ; # , and // in a path.</summary>
+    /// <summary>
+    /// Where the campaign files go. The game cuts the campaign file's path at "campaigns" (CampaignMain.Initialise),
+    /// so the path must have a folder of that name. Its ini reader breaks on ; # , and // in a path.
+    /// </summary>
     static string Folder
     {
         get
         {
-            string folder = Path.Combine(Application.persistentDataPath, "SacredDefence", "map");
-            if (folder.IndexOfAny(new[] { ';', '#', ',' }) >= 0 || folder.Contains("//")) folder = Path.Combine(Path.GetTempPath(), "SacredDefenceMap");
+            string folder = Path.Combine(Application.persistentDataPath, "SacredDefence", "campaigns", "map");
+            if (folder.IndexOfAny(new[] { ';', '#', ',' }) >= 0 || folder.Contains("//")) folder = Path.Combine(Path.GetTempPath(), "SacredDefence", "campaigns", "map");
             return folder;
         }
     }
