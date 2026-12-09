@@ -4,52 +4,64 @@ using System.Linq;
 
 namespace SacredDefence;
 
+/// <summary>What a flight of aircraft is sent to do.</summary>
+public enum Mission
+{
+    /// <summary>Attack enemy ships or shore sites in an area, then come home.</summary>
+    Strike,
+    /// <summary>Search an area for ships, shore sites and submarines for as long as the fuel allows.</summary>
+    Patrol,
+    /// <summary>Fighters wait over an area for as long as the fuel allows, to meet enemy aircraft that come.</summary>
+    Guard,
+}
+
+/// <summary>Aircraft in the air together, on one mission from one base.</summary>
+public class Flight
+{
+    public int Id;
+    public Side Side;
+    public Mission Mission;
+    /// <summary>The area it is sent to, and the area it flies to: the same, except for a patrol whose radar reaches the
+    /// target from one area nearer home.</summary>
+    public int Target, Station;
+    public List<Unit> Planes = new List<Unit>();
+    /// <summary>Where it is, in km on the theatre's map, and the area below it.</summary>
+    public double X, Y;
+    public int Zone;
+    /// <summary>The area it flew from, and the carrier, if it flew from one.</summary>
+    public int Base, CarrierId;
+    /// <summary>The speed of its slowest aircraft, in knots.</summary>
+    public double Knots;
+    /// <summary>Whether it is over its station, or flying home. Neither: it is on its way out.</summary>
+    public bool OnStation, Homeward;
+    /// <summary>Minutes its fuel allows over its station, and the war minute it must leave.</summary>
+    public int StationMinutes, StationUntil;
+}
+
 /// <summary>
-/// The air war, one day at a time. Aircraft fly from their side's port, where its airbase is, and reach any zone within
-/// their radius. Each day:
-/// <list type="number">
-/// <item>Fighters split between escorting a strike and patrolling over their own ships.</item>
-/// <item>Patrol aircraft search one zone each, for ships, shore sites and submarines. Enemy fighters there may shoot them down.</item>
-/// <item>Strike aircraft attack the most valuable zone found. Escorts fight the enemy's fighters, then the survivors fight
-/// the strike. Anti-air sites fire at every attacker, and ships fire at aircraft that must fly over them to bomb.</item>
+/// The air war, on the clock. Each side's air staff sends aircraft out as flights from their bases, and each flight flies at
+/// its aircraft's cruising speed, does its work and comes home, where its aircraft rearm and are made ready again.
+/// <list type="bullet">
+/// <item>Strike aircraft attack the most valuable enemy ships or shore sites seen lately, with fighters as escorts.</item>
+/// <item>Patrol aircraft search areas, nearest the objective first, for as long as their fuel allows over the area.</item>
+/// <item>The other fighters guard the side's most valuable ships, and meet enemy aircraft that come while they are there.</item>
+/// <item>Anti-air sites fire at every attacker, and ships fire at aircraft that must fly over them to bomb.</item>
 /// </list>
+/// The player can give aircraft their own mission and area instead.
 /// </summary>
 public partial class Campaign
 {
-    /// <summary>Enemy shore sites each side's aircraft found today, and can be struck.</summary>
-    readonly Dictionary<Side, HashSet<Unit>> shoreFoundBy = new Dictionary<Side, HashSet<Unit>>();
+    /// <summary>Flights in the air now.</summary>
+    public readonly List<Flight> Flights = new List<Flight>();
+    int nextFlightId = 1;
 
-    /// <summary>Shore sites either side found from the air today: both sides' finds, since a battle only shoots at the enemy's.</summary>
-    IEnumerable<Unit> ShoreFound => shoreFoundBy.Values.SelectMany(s => s);
-
-    void AirDay(Dictionary<Side, HashSet<int>> found)
-    {
-        shoreFoundBy[Player] = new HashSet<Unit>();
-        shoreFoundBy[Neighbour] = new HashSet<Unit>();
-        var cap = new Dictionary<Side, (int zone, List<Unit> fighters, bool warned)>();
-        var escorts = new Dictionary<Side, List<Unit>>();
-        foreach (var side in new[] { Player, Neighbour })
-        {
-            var fighters = Ready(side).Where(u => u.Item.Kind == "fighter").ToList();
-            bool strikes = Ready(side).Any(Striker);
-            int escortCount = strikes ? (int)Math.Round(fighters.Count * Tuning.EscortShare) : 0;
-            escorts[side] = fighters.Take(escortCount).ToList();
-            int zone = CapZone(side);
-            var patrol = fighters.Skip(escortCount).Where(u => Reaches(side, u, zone)).ToList();
-            cap[side] = (zone, patrol, Warned(side, zone));
-        }
-
-        foreach (var side in new[] { Player, Neighbour })
-            Patrols(side, Enemy(side), found[side], cap[Enemy(side)]);
-
-        foreach (var side in new[] { Player, Neighbour })
-            StrikeBest(side, Enemy(side), found[side], escorts[side], cap[Enemy(side)]);
-    }
+    /// <summary>Enemy shore sites either side has seen lately: both sides' finds, since a battle only shoots at the enemy's.</summary>
+    IEnumerable<Unit> ShoreFound => ContactsOf(Player).Concat(ContactsOf(Neighbour)).Select(c => c.Unit).Where(u => u.Item.IsShore);
 
     Side Enemy(Side side) => side == Player ? Neighbour : Player;
     int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
-    /// <summary>A side's aircraft that can fly today: not in reserve.</summary>
+    /// <summary>A side's aircraft fit to fly today: not in reserve.</summary>
     IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday
                                                        && !(Rough && u.Item.Kind == "helicopter"));
 
@@ -59,8 +71,7 @@ public partial class Campaign
     /// <summary>Aircraft that search: patrol aircraft, radar aircraft, and helicopters with no weapons against ships.</summary>
     static bool Searcher(Unit u) => u.Item.Kind == "patrol" || u.Item.Kind == "aew" || (u.Item.Kind == "helicopter" && u.Item.LoadOf(WeaponClass.AntiShip) == 0);
 
-
-    /// <summary>Where a side's fighters patrol: over its most valuable ships at sea, or over its own coast if none are out.</summary>
+    /// <summary>Where a side's fighters patrol: over its most valuable ships at sea, or over the objective if none are out.</summary>
     int CapZone(Side side)
     {
         var atSea = side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsShore) && !Theatre.IsPort(u.Zone) && Theatre.IsSea(u.Zone)).ToList();
@@ -68,59 +79,294 @@ public partial class Campaign
         return atSea.GroupBy(u => u.Zone).OrderByDescending(g => g.Sum(u => u.Item.Price)).First().Key;
     }
 
-    /// <summary>Whether a side's radars see raids coming into a zone: a radar aircraft that reaches it, a ground radar in range, or a ship there with an air-search radar.</summary>
+    double KmBetween(double x, double y, int area) => Math.Sqrt(Math.Pow(Theatre.Areas[area].X - x, 2) + Math.Pow(Theatre.Areas[area].Y - y, 2));
+
+    /// <summary>Whether a side's radars see raids coming into a zone: a radar aircraft over its station within its radar's
+    /// reach, a ground radar in range, or a ship there with an air-search radar.</summary>
     bool Warned(Side side, int zone) =>
-        Ready(side).Any(u => u.Item.Kind == "aew" && Reaches(side, u, zone))
+        Flights.Any(f => f.Side == side && f.OnStation && f.Planes.Any(p => !p.Sunk && p.Item.Kind == "aew" && p.Item.AirRadarKm >= KmBetween(f.X, f.Y, zone)))
         || side.Afloat.Any(u => u.Item.IsRadarSite && u.Item.AirRadarKm >= Theatre.DistanceKm(u.Zone, zone))
         || side.Afloat.Any(u => u.Item.IsSurface && u.Zone == zone && u.Item.AirRadarKm > 0);
 
-    /// <summary>
-    /// Patrol aircraft search the zones they can reach, nearest the objective first. Each searches one zone a day.
-    /// They find ships by radar, shore sites by chance, and submarines with their anti-submarine weapons.
-    /// </summary>
-    void Patrols(Side side, Side enemy, HashSet<int> found, (int zone, List<Unit> fighters, bool warned) enemyCap)
-    {
-        int enemyPort = HomePort(enemy);
-        var zones = Theatre.SeaAreas.Where(z => !Theatre.IsPort(z))
-            .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
-        int next = 0;
-        foreach (var plane in Ready(side).Where(Searcher).ToList())
-        {
-            var reachable = zones.Where(z => Reaches(side, plane, z)).ToList();
-            if (reachable.Count == 0) continue;
-            int zone = reachable[next++ % reachable.Count];
-            var report = new BattleReport { Zone = zone, A = Player, B = Neighbour, Air = true };
-            // A radar that sees from the next area towards home searches from there, out of the enemy's way.
-            double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
-            int back = Theatre.Towards(zone, HomePort(side));
-            int flies = radar >= Theatre.DistanceKm(zone, back) ? back : zone;
-            if (flies == enemyCap.zone)
-                AirCombat(enemyCap.fighters, new List<Unit> { plane }, enemy, side, enemyCap.warned ? 1 : Tuning.UnwarnedInterceptChance, report);
-            if (plane.Sunk)
-            {
-                Record(report);
-                continue;
-            }
+    /// <summary>A side's fighters guarding an area now.</summary>
+    List<Unit> GuardsOver(Side side, int zone) =>
+        Flights.Where(f => f.Side == side && f.Mission == Mission.Guard && f.OnStation && f.Station == zone)
+            .SelectMany(f => f.Planes).Where(u => !u.Sunk).ToList();
 
-            if (enemy.Afloat.Any(u => u.Zone == zone && u.Item.IsSurface)
-                && rng.NextDouble() < 1 - Math.Exp(-radar * plane.Readiness / Tuning.ZoneSearchKm))
-                found.Add(zone);
-            foreach (var site in enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsShore))
-                if (rng.NextDouble() < Tuning.AirBatteryFindChance * plane.Readiness)
-                    shoreFoundBy[side].Add(site);
-            HuntSubmarines(plane, side, enemy, zone, report);
-            Record(report);
+    // ---------- The air staff ----------
+
+    void AirStep()
+    {
+        KnowAirBases();
+        // The air staffs plan every half hour.
+        if (WarMinute % 30 == 0)
+        {
+            AirStaff(Player);
+            AirStaff(Neighbour);
+        }
+        foreach (var f in Flights.ToList()) Fly(f);
+        airBases = null;
+    }
+
+    /// <summary>Sends out the aircraft that are on the ground and ready: first those the player has given orders, then strikes,
+    /// guards and patrols.</summary>
+    void AirStaff(Side side)
+    {
+        var grounded = Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute).ToList();
+        if (grounded.Count == 0) return;
+
+        foreach (var g in grounded.Where(u => u.Task != null).GroupBy(u => (mission: u.Task.Value, area: u.TaskArea)).ToList())
+        {
+            var (mission, area) = g.Key;
+            if (mission == Mission.Strike && (Worth(side, area) <= 0 || Flights.Any(f => f.Side == side && f.Mission == Mission.Strike && f.Target == area && !f.Homeward)))
+                continue;
+            var planes = g.Where(u => Reaches(side, u, area)
+                                      && (mission != Mission.Strike || u.Item.Kind == "fighter" || Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0)).ToList();
+            Launch(side, mission, area, planes);
+        }
+
+        var free = grounded.Where(u => u.Task == null).ToList();
+        var escorts = EscortFighters(side);
+        var strikers = free.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
+        int target = strikers.Count == 0 ? -1 : BestTarget(side, strikers);
+        if (target >= 0)
+            Launch(side, Mission.Strike, target, strikers.Where(u => Reaches(side, u, target))
+                .Concat(free.Where(u => escorts.Contains(u) && Reaches(side, u, target))).ToList());
+
+        int cap = CapZone(side);
+        Launch(side, Mission.Guard, cap, free.Where(u => u.Flight == null && u.Item.Kind == "fighter" && !escorts.Contains(u) && Reaches(side, u, cap)).ToList());
+
+        foreach (var plane in free.Where(u => u.Flight == null && Searcher(u)))
+        {
+            int zone = SearchArea(side, plane);
+            if (zone >= 0) Launch(side, Mission.Patrol, zone, new List<Unit> { plane });
         }
     }
 
+    /// <summary>The fighters a side keeps for escorting strikes, if it has strike aircraft: a share of them, by number.</summary>
+    HashSet<Unit> EscortFighters(Side side)
+    {
+        var fighters = side.Afloat.Where(u => u.Item.Kind == "fighter").OrderBy(u => u.Id).ToList();
+        bool strikes = side.Afloat.Any(Striker);
+        return new HashSet<Unit>(fighters.Take(strikes ? (int)Math.Round(fighters.Count * Tuning.EscortShare) : 0));
+    }
+
+    /// <summary>The value of what a side has lately seen of the enemy in an area: ships last seen there, and shore sites.</summary>
+    double Worth(Side side, int zone) =>
+        ContactsOf(side).Where(c => c.Zone == zone && (c.Unit.Item.IsSurface || c.Unit.Item.IsShore)).Sum(c => c.Unit.Item.Price);
+
+    /// <summary>The area most worth striking that some striker reaches and no strike is already flying to, or -1.</summary>
+    int BestTarget(Side side, List<Unit> strikers)
+    {
+        int best = -1;
+        double bestValue = 0;
+        foreach (int zone in ContactsOf(side).Select(c => c.Zone).Distinct())
+        {
+            if (Theatre.IsPort(zone) || !Theatre.IsSea(zone) || side == Player && !PlayerMayAttack(zone)) continue;
+            if (Flights.Any(f => f.Side == side && f.Mission == Mission.Strike && f.Target == zone && !f.Homeward)) continue;
+            double value = Worth(side, zone);
+            if (value > bestValue && strikers.Any(u => Reaches(side, u, zone))) { best = zone; bestValue = value; }
+        }
+        return best;
+    }
+
+    /// <summary>The area nearest the objective, then nearest the enemy's port, that a patrol reaches and no other patrol of
+    /// its side is searching, or -1.</summary>
+    int SearchArea(Side side, Unit plane)
+    {
+        if (!searchOrder.TryGetValue(side, out var order))
+        {
+            int enemyPort = HomePort(Enemy(side));
+            searchOrder[side] = order = Theatre.SeaAreas.Where(z => !Theatre.IsPort(z))
+                .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
+        }
+        var searched = new HashSet<int>(Flights.Where(f => f.Side == side && f.Mission == Mission.Patrol && !f.Homeward).Select(f => f.Target));
+        foreach (int z in order)
+            if (!searched.Contains(z) && Reaches(side, plane, z)) return z;
+        return -1;
+    }
+
+    /// <summary>The areas each side's patrols search, in the order they search them.</summary>
+    readonly Dictionary<Side, List<int>> searchOrder = new Dictionary<Side, List<int>>();
+
+    /// <summary>The base nearest an area that an aircraft can fly from now, and the carrier, if that is one.</summary>
+    (int area, Unit carrier) NearestBase(Side side, Unit u, int zone)
+    {
+        var carrier = u.CarrierId > 0 ? side.Afloat.FirstOrDefault(c => c.Id == u.CarrierId && Theatre.IsSea(c.Zone)) : null;
+        int best = AirBases(side, u).OrderBy(b => Theatre.DistanceKm(b, zone)).First();
+        return (best, carrier != null && carrier.Zone == best ? carrier : null);
+    }
+
+    /// <summary>Sends aircraft out on a mission, one flight from each base they fly from.</summary>
+    void Launch(Side side, Mission mission, int zone, List<Unit> planes)
+    {
+        foreach (var group in planes.Where(u => u.Flight == null).GroupBy(u => NearestBase(side, u, zone)).ToList())
+        {
+            var (baseArea, carrier) = group.Key;
+            var f = new Flight
+            {
+                Id = nextFlightId++, Side = side, Mission = mission, Target = zone, Station = zone, Base = baseArea,
+                CarrierId = carrier?.Id ?? 0, Knots = group.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots),
+            };
+            (f.X, f.Y) = carrier != null ? (carrier.X, carrier.Y) : (Theatre.Areas[baseArea].X, Theatre.Areas[baseArea].Y);
+            f.Planes.AddRange(group);
+            if (mission == Mission.Patrol)
+            {
+                // A radar that sees the target from the next area towards home searches from there, out of the enemy's way.
+                var plane = group.First();
+                double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
+                int back = Theatre.Towards(zone, baseArea);
+                if (radar >= Theatre.DistanceKm(zone, back)) f.Station = back;
+            }
+            // Fuel for the way out and back, and what is left over for time over the station.
+            double radius = group.Min(u => u.Item.RadiusKm), outKm = KmBetween(f.X, f.Y, f.Station);
+            double spareKm = 2 * (radius - outKm);
+            f.StationMinutes = mission == Mission.Strike ? 0
+                : Math.Max(Tuning.StepMinutes, (int)(spareKm / (f.Knots * Tuning.KmPerNauticalMile) * 60));
+            f.Zone = Theatre.AreaAt(f.X, f.Y);
+            foreach (var u in group) u.Flight = f;
+            Flights.Add(f);
+        }
+    }
+
+    // ---------- In the air ----------
+
+    /// <summary>One step of a flight: out to its station, its work there, and home.</summary>
+    void Fly(Flight f)
+    {
+        f.Planes.RemoveAll(u => u.Sunk);
+        if (f.Planes.Count == 0)
+        {
+            Flights.Remove(f);
+            return;
+        }
+        double km = f.Knots * Tuning.KmPerNauticalMile * Tuning.StepMinutes / 60;
+        if (!f.OnStation && !f.Homeward)
+        {
+            km = FlyTo(f, Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y, km);
+            if (KmBetween(f.X, f.Y, f.Station) < 0.01) Arrive(f);
+        }
+        else if (f.OnStation)
+        {
+            if (f.Mission == Mission.Patrol) Search(f);
+            if (WarMinute >= f.StationUntil) (f.OnStation, f.Homeward) = (false, true);
+        }
+        if (f.Homeward && f.Planes.Count > 0)
+        {
+            var (x, y) = HomeOf(f);
+            FlyTo(f, x, y, km);
+            if (Math.Abs(f.X - x) + Math.Abs(f.Y - y) < 0.01) LandFlight(f);
+        }
+        f.Zone = Theatre.AreaAt(f.X, f.Y);
+    }
+
+    static double FlyTo(Flight f, double x, double y, double km)
+    {
+        double dx = x - f.X, dy = y - f.Y, d = Math.Sqrt(dx * dx + dy * dy);
+        if (d <= km) { (f.X, f.Y) = (x, y); return km - d; }
+        f.X += dx / d * km;
+        f.Y += dy / d * km;
+        return 0;
+    }
+
+    /// <summary>Where a flight lands: its carrier, if still afloat; its base, if still the side's; otherwise its home port.</summary>
+    (double x, double y) HomeOf(Flight f)
+    {
+        if (f.CarrierId > 0)
+        {
+            var carrier = f.Side.Afloat.FirstOrDefault(c => c.Id == f.CarrierId && Theatre.IsSea(c.Zone));
+            if (carrier != null) return (carrier.X, carrier.Y);
+            f.CarrierId = 0;
+            f.Base = HomePort(f.Side);
+        }
+        else if (!AirBases(f.Side, f.Planes[0]).Contains(f.Base)) f.Base = HomePort(f.Side);
+        return (Theatre.Areas[f.Base].X, Theatre.Areas[f.Base].Y);
+    }
+
+    /// <summary>A flight's aircraft land, rearm from the war stock and are made ready to fly again.</summary>
+    void LandFlight(Flight f)
+    {
+        var carrier = f.CarrierId > 0 ? f.Side.Afloat.FirstOrDefault(c => c.Id == f.CarrierId) : null;
+        foreach (var u in f.Planes)
+        {
+            u.Flight = null;
+            u.Zone = carrier?.Zone ?? f.Base;
+            u.ReadyMinute = WarMinute + Tuning.TurnaroundMinutes;
+            Rearm(f.Side, u);
+        }
+        Flights.Remove(f);
+    }
+
+    /// <summary>Every flight lands at once, as when a ceasefire begins.</summary>
+    void LandAllFlights()
+    {
+        foreach (var f in Flights.ToList())
+        {
+            (f.X, f.Y) = HomeOf(f);
+            LandFlight(f);
+        }
+    }
+
+    /// <summary>A flight reaches its station. A strike attacks and turns for home. A patrol may meet the enemy's fighters
+    /// guarding there. Patrols and guards then stay for as long as their fuel allows.</summary>
+    void Arrive(Flight f)
+    {
+        if (f.Mission == Mission.Strike)
+        {
+            Strike(f);
+            f.Homeward = true;
+            return;
+        }
+        if (f.Mission == Mission.Patrol)
+        {
+            var enemy = Enemy(f.Side);
+            var guards = GuardsOver(enemy, f.Station);
+            if (guards.Count > 0)
+            {
+                var report = new BattleReport { Zone = f.Station, A = Player, B = Neighbour, Air = true };
+                AirCombat(guards, f.Planes, enemy, f.Side, Warned(enemy, f.Station) ? 1 : Tuning.UnwarnedInterceptChance, report);
+                Record(report);
+                f.Planes.RemoveAll(u => u.Sunk);
+                if (f.Planes.Count == 0) return;
+            }
+        }
+        f.OnStation = true;
+        f.StationUntil = WarMinute + f.StationMinutes;
+    }
+
+    /// <summary>
+    /// A patrol searches its area for one step. Over its whole time on station it has the chance a patrol sortie always had:
+    /// ships by radar, shore sites by chance, and submarines with its anti-submarine weapons.
+    /// </summary>
+    void Search(Flight f)
+    {
+        var side = f.Side;
+        var enemy = Enemy(side);
+        int zone = f.Target;
+        double share = Math.Min(1, (double)Tuning.StepMinutes / Math.Max(Tuning.StepMinutes, f.StationMinutes));
+        var report = new BattleReport { Zone = zone, A = Player, B = Neighbour, Air = true };
+        foreach (var plane in f.Planes.Where(u => !u.Sunk))
+        {
+            double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
+            var ships = enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).ToList();
+            if (ships.Count > 0 && rng.NextDouble() < 1 - Math.Exp(-radar * plane.Readiness / Tuning.ZoneSearchKm * share))
+                Spot(side, ships);
+            foreach (var site in enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsShore).ToList())
+                if (rng.NextDouble() < 1 - Math.Pow(1 - Tuning.AirBatteryFindChance * plane.Readiness, share))
+                    Spot(side, new[] { site });
+            HuntSubmarines(plane, side, enemy, zone, report, share);
+        }
+        Record(report);
+    }
+
     /// <summary>An aircraft with anti-submarine weapons may find and attack each enemy submarine in its zone.</summary>
-    void HuntSubmarines(Unit plane, Side side, Side enemy, int zone, BattleReport report)
+    void HuntSubmarines(Unit plane, Side side, Side enemy, int zone, BattleReport report, double share)
     {
         foreach (var sub in enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSubmarine).ToList())
         {
             int weapons = plane.RoundsOf(WeaponClass.AntiSub);
             if (weapons == 0) return;
-            if (rng.NextDouble() >= 1 - Math.Exp(-weapons * plane.Readiness / Tuning.SubDetectScale)) continue;
+            if (rng.NextDouble() >= 1 - Math.Exp(-weapons * plane.Readiness / Tuning.SubDetectScale * share)) continue;
             int fired = Math.Min(2, weapons);
             plane.Rounds[WeaponClass.AntiSub] = weapons - fired;
             report.TorpedoesFired += fired;
@@ -129,33 +375,35 @@ public partial class Campaign
         }
     }
 
-    /// <summary>A side's strike aircraft attack the zone where they found the most enemy value.</summary>
-    void StrikeBest(Side side, Side enemy, HashSet<int> found, List<Unit> escorts, (int zone, List<Unit> fighters, bool warned) enemyCap)
+    /// <summary>
+    /// A strike reaches its target area. Its escorts pair off with the enemy's guarding fighters, and the guards left over
+    /// go for the strike aircraft. Anti-air sites fire at every attacker, and ships at aircraft that fly over them to bomb.
+    /// The rest attack what is there: ships, and shore sites the side has seen. With nothing there, they bring their
+    /// weapons home.
+    /// </summary>
+    void Strike(Flight f)
     {
-        var strikers = Ready(side).Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
-        if (strikers.Count == 0) return;
-        int best = -1;
-        double bestValue = 0;
-        for (int zone = 0; zone < Theatre.Zones.Length; zone++)
+        var side = f.Side;
+        var enemy = Enemy(side);
+        int best = f.Target;
+        var targetSet = new HashSet<Unit>(ContactsOf(side).Select(c => c.Unit).Where(u => u.Item.IsShore));
+        if (!enemy.Afloat.Any(u => u.Zone == best && (u.Item.IsSurface || targetSet.Contains(u))))
         {
-            if (Theatre.IsPort(zone) || !Theatre.IsSea(zone) || side == Player && !PlayerMayAttack(zone)) continue;
-            double value = (found.Contains(zone) ? enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).Sum(u => u.Item.Price) : 0)
-                           + shoreFoundBy[side].Where(u => u.Zone == zone && !u.Sunk).Sum(u => u.Item.Price);
-            if (value > bestValue && strikers.Any(u => Reaches(side, u, zone))) { best = zone; bestValue = value; }
+            // The crews report the area empty: ships seen there have gone.
+            Forget(side, best);
+            return;
         }
-        if (best < 0) return;
 
-        var package = strikers.Where(u => Reaches(side, u, best)).ToList();
-        var escort = escorts.Where(u => Reaches(side, u, best)).ToList();
+        var package = f.Planes.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
+        var escort = f.Planes.Where(u => !package.Contains(u)).ToList();
         var report = new BattleReport { Zone = best, A = Player, B = Neighbour, Air = true, Sorties = package.Count };
 
-        // Each escort pairs off with one defending fighter, and the two fire at each other at once.
-        // Defenders left over go for the strike aircraft.
-        if (best == enemyCap.zone && enemyCap.fighters.Count > 0)
+        var guards = GuardsOver(enemy, best);
+        if (guards.Count > 0)
         {
-            double meet = enemyCap.warned ? 1 : Tuning.UnwarnedInterceptChance;
-            var defenders = enemyCap.fighters.Where(u => !u.Sunk && rng.NextDouble() < meet).ToList();
-            var paired = Math.Min(escort.Count, defenders.Count);
+            double meet = Warned(enemy, best) ? 1 : Tuning.UnwarnedInterceptChance;
+            var defenders = guards.Where(u => rng.NextDouble() < meet).ToList();
+            int paired = Math.Min(escort.Count, defenders.Count);
             var lostEscorts = new List<Unit>();
             var lostDefenders = new List<Unit>();
             for (int i = 0; i < paired; i++)
@@ -168,23 +416,21 @@ public partial class Campaign
             AirCombat(defenders.Skip(paired).ToList(), package, enemy, side, 1, report);
         }
 
-        // Anti-air sites fire at every attacker. Ships fire only at aircraft that fly over them to drop bombs:
-        // missile carriers launch from beyond the ships' own missiles.
         var sites = enemy.Afloat.Where(u => u.Zone == best && u.Item.IsSamSite).ToList();
         SurfaceToAir(sites, package.Where(u => !u.Sunk).ToList(), enemy, side, report);
         var ships = enemy.Afloat.Where(u => u.Zone == best && u.Item.IsSurface).ToList();
         SurfaceToAir(ships, package.Where(u => !u.Sunk && u.Item.Overfly).ToList(), enemy, side, report);
 
-        var targetSet = new HashSet<Unit>(shoreFoundBy[side]);
         var missiles = new List<double>();
         foreach (var plane in package.Where(u => !u.Sunk))
         {
             int rounds = plane.RoundsOf(WeaponClass.AntiShip);
             plane.Rounds[WeaponClass.AntiShip] = 0;
             double warhead = plane.Item.WarheadOf(WeaponClass.AntiShip);
+            report.MissilesFired += rounds;
             if (plane.Item.Overfly)
             {
-                // Bombs: each may hit a ship or a found site below. Point defence does not stop a bomb.
+                // Bombs: each may hit a ship or a seen site below. Point defence does not stop a bomb.
                 for (int i = 0; i < rounds; i++)
                 {
                     if (rng.NextDouble() >= Tuning.BombHitChance * plane.Readiness) continue;
@@ -193,10 +439,8 @@ public partial class Campaign
                     report.MissilesHit++;
                     Battle.Hit(Battle.Pick(targets, rng), warhead, report);
                 }
-                report.MissilesFired += rounds;
                 continue;
             }
-            report.MissilesFired += rounds;
             for (int i = 0; i < rounds; i++)
                 if (rng.NextDouble() < Tuning.MissileReachChance * plane.Readiness)
                     missiles.Add(warhead);
@@ -204,6 +448,8 @@ public partial class Campaign
         Battle.Strike(missiles, enemy, best, targetSet, rng, report);
         Record(report);
     }
+
+    // ---------- Air combat ----------
 
     /// <summary>
     /// Fighters shoot at enemy aircraft. Each engages as many targets as the tuning allows, with two missiles each while
@@ -273,5 +519,22 @@ public partial class Campaign
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report));
+    }
+
+    // ---------- The player's orders ----------
+
+    /// <summary>Gives an aircraft the player's own mission over an area, or none to hand it back to the air staff. It takes
+    /// up the order when it next lands, or at once if on the ground.</summary>
+    public string Task(Unit u, Mission? mission, int zone)
+    {
+        if (!u.Item.IsAircraft) return $"{u.Name} is not an aircraft.";
+        if (mission == null) { u.Task = null; u.TaskArea = -1; return null; }
+        if (zone < 0 || zone >= Theatre.Areas.Count || !Theatre.IsSea(zone)) return "No such zone.";
+        if (mission == Mission.Guard && u.Item.Kind != "fighter") return $"{u.Name} is not a fighter. Only fighters guard.";
+        if (mission == Mission.Strike && !Striker(u) && u.Item.Kind != "fighter") return $"{u.Name} has no weapons against ships.";
+        if (!Reaches(Player, u, zone)) return $"{Theatre.Zones[zone]} is beyond {u.Name}'s reach from its bases.";
+        u.Task = mission;
+        u.TaskArea = zone;
+        return null;
     }
 }

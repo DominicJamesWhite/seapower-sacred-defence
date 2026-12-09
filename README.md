@@ -54,7 +54,7 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
    - shore sites as dots on the coast, and laid mines. Double-click one to see what it is;
    - your forces in blue, each on its own station, and in war the enemy's ships in red;
    - in war, each zone's outline in the colour of the side that holds it: blue for you, red for the enemy, amber when contested.
-6. When a day of war has battles, BATTLES opens. Press FIGHT IN SEA POWER to fight one as a mission, or SETTLE ALL WITHOUT FIGHTING.
+6. When fleets meet in war, the clock stops and BATTLES opens. Press FIGHT IN SEA POWER to fight one as a mission, or SETTLE ALL WITHOUT FIGHTING.
 7. In the mission, end it from the pause menu when you are done. Back at the main menu, the campaign map opens again with the result.
 
 Only the strait has a map so far. A saved campaign in another theatre is put aside and a new one starts.
@@ -65,7 +65,7 @@ What goes into a battle mission:
 - Crews are Green, Trained or Seasoned by the unit's readiness. The sea state is the campaign's on that day.
 - The strait is fought in the Gulf of Oman. The two island maps are fought north-east of the Falklands.
 
-What comes back: which units sank, how damaged each is, and the share of its missiles and torpedoes it has left. Shore sites and aircraft are not in the mission; the campaign's own rules handle them that day.
+What comes back: which units sank, how damaged each is, and the share of its missiles and torpedoes it has left. Shore sites and aircraft are not in the mission; the campaign's own rules handle them.
 
 The campaign is saved after every order in `campaign.txt`, in the game's data folder under `SacredDefence`.
 

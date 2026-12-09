@@ -7,7 +7,7 @@ namespace SacredDefence;
 
 /// <summary>
 /// The player's typed commands, shared by the terminal and the in-game screen. Each command writes its answer
-/// through Out. A day of war can stop for battles: see StopForBattles and FightRequested.
+/// through Out. The war's clock can stop for battles: see StopForBattles and FightRequested.
 /// </summary>
 public class Commands
 {
@@ -17,7 +17,7 @@ public class Commands
 
     /// <summary>Where answers go, a line at a time.</summary>
     public Action<string> Out;
-    /// <summary>When set, a day of war stops at its battles so the player can fight them; otherwise they are settled at once.</summary>
+    /// <summary>When set, the war's clock stops at battles so the player can fight them; otherwise they are settled at once.</summary>
     public bool StopForBattles;
     /// <summary>Called by "fight zone" with the zone's index. Null where battles cannot be fought in Sea Power.</summary>
     public Action<int> FightRequested;
@@ -41,10 +41,16 @@ public class Commands
         Status();
     }
 
-    /// <summary>Runs one typed line. Returns false for quit.</summary>
+    /// <summary>Runs one typed line. Returns false for quit. A line that starts with @ and a war minute runs the war on to
+    /// that minute first, as saved games do: "@4380 move 3 12".</summary>
     public bool Run(string text)
     {
         var words = text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 0 && words[0].StartsWith("@") && int.TryParse(words[0].Substring(1), out int at))
+        {
+            RunOn(at - c.WarMinute);
+            words = words.Skip(1).ToArray();
+        }
         if (words.Length == 0) return true;
         bool go = true;
         try
@@ -91,6 +97,10 @@ public class Commands
   fleet                 list your forces and where they are
   map                   what is in each zone
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
+  goto <units> <lat> <lon>  send units, as numbers with commas, to a point at sea
+  fly <aircraft> strike|patrol|guard <zone>   give aircraft, as numbers with commas, a mission of your own
+  fly <aircraft> auto   hand aircraft back to the air staff
+  flights               what is in the air
   form, join, leave, rename, send, groups   as in peace
   buy <number> [count]  order more from the shop list
   used, buyused <offer> the second-hand market
@@ -100,8 +110,9 @@ public class Commands
   weaponsfree           let your forces attack the enemy's own waters; outside powers will press harder
   reservists            recall your reservists, once in a war
   conscripts            call up conscripts for the rest of the war
-  next [days]           end the day, or several
-  auto [zone]           settle the day's battles, or one of them, without fighting them yourself
+  next [days]           run the war to the next midnight, or several
+  wait <minutes>        run the war on for a time; it stops for battles
+  auto [zone]           settle the waiting battles, or one of them, without fighting them yourself
   fight <zone>          fight a battle in Sea Power
   quit";
 
@@ -158,12 +169,26 @@ public class Commands
             case "station":
             case "move":
             {
-                int zone = int.Parse(w[2]) - 1;
+                int zone = Zone(w[2]);
                 var units = w[1] == "all" ? c.Player.Afloat.Where(u => u.Item.IsSurface).ToList() : new List<Unit> { Find(w[1]) };
                 foreach (var u in units)
                 {
                     var why = c.Station(u, zone);
                     Out(why ?? $"{u.Name}: ordered to {c.Theatre.Zones[zone]}.");
+                }
+                break;
+            }
+            case "goto":
+            {
+                if (c.Theatre.Place == null) { Out("This map has no latitudes. Use move."); break; }
+                var units = Many(w[1]);
+                double lat = double.Parse(w[2], System.Globalization.CultureInfo.InvariantCulture), lon = double.Parse(w[3], System.Globalization.CultureInfo.InvariantCulture);
+                var (x, y) = c.Theatre.KmOf(lat, lon);
+                int zone = c.Theatre.AreaAt(x, y);
+                foreach (var u in units)
+                {
+                    var why = c.Station(u, zone, x, y);
+                    Out(why ?? $"{u.Name}: ordered to {lat:0.00}, {lon:0.00}, in {c.Theatre.Zones[zone]}.");
                 }
                 break;
             }
@@ -203,7 +228,7 @@ public class Commands
             }
             case "send":
             {
-                int id = int.Parse(w[1]), zone = int.Parse(w[2]) - 1;
+                int id = int.Parse(w[1]), zone = Zone(w[2]);
                 var units = c.Player.Afloat.Where(u => u.Group == id).ToList();
                 if (units.Count == 0) { Out("No such group."); break; }
                 string refused = null;
@@ -256,7 +281,7 @@ public class Commands
                 Out(c.CallUpConscripts(c.Player) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
                 break;
             case "mines":
-                int mz = int.Parse(w[1]) - 1;
+                int mz = Zone(w[1]);
                 if (!c.CanMine(mz))
                 {
                     Out($"{c.Theatre.Zones[mz]} is too deep for moored mines, or is a port.");
@@ -273,33 +298,48 @@ public class Commands
             {
                 if (c.PendingBattles.Count > 0) { Battles(); break; }
                 int n = w.Length > 1 ? int.Parse(w[1]) : 1;
-                for (int i = 0; i < n && c.Phase != Phase.Over; i++)
+                if (c.Phase == Phase.Peace)
                 {
-                    var before = c.Phase;
-                    if (c.Phase == Phase.Peace) c.AdvanceMonth();
-                    else if (!StopForBattles) c.AdvanceDay();
-                    else if (c.BeginDay())
+                    for (int i = 0; i < n && c.Phase == Phase.Peace; i++)
                     {
-                        if (c.PendingBattles.Count > 0)
-                        {
-                            Flush();
-                            Battles();
-                            return true;
-                        }
-                        c.EndDay();
+                        c.AdvanceMonth();
+                        if (c.Log.Count > shown) Flush();
                     }
-                    if (c.Phase != before || c.Log.Count > shown) { Flush(); if (c.Phase != before) break; }
+                    Status();
+                    break;
                 }
-                Status();
+                int day = c.WarDay + n;
+                if (RunWhile(() => c.WarDay < day)) Status();
                 break;
             }
+            case "wait":
+                if (c.PendingBattles.Count > 0) { Battles(); break; }
+                if (RunOn(int.Parse(w[1]))) Status();
+                break;
+            case "fly":
+            {
+                var planes = Many(w[1]);
+                Mission? mission = w[2] switch { "strike" => Mission.Strike, "patrol" => Mission.Patrol, "guard" => Mission.Guard, "auto" => null, _ => throw new FormatException() };
+                int zone = mission == null ? -1 : Zone(w[3]);
+                foreach (var u in planes)
+                {
+                    var why = c.Task(u, mission, zone);
+                    Out(why ?? (mission == null ? $"{u.Name}: the air staff chooses its missions." : $"{u.Name}: {mission.ToString().ToLower()} {(mission == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[zone]} when ready."));
+                }
+                break;
+            }
+            case "flights":
+                if (c.Flights.Count(f => f.Side == c.Player) == 0) { Out("None of your aircraft are in the air."); break; }
+                foreach (var f in c.Flights.Where(f => f.Side == c.Player))
+                    Out($"  {Count(f.Planes)}: {Doing(f)}, now over {c.Theatre.Zones[f.Zone]}.");
+                break;
             case "auto":
                 if (c.PendingBattles.Count == 0) { Out("No battles are waiting."); break; }
-                Auto(w.Length > 1 ? int.Parse(w[1]) - 1 : -1);
+                Auto(w.Length > 1 ? Zone(w[1]) : -1);
                 break;
             case "fight":
             {
-                int zone = int.Parse(w[1]) - 1;
+                int zone = Zone(w[1]);
                 if (!c.PendingBattles.Contains(zone)) { Out("No battle is waiting there."); break; }
                 if (FightRequested == null) { Out("Battles can only be fought in Sea Power from the game."); break; }
                 FightRequested(zone);
@@ -337,7 +377,11 @@ public class Commands
     void Fleet()
     {
         foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
-            Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13} readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
+            Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13}"
+                              + (u.Flight != null ? $"  in the air, {Doing(u.Flight)}" : "")
+                              + (u.Task != null ? $"  your orders: {u.Task.ToString().ToLower()} {(u.Task == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[u.TaskArea]}" : "")
+                              + (u.Destination != u.Zone && !u.Item.IsAircraft ? $"  bound for {c.Theatre.Zones[u.Destination]}" : "")
+                              + $"  readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
                               + $"  age {u.AgeYears:0}"
                               + (u.InRefit ? $"  in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months"
                                  : u.OverdueYears > 0 ? $"  refit overdue {u.OverdueYears * 12:0} months" : "")
@@ -439,7 +483,54 @@ public class Commands
 
     public static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
 
-    /// <summary>Settles the day's battles left, or one, by the auto-resolve, and ends the day once none are left.</summary>
+    /// <summary>Runs the war on for some minutes. Returns false if it stopped for battles.</summary>
+    bool RunOn(int minutes)
+    {
+        int until = c.WarMinute + minutes;
+        return RunWhile(() => c.WarMinute < until);
+    }
+
+    /// <summary>Runs the war on while a test holds, showing what happens. Battles stop it, unless StopForBattles is off: then
+    /// they are settled at once. Returns false if it stopped for battles.</summary>
+    bool RunWhile(Func<bool> more)
+    {
+        while (c.AtWar && more())
+        {
+            if (c.PendingBattles.Count > 0)
+            {
+                if (StopForBattles)
+                {
+                    Flush();
+                    Battles();
+                    return false;
+                }
+                foreach (int z in c.PendingBattles.ToList()) c.AutoBattle(z);
+            }
+            c.Step();
+            if (c.Log.Count > shown) Flush();
+        }
+        if (c.PendingBattles.Count > 0 && StopForBattles)
+        {
+            Battles();
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>What a flight is doing, in a few words.</summary>
+    string Doing(Flight f) =>
+        $"{f.Mission.ToString().ToLower()} {(f.Mission == Mission.Strike ? "on" : "over")} {c.Theatre.Zones[f.Target]}, "
+        + (f.Homeward ? "flying home" : f.OnStation ? $"on station until {f.StationUntil % Tuning.MinutesPerDay / 60:00}:{f.StationUntil % 60:00}" : "on the way out");
+
+    /// <summary>A zone given by its number from 1, or by its name.</summary>
+    int Zone(string text)
+    {
+        if (int.TryParse(text, out int n)) return n - 1 >= 0 && n - 1 < c.Theatre.Zones.Length ? n - 1 : throw new FormatException();
+        int i = Array.FindIndex(c.Theatre.Zones, z => string.Equals(z, text, StringComparison.OrdinalIgnoreCase));
+        return i >= 0 ? i : throw new FormatException();
+    }
+
+    /// <summary>Settles the waiting battles, or one, by the auto-resolve.</summary>
     void Auto(int zone)
     {
         foreach (int z in c.PendingBattles.ToList())
@@ -447,7 +538,7 @@ public class Commands
         Settled();
     }
 
-    /// <summary>Ends the day once every battle in it is settled.</summary>
+    /// <summary>Shows what is left once a battle is settled. The clock stays stopped until the player runs it on.</summary>
     public void Settled()
     {
         if (c.PendingBattles.Count > 0)
@@ -455,12 +546,11 @@ public class Commands
             Battles();
             return;
         }
-        c.EndDay();
         Flush();
         Status();
     }
 
-    /// <summary>The day's battles still to settle.</summary>
+    /// <summary>The battles still to settle.</summary>
     void Battles()
     {
         foreach (int z in c.PendingBattles)

@@ -178,11 +178,27 @@ public static class Tuning
     /// <summary>Chance a found submarine is sunk.</summary>
     public const double SubKillChance = 0.5;
 
+    // ---------- The clock ----------
+
+    public const int MinutesPerDay = 1440;
+    /// <summary>Minutes of war in one step of the clock.</summary>
+    public const int StepMinutes = 10;
+    /// <summary>How long a side keeps acting on what it saw of an enemy ship. A modelling choice: in 6 hours a ship at 15
+    /// knots has sailed 170 km, about five areas, and where it was seen no longer says where it is.</summary>
+    public const int ContactMinutes = 360;
+    /// <summary>Fleets that stay together in an area fight at most once in this time, as they did when the war ran a day at
+    /// a time. A modelling choice, to be checked when the war is rebalanced.</summary>
+    public const int BattleGapMinutes = 1440;
+    /// <summary>Time on the ground between landing and flying again: refuelling, rearming and checks. A modelling choice,
+    /// to be checked when the war is rebalanced: it gives a short-range jet two or three sorties a day, and a patrol
+    /// aircraft one long patrol.</summary>
+    public const int TurnaroundMinutes = 240;
+
     // ---------- Scouting ----------
 
     /// <summary>The horizon limits radar against ships: the furthest a ship, a shore site and a surfaced submarine can see, in km.</summary>
     public const double ShipHorizonKm = 35, ShoreHorizonKm = 50, SubmarineHorizonKm = 15;
-    /// <summary>Chance a unit finds an enemy fleet in its zone each day: 1 - exp(-radar reach / this).</summary>
+    /// <summary>Chance a unit finds an enemy fleet in its zone in a day: 1 - exp(-radar reach / this), spread over the day's steps.</summary>
     public const double ZoneSearchKm = 60;
     /// <summary>Chance each day that coast watchers report an enemy fleet in a zone off the defender's coast.</summary>
     public const double CoastWatchChance = 0.2;

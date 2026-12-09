@@ -40,20 +40,26 @@ public partial class Campaign
         var owners = Suppliers.All.Where(s => s != Suppliers.Local && Player.RelationWith(s) >= Tuning.BaseRightsAbove).ToList();
         BaseOwner = owners.Count > 0 ? owners[rng.Next(owners.Count)] : Suppliers.All.First(s => s != Suppliers.Local);
         hadRights = BaseRights;
-        Say($"{BaseOwner} owns {Theatre.Zones[Theatre.ForeignBase].ToLower()}. It lets your ships and aircraft use it while relations stay good.");
+        Say($"{BaseOwner} owns {Theatre.InText(Theatre.ForeignBase)}. It lets your ships and aircraft use it while relations stay good.");
     }
 
     void CheckBaseRights()
     {
         if (Theatre.ForeignBase < 0 || BaseRights == hadRights) return;
         hadRights = BaseRights;
-        Say(hadRights ? $"{BaseOwner} grants your forces the use of {Theatre.Zones[Theatre.ForeignBase].ToLower()} again."
-            : $"{BaseOwner} withdraws your rights to {Theatre.Zones[Theatre.ForeignBase].ToLower()}.");
+        Say(hadRights ? $"{BaseOwner} grants your forces the use of {Theatre.InText(Theatre.ForeignBase)} again."
+            : $"{BaseOwner} withdraws your rights to {Theatre.InText(Theatre.ForeignBase)}.");
     }
 
     /// <summary>The areas an aircraft can fly from today.</summary>
     IEnumerable<int> AirBases(Side side, Unit u)
     {
+        if (airBases != null && airBases.TryGetValue(side, out var known))
+        {
+            foreach (int b in known.fixedBases) yield return b;
+            if (u.CarrierId > 0 && known.carriers.TryGetValue(u.CarrierId, out int at)) yield return at;
+            yield break;
+        }
         yield return HomePort(side);
         foreach (var b in side.Afloat.Where(b => b.Item.IsAirbase)) yield return b.Zone;
         if (side == Player && BaseRights) yield return Theatre.ForeignBase;
@@ -64,7 +70,29 @@ public partial class Campaign
         }
     }
 
-    bool Reaches(Side side, Unit u, int zone) => AirBases(side, u).Any(b => u.Item.RadiusKm >= Theatre.DistanceKm(b, zone));
+    /// <summary>Each side's bases, worked out once for a step of the air war, while it runs; otherwise null.</summary>
+    Dictionary<Side, (List<int> fixedBases, Dictionary<int, int> carriers)> airBases;
+
+    void KnowAirBases()
+    {
+        airBases = new Dictionary<Side, (List<int>, Dictionary<int, int>)>();
+        foreach (var side in new[] { Player, Neighbour })
+        {
+            var fixedBases = new List<int> { HomePort(side) };
+            fixedBases.AddRange(side.Afloat.Where(b => b.Item.IsAirbase).Select(b => b.Zone));
+            if (side == Player && BaseRights) fixedBases.Add(Theatre.ForeignBase);
+            var carriers = side.Afloat.Where(c => c.Item.IsCarrier && Theatre.IsSea(c.Zone)).ToDictionary(c => c.Id, c => c.Zone);
+            airBases[side] = (fixedBases, carriers);
+        }
+    }
+
+    bool Reaches(Side side, Unit u, int zone)
+    {
+        double radius = u.Item.RadiusKm;
+        foreach (int b in AirBases(side, u))
+            if (radius >= Theatre.DistanceKm(b, zone)) return true;
+        return false;
+    }
 
     /// <summary>Puts carrier aircraft aboard carriers with room, and loses those whose carrier has sunk.</summary>
     void AssignCarriers(Side side)

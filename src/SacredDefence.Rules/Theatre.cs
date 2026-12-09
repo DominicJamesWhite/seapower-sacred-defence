@@ -131,7 +131,10 @@ public class Theatre
     }
 
     /// <summary>What the objective is called in messages.</summary>
-    public string ObjectiveLabel => ObjectiveName ?? Zones[Objective].ToLowerInvariant();
+    public string ObjectiveLabel => ObjectiveName ?? InText(Objective);
+
+    /// <summary>An area's name inside a sentence: a grid reference as it is, a name made by hand in lower case.</summary>
+    public string InText(int area) => Place != null ? Areas[area].Name : Areas[area].Name.ToLowerInvariant();
 
     /// <summary>Where new shore sites go: the defender's coast cell nearest the objective.</summary>
     public int ShoreSiteArea => Enumerable.Range(0, Areas.Count).Where(IsDefenderCoast).OrderBy(a => Steps(a, Objective)).DefaultIfEmpty(DefenderPort).First();
@@ -223,14 +226,38 @@ public class Theatre
     public double DistanceKm(int a, int b) =>
         Math.Sqrt(Math.Pow(Areas[a].X - Areas[b].X, 2) + Math.Pow(Areas[a].Y - Areas[b].Y, 2));
 
-    /// <summary>Days of sailing from one area to another.</summary>
-    public int Steps(int from, int to) => from == to ? 0 : Route(from, to) is var r && r.Count > 0 ? r.Count : 1000;
+    /// <summary>Areas on the shortest route from one area to another, not counting the start; 1000 if there is no route.</summary>
+    public int Steps(int from, int to) => from == to ? 0 : TowardsTable(to).steps[from] is var n && n > 0 ? n : 1000;
 
     /// <summary>The next area on the shortest route from one area towards another.</summary>
-    public int Towards(int from, int to)
+    public int Towards(int from, int to) => from == to ? from : TowardsTable(to).next[from];
+
+    /// <summary>For each destination, the next area towards it and the areas left, from every area. Worked out once each, by
+    /// a search outward from the destination: ships ask for their next area every ten minutes.</summary>
+    readonly Dictionary<int, (int[] next, int[] steps)> towards = new Dictionary<int, (int[], int[])>();
+
+    (int[] next, int[] steps) TowardsTable(int to)
     {
-        var route = Route(from, to);
-        return route.Count == 0 ? from : route[0];
+        if (towards.TryGetValue(to, out var table)) return table;
+        int n = Areas.Count;
+        var next = new int[n];
+        var steps = new int[n];
+        for (int i = 0; i < n; i++) { next[i] = i; steps[i] = -1; }
+        steps[to] = 0;
+        var queue = new Queue<int>();
+        queue.Enqueue(to);
+        while (queue.Count > 0)
+        {
+            int at = queue.Dequeue();
+            foreach (int from in Areas[at].Links)
+            {
+                if (steps[from] >= 0) continue;
+                steps[from] = steps[at] + 1;
+                next[from] = at;
+                queue.Enqueue(from);
+            }
+        }
+        return towards[to] = (next, steps);
     }
 
     /// <summary>The areas passed through on the shortest route, not counting the start.</summary>
@@ -251,6 +278,39 @@ public class Theatre
         var route = new List<int>();
         for (int at = to; at != from && previous.ContainsKey(at); at = previous[at]) route.Insert(0, at);
         return route;
+    }
+
+    /// <summary>Km east and north of the corner of a real place, per degree of longitude and latitude.</summary>
+    (double kx, double ky) KmPerDegree => (111.32 * Math.Cos(Place.Lat0 * Math.PI / 180), 110.57);
+
+    /// <summary>A point given by latitude and longitude, in km on the map of a real place.</summary>
+    public (double x, double y) KmOf(double lat, double lon)
+    {
+        var (kx, ky) = KmPerDegree;
+        var c = Place.Cells[0];
+        return ((lon - c.Lon) * kx + c.X, (lat - c.Lat) * ky + c.Y);
+    }
+
+    /// <summary>A point in km on the map of a real place, as latitude and longitude.</summary>
+    public (double lat, double lon) LatLonOf(double x, double y)
+    {
+        var (kx, ky) = KmPerDegree;
+        var c = Place.Cells[0];
+        return (c.Lat + (y - c.Y) / ky, c.Lon + (x - c.X) / kx);
+    }
+
+    /// <summary>The sea area whose middle is nearest a point, in km on the map.</summary>
+    public int AreaAt(double x, double y)
+    {
+        int best = 0;
+        double bestKm = double.MaxValue;
+        for (int i = 0; i < Areas.Count; i++)
+        {
+            if (!IsSea(i)) continue;
+            double km = (Areas[i].X - x) * (Areas[i].X - x) + (Areas[i].Y - y) * (Areas[i].Y - y);
+            if (km < bestKm) (best, bestKm) = (i, km);
+        }
+        return best;
     }
 
     public bool IsPort(int area) => area == AttackerPort || area == DefenderPort || area == ForeignBase;

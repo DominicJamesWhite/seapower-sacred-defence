@@ -25,7 +25,7 @@ public class Scenario
 }
 
 /// <summary>
-/// The small nation's campaign against its neighbour: monthly turns in peace, daily turns in war.
+/// The small nation's campaign against its neighbour: monthly turns in peace, and in war a clock that runs in steps of ten minutes.
 /// The player is always the defender here. The neighbour is run by the rules.
 /// </summary>
 public partial class Campaign
@@ -182,13 +182,17 @@ public partial class Campaign
     }
 
     /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
-    public string Station(Unit unit, int zone)
+    public string Station(Unit unit, int zone) => Station(unit, zone, double.NaN, double.NaN);
+
+    /// <summary>Sends a unit to a point at sea, in km on the map, inside a zone. NaN for the zone's middle.</summary>
+    public string Station(Unit unit, int zone, double x, double y)
     {
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         unit.Destination = zone;
         unit.Station = zone;
+        (unit.GoX, unit.GoY) = (x, y);
         if (Phase == Phase.Peace) unit.Zone = zone;
         return null;
     }
@@ -441,100 +445,11 @@ public partial class Campaign
         CallUpConscripts(Neighbour);
         RallyAtWarStart();
         StartAim();
+        // The clock starts at midnight, with the first day's accounts kept at once.
+        WarMinute = lastMidnight = 0;
+        foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
+        StartOfDay();
         Say($"WAR. The neighbour attacks after {Month / 12} years and {Month % 12} months. It wants {AimDescription}.");
-    }
-
-    /// <summary>One day of war or ceasefire, with every battle settled by the auto-resolve.</summary>
-    public void AdvanceDay()
-    {
-        if (!BeginDay()) return;
-        foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
-        EndDay();
-    }
-
-    /// <summary>Areas where fleets meet today and a battle is due, until each is settled.</summary>
-    public readonly List<int> PendingBattles = new List<int>();
-    Dictionary<Side, HashSet<int>> foundToday;
-    bool dayOpen;
-    double lostBeforeToday;
-
-    /// <summary>Who has found whom in an area today: the player, then the enemy.</summary>
-    public (bool player, bool enemy) FoundIn(int zone) => (foundToday[Player].Contains(zone), foundToday[Neighbour].Contains(zone));
-
-    /// <summary>
-    /// The first part of a day of war: money, upkeep, orders, movement, searching and the air war. It leaves the day's
-    /// battles in PendingBattles. Each must then be settled, by AutoBattle or by ApplyBattle with the result of a battle
-    /// fought in Sea Power, before EndDay. Returns false if there are no battles to settle: in a ceasefire, or when not at war.
-    /// </summary>
-    public bool BeginDay()
-    {
-        PendingBattles.Clear();
-        if (Phase != Phase.War && Phase != Phase.Ceasefire) return false;
-        WarDay++;
-        foreach (var side in new[] { Player, Neighbour })
-        {
-            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
-            PayRunning(side, 1.0 / 365);
-            DriftReadiness(side, 1.0 / 30);
-            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); }
-            TrainCrews(side, 1.0 / 365);
-            Upkeep(side);
-            AircraftAvailability(side);
-        }
-        if (WarDay % 30 == 0) NeighbourBuys();
-        SpareParts();
-
-        if (Phase == Phase.Ceasefire)
-        {
-            foreach (var side in new[] { Player, Neighbour })
-            {
-                Repair(side, anywhere: true);
-                foreach (var u in side.Afloat) { u.DaysAtSea = 0; Rearm(side, u); }
-            }
-            if (--CeasefireDaysLeft <= 0)
-            {
-                Phase = Phase.War;
-                Pressure = 0;
-                Say("The ceasefire ends. The war resumes.");
-            }
-            return false;
-        }
-
-        lostBeforeToday = Neighbour.ValueLost;
-        DrawWeather();
-        WarPolitics();
-        CheckBaseRights();
-        AttackerOrders();
-        LandingOrders();
-        MinelayingOrders();
-        SupplyOrders(Player);
-        SupplyOrders(Neighbour);
-        Move(Player);
-        Move(Neighbour);
-        Sweep();
-        LayMines();
-        NeutralShipping();
-        // Ships and aircraft search first. Aircraft then strike what was found, before the fleets fight.
-        var found = foundToday = new Dictionary<Side, HashSet<int>> { [Player] = new HashSet<int>(), [Neighbour] = new HashSet<int>() };
-        foreach (int zone in Theatre.SeaAreas)
-        {
-            if (Finds(Player, Neighbour, zone)) found[Player].Add(zone);
-            if (Finds(Neighbour, Player, zone)) found[Neighbour].Add(zone);
-        }
-        AssignCarriers(Player);
-        AssignCarriers(Neighbour);
-        AirDay(found);
-        foreach (int zone in Theatre.SeaAreas)
-        {
-            bool mine = Player.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft), theirs = Neighbour.Afloat.Any(u => u.Zone == zone && !u.Item.IsAircraft);
-            if (!mine || !theirs) continue;
-            bool weFind = found[Player].Contains(zone), theyFind = found[Neighbour].Contains(zone);
-            bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
-            if (!weFind && !theyFind && !submarines) continue;
-            PendingBattles.Add(zone);
-        }
-        dayOpen = true;
-        return true;
     }
 
     /// <summary>Settles a pending battle with the auto-resolve.</summary>
@@ -569,61 +484,6 @@ public partial class Campaign
         report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
         Battles.Add(report);
         Say("Fought in Sea Power. " + Describe(report));
-    }
-
-    /// <summary>The last part of a day of war, once its battles are settled: repair, rearm, control, landings, will and the end.</summary>
-    public void EndDay()
-    {
-        if (!dayOpen) return;
-        dayOpen = false;
-        foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
-        foreach (var side in new[] { Player, Neighbour })
-        {
-            Repair(side, anywhere: false);
-            foreach (var u in side.Afloat.Where(u => FriendlyPort(side, u.Zone) || u.Item.IsShore))
-                Rearm(side, u);
-        }
-
-        // Every plan needs control of the sea: the power to destroy there, while the player has none.
-        UpdateControl();
-        Land();
-        bool met = AimMet(out string how);
-        Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBeforeToday) / Math.Max(1, resolveAtWarStart * 2))
-                * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
-        Pressure += 1.0 / Tuning.DaysToCeasefire;
-
-        if (met) End(false, $"{how} You have lost the war.");
-        else if (Will <= 0) End(true, "The neighbour gives up. You have won the war.");
-        else if (!Neighbour.Afloat.Any(u => u.Item.IsWarship) && Neighbour.Orders.Count == 0)
-            End(true, "The neighbour has no warships left. You have won the war.");
-        else if (Pressure >= 1)
-        {
-            Phase = Phase.Ceasefire;
-            CeasefireDaysLeft = Tuning.CeasefireDays;
-            Ceasefires++;
-            Will = Math.Min(1, Will + Tuning.WillRecovery);
-            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.");
-        }
-    }
-
-    /// <summary>
-    /// Whether a side's ships and shore sites find the enemy's surface ships in a zone today. Each of its units there
-    /// searches with its radar, limited by the horizon. Submarines report what they meet, and the defender's coast
-    /// watchers watch its own coast. Aircraft search separately.
-    /// </summary>
-    public bool Finds(Side side, Side enemy, int zone)
-    {
-        if (!enemy.Afloat.Any(u => u.Zone == zone && u.Item.IsSurface)) return false;
-        double miss = 1;
-        foreach (var u in side.Afloat.Where(u => u.Zone == zone && !u.Item.IsAircraft))
-        {
-            double horizon = u.Item.IsShore ? Tuning.ShoreHorizonKm : u.Item.IsSubmarine ? Tuning.SubmarineHorizonKm : Tuning.ShipHorizonKm;
-            double reach = Math.Min(u.Item.SurfaceRadarKm, horizon) * u.Readiness;
-            miss *= Math.Exp(-reach / Tuning.ZoneSearchKm);
-            if (u.Item.IsSubmarine) miss *= 1 - Tuning.SubmarineReportChance * u.Readiness;
-        }
-        if (side == Player && Theatre.IsDefenderCoast(zone)) miss *= 1 - Tuning.CoastWatchChance;
-        return rng.NextDouble() >= miss;
     }
 
     void End(bool playerWon, string message)
@@ -692,46 +552,6 @@ public partial class Campaign
         foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
     }
 
-    void Move(Side side)
-    {
-        foreach (var u in side.Afloat.Where(u => (u.Zone != u.Destination || u.PassageDaysLeft > 0) && !u.Item.IsShore && !u.Item.IsAircraft
-                                          && u.Crew != Crew.None && !u.InRefit).ToList())
-        {
-            // A ship on a long passage sails on whatever the weather.
-            if (u.PassageDaysLeft > 0)
-            {
-                if (--u.PassageDaysLeft == 0) u.Zone = u.PassageTo;
-                continue;
-            }
-            if (Rough && u.Item.Kind == "boat") continue;
-            // A day's sailing at cruising speed, across as many areas as it reaches. On a map with no real distances
-            // (areas a day apart), one area a day.
-            double km = Theatre.Place == null ? 0 : u.Item.CruiseKnots * Tuning.KmPerNauticalMile * 24;
-            bool first = true;
-            while (u.Zone != u.Destination)
-            {
-                int next = Theatre.Towards(u.Zone, u.Destination);
-                int days = Theatre.DaysBetween(u.Zone, next);
-                if (days > 1)
-                {
-                    if (!first) break;
-                    // A ship sets out on a long passage only with fuel for it, or with a supply ship alongside.
-                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
-                    if (!escorted && u.Item.EnduranceDays > 0 && days > u.Item.EnduranceDays - u.DaysAtSea) break;
-                    (u.PassageTo, u.PassageDaysLeft, u.Zone) = (next, days - 1, Theatre.Passage);
-                    break;
-                }
-                double step = Theatre.DistanceKm(u.Zone, next);
-                if (!first && step > km) break;
-                km -= step;
-                first = false;
-                u.Zone = next;
-                if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
-                if (u.Sunk) break;
-            }
-        }
-    }
-
     // ---------- Results ----------
 
     public string Describe(BattleReport r)
@@ -754,7 +574,7 @@ public partial class Campaign
     /// <summary>Years the war started after the neighbour was ready.</summary>
     public double DelayYears => WarStartMonth < 0 ? 0 : Math.Max(0, WarStartMonth - EarliestWarMonth) / 12.0;
 
-    public string When => Phase == Phase.Peace ? $"Year {Month / 12 + 1}, month {Month % 12 + 1}" : $"War day {WarDay}";
+    public string When => Phase == Phase.Peace ? $"Year {Month / 12 + 1}, month {Month % 12 + 1}" : $"War day {WarMinute / Tuning.MinutesPerDay + 1}, {Clock}";
 
     void Say(string message) => Log.Add($"{When}: {message}");
 

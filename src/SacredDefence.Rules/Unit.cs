@@ -19,8 +19,14 @@ public class Unit
     public bool Sunk;
     /// <summary>The zone it is in, as an index into the theatre's zones.</summary>
     public int Zone;
-    /// <summary>The zone it is ordered to. It moves one zone a day towards it in wartime.</summary>
+    /// <summary>The zone it is ordered to. In war it sails there at its cruising speed, from area to area.</summary>
     public int Destination;
+    /// <summary>Where it is, in km on the theatre's map, as the areas' middles are given. In war it moves every ten minutes.</summary>
+    public double X, Y;
+    /// <summary>The point in its destination it is ordered to, in km on the map, or NaN for the area's middle.</summary>
+    public double GoX = double.NaN, GoY = double.NaN;
+    /// <summary>The area its position was last set in. When its zone is changed by an order, it moves to the new area's middle.</summary>
+    public int PlacedIn = -1;
     /// <summary>The zone the player stationed it in. Minelaying trips take it away and bring it back.</summary>
     public int Station;
     /// <summary>Mines it carries to lay.</summary>
@@ -58,6 +64,12 @@ public class Unit
     public int Group;
     /// <summary>For aircraft: fit to fly today.</summary>
     public bool AvailableToday = true;
+    /// <summary>For aircraft: the flight it is in while airborne, and the war minute it can fly again after landing.</summary>
+    public Flight Flight;
+    public int ReadyMinute;
+    /// <summary>For the player's aircraft: a mission and area the player has given it, or none to let the air staff choose.</summary>
+    public Mission? Task;
+    public int TaskArea = -1;
 
     public bool InRefit => RefitUntilDay > 0;
 

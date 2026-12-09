@@ -76,11 +76,12 @@ Each theatre changes what is worth buying. Mines pay off in the Baltic but not i
 ## Time
 
 - In peacetime, each turn is one month.
-- In wartime, each turn is one day.
+- In wartime, a clock runs in steps of 10 minutes. Ships sail at their cruising speed, aircraft fly their missions, and both sides search, every step. A battle stops the clock until it is settled.
+- Each midnight of the war, the day's accounts are kept: money, upkeep, weather, politics, repairs, control of the sea, the enemy's aim and its will to fight.
 
 ## Battles
 
-In wartime, each theatre is a map of sea zones linked together. Ports, airbases and shore batteries sit on the coast. Each day, every fleet moves between zones, under the player's orders or the enemy's plans.
+In wartime, each theatre is a map of sea zones linked together. Ports, airbases and shore batteries sit on the coast. Every fleet sails from zone to zone at its cruising speed, under the player's orders or the enemy's plans. The player can send a ship to a zone or to a point at sea.
 
 When two hostile fleets come within Sea Power's range of each other, the clock stops and a battle starts. The player chooses to:
 
@@ -95,7 +96,7 @@ Small fights count as well as big ones. A missile-boat raid on a convoy, a subma
 
 A side must find a fleet before it can attack it from beyond its own ships' radar. Long-range weapons are useless without someone to find the target. A Silkworm battery can reach 50 nm, but its radar sees far less.
 
-Each day, each side's scouts search the zones within their reach:
+All the time, each side's scouts search the zones within their reach. What they find stays known for 6 hours, which is long enough for a strike to reach it:
 
 - patrol aircraft, such as the P-3, Nimrod and Il-38, which search far and wide but are easy prey for fighters
 - radar aircraft, such as the E-2 and E-3, which see far but do not hunt submarines
@@ -118,9 +119,11 @@ How it works:
 - **Airbases** stand on the coast. They can be bought and placed on the player's coast or islands, defended by anti-air missile sites, and attacked. Aircraft fly from the nearest base their side can use. A **carrier** is an airbase that moves with its fleet: it takes as many carrier aircraft as its air wing holds, and those aboard are lost if it sinks.
 - **Aircraft are bought by the airframe**, in any number. Each type has a role: strike, fighter, patrol, radar or helicopter. It carries only the game's own stock loadouts for that type. The enemy orders in its air arm's real unit size, such as 10 Tu-22Ms or 12 F-14s.
 - **Range** comes from the game's cruise range for the type. An aircraft reaches any zone within about a third of it.
-- **Patrol aircraft** search one zone each a day. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
-- **An air strike** goes to the most valuable zone its side has found. Escorts fight the enemy's fighters first. The surviving enemy fighters then attack the strike. Anti-air sites fire at every attacker. Ships fire only at aircraft that must fly over them to drop bombs, because missile carriers launch from further out. The missiles that are launched then meet the ships' defences, as in a sea battle.
-- **Fighters** patrol over their side's most valuable ships, or over its coast. Without warning from a radar aircraft, a ground radar or a ship's air-search radar, a patrolling fighter often misses the raid.
+- **Flights.** Aircraft fly as flights from their base, at their cruising speed from the game. A flight goes out, does its work and comes home. On the ground its aircraft rearm and are made ready again in 4 hours. Patrols and fighters on guard stay over their zone for as long as their fuel allows after the way out and back. A fighter on guard far from its base stays only minutes.
+- **The air staff** sends each side's aircraft out every half hour. The player can give any aircraft its own mission and zone instead: strike, patrol or guard.
+- **Patrol aircraft** search one zone each, nearest the objective first. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
+- **An air strike** goes to the most valuable zone where its side has lately seen enemy ships or shore sites. If the ships have gone when it arrives, it brings its weapons home. Escorts fight the enemy's fighters first. The surviving enemy fighters then attack the strike. Anti-air sites fire at every attacker. Ships fire only at aircraft that must fly over them to drop bombs, because missile carriers launch from further out. The missiles that are launched then meet the ships' defences, as in a sea battle.
+- **Fighters** guard their side's most valuable ships, or the objective. They meet enemy aircraft that come while they are there. Without warning from a radar aircraft, a ground radar or a ship's air-search radar, a patrolling fighter often misses the raid.
 - **Every aircraft lost costs its price**, and every missile fired costs money to replace.
 
 This gives the two sides different problems. The small nation's airbases sit next to the strait, so its aircraft are strong there. The hegemon fights far from home, so it needs carriers, or bases borrowed from allies.
