@@ -120,6 +120,13 @@ While the tactical view is open, the campaign's clock runs with it. Every 10 min
 - the enemy's orders, every hour. An enemy ship given new orders sails its new route in the tactical view;
 - ships on a long passage, which are not in the tactical view.
 
+The tactical view follows what the campaign does in that time:
+
+- the campaign's news appears in the game's alert log;
+- during a ceasefire, or once the war is over, every unit on both sides holds its fire, and takes back its own setting when a ceasefire ends;
+- the sea state follows the campaign's weather;
+- ships and submarines that enter service appear in their port. Aircraft that enter service wait for the next visit.
+
 No battles start in the campaign while it is open. Each step is saved, so if the game closes during the tactical view, the campaign carries on from the last step.
 
 Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.

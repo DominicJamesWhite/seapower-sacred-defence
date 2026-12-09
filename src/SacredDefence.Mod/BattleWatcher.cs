@@ -184,6 +184,7 @@ public class BattleWatcher : MonoBehaviour
             return FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
         });
         var c = Session.Commands.Campaign;
+        if (c == null) return;
         int logBefore = c.Log.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
@@ -191,6 +192,7 @@ public class BattleWatcher : MonoBehaviour
         News(c, logBefore, phaseBefore);
         if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
+        foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         foreach (var u in Session.Commands.Retasked)
         {
             var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
@@ -244,6 +246,35 @@ public class BattleWatcher : MonoBehaviour
         foreach (var kv in held)
             if (kv.Key != null && !kv.Key.IsDestroyed) kv.Key._weaponStatus = kv.Value;
         held.Clear();
+    }
+
+    /// <summary>A ship or submarine that enters service during the tactical view: made in its port, stopped, with the game's
+    /// own calls for units that appear mid-mission.</summary>
+    void Arrive(Campaign c, BattlePlan plan, Unit u)
+    {
+        try
+        {
+            int side = c.Player.Units.Contains(u) ? 1 : 2;
+            var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
+            var (lat, lon) = plan.LatLonOf(u.X, u.Y);
+            var at = new GeoPosition(lat, lon);
+            var objects = Singleton<ObjectsManager>.Instance;
+            var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
+            ObjectBase made = u.Item.IsSubmarine
+                ? objects.createSubmarine("Variant1", "default", u.Item.Key, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf)
+                : objects.createShip("Variant1", "default", u.Item.Key, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf);
+            if (made == null) return;
+            made.transform.position = Utils.longLatToLocalV3(at, Globals._currentCenterTile);
+            Physics.SyncTransforms();
+            made._geoPosition = at;
+            var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, Leads = true, Knots = Campaign.CruiseKnots(u), GoalLat = lat, GoalLon = lon };
+            plan.Units.Add(placed);
+            watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) });
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not bring unit {u.Id} into the tactical view: {e.Message}");
+        }
     }
 
     /// <summary>Takes away a unit's waypoints.</summary>

@@ -120,11 +120,12 @@ public partial class Campaign
     /// <item>ships on a long passage, which are not in the tactical view.</item>
     /// </list>
     /// No battles start. Returns the enemy's ships in the tactical view whose orders changed, so they can be given their new
-    /// route there.
+    /// route there. Ships and submarines that enter service during the step join the tactical view, in TacticalArrivals.
     /// </summary>
     public List<Unit> TacticalStep(IEnumerable<(int id, double x, double y)> positions)
     {
         var changed = new List<Unit>();
+        TacticalArrivals = new List<Unit>();
         if (played == null || !AtWar) return changed;
         var byId = played.ToDictionary(u => u.Id);
         foreach (var (id, x, y) in positions)
@@ -154,6 +155,13 @@ public partial class Campaign
             Move(Neighbour, hours);
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
+        foreach (var side in new[] { Player, Neighbour })
+            foreach (var u in Fighters(side).Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u)).ToList())
+            {
+                Place(u);
+                played.Add(u);
+                TacticalArrivals.Add(u);
+            }
         foreach (var u in enemy)
         {
             var (d, x, y) = before[u];
@@ -161,6 +169,9 @@ public partial class Campaign
         }
         return changed;
     }
+
+    /// <summary>Ships and submarines that entered service in the last TacticalStep, now in the tactical view.</summary>
+    public List<Unit> TacticalArrivals = new List<Unit>();
 
     static bool Same(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 1e-6;
 
