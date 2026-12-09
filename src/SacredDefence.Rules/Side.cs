@@ -3,6 +3,14 @@ using System.Linq;
 
 namespace SacredDefence;
 
+/// <summary>Missiles for the war stock, on order.</summary>
+public class StockOrder
+{
+    public WeaponClass Class;
+    public double Value;
+    public int MonthsLeft;
+}
+
 /// <summary>One nation's navy, money and relations.</summary>
 public class Side
 {
@@ -22,6 +30,10 @@ public class Side
     public HashSet<string> SparesCut = new HashSet<string>();
     /// <summary>0 to 3. Each level costs money and narrows the error in what this side knows of the enemy.</summary>
     public int IntelLevel;
+
+    /// <summary>Missiles and torpedoes in store, by weapon class, as their value in millions. Stock on order.</summary>
+    public Dictionary<WeaponClass, double> Stock = new Dictionary<WeaponClass, double>();
+    public List<StockOrder> StockOrders = new List<StockOrder>();
 
     // People.
     /// <summary>People trained since the start, including those now serving and those lost.</summary>

@@ -37,6 +37,24 @@ public class Theatre
 
     public string[] Zones => Areas.Select(a => a.Name).ToArray();
 
+    /// <summary>Chance of rough seas (sea state 6 or worse, waves over 4 m) and of severe seas (7 or worse, over 6 m) on a
+    /// day, by month from January. Zero unless the map sets them.</summary>
+    public double[] RoughChance = new double[12], SevereChance = new double[12];
+
+    public (double rough, double severe) RoughSeas(int month) => (RoughChance[month], SevereChance[month]);
+
+    /// <summary>Sets the chances of rough and severe seas by southern-hemisphere season: summer December to February,
+    /// autumn March to May, winter June to August, spring September to November.</summary>
+    void SouthernSeasons(double[] rough, double[] severe)
+    {
+        int[] season = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0 };
+        for (int m = 0; m < 12; m++)
+        {
+            RoughChance[m] = rough[season[m]];
+            SevereChance[m] = severe[season[m]];
+        }
+    }
+
     /// <summary>All the maps, for a campaign to choose from.</summary>
     public static readonly Func<Theatre>[] All = { Strait, Islands };
 
@@ -45,6 +63,8 @@ public class Theatre
     /// The attacker blockades the strait, through which the defender's trade passes, or strikes.
     /// Widths and depths are choices for this map, based on Hormuz (tools/research/mines.md): a shallow sea on the enemy's
     /// side, like the Gulf; a strait 40 km wide and 60 to 100 m deep; deep water on yours, like the Gulf of Oman.
+    /// The seas are the Gulf's: the highest waves found in the sources are about 2 m, below rough seas, so the weather never
+    /// stops a fight here (tools/research/limits-other.md).
     /// </summary>
     public static Theatre Strait()
     {
@@ -65,6 +85,8 @@ public class Theatre
     /// Widths and depths are choices for this map, based on the Falklands (tools/research/mines.md): a shelf about 100 m
     /// deep off the enemy's coast and around the islands, deep ocean between, and a shelf off your own coast.
     /// Your trade uses your own coast. The islands' few supply ships are not counted as trade.
+    /// The seas are the Falklands': waves over 4 m 8% of the time in summer and 22% in winter, from a 2015 drilling study's
+    /// wave model south-east of the islands (tools/research/limits-other.md).
     /// </summary>
     public static Theatre Islands()
     {
@@ -77,6 +99,7 @@ public class Theatre
         t.Add("Your port", 750, 0, width: 10, depth: 20, defenderCoast: true, trade: true);
         t.Link(0, 1); t.Link(1, 2); t.Link(1, 3); t.Link(2, 3); t.Link(3, 4); t.Link(4, 5);
         (t.AttackerPort, t.DefenderPort, t.Objective) = (0, 5, 2);
+        t.SouthernSeasons(new[] { 0.083, 0.168, 0.215, 0.169 }, new[] { 0.011, 0.026, 0.035, 0.029 });
         return t;
     }
 

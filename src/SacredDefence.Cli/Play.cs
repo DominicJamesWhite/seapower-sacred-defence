@@ -16,6 +16,7 @@ static class Play
   defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
   station <unit> <zone> send a unit to a zone
   mines <zone>          where your minefields are laid when war starts
+  stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   intel <0-3>           set your intelligence spending
   suppliers             how each supplier sees you
   next [months]         end the month, or several
@@ -26,6 +27,7 @@ static class Play
   map                   what is in each zone
   move <unit|all> <zone>  send a unit, or every surface ship, to a zone
   buy <number> [count]  order more from the shop list
+  stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
   crew <unit> full|reduced|reserve   set a unit's crew level
   reservists            recall your reservists, once in a war
   conscripts            call up conscripts for the rest of the war
@@ -114,6 +116,21 @@ static class Play
                 var unit = Find(c, w[1]);
                 bool defer = w.Length < 3 || w[2] != "off";
                 Console.WriteLine(c.DeferRefit(unit, defer) ?? (defer ? $"{unit.Name}: refit put off. Its readiness falls while the refit is overdue." : $"{unit.Name}: refit allowed when due."));
+                break;
+            }
+            case "stock":
+            {
+                if (w.Length >= 3)
+                {
+                    var cls = w[1] switch { "ship" => WeaponClass.AntiShip, "air" => WeaponClass.AntiAir, "sub" => WeaponClass.AntiSub, _ => throw new FormatException() };
+                    Console.WriteLine(c.OrderStock(c.Player, cls, double.Parse(w[2])) ?? $"Ordered. It arrives in {Tuning.StockDeliveryMonths} months.");
+                }
+                foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
+                {
+                    double reload = c.Player.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
+                    double coming = c.Player.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                    Console.WriteLine($"  {cls,-9} in store {Campaign.Money(c.Player.Stock.GetValueOrDefault(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
+                }
                 break;
             }
             case "reservists":

@@ -36,6 +36,7 @@ class Strategy
     {
         if (Buys.Count == 0) return;
         double reserve = c.Player.Afloat.Sum(u => u.RunningCostPerYear) / 2 + 50;
+        c.TopUpStock(c.Player, 1, reserve);
         for (int n = 0; n < 3; n++)
         {
             double money = c.Player.Treasury - reserve;

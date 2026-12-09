@@ -29,7 +29,8 @@ public static class Battle
     /// A battle between two sides in one zone. A side that has found the enemy fires in the first round; a side that
     /// has not fires only from the second round, once the enemy has given itself away. Submarines find targets by sonar.
     /// </summary>
-    public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng, IEnumerable<Unit> shoreFound)
+    public static BattleReport Fight(int zone, Side a, Side b, bool aFound, bool bFound, Random rng, IEnumerable<Unit> shoreFound,
+        double weather = 1, bool rough = false)
     {
         var report = new BattleReport { Zone = zone, A = a, B = b };
         // Shore sites hide. Each side finds each enemy site at most once a battle, unless aircraft found it already.
@@ -41,8 +42,8 @@ public static class Battle
         {
             // Both sides fire before either takes damage.
             // A side fires only when the enemy has something there it can aim at: a ship, or a shore site it has found.
-            var atB = aFound || round > 0 ? Salvo(a, Targets(b, zone, found), zone, rng, report) : new List<double>();
-            var atA = bFound || round > 0 ? Salvo(b, Targets(a, zone, found), zone, rng, report) : new List<double>();
+            var atB = aFound || round > 0 ? Salvo(a, Targets(b, zone, found), zone, rng, report, weather, rough) : new List<double>();
+            var atA = bFound || round > 0 ? Salvo(b, Targets(a, zone, found), zone, rng, report, weather, rough) : new List<double>();
             Strike(atB, b, zone, found, rng, report);
             Strike(atA, a, zone, found, rng, report);
         }
@@ -55,22 +56,27 @@ public static class Battle
     static int Targets(Side side, int zone, HashSet<Unit> found) =>
         side.Afloat.Count(u => u.Zone == zone && (u.Item.IsSurface || found.Contains(u)));
 
-    /// <summary>The warheads of the missiles one side fires that fly true. It fires no more than a few at each target.</summary>
-    static List<double> Salvo(Side side, int targets, int zone, Random rng, BattleReport report)
+    /// <summary>
+    /// The warheads of the missiles one side fires that fly true. It fires no more than a few at each target.
+    /// Small craft attack in groups of only a few at a time: no real missile-boat action used more than six.
+    /// In rough seas small craft cannot fire, and every ship fights at the weather's share of its strength.
+    /// </summary>
+    static List<double> Salvo(Side side, int targets, int zone, Random rng, BattleReport report, double weather, bool rough)
     {
         var flying = new List<double>();
         int allowed = targets * Tuning.MissilesPerTarget;
+        int boats = 0;
         foreach (var u in side.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || u.Item.IsBattery)))
         {
             int rounds = u.RoundsOf(WeaponClass.AntiShip);
             if (rounds == 0 || allowed <= 0) continue;
+            if (u.Item.Kind == "boat" && (rough || ++boats > Tuning.BoatsTogether)) continue;
             int fired = Math.Min(Math.Min(rounds, (u.Item.LoadOf(WeaponClass.AntiShip) + 1) / 2), allowed);
             allowed -= fired;
             u.Rounds[WeaponClass.AntiShip] = rounds - fired;
-            side.SpentOnMissiles += fired * u.Item.RoundPriceOf(WeaponClass.AntiShip);
             report.MissilesFired += fired;
             for (int i = 0; i < fired; i++)
-                if (rng.NextDouble() < Tuning.MissileReachChance * u.Readiness * u.Strength)
+                if (rng.NextDouble() < Tuning.MissileReachChance * u.Readiness * u.Strength * (u.Item.IsShore ? 1 : weather))
                     flying.Add(u.Item.WarheadOf(WeaponClass.AntiShip));
         }
         return flying;
@@ -97,7 +103,6 @@ public static class Battle
                 shots[next % shots.Count] = (unit, left - 1);
                 next++;
                 unit.Rounds[WeaponClass.AntiAir]--;
-                target.SpentOnMissiles += unit.Item.RoundPriceOf(WeaponClass.AntiAir);
                 stopped = rng.NextDouble() < Tuning.SamKillChance * unit.Readiness;
             }
             if (!stopped) stopped = rng.NextDouble() < Tuning.PointDefenceChance;
@@ -128,7 +133,6 @@ public static class Battle
             }
             int fired = Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip));
             sub.Rounds[WeaponClass.AntiShip] = sub.RoundsOf(WeaponClass.AntiShip) - fired;
-            side.SpentOnMissiles += fired * sub.Item.RoundPriceOf(WeaponClass.AntiShip);
             report.TorpedoesFired += fired;
             for (int i = 0; i < fired; i++)
             {

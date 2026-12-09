@@ -62,6 +62,23 @@ public static class Tuning
     /// (tools/research/running-costs.md, low confidence).</summary>
     public const double AircraftAvailability = 0.6;
 
+    // ---------- Weather, coordination and stocks ----------
+
+    /// <summary>Fighting capability ships lose in rough seas (sea state 6) and severe seas (7 and over), from a Royal Navy
+    /// table (tools/research/limits-other.md).</summary>
+    public const double RoughSeaLoss = 0.3, SevereSeaLoss = 0.95;
+    /// <summary>Missile boats in one area that can attack together in one round. No real missile-boat action used more than
+    /// six; Soviet planning had six boats make sinking a destroyer "assured" (tools/research/limits-other.md).</summary>
+    public const int BoatsTogether = 6;
+    /// <summary>Chance each day keeps yesterday's sea state, so that storms last a few days. A choice.</summary>
+    public const double WeatherPersistence = 0.7;
+    /// <summary>War stock on the first day, as reloads of the starting fleet. A choice.</summary>
+    public const double StartingStockReloads = 1;
+    /// <summary>The war stock the neighbour keeps, as reloads of its fleet. A choice.</summary>
+    public const double NeighbourStockReloads = 1;
+    /// <summary>Months from ordering missiles to their arrival. A guess: no source was found for missile delivery times.</summary>
+    public const int StockDeliveryMonths = 6;
+
     // ---------- Readiness ----------
 
     /// <summary>The readiness each crew level settles at.</summary>

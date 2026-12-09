@@ -105,6 +105,8 @@ public partial class Campaign
             i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips));
         StartCrews(Player);
         StartCrews(Neighbour);
+        StartStocks(Player);
+        StartStocks(Neighbour);
         UpdateEstimate();
         Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
     }
@@ -191,10 +193,12 @@ public partial class Campaign
             PayRunning(side, 1.0 / 12);
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
+            DeliverStock(side, 1);
             TrainCrews(side, 1.0 / 12);
             Upkeep(side);
         }
         NeighbourBuys();
+        TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
         Events();
         UpdateEstimate();
         Month++;
@@ -411,7 +415,7 @@ public partial class Campaign
             side.Treasury += side.BudgetPerYear * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
-            if (WarDay % 30 == 0) Deliver(side, 1);
+            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); }
             TrainCrews(side, 1.0 / 365);
             Upkeep(side);
             AircraftAvailability(side);
@@ -436,6 +440,7 @@ public partial class Campaign
         }
 
         double lostBefore = Neighbour.ValueLost;
+        DrawWeather();
         AttackerOrders();
         LandingOrders();
         MinelayingOrders();
@@ -461,7 +466,7 @@ public partial class Campaign
             bool weFind = found[Player].Contains(zone), theyFind = found[Neighbour].Contains(zone);
             bool submarines = Player.Afloat.Concat(Neighbour.Afloat).Any(u => u.Zone == zone && u.Item.IsSubmarine);
             if (!weFind && !theyFind && !submarines) continue;
-            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound);
+            var report = Battle.Fight(zone, Player, Neighbour, weFind, theyFind, rng, ShoreFound, WeatherFactor, Rough);
             if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) continue;
             Battles.Add(report);
             Say(Describe(report));
@@ -522,16 +527,21 @@ public partial class Campaign
         Say(message);
     }
 
+    /// <summary>Refills a unit's magazines from the side's war stock, as far as the stock goes. Rounds with no price yet
+    /// reload freely. A supplier that has stopped sending spares stops its missiles too.</summary>
     void Rearm(Side side, Unit u)
     {
-        // Some rounds have no price yet; they still reload.
-        double cost = u.RearmCost();
-        bool missing = Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>().Any(c => u.RoundsOf(c) < u.Item.LoadOf(c));
-        if (!missing || side.Treasury < cost) return;
         if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return;
-        side.Treasury -= cost;
-        side.SpentOnMissiles += cost;
-        u.Rearm();
+        foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
+        {
+            int missing = u.Item.LoadOf(c) - u.RoundsOf(c);
+            if (missing <= 0) continue;
+            double price = u.Item.RoundPriceOf(c);
+            int added = price <= 0 ? missing : Math.Min(missing, (int)(side.Stock.GetValueOrDefault(c) / price + 1e-9));
+            if (added <= 0) continue;
+            u.Rounds[c] = u.RoundsOf(c) + added;
+            side.Stock[c] = Math.Max(0, side.Stock.GetValueOrDefault(c) - added * price);
+        }
     }
 
     void SpareParts()
@@ -578,7 +588,8 @@ public partial class Campaign
 
     void Move(Side side)
     {
-        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None && !u.InRefit).ToList())
+        foreach (var u in side.Afloat.Where(u => u.Zone != u.Destination && !u.Item.IsShore && !u.Item.IsAircraft && u.Crew != Crew.None && !u.InRefit
+                                          && !(Rough && u.Item.Kind == "boat")).ToList())
         {
             u.Zone = Theatre.Towards(u.Zone, u.Destination);
             if (side == Neighbour && u.Item.IsSurface) MineCheck(u);

@@ -50,7 +50,8 @@ public partial class Campaign
     int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
     /// <summary>A side's aircraft that can fly today: not in reserve.</summary>
-    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday);
+    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday
+                                                       && !(Rough && u.Item.Kind == "helicopter"));
 
     /// <summary>Aircraft that attack ships: strike aircraft, and helicopters armed against ships.</summary>
     static bool Striker(Unit u) => u.Item.Kind == "strike" || (u.Item.Kind == "helicopter" && u.Item.LoadOf(WeaponClass.AntiShip) > 0);
@@ -123,7 +124,6 @@ public partial class Campaign
             if (rng.NextDouble() >= 1 - Math.Exp(-weapons * plane.Readiness / Tuning.SubDetectScale)) continue;
             int fired = Math.Min(2, weapons);
             plane.Rounds[WeaponClass.AntiSub] = weapons - fired;
-            side.SpentOnMissiles += fired * plane.Item.RoundPriceOf(WeaponClass.AntiSub);
             report.TorpedoesFired += fired;
             if (rng.NextDouble() < Tuning.SubKillChance) Lose(sub, enemy, report);
             else sub.Damage += sub.HitPoints / 2;
@@ -182,7 +182,6 @@ public partial class Campaign
         {
             int rounds = plane.RoundsOf(WeaponClass.AntiShip);
             plane.Rounds[WeaponClass.AntiShip] = 0;
-            side.SpentOnMissiles += rounds * plane.Item.RoundPriceOf(WeaponClass.AntiShip);
             double warhead = plane.Item.WarheadOf(WeaponClass.AntiShip);
             if (plane.Item.Overfly)
             {
@@ -228,7 +227,6 @@ public partial class Campaign
                     break;
                 }
                 f.Rounds[WeaponClass.AntiAir] -= missiles;
-                shooterSide.SpentOnMissiles += missiles * f.Item.RoundPriceOf(WeaponClass.AntiAir);
                 for (int m = 0; m < missiles && !target.Sunk; m++)
                     if (rng.NextDouble() < Tuning.AamKillChance * f.Readiness) Lose(target, targetSide, report);
             }
@@ -246,7 +244,6 @@ public partial class Campaign
                 int shots = Math.Min(Tuning.SamsPerAircraft, d.RoundsOf(WeaponClass.AntiAir));
                 if (shots == 0) break;
                 d.Rounds[WeaponClass.AntiAir] -= shots;
-                defenderSide.SpentOnMissiles += shots * d.Item.RoundPriceOf(WeaponClass.AntiAir);
                 for (int s = 0; s < shots && !plane.Sunk; s++)
                     if (rng.NextDouble() < Tuning.SamKillAircraftChance * d.Readiness) Lose(plane, aircraftSide, report);
             }
@@ -259,7 +256,6 @@ public partial class Campaign
         int missiles = Math.Min(Tuning.AamsPerTarget, f.RoundsOf(WeaponClass.AntiAir));
         if (missiles == 0) return rng.NextDouble() < Tuning.GunKillChance * f.Readiness;
         f.Rounds[WeaponClass.AntiAir] -= missiles;
-        side.SpentOnMissiles += missiles * f.Item.RoundPriceOf(WeaponClass.AntiAir);
         for (int m = 0; m < missiles; m++)
             if (rng.NextDouble() < Tuning.AamKillChance * f.Readiness) return true;
         return false;

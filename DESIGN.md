@@ -168,13 +168,13 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 - **Time at sea.** Each ship can stay away from port only as long as its fuel and stores last: 3 days for a Komar, 12 for a Spruance, 90 for a Foxtrot. With a day left it heads home. A supply ship in the same area refills it.
 - **Reloading.** Most launchers of the era reload only in port. Ships with the Mk 13 or Mk 26 launcher, and the Type 42 with Sea Dart, can also reload at sea from a supply ship that carries munitions.
 - **Aircraft.** About 60% of an air arm is fit to fly on any day.
-- **War stocks.** Missiles in store are all there is once the war starts, unless a supplier keeps delivering. Deliveries take months.
+- **War stocks.** Ships rearm from a stock of missiles and torpedoes bought in peace. Each side starts with one full reload of its fleet. New stock takes 6 months to arrive, a guess, so missiles ordered after the war starts usually come too late. Missiles are paid for when bought, not when fired.
 
 ### Finding and fighting
 
-- **Scouting and targeting.** A ship can fire only at targets its side has found and can aim at. A missile's range is no use beyond the range of the radar, aircraft or helicopter that gives it a target.
-- **Coordinating many ships.** A side can fight with only so many units together in one area. Data links, such as Link 11, and command ships raise the limit.
-- **Weather.** Each area has a chance of rough seas by season. In rough seas small craft cannot fight, helicopters cannot fly from small ships, and aircraft fly fewer sorties.
+- **Scouting and targeting.** A side fires first only if it has found the enemy. Each ship searches only as far as the shorter of its radar's range and its horizon, so a missile's range is no use beyond what the side's radars, aircraft and submarines can see. A Styx boat's radar aimed at 27 km at most, against a 40 km missile.
+- **Coordinating many ships.** Only 6 missile boats in one area can attack together in a round. No real missile-boat action used more than six. Larger ships have operations rooms and data links, and are not limited.
+- **Weather.** Each day of war has a sea state, drawn from how often rough seas occur in that month. Around the Falklands, waves top 4 m 8% of the time in summer and 22% in winter. In the Gulf they almost never do. In rough seas small craft cannot sail or fight, helicopters cannot fly, troops cannot land, and ships fight at 70% of their strength. In severe seas ships fight at 5%. Storms last a few days.
 
 ### Industry and money
 

@@ -103,7 +103,7 @@ public partial class Campaign
     /// <summary>Landing ships at the objective put their troops ashore, unless the player controls the waters there.</summary>
     void Land()
     {
-        if (WarPlan != Plan.Land || Controls.GetValueOrDefault(Theatre.Objective) == Control.Player) return;
+        if (WarPlan != Plan.Land || Rough || Controls.GetValueOrDefault(Theatre.Objective) == Control.Player) return;
         var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == Theatre.Objective && !unloaded.Contains(u)).ToList();
         if (ships.Count == 0) return;
         int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
