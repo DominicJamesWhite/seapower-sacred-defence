@@ -81,8 +81,12 @@ public partial class Campaign
         ["Naval aviation"] = new Dictionary<string, double> { ["strike"] = 4, ["fighter"] = 2, ["patrol"] = 1, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5 },
     };
 
+    /// <summary>The number the campaign's random draws start from: the same seed and the same commands give the same campaign.</summary>
+    public readonly int Seed;
+
     public Campaign(List<Item> catalogue, int seed, Scenario scenario = null)
     {
+        Seed = seed;
         Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         Scenario = scenario ?? new Scenario();
         rng = new Random(seed);
@@ -433,6 +437,7 @@ public partial class Campaign
     /// <summary>Areas where fleets meet today and a battle is due, until each is settled.</summary>
     public readonly List<int> PendingBattles = new List<int>();
     Dictionary<Side, HashSet<int>> foundToday;
+    bool dayOpen;
     double lostBeforeToday;
 
     /// <summary>Who has found whom in an area today: the player, then the enemy.</summary>
@@ -510,6 +515,7 @@ public partial class Campaign
             if (!weFind && !theyFind && !submarines) continue;
             PendingBattles.Add(zone);
         }
+        dayOpen = true;
         return true;
     }
 
@@ -550,7 +556,8 @@ public partial class Campaign
     /// <summary>The last part of a day of war, once its battles are settled: repair, rearm, control, landings, will and the end.</summary>
     public void EndDay()
     {
-        if (Phase != Phase.War) return;
+        if (!dayOpen) return;
+        dayOpen = false;
         foreach (int zone in PendingBattles.ToList()) AutoBattle(zone);
         foreach (var side in new[] { Player, Neighbour })
         {

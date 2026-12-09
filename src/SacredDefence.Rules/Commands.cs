@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace SacredDefence;
+
+/// <summary>
+/// The player's typed commands, shared by the terminal and the in-game screen. Each command writes its answer
+/// through Out. A day of war can stop for battles: see StopForBattles and FightRequested.
+/// </summary>
+public class Commands
+{
+    readonly Campaign c;
+    readonly StringBuilder line = new StringBuilder();
+    int shown;
+
+    /// <summary>Where answers go, a line at a time.</summary>
+    public Action<string> Out;
+    /// <summary>When set, a day of war stops at its battles so the player can fight them; otherwise they are settled at once.</summary>
+    public bool StopForBattles;
+    /// <summary>Called by "fight zone" with the zone's index. Null where battles cannot be fought in Sea Power.</summary>
+    public Action<int> FightRequested;
+
+    public Commands(Campaign campaign, Action<string> output)
+    {
+        c = campaign;
+        Out = output;
+    }
+
+    public Campaign Campaign => c;
+
+    /// <summary>The opening lines of a campaign.</summary>
+    public void Intro()
+    {
+        Out($"Sacred Defence: campaign {c.Seed}. You are a small nation. Your neighbour is larger and angry.");
+        Out($"Theatre: {c.Theatre.Name}. Zones: {Zones()}.");
+        Out("War is coming. You do not know when. Type help for commands.");
+        Out("");
+        Flush();
+        Status();
+    }
+
+    /// <summary>Runs one typed line. Returns false for quit.</summary>
+    public bool Run(string text)
+    {
+        var words = text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return true;
+        bool go = true;
+        try
+        {
+            go = Command(words);
+        }
+        catch (Exception e) when (e is FormatException || e is IndexOutOfRangeException || e is ArgumentOutOfRangeException || e is OverflowException)
+        {
+            Out("I didn't understand that. Type help.");
+        }
+        Flush();
+        if (c.Phase == Phase.Over) Summary();
+        return go;
+    }
+
+    public string Prompt => c.Phase == Phase.Peace ? "peace" : c.PendingBattles.Count > 0 ? "battle" : "war";
+
+    const string PeaceHelp = @"Commands in peace:
+  shop                  list what you can buy
+  buy <number> [count]  order an item from the shop list
+  fleet                 list your ships, batteries and orders
+  enemy                 what your intelligence says the neighbour has
+  crew <unit> full|reduced|reserve   set a unit's crew level
+  defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
+  station <unit> <zone> send a unit to a zone
+  mines <zone>          where your minefields are laid when war starts
+  stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
+  budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
+  intel <0-3>           set your intelligence spending
+  suppliers             how each supplier sees you
+  next [months]         end the month, or several
+  quit";
+
+    const string WarHelp = @"Commands in war:
+  fleet                 list your forces and where they are
+  map                   what is in each zone
+  move <unit|all> <zone>  send a unit, or every surface ship, to a zone
+  buy <number> [count]  order more from the shop list
+  stock [ship|air|sub] [millions]   show your war stock of missiles, or order more
+  crew <unit> full|reduced|reserve   set a unit's crew level
+  budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
+  weaponsfree           let your forces attack the enemy's own waters; outside powers will press harder
+  reservists            recall your reservists, once in a war
+  conscripts            call up conscripts for the rest of the war
+  next [days]           end the day, or several
+  auto [zone]           settle the day's battles, or one of them, without fighting them yourself
+  fight <zone>          fight a battle in Sea Power
+  quit";
+
+    bool Command(string[] w)
+    {
+        bool peace = c.Phase == Phase.Peace;
+        switch (w[0])
+        {
+            case "help": Out(peace ? PeaceHelp : WarHelp); break;
+            case "quit": return false;
+            case "shop": Shop(); break;
+            case "fleet": Fleet(); break;
+            case "enemy": Enemy(); break;
+            case "map": Map(); break;
+            case "suppliers":
+                foreach (var s in Suppliers.All)
+                    Out($"  {s,-13}{Mood(c.Player.RelationWith(s))}{(c.Player.SparesCut.Contains(s) ? "  (spare parts stopped)" : "")}");
+                break;
+            case "buy":
+            {
+                var item = ShopList()[int.Parse(w[1]) - 1];
+                int count = w.Length > 2 ? int.Parse(w[2]) : 1;
+                for (int i = 0; i < count; i++)
+                {
+                    var why = c.Buy(c.Player, item);
+                    if (why != null) { Out(why); break; }
+                    Out($"Ordered: {item.Name}, {Campaign.Money(item.Price)}, ready in {item.BuildMonths} months.");
+                }
+                break;
+            }
+            case "crew":
+            {
+                var unit = Find(w[1]);
+                var why = c.SetCrew(c.Player, unit, w[2] switch { "full" => Crew.Full, "reduced" => Crew.Reduced, "reserve" => Crew.Reserve, _ => throw new FormatException() });
+                if (why != null) { Out(why); break; }
+                Out($"{unit.Name}: {unit.Crew.ToString().ToLower()} crew. Running cost {Campaign.Money(unit.RunningCostPerYear)} a year.");
+                break;
+            }
+            case "station":
+            case "move":
+            {
+                int zone = int.Parse(w[2]) - 1;
+                var units = w[1] == "all" ? c.Player.Afloat.Where(u => u.Item.IsSurface).ToList() : new List<Unit> { Find(w[1]) };
+                foreach (var u in units)
+                {
+                    var why = c.Station(u, zone);
+                    Out(why ?? $"{u.Name}: ordered to {c.Theatre.Zones[zone]}.");
+                }
+                break;
+            }
+            case "defer":
+            {
+                var unit = Find(w[1]);
+                bool defer = w.Length < 3 || w[2] != "off";
+                Out(c.DeferRefit(unit, defer) ?? (defer ? $"{unit.Name}: refit put off. Its readiness falls while the refit is overdue." : $"{unit.Name}: refit allowed when due."));
+                break;
+            }
+            case "stock":
+            {
+                if (w.Length >= 3)
+                {
+                    var cls = w[1] switch { "ship" => WeaponClass.AntiShip, "air" => WeaponClass.AntiAir, "sub" => WeaponClass.AntiSub, _ => throw new FormatException() };
+                    Out(c.OrderStock(c.Player, cls, double.Parse(w[2])) ?? $"Ordered. It arrives in {Tuning.StockDeliveryMonths} months.");
+                }
+                foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
+                {
+                    double reload = c.Player.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
+                    double coming = c.Player.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                    Out($"  {cls,-9} in store {Campaign.Money(c.Player.Stock.GetValueOrDefault(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
+                }
+                break;
+            }
+            case "budget":
+                Out(c.AskBudget(double.Parse(w[1]) / 100) ?? $"Budget {Campaign.Money(c.PlayerBudget)} a year. Support for the navy {c.Support:P0}.");
+                break;
+            case "weaponsfree":
+                Out(c.LiftLimits() ?? "Your forces may now attack anywhere.");
+                break;
+            case "reservists":
+                Out(c.RecallReservists(c.Player) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
+                break;
+            case "conscripts":
+                Out(c.CallUpConscripts(c.Player) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
+                break;
+            case "mines":
+                int mz = int.Parse(w[1]) - 1;
+                if (!c.CanMine(mz))
+                {
+                    Out($"{c.Theatre.Zones[mz]} is too deep for moored mines, or is a port.");
+                    break;
+                }
+                c.Player.MineZone = mz;
+                Out($"Mines will be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts.");
+                break;
+            case "intel":
+                c.Player.IntelLevel = Math.Clamp(int.Parse(w[1]), 0, 3);
+                Out($"Intelligence level {c.Player.IntelLevel}: {Campaign.Money(c.Player.IntelLevel * Tuning.IntelCostPerLevel)} a year.");
+                break;
+            case "next":
+            {
+                if (c.PendingBattles.Count > 0) { Battles(); break; }
+                int n = w.Length > 1 ? int.Parse(w[1]) : 1;
+                for (int i = 0; i < n && c.Phase != Phase.Over; i++)
+                {
+                    var before = c.Phase;
+                    if (c.Phase == Phase.Peace) c.AdvanceMonth();
+                    else if (!StopForBattles) c.AdvanceDay();
+                    else if (c.BeginDay())
+                    {
+                        if (c.PendingBattles.Count > 0)
+                        {
+                            Flush();
+                            Battles();
+                            return true;
+                        }
+                        c.EndDay();
+                    }
+                    if (c.Phase != before || c.Log.Count > shown) { Flush(); if (c.Phase != before) break; }
+                }
+                Status();
+                break;
+            }
+            case "auto":
+                if (c.PendingBattles.Count == 0) { Out("No battles are waiting."); break; }
+                Auto(w.Length > 1 ? int.Parse(w[1]) - 1 : -1);
+                break;
+            case "fight":
+            {
+                int zone = int.Parse(w[1]) - 1;
+                if (!c.PendingBattles.Contains(zone)) { Out("No battle is waiting there."); break; }
+                if (FightRequested == null) { Out("Battles can only be fought in Sea Power from the game."); break; }
+                FightRequested(zone);
+                break;
+            }
+            case "result":
+            {
+                // Written by the mod after a battle in Sea Power: the zone, then unit:sunk:damage:rounds left share:missiles fired.
+                int zone = int.Parse(w[1]);
+                var outcomes = w.Skip(2).Select(Outcome).ToList();
+                c.ApplyBattle(zone, outcomes);
+                Settled();
+                break;
+            }
+            default: Out("I didn't understand that. Type help."); break;
+        }
+        return true;
+    }
+
+    List<Item> ShopList() => c.Catalogue.OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
+
+    void Shop()
+    {
+        Out($"{"",4}{"item",-30}{"price",9}{"a year",9}{"crew",6}{"months",8}{"anti-ship",11}{"anti-air",10}  supplier");
+        int n = 1;
+        foreach (var i in ShopList())
+        {
+            string guess = i.Guessed.Count > 0 ? "  (guessed: " + string.Join(", ", i.Guessed) + ")" : "";
+            string refuse = c.Player.WillSell(i) ? "" : "  REFUSES";
+            Out($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{Campaign.Money(i.RunningCost),9}{i.Crew,6}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
+        }
+    }
+
+    void Fleet()
+    {
+        foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
+            Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13} readiness {u.Readiness:P0}  {(u.Crew == Crew.None ? "no crew, laid up" : u.Crew.ToString().ToLower() + " crew")}"
+                              + $"  age {u.AgeYears:0}"
+                              + (u.InRefit ? $"  in refit for {(u.RefitUntilDay - c.Today) / 30 + 1} more months"
+                                 : u.OverdueYears > 0 ? $"  refit overdue {u.OverdueYears * 12:0} months" : "")
+                              + (c.Phase != Phase.Peace && u.Item.EnduranceDays > 0 ? $"  fuel {Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days" : "")
+                              + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
+                              + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
+        foreach (var o in c.Player.Orders)
+            Out($"      on order: {o.Item.Name}, {o.MonthsLeft} months of building left"
+                              + (c.Player.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
+                                 && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
+        if (c.Player.MinesInStock > 0)
+            Out($"      {c.Player.MinesInStock} mines in store, to be laid in {c.Theatre.Zones[c.Player.MineZone]} once war starts");
+    }
+
+    void Enemy()
+    {
+        Out($"Your intelligence (level {c.Player.IntelLevel}) says the neighbour has:");
+        foreach (var (kind, (low, high)) in c.EnemyEstimate.OrderBy(e => e.Key))
+            Out(low == high ? $"  {low} {kind}s" : $"  {low} to {high} {kind}s");
+    }
+
+    void Map()
+    {
+        for (int z = 0; z < c.Theatre.Zones.Length; z++)
+        {
+            int ours = c.Player.Afloat.Count(u => u.Zone == z), theirs = c.Neighbour.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
+            int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
+            Out($"  {z + 1}. {c.Theatre.Zones[z],-13} yours {ours,3}   enemy seen {theirs,3}" + (mines > 0 ? $"   mines {mines}" : "")
+                              + (z == c.Theatre.Objective ? "   <- the enemy's objective" : "")
+                              + (c.Phase != Phase.Peace && c.Controls.TryGetValue(z, out var ctl) ? $"   control: {ctl.ToString().ToLower()}" : ""));
+        }
+    }
+
+    void Status()
+    {
+        line.Append($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}, {c.Player.Intake:N0} trained a year. Budget {Campaign.Money(c.PlayerBudget)} a year; support for the navy {c.Support:P0}.");
+        if (c.Phase == Phase.War) line.Append($" Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}; you lost {Campaign.Money(c.Player.ValueLost)}.");
+        if (c.Phase == Phase.Ceasefire) line.Append($" Ceasefire: {c.CeasefireDaysLeft} days left.");
+        Out(line.ToString()); line.Clear();
+    }
+
+    void Flush()
+    {
+        for (; shown < c.Log.Count; shown++) Out(c.Log[shown]);
+    }
+
+    void Summary()
+    {
+        Out($"\nThe neighbour's doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");
+        Out($"It was ready in year {c.EarliestWarMonth / 12 + 1}. You delayed the war by {c.DelayYears:0.0} years.");
+        Out($"The war lasted {c.WarDay} days with {c.Ceasefires} ceasefires.");
+        Out($"Value sunk: enemy {Campaign.Money(c.Neighbour.ValueLost)}, yours {Campaign.Money(c.Player.ValueLost)}.");
+        Out($"You spent {Campaign.Money(c.Player.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Player.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Player.SpentOnRunning)} running them.");
+    }
+
+    Unit Find(string id) =>
+        c.Player.Afloat.FirstOrDefault(u => u.Id == int.Parse(id)) ?? throw new FormatException();
+
+    string Zones() => string.Join(", ", c.Theatre.Zones.Select((z, i) => $"{i + 1} {z}"));
+
+    /// <summary>Reads one unit's outcome, as "result" lines write it.</summary>
+    Unit OutcomeUnit(int id) => c.Player.Units.Concat(c.Neighbour.Units).FirstOrDefault(u => u.Id == id);
+
+    UnitOutcome Outcome(string text)
+    {
+        var p = text.Split(':');
+        int id = int.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+        double left = double.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture);
+        var o = new UnitOutcome
+        {
+            UnitId = id,
+            Sunk = p[1] == "1",
+            DamageShare = double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture),
+            MissilesFired = int.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture),
+        };
+        var u = OutcomeUnit(id);
+        if (u != null)
+            foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
+                o.Rounds[cls] = (int)Math.Round(u.RoundsOf(cls) * Math.Min(1, left));
+        return o;
+    }
+
+    /// <summary>One unit's outcome as a "result" line carries it.</summary>
+    public static string Encode(UnitOutcome o, double roundsLeftShare) =>
+        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare, roundsLeftShare, o.MissilesFired);
+
+    static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
+
+    /// <summary>Settles the day's battles left, or one, by the auto-resolve, and ends the day once none are left.</summary>
+    void Auto(int zone)
+    {
+        foreach (int z in c.PendingBattles.ToList())
+            if (zone < 0 || z == zone) c.AutoBattle(z);
+        Settled();
+    }
+
+    /// <summary>Ends the day once every battle in it is settled.</summary>
+    public void Settled()
+    {
+        if (c.PendingBattles.Count > 0)
+        {
+            Battles();
+            return;
+        }
+        c.EndDay();
+        Flush();
+        Status();
+    }
+
+    /// <summary>The day's battles still to settle.</summary>
+    void Battles()
+    {
+        foreach (int z in c.PendingBattles)
+        {
+            var ours = c.Player.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
+            var theirs = c.Neighbour.Afloat.Where(u => u.Zone == z && !u.Item.IsShore && !u.Item.IsAircraft).ToList();
+            var (weFind, theyFind) = c.FoundIn(z);
+            Out($"Battle in zone {z + 1}, {c.Theatre.Zones[z]}: your {Count(ours)} against {Count(theirs)}."
+                + (weFind && theyFind ? " Each side has found the other." : weFind ? " You have found them; they have not found you." : theyFind ? " They have found you; you have not found them." : " Neither side has found the other."));
+        }
+        Out(FightRequested != null ? "Type fight <zone> to fight a battle in Sea Power, or auto to settle them all." : "Type auto to settle them.");
+    }
+
+    static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :
+        string.Join(", ", units.GroupBy(u => u.Item.Name).Select(g => g.Count() > 1 ? $"{g.Count()} {g.Key}" : g.Key));
+}
