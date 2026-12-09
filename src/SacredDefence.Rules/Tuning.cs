@@ -107,8 +107,8 @@ public static class Tuning
     /// <summary>Width of the lane an attacker sweeps and keeps to, in km: 1,000 yards, as off Kuwait in 1991. Korea used
     /// 1,500 to 3,000 yards. tools/research/mines.md.</summary>
     public const double SweptLaneWidthKm = 0.91;
-    /// <summary>Beam of a merchant ship, in metres, for the chance the player's own trade meets its mines. A guess: a mid-sized
-    /// cargo ship of the 1970s.</summary>
+    /// <summary>Beam of a merchant ship, in metres, for the chance the player's own trade meets its mines: the median beam of
+    /// the game's 29 merchant ship files (civ_ms_*) that give one, from 12.8 m to 51.8 m.</summary>
     public const double MerchantBeamM = 25;
     /// <summary>The deepest water a moored mine can be laid in, in metres: the cable of the Soviet Model 1908 mine, in service
     /// until the 1960s. tools/research/mines.md.</summary>

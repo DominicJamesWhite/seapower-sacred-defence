@@ -2663,8 +2663,8 @@
   "supplier": "UK",
   "build_months": 14,
   "hull": 48.64,
-  "armament": 0.0,
-  "price": 48.64,
+  "armament": 0.91,
+  "price": 49.55,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -2678,7 +2678,7 @@
   },
   "reload": {
    "antiship": 0.0,
-   "antiair": 0.0,
+   "antiair": 0.057,
    "antisub": 0.0
   },
   "guessed": [

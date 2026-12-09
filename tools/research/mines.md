@@ -292,3 +292,7 @@ Not found. No source gives a standard width for a Q-route (a pre-planned swept r
 - **Between the Falklands and Argentina.** The water is on the Patagonian Shelf. The shelf slopes gently out to the 200 m depth line, then falls steeply to 2,000 m and more. Source: https://en.wikipedia.org/wiki/Patagonian_Shelf. Confidence: medium.
 - **Paracel Islands: no number found.** Britannica says the South China Sea has "a mean depth of 3,976 feet (1,212 meters)", and that "reef-studded shoals rising up steeply within the basin" include the Paracels. Source: https://www.britannica.com/place/South-China-Sea. Confidence: low as a guide to depths near the islands.
 - **Wonsan, for comparison.** "It is still 30 miles from the 100-fathom line to the port." "As the entire Yellow Sea is a mineable depth (like the Arabian Gulf)". Source: H-Gram 055, above. Confidence: high.
+
+## Merchant ship beam
+
+The game's merchant ship files (vessels/civ_ms_*.ini) give a beam for 29 ships, from 12.8 m (Yuniy Partizan) to 51.8 m (Ritina). The median is 25.0 m. Andizhan and the car carrier give no beam.
