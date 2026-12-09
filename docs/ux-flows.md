@@ -50,14 +50,14 @@ Every verb has a button in the card. Right-click on the map and drag-and-drop wi
 | **Create a task force** | 1. Select ships: drag a box on the map, Ctrl-click markers, or Ctrl-click rows in the fleet list or port panel. Ships may be in different sectors. 2. Press NEW TASK FORCE in the card. 3. Type a name in the box that opens, or keep "Task Force 4". | Sea Power Detach creates a task force; RTS box select and grouping; HOI4 "new task force" from selected ships |
 | **Gather ships from different sectors** | As above. The task force forms on the first ship selected. The others show **joining**, with an ETA and a dashed route to it. Rules. | HOI4 ships sailing to join a fleet; Sea Power deployment map |
 | **Name a task force** | Press the name in the card, or RENAME. Type. Press Enter. | Sea Power patrol zone rename and Group Name field; HOI4 click-to-rename |
-| **Add a ship** | Drag the ship's row onto the task force in the fleet list. Or select the ship and press JOIN, then click the task force. The ship shows joining, with an ETA. | Sea Power Task Force Manager drag; HOI4 drag between fleets |
+| **Add a ship** | Drag the ship's row onto the task force, or onto a ship in it, in the fleet list. Dragging a ship onto a ship in no group forms a new task force that the target leads. Dragging a ship out of its group onto nothing detaches it. Or select the ship and press JOIN, then click the task force. The ship shows joining, with an ETA. | Sea Power Formation Manager: its own drag rules, word for word |
 | **Add a ship in port to a task force at sea** | As adding a ship. While dragging, a hint names the drop's order and the ETA. | Sea Power Leave Base; the Windows Explorer drag label, "Move to X" |
 | **Remove a ship** | Select its row in the card. Press DETACH. The ship becomes its own task force, named after it, and stops where it is. In port, it stays in port. | Sea Power Detach, word for word: "Create a single-ship task force named after this ship" |
 | **Move a ship to another task force** | Drag its row onto the other task force. | Sea Power Task Force Manager; HOI4 |
 | **Disband a task force** | Press DISBAND in the card. Each ship stops where it is as a single ship. | Sea Power Disband Group |
 | **Merge two task forces** | Drag one task force's row onto the other in the fleet list. A prompt asks "Merge Task Force 2 into Task Force 1?". The second keeps its name. Ships at sea show joining. | Sea Power, word for word: "Drag its header onto another task force to merge it", and "Merge X into Y?" |
-| **See every task force** | Read the fleet list. Each task force is one row, with its sector, order, ETA and lowest fuel. Open it to see its ships. | Sea Power fleet roster; CMO order of battle |
-| **Find one ship** | Type in the search box at the top of the fleet list. Double-click the result to centre the map on it. | CMO order of battle; HOI4 outliner |
+| **See every task force** | Read the fleet list. It is the game's Formation Manager: tabs for All, Surface, Subs, Air, Helos and Ground, plus Zones. Each task force is one row with "2 x DD, 1 x FFG" under its name, and a crown on its leader. Its orders show in a tooltip and in the card. | Sea Power Formation Manager |
+| **Find one ship** | Open its tab in the fleet list. Double-click its row to centre the map on it. | Sea Power Formation Manager |
 | **See a ship's full details** | Double-click its row, or press INFO. Opens the game's unit reference, if the mod can call it; otherwise a details window. | Sea Power Info button (OpenInformationCommand) |
 
 ## Moving and positioning
@@ -99,7 +99,7 @@ One noun covers patrols, strikes, fighter cover and minefields: the **patrol zon
 | **Strike one contact now** | Select a squadron or base. Right-click the contact. Choose STRIKE. Range and the flight's time out show before the click. Rules. | CMO attack order; HOI4 port strike |
 | **Escort a strike** | Assign fighters to the same Anti-Surface Warfare zone as the strike aircraft. They fly as escorts. Under the Air Staff, it chooses escorts itself. | CMO strike escorts |
 | **Know which aircraft have orders** | Every squadron is in one of three states, shown by an icon on its row and on its base: **Idle**, a patrol zone, or **Air Staff**. Idle aircraft stay on the ground. A campaign starts with every squadron Idle. | Sea Power airbase status; RTS idle units |
-| **Hand squadrons to the Air Staff** | Select one or more squadrons, or a whole Air Group. Press AIR STAFF in the card. Or drag them onto the Air Staff entry in the fleet list. The fleet list's Air Staff entry lists every squadron under its control. | Sea Power port view "To Patrol Pool" |
+| **Hand squadrons to the Air Staff** | Select one or more squadrons, or a whole Air Group. Press AIR STAFF in the card. Or choose Air Staff in the squadron's list at the right of its row in the fleet list, where the game puts an air formation's control mode. | Sea Power port view "To Patrol Pool" |
 | **Take squadrons back** | Select them. Press IDLE, or assign them to a patrol zone. | Sea Power port view, removing from a pool |
 | **See what the Air Staff is doing** | Flights it launches carry the Air Staff icon on the map. Each launch writes a log entry: "Air Staff: strike on G6, 4 Q-5". | CMO message log |
 | **Notice idle aircraft in war** | An IDLE AIRCRAFT alert in the top bar counts the squadrons with no orders. Pressing it selects them. | RTS idle worker button |
@@ -123,7 +123,7 @@ One noun covers patrols, strikes, fighter cover and minefields: the **patrol zon
 | **Compare classes** | Sort by any column: price, speed, range, weapons, crew. Press INFO for the game's unit reference. | RTW design lists; Sea Power Task Force Builder |
 | **Buy a second-hand ship** | SHIPYARD, SECOND-HAND tab. Credit terms are columns: payment a month and months to pay. Then as buying new. | RTW foreign purchases |
 | **Cancel a purchase** | SHIPYARD, DELIVERIES tab. Press CANCEL on the row. The refund shows first. Rules. | RTW cancel construction; HOI4 remove from queue |
-| **See what is on order** | SHIPYARD, DELIVERIES tab. Deliveries also show dimmed in the fleet list under their port, with months left. | RTW fleet list shows ships under construction |
+| **See what is on order** | SHIPYARD, DELIVERIES tab.  | RTW fleet list shows ships under construction |
 | **Buy war stock** | SHIPYARD, WAR STOCK tab. Set the number of reloads. Press BUY. | RTW and HOI4 production |
 | **Buy mines** | SHIPYARD, WAR STOCK tab. Placing them is a minefield zone on the map. | HOI4 |
 

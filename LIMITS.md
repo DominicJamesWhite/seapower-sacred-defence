@@ -51,6 +51,7 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
   - JOIN and ASSIGN by clicking the target on the map;
   - INFO opening the game's reference window over the campaign view.
 - **The campaign view's panel.** The fleet list with its drags, the card's buttons, the drawers, the purchase window, the month's report, the details window and the legend have never been drawn by the game. Most likely to fail: the drags and double-clicks in the fleet list, the sortable column heads and the windows' layout. If the panel fails to load, the campaign view shows no bar at all, and BepInEx/LogOutput.log names the line.
+- **The fleet list on the game's Formation Manager.** The game's drag behaviour is attached in code, and the tree's styles are based on the game's own. Untested: whether a drop on nothing reaches the game as no target, which is what detaches a ship; the squadron order lists; rows staying open after a refresh.
 - **NEW CAMPAIGN on the main menu.** It asks to be pressed a second time, then starts a new campaign and opens it.
 - **Cell names on the map.** Each cell's name is a faint label in its top-left corner. Labels may crowd at low zoom.
 - **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain. A slow load would make dipping in and out painful. A smaller map is the fallback.

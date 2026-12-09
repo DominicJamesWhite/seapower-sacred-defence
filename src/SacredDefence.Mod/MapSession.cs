@@ -875,15 +875,6 @@ static class MapSession
             : z.Type == ZoneType.MaritimePatrol || z.Type == ZoneType.AntiSurface || layers && z.Type == ZoneType.Minefield).ToList();
     }
 
-    // ---------- Dragging within the fleet list ----------
-
-    static void EndDrag()
-    {
-        pressedRow = null;
-        dragging = false;
-        panelModel?.SetDrag("");
-    }
-
     // ---------- Left button: sectors and the box ----------
 
     static GeoPosition boxStart;
@@ -1550,7 +1541,6 @@ static class MapSession
     }
 
     static ListBox cardList;
-    static FrameworkElement fleetList;
     static bool restoring;
 
     static void OnCardSelection(object sender, SelectionChangedEventArgs e)
@@ -1578,94 +1568,77 @@ static class MapSession
         return null;
     }
 
-    /// <summary>True if the element, or one it sits in, has this tag.</summary>
-    static bool Tagged(object source, string tag)
-    {
-        for (var node = source as DependencyObject; node != null; node = VisualTreeHelper.GetParent(node))
-        {
-            if (node is FrameworkElement fe && fe.Tag as string == tag) return true;
-            if (ReferenceEquals(node, fleetList)) return false;
-        }
-        return false;
-    }
-
     static MapPanel.FleetRow pressedRow;
     static Point pressedAt;
     static bool dragging;
+    static readonly string[] FleetTrees = { "FleetAll", "FleetSurface", "FleetSubs", "FleetAir", "FleetHelos", "FleetGround", "FleetZones" };
 
-    /// <summary>A press on a fleet list row: the arrow opens or closes it, a double-click centres the map, and a press
-    /// may start a drag.</summary>
+    /// <summary>A press on a fleet list row. The game's own drag behaviour starts a drag once the pointer moves 5 pixels.</summary>
     static void OnFleetDown(object sender, MouseButtonEventArgs e)
     {
+        pressedRow = null;
+        if (InToggle(e.Source)) return;
         var row = RowOf<MapPanel.FleetRow>(e.Source);
-        if (row == null || row.IsHeading) return;
-        if (Tagged(e.Source, "arrow")) { row.Toggle?.Invoke(); e.Handled = true; return; }
-        if (e.ClickCount >= 2) { row.Activate?.Invoke(); e.Handled = true; return; }
+        if (row == null) return;
         pressedRow = row;
-        pressedAt = e.GetPosition(fleetList);
+        pressedAt = e.GetPosition(panel);
         dragging = false;
     }
 
     static void OnFleetMove(object sender, MouseEventArgs e)
     {
-        if (pressedRow == null) return;
-        if (e.LeftButton != MouseButtonState.Pressed) { EndDrag(); return; }
-        if (dragging) { OnDragOver(sender, e); return; }
-        if (pressedRow.Drag == null) return;
-        var p = e.GetPosition(fleetList);
-        if (Math.Abs(p.X - pressedAt.X) + Math.Abs(p.Y - pressedAt.Y) < 8) return;
-        if (!dragging)
-        {
-            dragging = true;
-        }
+        if (pressedRow == null || dragging) return;
+        var p = e.GetPosition(panel);
+        if (Math.Abs(p.X - pressedAt.X) + Math.Abs(p.Y - pressedAt.Y) >= 5) dragging = true;
     }
 
-    /// <summary>While a row is dragged over the fleet list, the hint says what a drop there would do.</summary>
-    static void OnDragOver(object sender, MouseEventArgs e)
-    {
-        if (!dragging || pressedRow == null) return;
-        var over = RowOf<MapPanel.FleetRow>(e.Source);
-        panelModel?.SetDrag(panelModel.DragHint(pressedRow, over));
-    }
-
-    /// <summary>The left button up anywhere on the panel ends a drag: on a fleet list row it drops there, elsewhere on the
-    /// panel or over the map it is cancelled.</summary>
-    static void OnPanelUp(object sender, MouseButtonEventArgs e)
-    {
-        if (!dragging) return;
-        var from = pressedRow;
-        var onto = RowOf<MapPanel.FleetRow>(e.Source);
-        EndDrag();
-        if (from != null && onto != null && !onto.IsHeading && onto != from) Part("a drop", () => panelModel?.Drop(from, onto));
-        e.Handled = true;
-    }
-
-    /// <summary>The left button up on the fleet list: a drop if a row was dragged, otherwise a click that selects the row,
-    /// or adds it to the selection with Ctrl.</summary>
+    /// <summary>The left button up on a row without a drag: a click that selects the row, or adds it with Ctrl, or picks it
+    /// as the target of JOIN or ASSIGN.</summary>
     static void OnFleetUp(object sender, MouseButtonEventArgs e)
     {
         var from = pressedRow;
         bool wasDrag = dragging;
         pressedRow = null;
         dragging = false;
-        panelModel?.SetDrag("");
-        if (from == null) return;
-        var onto = RowOf<MapPanel.FleetRow>(e.Source);
-        if (wasDrag) return;
-        if (onto != from) return;
+        if (from == null || wasDrag) return;
+        if (RowOf<MapPanel.FleetRow>(e.Source) != from) return;
         if (Picking != null) { Part("a target", () => PickRow(from)); return; }
         Part("a fleet row", () => from.Select?.Invoke(Ctrl));
     }
 
-    /// <summary>The fleet list's mouse handlers, on the list itself so a row's own controls still work.</summary>
+    /// <summary>The game calls this when a row it dragged is dropped: on another row, or on nothing.</summary>
+    internal static void Dropped(MapPanel.FleetRow from, UIElement target)
+    {
+        pressedRow = null;
+        dragging = false;
+        if (panelModel == null) return;
+        if (target == null) { Part("a drop", () => panelModel.DropOut(from)); return; }
+        var onto = RowOf<MapPanel.FleetRow>(target);
+        if (onto != null && onto != from) Part("a drop", () => panelModel.Drop(from, onto));
+    }
+
+    /// <summary>True if the press is on a tree row's open and close arrow.</summary>
+    static bool InToggle(object source)
+    {
+        for (var node = source as DependencyObject; node != null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is ToggleButton) return true;
+            if (node is TreeViewItem) return false;
+        }
+        return false;
+    }
+
+    /// <summary>The fleet list's trees: the game's own drag behaviour, and the click handlers.</summary>
     static void HookFleetList()
     {
-        fleetList = panel.FindName("FleetList") as FrameworkElement;
-        if (fleetList == null) { Entry.Log.LogWarning("Campaign map: the fleet list was not found."); return; }
-        fleetList.PreviewMouseLeftButtonDown += OnFleetDown;
-        fleetList.PreviewMouseMove += OnFleetMove;
-        fleetList.PreviewMouseLeftButtonUp += OnFleetUp;
-        panel.PreviewMouseLeftButtonUp += OnPanelUp;
+        foreach (var name in FleetTrees)
+        {
+            if (!(panel.FindName(name) is TreeView tree)) { Entry.Log.LogWarning($"Campaign map: {name} was not found."); continue; }
+            Noesis.Interactivity.Interaction.GetBehaviors(tree).Add(new SeapowerUI.TreeViewDragDropBehavior());
+            tree.PreviewMouseLeftButtonDown += OnFleetDown;
+            tree.PreviewMouseMove += OnFleetMove;
+            tree.PreviewMouseLeftButtonUp += OnFleetUp;
+        }
     }
 
     /// <summary>Keys on the campaign map: Escape steps back, Enter finishes a rename or a patrol zone, Ctrl+A selects
@@ -1676,8 +1649,7 @@ static class MapSession
         bool typing = panel?.Keyboard?.FocusedElement is TextBox;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (dragging) EndDrag();
-            else Part("Escape", panelModel.Escape);
+            Part("Escape", panelModel.Escape);
         }
         else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
@@ -1780,7 +1752,6 @@ static class MapSession
         Editing = null;
         Picking = null;
         placeActions.Clear();
-        fleetList = null;
         pressedRow = null;
         fuelRing = null;
         routeLines.Clear();

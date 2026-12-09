@@ -20,6 +20,7 @@ static class CatalogueFile
                 Key = (string)e["key"],
                 Name = (string)e["name"],
                 Kind = (string)e["kind"],
+                Type = (string)e["type"] ?? "",
                 Supplier = (string)e["supplier"],
                 BuildMonths = Int(e, "build_months"),
                 Price = (double)e["price"],

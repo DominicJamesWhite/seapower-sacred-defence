@@ -149,41 +149,57 @@ static class MapPanel
     }
 
     /// <summary>A row of the fleet list: a heading, a group, a ship, a squadron, a base, a zone, a shore site or a delivery.</summary>
-    public sealed class FleetRow
+    /// <summary>A row of the fleet list, laid out as the game's Formation Manager lays out its tree: the name in bright text,
+    /// a second line under it, its members below it, and for aircraft their orders where the game puts an air formation's
+    /// control mode. It takes the game's own drags: the game calls OnDragDropCompleted when a dragged row is dropped.</summary>
+    public sealed class FleetRow : SeapowerUI.IDragDropCompleted
     {
         internal string Key;
-        public bool IsHeading { get; set; }
-        public bool IsRow => !IsHeading;
-        public string Heading { get; set; }
-        public bool HasHeadingButton => HeadingButton != null;
-        public Option HeadingButton { get; set; }
-        public double Indent { get; set; }
-        public string Arrow { get; set; } = "";
         public string Name { get; set; }
-        public string NameTip { get; set; }
-        public string Where { get; set; }
-        public string Count { get; set; }
-        public string CountTip { get; set; }
-        public Cell Fuel { get; set; } = new Cell();
-        public Cell Status { get; set; } = new Cell();
-        public bool Selected { get; set; }
+        /// <summary>The second line: "2 x DD, 1 x FFG" for a group or base, as the game writes it, or a unit's class.</summary>
+        public string Summary { get; set; } = "";
+        public string Tip { get; set; }
+        /// <summary>The group's leader: the game marks it with a crown.</summary>
+        public bool IsLeader { get; set; }
         public double Opacity { get; set; } = 1;
-        /// <summary>A squadron's orders as an icon: idle, Air Staff, a patrol zone, or mixed.</summary>
-        public string Icon { get; set; } = "";
-        public bool IconIdle => Icon == "idle";
-        public bool IconStaff => Icon == "staff";
-        public bool IconZone => Icon == "zone";
-        public bool IconMixed => Icon == "mixed";
-        public bool IconWarn { get; set; }
-        /// <summary>What a click selects, a double-click does and the arrow opens or closes.</summary>
+        public bool Selected { get; set; }
+        public List<FleetRow> Children { get; set; } = new List<FleetRow>();
+        bool expanded;
+        public bool IsExpanded
+        {
+            get => expanded;
+            set { if (expanded == value) return; expanded = value; Expand?.Invoke(value); }
+        }
+        /// <summary>A squadron's orders: Idle, Air Staff or a patrol zone, chosen from a list.</summary>
+        public List<string> Modes { get; set; } = new List<string>();
+        public bool HasModes => Modes.Count > 0;
+        string mode;
+        public string Mode
+        {
+            get => mode;
+            set
+            {
+                if (value == null || value == mode) return;
+                bool chosen = mode != null;
+                mode = value;
+                if (chosen) SetMode?.Invoke(value);
+            }
+        }
+        public ICommand FindCommand { get; set; }
+        public ICommand MenuCommand { get; set; }
+        public Noesis.DragDropCompletedCallback OnDragDropCompleted { get; }
+
         internal Action<bool> Select;
-        internal Action Activate;
-        internal Action Toggle;
+        internal Action<bool> Expand;
+        internal Action<string> SetMode;
         /// <summary>What can be dragged from this row, and what this row takes when something is dropped on it.</summary>
         internal List<int> Drag;
-        internal int DragGroup;
-        internal int DropGroup, DropZone;
-        internal bool DropAirStaff;
+        internal int DragGroup, DropGroup, DropZone, LoneShip, MemberOf;
+
+        public FleetRow()
+        {
+            OnDragDropCompleted = (source, data, target, point, effects) => MapSession.Dropped(this, target);
+        }
     }
 
     /// <summary>An item for sale, new or second-hand, as a row of figures.</summary>
@@ -318,21 +334,22 @@ static class MapPanel
         bool fleetOpen = true;
         public bool ShowFleet => fleetOpen;
         public double CardLeft => fleetOpen ? 330 : 20;
-        public List<FleetRow> FleetRows { get; private set; } = new List<FleetRow>();
-        string search = "";
-        public string SearchText
-        {
-            get => search;
-            set
-            {
-                if ((value ?? "") == search) return;
-                search = value ?? "";
-                Refresh();
-            }
-        }
+        public List<FleetRow> FleetAll { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetSurface { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetSubs { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetAir { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetHelos { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetGround { get; private set; } = new List<FleetRow>();
+        public List<FleetRow> FleetZones { get; private set; } = new List<FleetRow>();
+        public bool HasFleetAll => FleetAll.Count > 0;
+        public bool HasFleetSurface => FleetSurface.Count > 0;
+        public bool HasFleetSubs => FleetSubs.Count > 0;
+        public bool HasFleetAir => FleetAir.Count > 0;
+        public bool HasFleetHelos => FleetHelos.Count > 0;
+        public bool HasFleetGround => FleetGround.Count > 0;
+        public int FleetTab { get; set; }
+        public ICommand NewZoneCommand { get; }
         public ICommand ToggleFleet { get; }
-        public string DragText { get; private set; } = "";
-        public bool Dragging => DragText.Length > 0;
 
         // The card.
         public bool HasCard { get; private set; }
@@ -483,6 +500,7 @@ static class MapPanel
             LogTab = new DelegateCommand(_ => Open("log"));
             CloseDrawer = new DelegateCommand(_ => { tab = ""; Refresh(); });
             ToggleFleet = new DelegateCommand(_ => { fleetOpen = !fleetOpen; Changed(nameof(ShowFleet)); Changed(nameof(CardLeft)); });
+            NewZoneCommand = new DelegateCommand(_ => ZoneTypeMenu());
             AutoAll = new DelegateCommand(_ => Do("auto"));
             RenameCommand = new DelegateCommand(_ => FinishRename());
             StartRename = new DelegateCommand(_ => BeginRename());
@@ -600,7 +618,9 @@ static class MapPanel
         {
             nameof(StatusChips), nameof(AlertChips), nameof(Message), nameof(HasMessage), nameof(NextText), nameof(HasNext), nameof(LogText),
             nameof(ShowTactical), nameof(ShowDrawer), nameof(ShowShipyard), nameof(ShowGovernment), nameof(ShowEnemy), nameof(ShowBattles),
-            nameof(ShowLog), nameof(DrawerTitle), nameof(ShowFleet), nameof(CardLeft), nameof(FleetRows),
+            nameof(ShowLog), nameof(DrawerTitle), nameof(ShowFleet), nameof(CardLeft),
+            nameof(FleetAll), nameof(FleetSurface), nameof(FleetSubs), nameof(FleetAir), nameof(FleetHelos), nameof(FleetGround), nameof(FleetZones),
+            nameof(HasFleetAll), nameof(HasFleetSurface), nameof(HasFleetSubs), nameof(HasFleetAir), nameof(HasFleetHelos), nameof(HasFleetGround),
             nameof(HasCard), nameof(CardTitle), nameof(CardTitleTip), nameof(CardChips), nameof(CardActions), nameof(CardUnits), nameof(HasCardUnits),
             nameof(CardPreview), nameof(HasPreview), nameof(Renaming), nameof(NotRenaming), nameof(RenameText),
             nameof(Editing), nameof(EditText), nameof(ShowControlLegend), nameof(CanRename), nameof(Picking), nameof(PickText),
@@ -684,6 +704,7 @@ static class MapPanel
                     case null: text.Append('~'); break;
                     case string str: text.Append(str).Append('|'); break;
                     case ICommand _: break;
+                    case Delegate _: break;
                     case System.Collections.IEnumerable list:
                         text.Append('[');
                         foreach (var item in list) Add(item);
@@ -827,156 +848,82 @@ static class MapPanel
 
         // ---------- The fleet list ----------
 
-        /// <summary>The fleet list: groups, unassigned ships, aircraft by base, patrol zones, shore sites and deliveries.</summary>
+        /// <summary>The fleet list, in the game's Formation Manager tabs: groups with their ships, ships in no group, aircraft
+        /// by base, shore sites, and patrol zones with what is assigned to them.</summary>
         void FillFleet(Campaign c)
         {
-            var rows = new List<FleetRow>();
             var sel = MapSession.SelectedIds();
-            var ships = c.Player.Afloat.Where(Campaign.Groupable).ToList();
-            string term = search.Trim();
-
-            if (term.Length > 0)
-            {
-                // A search lists every unit, group and zone whose name holds the words, flat.
-                bool Has(string s) => s.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
-                foreach (var g in c.Player.Groups.Where(g => Has(g.name)))
-                    rows.Add(GroupRow(c, g.id, g.name, g.units, sel, 0));
-                foreach (var u in c.Player.Afloat.Where(u => Has(u.Name) || Has(ShortName(u))).OrderBy(u => u.Id))
-                    rows.Add(UnitLine(c, u, sel, 0));
-                foreach (var z in c.Player.PatrolZones.Where(z => Has(z.Name)))
-                    rows.Add(ZoneRow(c, z));
-                FleetRows = rows;
-                return;
-            }
-
-            void Heading(string text, Option button = null) => rows.Add(new FleetRow { IsHeading = true, Heading = text, HeadingButton = button });
-
             var groups = c.Player.Groups.ToList();
-            var surface = groups.Where(g => !g.units.All(u => u.Item.IsSubmarine)).ToList();
-            var subs = groups.Where(g => g.units.All(u => u.Item.IsSubmarine)).ToList();
-            if (surface.Count > 0) Heading("TASK FORCES");
-            foreach (var g in surface) AddGroup(c, rows, g.id, g.name, g.units, sel);
-            if (subs.Count > 0) Heading("SUBMARINE GROUPS");
-            foreach (var g in subs) AddGroup(c, rows, g.id, g.name, g.units, sel);
+            var loose = c.Player.Afloat.Where(Campaign.Groupable).Where(u => u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group))
+                .OrderBy(u => u.Zone).ThenByDescending(u => u.Item.Price).ToList();
 
-            var loose = ships.Where(u => u.Group == 0 || !c.Player.GroupNames.ContainsKey(u.Group)).OrderBy(u => u.Item.IsSubmarine).ThenBy(u => u.Zone).ThenByDescending(u => u.Item.Price).ToList();
-            if (loose.Count > 0)
-            {
-                Heading("UNASSIGNED");
-                foreach (var u in loose) rows.Add(UnitLine(c, u, sel, 0));
-            }
-
+            var surface = groups.Where(g => !g.units.All(u => u.Item.IsSubmarine)).Select(g => GroupRow(c, g.id, g.name, g.units, sel))
+                .Concat(loose.Where(u => !u.Item.IsSubmarine).Select(u => UnitLine(c, u, sel))).ToList();
+            var subs = groups.Where(g => g.units.All(u => u.Item.IsSubmarine)).Select(g => GroupRow(c, g.id, g.name, g.units, sel))
+                .Concat(loose.Where(u => u.Item.IsSubmarine).Select(u => UnitLine(c, u, sel))).ToList();
             var planes = c.Player.Afloat.Where(u => u.Item.IsAircraft).ToList();
-            if (planes.Count > 0)
-            {
-                Heading("AIRCRAFT");
-                var staff = planes.Where(u => u.AirStaff && u.PatrolZone == 0).ToList();
-                rows.Add(new FleetRow
-                {
-                    Key = "airstaff", Name = "Air Staff", Count = $"{staff.Count}",
-                    NameTip = "Squadrons handed to the Air Staff. It chooses their missions. Drag squadrons here, or press AIR STAFF in the card.",
-                    CountTip = staff.Count == 0 ? "None" : Commands.Count(staff),
-                    Status = new Cell { Text = c.AtWar ? $"{staff.Count(u => u.Flight != null)} aloft" : "-" },
-                    Selected = staff.Count > 0 && staff.All(u => sel.Contains(u.Id)),
-                    Select = add => MapSession.SelectUnits(staff.Select(u => u.Id), add),
-                    DropAirStaff = true,
-                });
-                foreach (var b in planes.GroupBy(BaseKey).OrderBy(g => g.Key))
-                {
-                    var list = b.ToList();
-                    string key = "base" + b.Key;
-                    var carrier = list[0].CarrierId > 0 ? c.Player.Afloat.FirstOrDefault(u => u.Id == list[0].CarrierId) : null;
-                    int zone = carrier?.Zone ?? list[0].Zone;
-                    bool isOpen = open.Contains(key);
-                    rows.Add(new FleetRow
-                    {
-                        Key = key, Arrow = isOpen ? "-" : "+", Name = carrier != null ? ShortName(carrier) : BaseName(c, zone),
-                        Where = c.Theatre.Zones[zone], Count = $"{list.Count}", CountTip = Commands.Count(list),
-                        Icon = IconOf(list), IconWarn = c.AtWar && list.Any(Campaign.Idle), Status = SquadronState(c, list),
-                        Selected = list.All(u => sel.Contains(u.Id)),
-                        Select = add => { if (carrier != null) MapSession.SelectUnits(list.Select(u => u.Id), add); else MapSession.SelectPort(zone); },
-                        Activate = () => MapSession.Centre(zone),
-                        Toggle = () => { if (!open.Remove(key)) open.Add(key); Refresh(); },
-                        Drag = list.Select(u => u.Id).ToList(),
-                    });
-                    if (!isOpen) continue;
-                    foreach (var sq in list.GroupBy(u => u.Item.Key))
-                        rows.Add(SquadronLine(c, sq.ToList(), sel));
-                }
-            }
+            var air = BaseRows(c, planes.Where(u => u.Item.Kind != "helicopter").ToList(), sel, "air");
+            var helos = BaseRows(c, planes.Where(u => u.Item.Kind == "helicopter").ToList(), sel, "helo");
+            var ground = c.Player.Afloat.Where(u => u.Item.IsShore).OrderBy(u => u.Zone).ThenBy(u => u.Id).Select(u => UnitLine(c, u, sel)).ToList();
 
-            Heading("PATROL ZONES", new Option
-            {
-                Text = "+ NEW", Tip = "Make a patrol zone: choose its type, then click sectors on the map.",
-                Command = new DelegateCommand(_ => ZoneTypeMenu()),
-            });
-            foreach (var z in c.Player.PatrolZones) rows.Add(ZoneRow(c, z));
-
-            var shore = c.Player.Afloat.Where(u => u.Item.IsShore).OrderBy(u => u.Zone).ThenBy(u => u.Id).ToList();
-            if (shore.Count > 0)
-            {
-                Heading("SHORE");
-                foreach (var u in shore)
-                {
-                    int zone = u.Zone, id = u.Id;
-                    rows.Add(new FleetRow
-                    {
-                        Key = "u" + id, Indent = 0, Name = ShortName(u), Where = c.Theatre.Zones[u.Zone], Status = StatusOf(c, u),
-                        Selected = sel.Contains(id), Select = add => MapSession.SelectUnits(new[] { id }, add), Activate = () => MapSession.Centre(zone),
-                    });
-                }
-            }
-
-            if (c.Player.Orders.Count > 0)
-            {
-                Heading("DELIVERIES");
-                foreach (var o in c.Player.Orders)
-                    rows.Add(new FleetRow
-                    {
-                        Key = "o" + o.GetHashCode(), Name = ShortClass(o.Item), NameTip = o.Item.Name + (o.UsedAgeYears >= 0 ? ", second-hand" : ", new"),
-                        Where = c.Theatre.Zones[o.Item.IsShore ? c.Theatre.ShoreSiteArea : c.Theatre.DefenderPort], Count = $"{o.MonthsLeft} mo",
-                        CountTip = "Months until it arrives", Opacity = 0.55,
-                        Select = _ => { tab = "shipyard"; shopTab = "orders"; Refresh(); },
-                    });
-            }
-            FleetRows = rows;
+            FleetSurface = surface;
+            FleetSubs = subs;
+            FleetAir = air;
+            FleetHelos = helos;
+            FleetGround = ground;
+            FleetAll = surface.Concat(subs).Concat(air).Concat(helos).Concat(ground).ToList();
+            FleetZones = c.Player.PatrolZones.Select(z => ZoneRow(c, z, sel)).ToList();
         }
 
-        /// <summary>Where an aircraft is based: its carrier, or its airfield's area.</summary>
-        static int BaseKey(Unit u) => u.CarrierId > 0 ? 100000 + u.CarrierId : u.Zone;
-
-        static string BaseName(Campaign c, int zone) =>
-            zone == c.Theatre.DefenderPort ? "Home airfield" : c.Player.Afloat.Any(s => s.Item.IsAirbase && s.Zone == zone) ? $"Airbase {c.Theatre.Zones[zone]}" : $"Airfield {c.Theatre.Zones[zone]}";
-
-        void AddGroup(Campaign c, List<FleetRow> rows, int id, string name, List<Unit> units, HashSet<int> sel)
+        /// <summary>A row's open or closed state, kept across refreshes.</summary>
+        void Keep(FleetRow row)
         {
-            rows.Add(GroupRow(c, id, name, units, sel, 0));
-            if (!open.Contains("g" + id)) return;
-            foreach (var u in units.OrderByDescending(u => u.Item.Price)) rows.Add(UnitLine(c, u, sel, 1));
+            string key = row.Key;
+            row.IsExpanded = open.Contains(key);
+            row.Expand = on => { if (on) open.Add(key); else open.Remove(key); };
         }
 
-        FleetRow GroupRow(Campaign c, int id, string name, List<Unit> units, HashSet<int> sel, int indent)
+        /// <summary>The game's summary of a formation: "2 x DD, 1 x FFG", by its type codes.</summary>
+        static string TypeSummary(IEnumerable<Unit> units) =>
+            string.Join(", ", units.GroupBy(u => string.IsNullOrEmpty(u.Item.Type) ? ShortClass(u.Item) : u.Item.Type).Select(g => $"{g.Count()} x {g.Key}"));
+
+        /// <summary>The orders menu for a row, as the game opens a unit's menu on a right-click: the row is selected, then the
+        /// card's orders for it are offered at the pointer.</summary>
+        ICommand MenuFor(Action<bool> select) => new DelegateCommand(_ =>
         {
-            string key = "g" + id;
+            select?.Invoke(false);
+            var options = CardActions.Where(o => o.Enabled && o.Command != null).ToList();
+            if (options.Count > 0) MapSession.Menu(options.Select(o => (o.Text, (Action)(() => o.Command.Execute(null)))));
+        });
+
+        FleetRow GroupRow(Campaign c, int id, string name, List<Unit> units, HashSet<int> sel)
+        {
             var lead = c.Leader(id) ?? units[0];
-            var fuel = units.Select(u => (u, share: Campaign.FuelShare(u))).Where(t => !double.IsNaN(t.share)).OrderBy(t => t.share).FirstOrDefault();
-            var worst = units.Select(u => StatusOf(c, u)).OrderByDescending(x => x.Level).FirstOrDefault(x => !x.Dim) ?? new Cell();
             int joining = units.Count(u => u.Joining);
-            return new FleetRow
+            Action<bool> select = add => MapSession.SelectUnits(units.Select(u => u.Id), add);
+            var row = new FleetRow
             {
-                Key = key, Indent = indent * 14, Arrow = open.Contains(key) ? "-" : "+", Name = name,
-                Where = Orders(c, lead), Count = joining > 0 ? $"{units.Count - joining}+{joining}" : $"{units.Count}",
-                CountTip = Commands.Count(units) + (joining > 0 ? $"\n{joining} joining" : ""),
-                Fuel = fuel.u != null && c.AtWar ? new Cell { Text = $"{fuel.share:P0}", Tip = $"Lowest: {ShortName(fuel.u)}", Level = fuel.share < 0.3 ? 1 : 0 } : new Cell(),
-                Status = worst,
+                Key = "g" + id, Name = name, Summary = TypeSummary(units),
+                Tip = Orders(c, lead) + (joining > 0 ? $"\n{joining} joining" : ""),
                 Selected = units.All(u => sel.Contains(u.Id)),
-                Select = add => MapSession.SelectUnits(units.Select(u => u.Id), add),
-                Activate = () => MapSession.CentreOn(units.Select(u => u.Id)),
-                Toggle = () => { if (!open.Remove(key)) open.Add(key); Refresh(); },
+                Select = select,
+                FindCommand = new DelegateCommand(_ => MapSession.CentreOn(units.Select(u => u.Id))),
+                MenuCommand = MenuFor(select),
                 Drag = units.Select(u => u.Id).ToList(),
                 DragGroup = id,
                 DropGroup = id,
+                Children = units.OrderByDescending(u => u == lead).ThenByDescending(u => u.Item.Price).Select(u =>
+                {
+                    var line = UnitLine(c, u, sel);
+                    line.IsLeader = u == lead;
+                    line.MemberOf = id;
+                    line.DropGroup = id;
+                    line.LoneShip = 0;
+                    return line;
+                }).ToList(),
             };
+            Keep(row);
+            return row;
         }
 
         /// <summary>Where a ship is and what it is doing, in a few words: "G6 > H7", "G6, Patrol Zone 1".</summary>
@@ -991,51 +938,95 @@ static class MapPanel
             return at;
         }
 
-        FleetRow UnitLine(Campaign c, Unit u, HashSet<int> sel, int indent)
+        /// <summary>A ship, submarine or shore site: its name, and its class under it, as the game shows a unit.</summary>
+        FleetRow UnitLine(Campaign c, Unit u, HashSet<int> sel)
         {
             int id = u.Id;
-            double fuel = Campaign.FuelShare(u);
+            Action<bool> select = add => MapSession.SelectUnits(new[] { id }, add);
+            bool ship = Campaign.Groupable(u);
             return new FleetRow
             {
-                Key = "u" + id, Indent = indent * 14, Name = ShortName(u), NameTip = u.Name,
-                Where = u.Item.IsAircraft ? c.Theatre.Zones[u.Zone] : Orders(c, u),
-                Fuel = c.AtWar && !double.IsNaN(fuel) ? new Cell { Text = $"{fuel:P0}", Level = fuel < 0.3 ? 1 : 0 } : new Cell(),
-                Status = StatusOf(c, u),
+                Key = "u" + id, Name = ShortName(u), Summary = ShortClass(u.Item), Tip = Orders(c, u),
                 Selected = sel.Contains(id),
-                Select = add => MapSession.SelectUnits(new[] { id }, add),
-                Activate = () => MapSession.CentreOn(new[] { id }),
-                Drag = Campaign.Groupable(u) || u.Item.IsAircraft ? new List<int> { id } : null,
+                Select = select,
+                FindCommand = new DelegateCommand(_ => MapSession.CentreOn(new[] { id })),
+                MenuCommand = MenuFor(select),
+                Drag = ship ? new List<int> { id } : null,
+                LoneShip = ship ? id : 0,
             };
         }
 
+        /// <summary>Aircraft by base, carrier or airfield, each with its squadrons under it.</summary>
+        List<FleetRow> BaseRows(Campaign c, List<Unit> planes, HashSet<int> sel, string tab)
+        {
+            var rows = new List<FleetRow>();
+            foreach (var b in planes.GroupBy(BaseKey).OrderBy(g => g.Key))
+            {
+                var list = b.ToList();
+                var carrier = list[0].CarrierId > 0 ? c.Player.Afloat.FirstOrDefault(u => u.Id == list[0].CarrierId) : null;
+                int zone = carrier?.Zone ?? list[0].Zone;
+                Action<bool> select = add => { if (carrier != null) MapSession.SelectUnits(list.Select(u => u.Id), add); else MapSession.SelectPort(zone); };
+                var row = new FleetRow
+                {
+                    Key = tab + b.Key, Name = carrier != null ? ShortName(carrier) : BaseName(c, zone), Summary = TypeSummary(list),
+                    Tip = c.Theatre.Zones[zone],
+                    Selected = list.All(u => sel.Contains(u.Id)),
+                    Select = select,
+                    FindCommand = new DelegateCommand(_ => MapSession.Centre(zone)),
+                    MenuCommand = MenuFor(select),
+                    Drag = list.Select(u => u.Id).ToList(),
+                    Children = list.GroupBy(u => u.Item.Key).Select(sq => SquadronLine(c, sq.ToList(), sel)).ToList(),
+                };
+                Keep(row);
+                rows.Add(row);
+            }
+            return rows;
+        }
+
+        /// <summary>Where an aircraft is based: its carrier, or its airfield's area.</summary>
+        static int BaseKey(Unit u) => u.CarrierId > 0 ? 100000 + u.CarrierId : u.Zone;
+
+        static string BaseName(Campaign c, int zone) =>
+            zone == c.Theatre.DefenderPort ? "Home airfield" : c.Player.Afloat.Any(s => s.Item.IsAirbase && s.Zone == zone) ? $"Airbase {c.Theatre.Zones[zone]}" : $"Airfield {c.Theatre.Zones[zone]}";
+
+        /// <summary>A squadron: its class, how many and how many are ready, and its orders in a list at the right.</summary>
         FleetRow SquadronLine(Campaign c, List<Unit> planes, HashSet<int> sel)
         {
             var ids = planes.Select(u => u.Id).ToList();
+            string idText = string.Join(",", ids);
+            int ready = planes.Count(u => u.Flight == null && u.ReadyMinute <= c.WarMinute && u.AvailableToday);
+            Action<bool> select = add => MapSession.SelectUnits(ids, add);
+            var zones = MapSession.AssignableZones(c, planes);
+            var modes = new List<string> { "Idle", "Air Staff" };
+            modes.AddRange(zones.Select(z => z.Name));
+            string now = SquadronMode(c, planes);
+            if (!modes.Contains(now)) modes.Insert(0, now);
+            string type = string.IsNullOrEmpty(planes[0].Item.Type) ? "aircraft" : planes[0].Item.Type;
             return new FleetRow
             {
-                Key = "s" + string.Join(",", ids), Indent = 14, Name = ShortClass(planes[0].Item), NameTip = planes[0].Item.Name,
-                Count = $"{planes.Count}", CountTip = $"{planes.Count(u => u.Flight == null && u.ReadyMinute <= c.WarMinute && u.AvailableToday)} ready",
-                Status = SquadronState(c, planes),
-                Icon = IconOf(planes), IconWarn = c.AtWar && planes.Any(Campaign.Idle),
+                Key = "s" + idText, Name = ShortClass(planes[0].Item), Summary = $"{planes.Count} x {type}, {ready} ready",
+                Tip = planes[0].Item.Name,
                 Selected = ids.All(sel.Contains),
-                Select = add => MapSession.SelectUnits(ids, add),
+                Select = select,
+                FindCommand = new DelegateCommand(_ => MapSession.CentreOn(ids)),
+                MenuCommand = MenuFor(select),
                 Drag = ids,
+                Modes = modes,
+                Mode = now,
+                SetMode = m =>
+                {
+                    if (m == "Idle") Do($"idle {idText}");
+                    else if (m == "Air Staff") Do($"airstaff {idText}");
+                    else if (zones.FirstOrDefault(z => z.Name == m) is PatrolZone z) Do($"assign {idText} {z.Id}");
+                },
             };
         }
 
-        /// <summary>Aircraft's orders as an icon: all idle, all the Air Staff's, all in patrol zones, or mixed.</summary>
-        static string IconOf(List<Unit> planes)
-        {
-            var kinds = planes.Select(u => u.PatrolZone > 0 ? "zone" : u.AirStaff ? "staff" : "idle").Distinct().ToList();
-            return kinds.Count == 1 ? kinds[0] : "mixed";
-        }
-
-        /// <summary>A squadron's orders: Idle, a patrol zone, Air Staff, or Mixed.</summary>
+        /// <summary>A squadron's orders for the card: Idle, a patrol zone, Air Staff, or Mixed.</summary>
         static Cell SquadronState(Campaign c, List<Unit> planes)
         {
-            var states = planes.Select(u => u.PatrolZone > 0 ? c.ZoneById(u.PatrolZone)?.Name ?? "Idle" : u.AirStaff ? "Air Staff" : "Idle").Distinct().ToList();
-            if (states.Count > 1) return new Cell { Text = "Mixed", Tip = string.Join("\n", planes.GroupBy(u => u.PatrolZone > 0 ? c.ZoneById(u.PatrolZone)?.Name : u.AirStaff ? "Air Staff" : "Idle").Select(g => $"{g.Key}: {g.Count()}")) };
-            string s = states[0];
+            string s = SquadronMode(c, planes);
+            if (s == "Mixed") return new Cell { Text = "Mixed", Tip = string.Join("\n", planes.GroupBy(u => u.PatrolZone > 0 ? c.ZoneById(u.PatrolZone)?.Name : u.AirStaff ? "Air Staff" : "Idle").Select(g => $"{g.Key}: {g.Count()}")) };
             return new Cell
             {
                 Text = s, Level = s == "Idle" && c.AtWar ? 1 : 0,
@@ -1043,23 +1034,35 @@ static class MapPanel
             };
         }
 
-        FleetRow ZoneRow(Campaign c, PatrolZone z)
+        /// <summary>A squadron's orders: Idle, Air Staff, a patrol zone's name, or Mixed.</summary>
+        static string SquadronMode(Campaign c, List<Unit> planes)
+        {
+            var states = planes.Select(u => u.PatrolZone > 0 ? c.ZoneById(u.PatrolZone)?.Name ?? "Idle" : u.AirStaff ? "Air Staff" : "Idle").Distinct().ToList();
+            return states.Count == 1 ? states[0] : "Mixed";
+        }
+
+        /// <summary>A patrol zone, with what is assigned to it under it, as the game lists a zone's attached units.</summary>
+        FleetRow ZoneRow(Campaign c, PatrolZone z, HashSet<int> sel)
         {
             int id = z.Id;
             var units = c.Player.Afloat.Where(u => u.PatrolZone == id).ToList();
             var sectors = c.SectorsOf(z);
-            bool selected = MapSession.Sel.Kind == MapSession.SelKind.Zone && MapSession.Sel.ZoneId == id;
-            return new FleetRow
+            Action<bool> select = _ => MapSession.SelectZone(id);
+            var row = new FleetRow
             {
-                Key = "z" + id, Name = z.Name, NameTip = TypeName(z.Type),
-                Where = $"{TypeShort(z.Type)}  " + (z.Parent > 0 && c.Player.GroupNames.ContainsKey(z.Parent) ? $"with {c.Player.GroupNames[z.Parent]}" : string.Join(" ", sectors.Select(s => c.Theatre.Zones[s]))),
-                Count = $"{units.Count}", CountTip = units.Count == 0 ? "Nothing assigned" : Commands.Count(units),
-                Status = units.Count == 0 ? new Cell { Text = "Empty", Level = 1, Tip = "Nothing is assigned. Drag ships or squadrons here, or press ASSIGN in the card." } : new Cell(),
-                Selected = selected,
-                Select = _ => MapSession.SelectZone(id),
-                Activate = () => { if (sectors.Count > 0) MapSession.Centre(sectors[0]); },
+                Key = "z" + id, Name = z.Name, Summary = TypeName(z.Type),
+                Tip = z.Parent > 0 && c.Player.GroupNames.ContainsKey(z.Parent) ? $"With {c.Player.GroupNames[z.Parent]}" : string.Join(" ", sectors.Select(s => c.Theatre.Zones[s])),
+                Selected = MapSession.Sel.Kind == MapSession.SelKind.Zone && MapSession.Sel.ZoneId == id,
+                Select = select,
+                FindCommand = new DelegateCommand(_ => { if (sectors.Count > 0) MapSession.Centre(sectors[0]); }),
+                MenuCommand = MenuFor(select),
                 DropZone = id,
+                Children = units.Where(u => !u.Item.IsAircraft).Select(u => UnitLine(c, u, sel))
+                    .Concat(units.Where(u => u.Item.IsAircraft).GroupBy(u => u.Item.Key).Select(sq => SquadronLine(c, sq.ToList(), sel))).ToList(),
             };
+            foreach (var child in row.Children) child.DropZone = id;
+            Keep(row);
+            return row;
         }
 
         /// <summary>A menu at the pointer: the type of patrol zone to make.</summary>
@@ -1069,23 +1072,34 @@ static class MapPanel
                 .Select(t => ((string)TypeName(t), (Action)(() => MapSession.BeginEdit(0, t, new List<int>())))));
         }
 
-        /// <summary>A drop in the fleet list: ships onto a group join it, a group onto a group merges, aircraft onto the Air
-        /// Staff are handed to it, and ships or aircraft onto a patrol zone are assigned to it.</summary>
+        /// <summary>A drop in the fleet list, by the game's Formation Manager rules: a ship onto a group, or onto a ship in
+        /// one, joins that group; a ship onto a ship in no group forms a new group that the target leads; a group onto a
+        /// group merges after a question, as the game asks. Ships or aircraft onto a patrol zone are assigned to it.</summary>
         internal void Drop(FleetRow from, FleetRow onto)
         {
             if (from?.Drag == null || onto == null || from == onto) return;
             var c = Session.Commands.Campaign;
             var units = c.Player.Afloat.Where(u => from.Drag.Contains(u.Id)).ToList();
             if (units.Count == 0) return;
-            string ids = Ids(units);
-            if (onto.DropAirStaff) Do($"airstaff {ids}");
-            else if (onto.DropZone > 0) DoAll(units.Select(u => $"assign {u.Id} {onto.DropZone}"));
-            else if (onto.DropGroup > 0 && from.DragGroup > 0 && c.Player.GroupNames.TryGetValue(from.DragGroup, out var a) && c.Player.GroupNames.TryGetValue(onto.DropGroup, out var b))
+            if (onto.DropZone > 0) { Do($"assign {Ids(units)} {onto.DropZone}"); return; }
+            var ships = units.Where(Campaign.Groupable).ToList();
+            if (ships.Count == 0) return;
+            string sids = Ids(ships);
+            if (onto.DropGroup > 0 && from.DragGroup > 0 && from.DragGroup != onto.DropGroup
+                && c.Player.GroupNames.TryGetValue(from.DragGroup, out var a) && c.Player.GroupNames.TryGetValue(onto.DropGroup, out var b))
             {
                 int fromGroup = from.DragGroup, intoGroup = onto.DropGroup;
                 Ask($"Merge {a} into {b}?", "MERGE", () => Do($"merge {fromGroup} {intoGroup}"));
             }
-            else if (onto.DropGroup > 0) Do($"join {onto.DropGroup} {ids}");
+            else if (onto.DropGroup > 0 && onto.DropGroup != from.MemberOf && from.DragGroup == 0) Do($"join {onto.DropGroup} {sids}");
+            else if (onto.LoneShip > 0 && from.DragGroup > 0) Do($"join {from.DragGroup} {onto.LoneShip}");
+            else if (onto.LoneShip > 0 && !ships.Any(u => u.Id == onto.LoneShip)) Do($"form {onto.LoneShip},{sids}");
+        }
+
+        /// <summary>A ship in a group dropped on nothing leaves the group, as in the game.</summary>
+        internal void DropOut(FleetRow from)
+        {
+            if (from?.MemberOf > 0 && from.Drag != null) Do($"detach {string.Join(",", from.Drag)}");
         }
 
         /// <summary>Asks before an order, in a small window, as the game asks before a merge.</summary>
@@ -1097,40 +1111,6 @@ static class MapPanel
             Changed(nameof(AskText));
             Changed(nameof(AskYesText));
             Changed(nameof(Asking));
-        }
-
-        /// <summary>What a drop on this row would do, shown while dragging: join with the time to get there, merge, hand to
-        /// the Air Staff or assign.</summary>
-        internal string DragHint(FleetRow from, FleetRow over)
-        {
-            var c = Session.Commands.Campaign;
-            if (from?.Drag == null) return "";
-            var units = c.Player.Afloat.Where(u => from.Drag.Contains(u.Id)).ToList();
-            if (over == null || over.IsHeading || over == from) return $"{from.Name}: DROP ON A GROUP, THE AIR STAFF, A PATROL ZONE OR THE MAP";
-            if (over.DropAirStaff) return units.All(u => u.Item.IsAircraft) ? "HAND TO THE AIR STAFF" : "ONLY AIRCRAFT GO TO THE AIR STAFF";
-            if (over.DropZone > 0)
-            {
-                var z = c.ZoneById(over.DropZone);
-                return z != null && MapSession.AssignableZones(c, units).Contains(z) ? $"ASSIGN TO {z.Name.ToUpperInvariant()}" : "TYPE MISMATCH";
-            }
-            if (over.DropGroup > 0 && c.Player.GroupNames.TryGetValue(over.DropGroup, out var name))
-            {
-                if (from.DragGroup > 0) return $"MERGE {from.Name.ToUpperInvariant()} INTO {name.ToUpperInvariant()}";
-                var lead = c.Leader(over.DropGroup);
-                var ships = units.Where(Campaign.Groupable).ToList();
-                if (lead == null || ships.Count == 0) return $"JOIN {name.ToUpperInvariant()}";
-                double hours = ships.Max(u => u.Zone == lead.Zone ? 0 : MapSession.HoursAlongTo(c, u, lead.Zone));
-                return $"JOIN {name.ToUpperInvariant()}   ETA {Hours(hours)}";
-            }
-            return "";
-        }
-
-        internal void SetDrag(string text)
-        {
-            if ((text ?? "") == DragText) return;
-            DragText = text ?? "";
-            Changed(nameof(DragText));
-            Changed(nameof(Dragging));
         }
 
         // ---------- The card ----------

@@ -24,6 +24,7 @@ static class CatalogueFile
                 Key = e.GetProperty("key").GetString(),
                 Name = e.GetProperty("name").GetString(),
                 Kind = e.GetProperty("kind").GetString(),
+                Type = e.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString() : "",
                 Supplier = e.GetProperty("supplier").GetString(),
                 BuildMonths = e.GetProperty("build_months").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("build_months").GetInt32(),
                 Price = e.GetProperty("price").GetDouble(),

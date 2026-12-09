@@ -173,6 +173,18 @@ def unit_ini(key):
     raise FileNotFoundError(key)
 
 
+_NAMES = {}
+
+
+def type_abbr(folder, key):
+    """The game's type code for a unit, such as DD or FFG, from its English name file. The game shows it in the
+    Formation Manager, as "2 x DD, 1 x FFG"."""
+    name = {"vessels": "vessel_names", "aircraft": "aircraft_names", "land_units": "land_units_names"}[folder]
+    if name not in _NAMES:
+        _NAMES[name] = read_ini(DATA / "language_en" / f"{name}.ini")
+    return _NAMES[name].get(key, {}).get("Type", "").split(",")[0].strip()
+
+
 def rounds(sections):
     """What a unit's magazines hold, and what sits in launchers that have none."""
     counts, magazines = collections.Counter(), []
@@ -500,6 +512,7 @@ def main():
             "key": key,
             "name": item["name"],
             "kind": item["kind"],
+            "type": type_abbr(folder, key),
             "supplier": item["supplier"],
             "build_months": build_months(item),
             "hull": None if hull is None else round(hull, 2),

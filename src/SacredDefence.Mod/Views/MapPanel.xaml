@@ -163,81 +163,50 @@
             </Grid>
         </DataTemplate>
 
-        <!-- A row of the fleet list: a heading with its button, or a row with its arrow, name, place, count and state. -->
-        <DataTemplate x:Key="FleetRowView">
-            <StackPanel>
-                <Grid Visibility="{Binding IsHeading, Converter={StaticResource Shown}}" Margin="0,10,0,3">
-                    <TextBlock Text="{Binding Heading}" FontSize="11" VerticalAlignment="Bottom" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                    <Button HorizontalAlignment="Right" Focusable="False" Padding="6,1" FontSize="10" Content="{Binding HeadingButton.Text}" ToolTip="{Binding HeadingButton.Tip}"
-                            Command="{Binding HeadingButton.Command}" Visibility="{Binding HasHeadingButton, Converter={StaticResource Shown}}"/>
-                </Grid>
-                <Border Visibility="{Binding IsRow, Converter={StaticResource Shown}}" Opacity="{Binding Opacity}" Padding="0,2">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.Item.BackgroundOver}"/></Trigger>
-                                <DataTrigger Binding="{Binding Selected}" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.Item.BackgroundOver}"/></DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="34"/>
-                            <ColumnDefinition Width="40"/>
-                            <ColumnDefinition Width="86"/>
-                        </Grid.ColumnDefinitions>
-                        <Rectangle Width="{Binding Indent}" Fill="Transparent"/>
-                        <TextBlock Grid.Column="1" Tag="arrow" Text="{Binding Arrow}" FontSize="13" Background="Transparent" VerticalAlignment="Top" Margin="2,0,0,0"
-                                   Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
-                        <StackPanel Grid.Column="2" Background="Transparent" ToolTip="{Binding NameTip}">
-                            <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                            <TextBlock Text="{Binding Where}" FontSize="10" Opacity="0.7" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Foreground.Normal}"/>
-                        </StackPanel>
-                        <TextBlock Grid.Column="3" Text="{Binding Count}" ToolTip="{Binding CountTip}" Style="{StaticResource Line}" TextAlignment="Right" VerticalAlignment="Top" Background="Transparent"/>
-                        <ContentControl Grid.Column="4" Content="{Binding Fuel}" ContentTemplate="{StaticResource CellView}" Focusable="False" VerticalAlignment="Top"/>
-                        <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Top">
-                            <Grid Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center">
-                                <Grid.Style>
-                                    <Style TargetType="Grid">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Icon}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Grid.Style>
-                                <!-- Idle: an empty ring, amber in war. -->
-                                <Ellipse Width="10" Height="10" StrokeThickness="1.5" Visibility="{Binding IconIdle, Converter={StaticResource Shown}}">
-                                    <Ellipse.Style>
-                                        <Style TargetType="Ellipse">
-                                            <Setter Property="Stroke" Value="{DynamicResource Brush.Foreground.Normal}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IconWarn}" Value="True"><Setter Property="Stroke" Value="{DynamicResource Brush.Damage.Moderate}"/></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Ellipse.Style>
-                                </Ellipse>
-                                <!-- Air Staff: a star. -->
-                                <Path Stretch="None" Fill="{DynamicResource Brush.Foreground.Highlight}" Visibility="{Binding IconStaff, Converter={StaticResource Shown}}"
-                                      Data="M 7,1 L 8.8,5.2 L 13,5.5 L 9.8,8.3 L 10.8,12.5 L 7,10.2 L 3.2,12.5 L 4.2,8.3 L 1,5.5 L 5.2,5.2 Z"/>
-                                <!-- A patrol zone: a dashed square, as the zones are drawn. -->
-                                <Rectangle Width="10" Height="10" StrokeThickness="1.5" StrokeDashArray="2,1" Stroke="{DynamicResource Brush.Foreground.Emphasis}"
-                                           Visibility="{Binding IconZone, Converter={StaticResource Shown}}"/>
-                                <!-- Mixed: a ring half filled. -->
-                                <Grid Visibility="{Binding IconMixed, Converter={StaticResource Shown}}">
-                                    <Ellipse Width="10" Height="10" StrokeThickness="1.5" Stroke="{DynamicResource Brush.Foreground.Normal}"/>
-                                    <Path Stretch="None" Fill="{DynamicResource Brush.Foreground.Normal}" Data="M 7,2 A 5,5 0 0 1 7,12 Z"/>
-                                </Grid>
-                            </Grid>
-                            <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource CellLeft}" Focusable="False" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-            </StackPanel>
-        </DataTemplate>
+        <!-- The fleet list, as the game's Formation Manager draws it: the name in bright text, a second line under it, a
+             crown on a group's leader, and for a squadron its orders where the game puts an air formation's control mode. -->
+        <HierarchicalDataTemplate x:Key="FleetNode" ItemsSource="{Binding Children}">
+            <Grid Background="Transparent" ToolTip="{Binding Tip}" Opacity="{Binding Opacity}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="2.5"/>
+                </Grid.RowDefinitions>
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="RightClick" Command="{Binding MenuCommand}"/>
+                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding FindCommand}"/>
+                </Grid.InputBindings>
+                <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
+                    <Path Margin="5,0,0,0" Visibility="{Binding IsLeader, Converter={StaticResource Shown}}" VerticalAlignment="Center"
+                          Data="M 0 0 L 0 10 L 12 10 L 12 0 L 10 4 L 8 0 L 6 4 L 4 0 L 2 4 L 0 0 M 0 8 L 12 8" Stroke="{DynamicResource Brush.Foreground.Highlight}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Summary}" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" Margin="2.5" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode, Mode=TwoWay}"
+                          Visibility="{Binding HasModes, Converter={StaticResource Shown}}"/>
+            </Grid>
+        </HierarchicalDataTemplate>
+
+        <Style x:Key="FleetItem" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="IsSelected" Value="{Binding Selected, Mode=OneWay}"/>
+        </Style>
+
+        <Style x:Key="FleetTree" TargetType="TreeView" BasedOn="{StaticResource {x:Type TreeView}}">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="AllowDrop" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource Brush.Window.Background}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource FleetItem}"/>
+            <Setter Property="ItemTemplate" Value="{StaticResource FleetNode}"/>
+        </Style>
 
         <!-- An item for sale as a row of figures. -->
         <DataTemplate x:Key="ShopRowView">
@@ -418,10 +387,6 @@
                 Visibility="{Binding HasMessage, Converter={StaticResource Shown}}">
             <TextBlock Text="{Binding Message}" FontSize="13" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
         </Border>
-        <Border HorizontalAlignment="Center" Margin="0,4,0,0" Padding="12,4" Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.9"
-                Visibility="{Binding Dragging, Converter={StaticResource Shown}}">
-            <TextBlock Text="{Binding DragText}" FontSize="13" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
-        </Border>
     </StackPanel>
 
     <Grid Grid.Row="1">
@@ -431,32 +396,35 @@
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <!-- The fleet list -->
-        <Border Width="310" Margin="20,4,0,10" Padding="10,6,10,8" Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.95"
+        <!-- The fleet list: the game's Formation Manager tabs, with the campaign's patrol zones as one more tab. -->
+        <Border Width="310" Margin="20,4,0,10" Background="{DynamicResource Brush.Window.Background}"
                 Visibility="{Binding ShowFleet, Converter={StaticResource Shown}}">
-            <DockPanel>
-                <TextBox DockPanel.Dock="Top" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="12" Margin="0,0,0,2"
-                         ToolTip="Search the fleet by name"/>
-                <Grid DockPanel.Dock="Top" Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="34"/>
-                        <ColumnDefinition Width="40"/>
-                        <ColumnDefinition Width="86"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Text="NAME" Style="{StaticResource Head}" Background="Transparent"
-                               ToolTip="Click to select, Ctrl+click to add. Double-click to find it on the map. Drag onto a group, the Air Staff or a patrol zone."/>
-                    <TextBlock Grid.Column="2" Text="QTY" Style="{StaticResource HeadRight}"/>
-                    <Path Grid.Column="3" Width="14" Height="10" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="1.5" Opacity="0.7"
-                          Stroke="{DynamicResource Brush.Foreground.Normal}" Data="M 1,9 A 6,6 0 0 1 13,9 M 7,9 L 10,4" Margin="0,0,0,2"/>
-                    <Rectangle Grid.Column="3" Fill="Transparent" ToolTip="Fuel: the lowest in a group"/>
-                    <TextBlock Grid.Column="4" Text="STATUS" Style="{StaticResource Head}" Margin="8,0,0,0"/>
-                </Grid>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl x:Name="FleetList" ItemsSource="{Binding FleetRows}" ItemTemplate="{StaticResource FleetRowView}" Background="Transparent"/>
-                </ScrollViewer>
-            </DockPanel>
+            <TabControl SelectedIndex="{Binding FleetTab, Mode=TwoWay}">
+                <TabItem Header="All" Visibility="{Binding HasFleetAll, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetAll" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetAll}"/>
+                </TabItem>
+                <TabItem Header="Surface" Visibility="{Binding HasFleetSurface, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetSurface" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetSurface}"/>
+                </TabItem>
+                <TabItem Header="Subs" Visibility="{Binding HasFleetSubs, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetSubs" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetSubs}"/>
+                </TabItem>
+                <TabItem Header="Air" Visibility="{Binding HasFleetAir, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetAir" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetAir}"/>
+                </TabItem>
+                <TabItem Header="Helos" Visibility="{Binding HasFleetHelos, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetHelos" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetHelos}"/>
+                </TabItem>
+                <TabItem Header="Ground" Visibility="{Binding HasFleetGround, Converter={StaticResource Shown}}">
+                    <TreeView x:Name="FleetGround" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetGround}"/>
+                </TabItem>
+                <TabItem Header="Zones">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="NEW PATROL ZONE" Command="{Binding NewZoneCommand}" Focusable="False" Padding="10,3" FontSize="12" Margin="0,4,0,0"/>
+                        <TreeView x:Name="FleetZones" Style="{StaticResource FleetTree}" ItemsSource="{Binding FleetZones}"/>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
         </Border>
 
         <!-- The card for the selection, above the game's bottom bar. -->

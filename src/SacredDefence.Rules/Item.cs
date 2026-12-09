@@ -13,6 +13,8 @@ public class Item
     /// <summary>At sea: boat, submarine, sweeper, frigate, destroyer, cruiser, landing, supply, battery or minefield.
     /// In the air: strike, fighter, patrol, aew or helicopter. On land: samsite, radar or airbase.</summary>
     public string Kind;
+    /// <summary>The game's type code, such as DD, FFG or Fighter, from its English name files.</summary>
+    public string Type = "";
     public string Supplier;
     public int BuildMonths;
     /// <summary>Millions of today's US dollars: hull plus the missiles and torpedoes it carries.</summary>
