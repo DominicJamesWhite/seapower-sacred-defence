@@ -643,13 +643,13 @@ static class MapSession
     }
 
     /// <summary>
-    /// Fights a waiting battle in Sea Power. A mission loads only from the main menu, so the map closes first, and the
+    /// Opens the tactical view, for a waiting battle or for none (0). A mission loads only from the main menu, so the map closes first, and the
     /// battle starts once its scene has gone. The map opens again after the battle, or at once if it never starts.
     /// </summary>
-    internal static void Fight(Engagement battle)
+    internal static void Fight(int battle)
     {
         var unload = Close();
-        BattleWatcher.Instance.StartCoroutine(FightWhenClosed(unload, battle.Id));
+        BattleWatcher.Instance.StartCoroutine(FightWhenClosed(unload, battle));
     }
 
     static IEnumerator FightWhenClosed(AsyncOperation unload, int battle)

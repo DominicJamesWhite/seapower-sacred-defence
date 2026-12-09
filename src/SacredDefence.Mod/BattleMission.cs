@@ -78,8 +78,8 @@ static class BattleMission
     {
         if (!MenuButton.AtMainMenu) throw new InvalidOperationException("Battles can only start from the main menu.");
         if (BattleWatcher.Plan != null || c.InTactical) throw new InvalidOperationException("The tactical view is open already.");
-        var battle = c.PendingBattles.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException($"No battle {id} is waiting.");
-        if (!battle.Units.Any(u => c.Player.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)) ||
+        var battle = id == 0 ? Visit(c) : c.PendingBattles.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException($"No battle {id} is waiting.");
+        if (id != 0 && !battle.Units.Any(u => c.Player.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)) ||
             !battle.Units.Any(u => c.Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)))
         {
             Session.Run($"auto {id}");
@@ -106,6 +106,15 @@ static class BattleMission
             throw;
         }
         Entry.Log.LogInfo($"Battle {id} near {c.Theatre.Zones[battle.Zone]}: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
+    }
+
+    /// <summary>A visit to the tactical view with no battle: centred on the player's ships at sea, or on the objective.</summary>
+    static Engagement Visit(Campaign c)
+    {
+        var ships = Vessels(c, c.Player).Where(u => !c.Theatre.IsPort(u.Zone)).ToList();
+        double x = ships.Count > 0 ? ships.Average(u => u.X) : c.Theatre.Areas[c.Theatre.Objective].X;
+        double y = ships.Count > 0 ? ships.Average(u => u.Y) : c.Theatre.Areas[c.Theatre.Objective].Y;
+        return new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
     }
 
     /// <summary>A side's ships and submarines in the theatre.</summary>
@@ -136,10 +145,11 @@ static class BattleMission
         ini.AppendLine("; Written by Sacred Defence for one battle; rewritten for every battle.");
         ini.AppendLine();
         ini.AppendLine("[Language_en]");
-        ini.AppendLine($"Name=Sacred Defence - near {place}, {c.When}");
-        ini.AppendLine($"Description=A battle of the campaign near {place}, with both sides' whole forces in the theatre.");
+        string what = battle.Id == 0 ? "Tactical view" : "Battle";
+        ini.AppendLine($"Name=Sacred Defence - {what.ToLowerInvariant()} near {place}, {c.When}");
+        ini.AppendLine($"Description={what} near {place}, with both sides' whole forces in the theatre.");
         ini.AppendLine("Taskforce1StartMessage=<size=40>Sacred Defence</size>|" +
-                       $"Battle near {place}, {c.When.ToLowerInvariant()}." +
+                       $"{what} near {place}, {c.When.ToLowerInvariant()}." +
                        "\\nEverything you have in the theatre is here: your ships where they are, your flights in the air, and your aircraft ready at their airfields and carriers." +
                        (limited ? "\\nYour government allows you only to return fire here." : "") +
                        "\\nEnd the mission from the pause menu to return to the campaign view. The time you spend here passes in the campaign too.|Good luck");

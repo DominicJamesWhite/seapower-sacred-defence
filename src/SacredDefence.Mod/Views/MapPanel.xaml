@@ -79,6 +79,8 @@
                 <Button Content="STORES" Command="{Binding StoresTab}" Focusable="False" Padding="16,8" Margin="0,0,6,0"/>
                 <Button Content="GOVERNMENT" Command="{Binding GovernmentTab}" Focusable="False" Padding="16,8" Margin="0,0,6,0"/>
                 <Button Content="LOG" Command="{Binding LogTab}" Focusable="False" Padding="16,8" Margin="0,0,20,0"/>
+                <Button Content="TACTICAL VIEW" Command="{Binding TacticalCommand}" Visibility="{Binding ShowTactical, Converter={StaticResource Shown}}"
+                        Focusable="False" Margin="0,0,6,0" Padding="16,8"/>
                 <Button Content="{Binding NextText}" Command="{Binding NextCommand}" Focusable="False" Margin="0,0,6,0" Padding="24,8"/>
                 <Button Content="BACK" Command="{Binding BackCommand}" Focusable="False" Padding="24,8" Margin="0"/>
             </StackPanel>

@@ -367,7 +367,8 @@ public class BattleWatcher : MonoBehaviour
         elapsed = lastContact = stepped = 0;
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
-        MapSession.openingMessage = $"Battle near {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
+        MapSession.openingMessage = (plan.Battle == 0 ? "Back from the tactical view: " : $"Battle near {c.Theatre.Zones[plan.Zone]} over: ")
+                                    + $"{list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
                                     + $"{list.Count(w => w.Sunk && w.Placed.Side == 1)} of your ships and sites and {aircraftLost} of your aircraft lost.";
         MapSession.Open();
     }

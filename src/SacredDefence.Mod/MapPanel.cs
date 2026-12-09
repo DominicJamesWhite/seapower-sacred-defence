@@ -110,6 +110,9 @@ static class MapPanel
         public bool ShowStores => tab == "stores";
         public bool ShowGovernment => tab == "government";
         public bool ShowBattles => tab == "battles";
+        /// <summary>The tactical view opens in war and in a ceasefire.</summary>
+        public bool ShowTactical => Session.Commands?.Campaign?.AtWar == true;
+        public ICommand TacticalCommand { get; }
         public bool ShowLog => tab == "log";
         public string DrawerTitle => tab switch
         {
@@ -175,6 +178,7 @@ static class MapPanel
         public Model()
         {
             NextCommand = new DelegateCommand(_ => Next());
+            TacticalCommand = new DelegateCommand(_ => Session.Answer("tactical open"));
             FleetTab = new DelegateCommand(_ => Open("fleet"));
             ShipyardTab = new DelegateCommand(_ => Open("shipyard"));
             StoresTab = new DelegateCommand(_ => Open("stores"));
@@ -300,7 +304,7 @@ static class MapPanel
             }
             foreach (var name in new[]
                      {
-                         nameof(Status), nameof(NextText), nameof(ShowDrawer), nameof(ShowFleet), nameof(ShowShipyard), nameof(ShowStores),
+                         nameof(Status), nameof(NextText), nameof(ShowTactical), nameof(ShowDrawer), nameof(ShowFleet), nameof(ShowShipyard), nameof(ShowStores),
                          nameof(ShowGovernment), nameof(ShowBattles), nameof(ShowLog), nameof(DrawerTitle), nameof(FleetHint), nameof(HasSelected),
                          nameof(SelectedTitle), nameof(SelectedUnits), nameof(SelectedIsGroup), nameof(SelectedDetail), nameof(RenameText),
                          nameof(Groups), nameof(HasGroups), nameof(Reserve), nameof(OnOrder), nameof(HasOnOrder), nameof(Shop),

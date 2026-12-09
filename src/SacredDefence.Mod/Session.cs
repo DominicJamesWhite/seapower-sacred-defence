@@ -27,7 +27,7 @@ static class Session
     }
 
     /// <summary>Lines that change nothing, and are not saved.</summary>
-    static readonly HashSet<string> Display = new HashSet<string> { "help", "shop", "fleet", "enemy", "map", "suppliers", "status", "fight", "quit", "groups", "used", "flights" };
+    static readonly HashSet<string> Display = new HashSet<string> { "help", "shop", "fleet", "enemy", "map", "suppliers", "status", "fight", "tactical", "quit", "groups", "used", "flights" };
 
     static List<Item> catalogue;
     static readonly List<string> lines = new List<string>();

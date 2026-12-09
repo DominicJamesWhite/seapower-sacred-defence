@@ -23,7 +23,7 @@ public class Commands
     public List<Unit> Retasked = new List<Unit>();
 
     /// <summary>Called by "fight" with the battle to fight. Null where there is no tactical view.</summary>
-    public Action<Engagement> FightRequested;
+    public Action<int> FightRequested;
 
     public Commands(Campaign campaign, Action<string> output)
     {
@@ -345,7 +345,7 @@ public class Commands
                 var battle = c.PendingBattles.FirstOrDefault(e => e.Id == int.Parse(w[1]));
                 if (battle == null) { Out("No battle with that number is waiting."); break; }
                 if (FightRequested == null) { Out("Battles can only be fought in the tactical view from the game."); break; }
-                FightRequested(battle);
+                FightRequested(battle.Id);
                 break;
             }
             case "tactical":
@@ -354,6 +354,12 @@ public class Commands
                 // and each ship's id:x km:y km there, every ten minutes of its time; "tactical cancel" if it fails to open.
                 switch (w[1])
                 {
+                    case "open":
+                        // Typed, or the map's TACTICAL VIEW button: opens it for the first waiting battle, or for none.
+                        if (!c.AtWar) { Out("The tactical view opens only in war."); break; }
+                        if (FightRequested == null) { Out("The tactical view opens only from the game."); break; }
+                        FightRequested(c.PendingBattles.FirstOrDefault()?.Id ?? 0);
+                        break;
                     case "begin":
                         c.BeginTactical(int.Parse(w[2]));
                         break;
