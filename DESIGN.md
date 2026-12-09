@@ -111,7 +111,15 @@ When the player returns to the campaign view:
 - where the player sent their own ships becomes their new station;
 - aircraft that flew rearm for 4 hours;
 - every battle that was waiting is settled;
-- the campaign clock runs on by the time spent in the tactical view. Midnight's accounts and the enemy's orders still happen in that time, but no new battles start.
+- the clock carries on from where the tactical view left it.
+
+While the tactical view is open, the campaign's clock runs with it. Every 10 minutes of its time, the campaign learns where each ship is and takes one step:
+
+- midnight's accounts, if midnight comes, which count days at sea;
+- the enemy's orders, every hour. An enemy ship given new orders sails its new route in the tactical view;
+- ships on a long passage, which are not in the tactical view.
+
+No battles start in the campaign while it is open. Each step is saved, so if the game closes during the tactical view, the campaign carries on from the last step.
 
 Small fights count as well as big ones. A missile-boat raid on a convoy, a submarine ambush in a strait or an air strike on a battery can each become a battle the player fights.
 

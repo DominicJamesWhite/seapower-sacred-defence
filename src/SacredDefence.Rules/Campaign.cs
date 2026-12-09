@@ -510,7 +510,11 @@ public partial class Campaign
             Battles.Add(report);
             Say("Fought in the tactical view. " + Describe(report));
         }
-        CatchUp(minutes, units.Values.Where(u => outcomes.Any(o => o.UnitId == u.Id)).ToHashSet());
+        // A tactical view that stepped the clock as it went has nothing to catch up. One that did not, or a saved result
+        // from before, runs the clock on now, with the units it played held still.
+        played ??= TacticalForces();
+        CatchUp(minutes);
+        EndTactical();
     }
 
     void End(bool playerWon, string message)

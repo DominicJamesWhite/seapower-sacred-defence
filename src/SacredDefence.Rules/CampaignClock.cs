@@ -54,7 +54,7 @@ public partial class Campaign
     /// </summary>
     public bool Step()
     {
-        if (!AtWar || PendingBattles.Count > 0) return false;
+        if (!AtWar || PendingBattles.Count > 0 || InTactical) return false;
         // Midnight's accounts take a step of their own, which takes no time.
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
         {
@@ -72,51 +72,104 @@ public partial class Campaign
     public void AdvanceDay()
     {
         int day = WarDay;
-        while (AtWar && WarDay == day)
+        while (AtWar && WarDay == day && !InTactical)
         {
             foreach (var e in PendingBattles.ToList()) AutoBattle(e.Id);
             Step();
         }
     }
 
-    /// <summary>Units the tactical view played, while the clock catches up on its time: they do not move.</summary>
+    /// <summary>The units in the tactical view while it is open, or null. They move, search and fight there, so the campaign
+    /// leaves them alone.</summary>
     HashSet<Unit> played;
 
-    /// <summary>
-    /// Runs the clock on by the game minutes the tactical view ran, in whole steps. Every unit in the tactical view did its
-    /// own moving, searching and fighting there, so the catch-up keeps only what the tactical view does not:
-    /// <list type="bullet">
-    /// <item>midnight's accounts, if it passes midnight, which count days at sea;</item>
-    /// <item>the enemy's orders;</item>
-    /// <item>ships on a long passage, which were not in the tactical view.</item>
-    /// </list>
-    /// No battles start during it. The next ordinary step looks for them.
-    /// </summary>
-    void CatchUp(int minutes, HashSet<Unit> inTactical)
+    /// <summary>Whether the tactical view is open, and the battle it was opened for: 0 for a visit with no battle.</summary>
+    public bool InTactical => played != null;
+    public int TacticalBattle;
+
+    /// <summary>Everything that goes into the tactical view: both sides' ships, submarines and shore sites in the theatre,
+    /// their flights in the air, and their aircraft ready to fly.</summary>
+    public HashSet<Unit> TacticalForces()
     {
-        played = inTactical;
-        try
+        var all = new HashSet<Unit>();
+        foreach (var side in new[] { Player, Neighbour })
         {
-            for (int end = WarMinute + minutes / Tuning.StepMinutes * Tuning.StepMinutes; AtWar && WarMinute < end;)
-            {
-                if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
-                {
-                    lastMidnight = WarMinute;
-                    if (Phase == Phase.War) EndOfDay();
-                    if (AtWar) StartOfDay();
-                    continue;
-                }
-                if (Phase == Phase.War)
-                {
-                    if (WarMinute % 60 == 0) AttackerOrders();
-                    double hours = Tuning.StepMinutes / 60.0;
-                    Move(Player, hours);
-                    Move(Neighbour, hours);
-                }
-                WarMinute += Tuning.StepMinutes;
-            }
+            all.UnionWith(Fighters(side));
+            all.UnionWith(Grounded(side));
         }
-        finally { played = null; }
+        all.UnionWith(Flights.SelectMany(f => f.Planes));
+        return all;
+    }
+
+    /// <summary>Opens the tactical view. The clock then runs only by TacticalStep, as the tactical view's time passes.</summary>
+    public void BeginTactical(int battle)
+    {
+        played = TacticalForces();
+        TacticalBattle = battle;
+    }
+
+    /// <summary>Closes the tactical view, as when it fails to open.</summary>
+    public void EndTactical() => played = null;
+
+    /// <summary>
+    /// Ten minutes of the tactical view's time, in the campaign. First its ships and submarines are moved to where the
+    /// tactical view has them. Then the campaign does what the tactical view does not:
+    /// <list type="bullet">
+    /// <item>midnight's accounts, if midnight comes, which count days at sea;</item>
+    /// <item>the enemy's orders, every hour;</item>
+    /// <item>ships on a long passage, which are not in the tactical view.</item>
+    /// </list>
+    /// No battles start. Returns the enemy's ships in the tactical view whose orders changed, so they can be given their new
+    /// route there.
+    /// </summary>
+    public List<Unit> TacticalStep(IEnumerable<(int id, double x, double y)> positions)
+    {
+        var changed = new List<Unit>();
+        if (played == null || !AtWar) return changed;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, x, y) in positions)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            (u.X, u.Y) = (x, y);
+            u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
+        }
+        var enemy = played.Where(u => Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
+        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
+        if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
+        {
+            lastMidnight = WarMinute;
+            if (Phase == Phase.War) EndOfDay();
+            if (AtWar) StartOfDay();
+        }
+        if (Phase == Phase.War)
+        {
+            if (WarMinute % 60 == 0)
+            {
+                AttackerOrders();
+                LandingOrders();
+                MinelayingOrders();
+            }
+            double hours = Tuning.StepMinutes / 60.0;
+            Move(Player, hours);
+            Move(Neighbour, hours);
+        }
+        if (AtWar) WarMinute += Tuning.StepMinutes;
+        foreach (var u in enemy)
+        {
+            var (d, x, y) = before[u];
+            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y)) changed.Add(u);
+        }
+        return changed;
+    }
+
+    static bool Same(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 1e-6;
+
+    /// <summary>Runs the clock on by the game minutes a tactical view ran that did not step the clock as it went, to the
+    /// nearest step.</summary>
+    void CatchUp(int minutes)
+    {
+        for (int steps = (minutes + Tuning.StepMinutes / 2) / Tuning.StepMinutes; steps > 0 && AtWar; steps--)
+            TacticalStep(Array.Empty<(int, double, double)>());
     }
 
     void WarStep()

@@ -19,6 +19,9 @@ public class Commands
     public Action<string> Out;
     /// <summary>When set, the war's clock stops at battles so the player can fight them; otherwise they are settled at once.</summary>
     public bool StopForBattles;
+    /// <summary>The enemy's ships whose orders changed in the last "tactical step".</summary>
+    public List<Unit> Retasked = new List<Unit>();
+
     /// <summary>Called by "fight" with the battle to fight. Null where there is no tactical view.</summary>
     public Action<Engagement> FightRequested;
 
@@ -345,6 +348,28 @@ public class Commands
                 FightRequested(battle);
                 break;
             }
+            case "tactical":
+            {
+                // Written by the mod. "tactical begin <battle>" as the tactical view opens, 0 for no battle; "tactical step"
+                // and each ship's id:x km:y km there, every ten minutes of its time; "tactical cancel" if it fails to open.
+                switch (w[1])
+                {
+                    case "begin":
+                        c.BeginTactical(int.Parse(w[2]));
+                        break;
+                    case "cancel":
+                        c.EndTactical();
+                        break;
+                    case "step":
+                        var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
+                            double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture)));
+                        Retasked = c.TacticalStep(at.ToList());
+                        break;
+                    default: throw new FormatException();
+                }
+                break;
+            }
             case "result":
             {
                 // Written by the mod after the tactical view: the battle's number, then for each unit
@@ -511,6 +536,11 @@ public class Commands
     /// they are settled at once. Returns false if it stopped for battles.</summary>
     bool RunWhile(Func<bool> more)
     {
+        if (c.InTactical)
+        {
+            Out("The tactical view is open. Its time runs the clock.");
+            return false;
+        }
         while (c.AtWar && more())
         {
             if (c.PendingBattles.Count > 0)

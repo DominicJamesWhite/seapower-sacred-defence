@@ -74,6 +74,8 @@ static class Session
                     Commands.Run(line);
                 }
                 Wire();
+                // A tactical view the game closed without a result, as in a crash, ends where its last step left it.
+                if (Commands.Campaign.InTactical) Run($"result {Commands.Campaign.TacticalBattle}");
                 Say($"Campaign {seed} loaded, {lines.Count} orders played again.");
                 foreach (var entry in Commands.Campaign.Log.Skip(Math.Max(0, Commands.Campaign.Log.Count - 15))) Say(entry);
                 Commands.Run("status");
@@ -137,6 +139,14 @@ static class Session
             lines.Add(line);
             Save();
         }
+    }
+
+    /// <summary>Runs and saves a line the mod writes, without showing it.</summary>
+    internal static void RunQuietly(string line)
+    {
+        Commands.Run(line);
+        lines.Add(line);
+        Save();
     }
 
     static void Save()

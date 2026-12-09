@@ -48,6 +48,9 @@ public class BattleWatcher : MonoBehaviour
     /// <summary>Game seconds the mission has run, and the game second of the last contact. Contact: either side holds a live
     /// track on an enemy ship, submarine or land unit, a weapon is in the air, or an air strike is under way.</summary>
     double elapsed, lastContact;
+    /// <summary>The game second the campaign's clock last stepped.</summary>
+    double stepped;
+    const double StepSeconds = 600;
     /// <summary>Game minutes without contact before the contact-broken icon shows. A modelling choice.</summary>
     const double QuietMinutes = 30;
     bool inMission;
@@ -76,6 +79,11 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (InContact()) lastContact = elapsed;
+            while (elapsed - stepped >= StepSeconds)
+            {
+                stepped += StepSeconds;
+                StepCampaign();
+            }
             return;
         }
         if (!inMission || !MenuButton.AtMainMenu) return;
@@ -153,6 +161,41 @@ public class BattleWatcher : MonoBehaviour
                 (w.WaypointLat, w.WaypointLon) = waypoint.HasValue ? (waypoint.Value._latitude, waypoint.Value._longitude) : (double.NaN, double.NaN);
             }
         }
+    }
+
+    /// <summary>
+    /// Ten minutes of the tactical view's time, in the campaign: it learns where each ship is, runs its clock on, and any
+    /// enemy ship it gives new orders is sent on its new route here.
+    /// </summary>
+    void StepCampaign()
+    {
+        if (watched == null) return;
+        var plan = Plan;
+        var at = watched.Where(w => !w.Sunk && !double.IsNaN(w.Lat)).Select(w =>
+        {
+            var (x, y) = plan.KmOf(w.Lat, w.Lon);
+            return FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
+        });
+        Session.RunQuietly("tactical step " + string.Join(" ", at));
+        var c = Session.Commands.Campaign;
+        foreach (var u in Session.Commands.Retasked)
+        {
+            var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
+            if (w == null) continue;
+            w.Placed.Path.Clear();
+            foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
+            ClearWaypoints(w.Unit);
+            w.Ordered = false;
+            Order(w);
+        }
+    }
+
+    /// <summary>Takes away a unit's waypoints.</summary>
+    static void ClearWaypoints(ObjectBase unit)
+    {
+        var root = unit._userRoot;
+        if (root?.TaskViewModels == null) return;
+        foreach (var task in root.TaskViewModels.Select(t => t?.Task).OfType<GoToWaypointTask>().ToList()) root.DeleteTask(task);
     }
 
     /// <summary>Whether the two sides are in contact now.</summary>
@@ -319,9 +362,10 @@ public class BattleWatcher : MonoBehaviour
         aircraftLeft.Clear();
         flown.Clear();
         Entry.Log.LogInfo($"Battle {plan.Battle} near {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
-        int minutes = (int)Math.Round(elapsed / 60);
-        elapsed = lastContact = 0;
-        Session.Run($"result {plan.Battle} t{minutes} " + string.Join(" ", parts));
+        // The last part of a step counts as a whole one if it is at least half.
+        if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }
+        elapsed = lastContact = stepped = 0;
+        Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
         MapSession.openingMessage = $"Battle near {c.Theatre.Zones[plan.Zone]} over: {list.Count(w => w.Sunk && w.Placed.Side == 2)} enemy sunk, "
                                     + $"{list.Count(w => w.Sunk && w.Placed.Side == 1)} of your ships and sites and {aircraftLost} of your aircraft lost.";

@@ -77,7 +77,7 @@ static class BattleMission
     internal static void Launch(Campaign c, int id)
     {
         if (!MenuButton.AtMainMenu) throw new InvalidOperationException("Battles can only start from the main menu.");
-        if (BattleWatcher.Plan != null) throw new InvalidOperationException("A battle is already under way.");
+        if (BattleWatcher.Plan != null || c.InTactical) throw new InvalidOperationException("The tactical view is open already.");
         var battle = c.PendingBattles.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException($"No battle {id} is waiting.");
         if (!battle.Units.Any(u => c.Player.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)) ||
             !battle.Units.Any(u => c.Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)))
@@ -94,12 +94,15 @@ static class BattleMission
         File.WriteAllText(path, ini);
         IniHandler.invalidateCache(path);
 
+        // The campaign's clock now runs only as the tactical view's time passes.
+        Session.RunQuietly($"tactical begin {id}");
         BattleWatcher.Plan = plan;
         Globals.OpenMission(path);
         try { MissionManager.DoLoad(); }
         catch
         {
             BattleWatcher.Plan = null;
+            Session.RunQuietly("tactical cancel");
             throw;
         }
         Entry.Log.LogInfo($"Battle {id} near {c.Theatre.Zones[battle.Zone]}: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
