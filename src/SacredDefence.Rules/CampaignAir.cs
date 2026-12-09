@@ -171,7 +171,7 @@ public partial class Campaign
     }
 
     /// <summary>The area nearest the objective, then nearest the enemy's port, that a patrol reaches and no other patrol of
-    /// its side is searching, or -1.</summary>
+    /// its side covers with its radar, or -1.</summary>
     int SearchArea(Side side, Unit plane)
     {
         if (!searchOrder.TryGetValue(side, out var order))
@@ -180,9 +180,11 @@ public partial class Campaign
             searchOrder[side] = order = Theatre.SeaAreas.Where(z => !Theatre.IsPort(z))
                 .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
         }
-        var searched = new HashSet<int>(Flights.Where(f => f.Side == side && f.Mission == Mission.Patrol && !f.Homeward).Select(f => f.Target));
+        // Waters another patrol's radar already covers need no second patrol.
+        var covered = Flights.Where(f => f.Side == side && f.Mission == Mission.Patrol && !f.Homeward && f.Planes.Count > 0)
+            .Select(f => (station: f.Station, reach: f.Planes.Max(Reach))).ToList();
         foreach (int z in order)
-            if (!searched.Contains(z) && Reaches(side, plane, z)) return z;
+            if (!covered.Any(c => Theatre.DistanceKm(c.station, z) <= c.reach) && Reaches(side, plane, z)) return z;
         return -1;
     }
 
@@ -212,11 +214,11 @@ public partial class Campaign
             f.Planes.AddRange(group);
             if (mission == Mission.Patrol)
             {
-                // A radar that sees the target from the next area towards home searches from there, out of the enemy's way.
-                var plane = group.First();
-                double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
-                int back = Theatre.Towards(zone, baseArea);
-                if (radar >= Theatre.DistanceKm(zone, back)) f.Station = back;
+                // A radar that sees the target from further back searches from as far towards home as it can, out of the
+                // enemy's way.
+                double radar = group.Max(Reach);
+                for (int back = Theatre.Towards(f.Station, baseArea); back != f.Station && radar >= Theatre.DistanceKm(zone, back); back = Theatre.Towards(back, baseArea))
+                    f.Station = back;
             }
             // Fuel for the way out and back, and what is left over for time over the station.
             double radius = group.Min(u => u.Item.RadiusKm), outKm = KmBetween(f.X, f.Y, f.Station);
@@ -302,6 +304,8 @@ public partial class Campaign
     {
         foreach (var f in Flights.ToList())
         {
+            f.Planes.RemoveAll(u => u.Sunk);
+            if (f.Planes.Count == 0) { Flights.Remove(f); continue; }
             (f.X, f.Y) = HomeOf(f);
             LandFlight(f);
         }
@@ -335,8 +339,9 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// A patrol searches its area for one step. Over its whole time on station it has the chance a patrol sortie always had:
-    /// ships by radar, shore sites by chance, and submarines with its anti-submarine weapons.
+    /// A patrol works over its target area for one step. Its radar searches for ships wherever it flies, as every flight's
+    /// does. Over the area itself it also looks for shore sites, which hide among the coast's clutter, and hunts submarines
+    /// with its anti-submarine weapons. Over its whole time on station each has the chance a patrol sortie always had.
     /// </summary>
     void Search(Flight f)
     {
@@ -347,10 +352,6 @@ public partial class Campaign
         var report = new BattleReport { Zone = zone, A = Player, B = Neighbour, Air = true };
         foreach (var plane in f.Planes.Where(u => !u.Sunk))
         {
-            double radar = plane.Item.SurfaceRadarKm > 0 ? Math.Min(plane.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
-            var ships = enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsSurface).ToList();
-            if (ships.Count > 0 && rng.NextDouble() < 1 - Math.Exp(-radar * plane.Readiness / Tuning.ZoneSearchKm * share))
-                Spot(side, ships);
             foreach (var site in enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsShore).ToList())
                 if (rng.NextDouble() < 1 - Math.Pow(1 - Tuning.AirBatteryFindChance * plane.Readiness, share))
                     Spot(side, new[] { site });

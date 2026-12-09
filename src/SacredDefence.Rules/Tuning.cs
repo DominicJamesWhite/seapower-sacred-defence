@@ -196,14 +196,10 @@ public static class Tuning
 
     // ---------- Scouting ----------
 
-    /// <summary>The horizon limits radar against ships: the furthest a ship, a shore site and a surfaced submarine can see, in km.</summary>
+    /// <summary>The horizon limits radar against ships: the furthest a ship, a shore site and a submarine at periscope depth can see, in km.</summary>
     public const double ShipHorizonKm = 35, ShoreHorizonKm = 50, SubmarineHorizonKm = 15;
-    /// <summary>Chance a unit finds an enemy fleet in its zone in a day: 1 - exp(-radar reach / this), spread over the day's steps.</summary>
-    public const double ZoneSearchKm = 60;
     /// <summary>Chance each day that coast watchers report an enemy fleet in a zone off the defender's coast.</summary>
     public const double CoastWatchChance = 0.2;
-    /// <summary>Chance each day that a submarine reports an enemy fleet in its zone.</summary>
-    public const double SubmarineReportChance = 0.3;
 
     // ---------- Air ----------
 

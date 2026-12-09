@@ -96,7 +96,7 @@ Small fights count as well as big ones. A missile-boat raid on a convoy, a subma
 
 A side must find a fleet before it can attack it from beyond its own ships' radar. Long-range weapons are useless without someone to find the target. A Silkworm battery can reach 50 nm, but its radar sees far less.
 
-All the time, each side's scouts search the zones within their reach. What they find stays known for 6 hours, which is long enough for a strike to reach it:
+All the time, each side's scouts search from where they are, out to their reach: a radar's range, cut by the horizon. Ships see 35 km, shore radars 50 km, submarines 15 km through the periscope, and aircraft up to 300 km. Each step, an enemy ship within a searcher's reach is seen, with the searcher's readiness as the chance. What a side sees stays known for 6 hours, which is long enough for a strike to reach it. The scouts are:
 
 - patrol aircraft, such as the P-3, Nimrod and Il-38, which search far and wide but are easy prey for fighters
 - radar aircraft, such as the E-2 and E-3, which see far but do not hunt submarines
@@ -121,7 +121,7 @@ How it works:
 - **Range** comes from the game's cruise range for the type. An aircraft reaches any zone within about a third of it.
 - **Flights.** Aircraft fly as flights from their base, at their cruising speed from the game. A flight goes out, does its work and comes home. On the ground its aircraft rearm and are made ready again in 4 hours. Patrols and fighters on guard stay over their zone for as long as their fuel allows after the way out and back. A fighter on guard far from its base stays only minutes.
 - **The air staff** sends each side's aircraft out every half hour. The player can give any aircraft its own mission and zone instead: strike, patrol or guard.
-- **Patrol aircraft** search one zone each, nearest the objective first. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
+- **Patrol aircraft** are sent to waters no other patrol covers, nearest the objective first. Each keeps station as far back towards home as its radar allows. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft with torpedoes also hunt submarines.
 - **An air strike** goes to the most valuable zone where its side has lately seen enemy ships or shore sites. If the ships have gone when it arrives, it brings its weapons home. Escorts fight the enemy's fighters first. The surviving enemy fighters then attack the strike. Anti-air sites fire at every attacker. Ships fire only at aircraft that must fly over them to drop bombs, because missile carriers launch from further out. The missiles that are launched then meet the ships' defences, as in a sea battle.
 - **Fighters** guard their side's most valuable ships, or the objective. They meet enemy aircraft that come while they are there. Without warning from a radar aircraft, a ground radar or a ship's air-search radar, a patrolling fighter often misses the raid.
 - **Every aircraft lost costs its price**, and every missile fired costs money to replace.

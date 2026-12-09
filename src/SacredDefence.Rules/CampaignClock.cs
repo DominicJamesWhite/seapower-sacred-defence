@@ -222,8 +222,9 @@ public partial class Campaign
     {
         foreach (var u in side.Afloat)
         {
-            if (u.Item.IsShore || u.Item.IsAircraft) continue;
+            if (u.Item.IsAircraft) continue;
             Place(u);
+            if (u.Item.IsShore) continue;
             if (u.Crew == Crew.None || u.InRefit) continue;
             bool passage = Theatre.Passage >= 0 && u.Zone == Theatre.Passage;
             var (goX, goY) = Goal(u);
@@ -272,27 +273,44 @@ public partial class Campaign
     // ---------- Searching ----------
 
     /// <summary>
-    /// A side's ships and shore sites search each area where the enemy has surface ships. Each unit's radar reach,
-    /// limited by the horizon, gives a chance a day of finding the fleet there; submarines may report what they meet, and the
-    /// defender's coast watchers watch its own coast. The chance is spread over the day's steps. Aircraft search separately.
+    /// How far a unit sees ships: its sea-search radar, cut by the horizon from its height. A submarine sees to its
+    /// periscope's horizon. An aircraft with no sea-search radar searches by eye.
+    /// </summary>
+    static double Reach(Unit u)
+    {
+        if (u.Item.IsAircraft) return u.Item.SurfaceRadarKm > 0 ? Math.Min(u.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
+        if (u.Item.IsSubmarine) return Tuning.SubmarineHorizonKm;
+        return Math.Min(u.Item.SurfaceRadarKm, u.Item.IsShore ? Tuning.ShoreHorizonKm : Tuning.ShipHorizonKm);
+    }
+
+    /// <summary>
+    /// A side looks for the enemy's surface ships. Every ship, submarine and shore site it has, and every flight in the air,
+    /// searches from where it is, out to its reach. Each step, an enemy ship within a searcher's reach is seen with the
+    /// searcher's readiness as the chance. The defender's coast watchers also report ships off its coast, with a chance a day
+    /// spread over the day's steps.
     /// </summary>
     void Search(Side side, Side enemy, double share)
     {
-        var targets = enemy.Afloat.Where(u => u.Item.IsSurface && Theatre.IsSea(u.Zone)).ToLookup(u => u.Zone);
+        var targets = enemy.Afloat.Where(u => u.Item.IsSurface && Theatre.IsSea(u.Zone)).ToList();
         if (targets.Count == 0) return;
-        var searchers = side.Afloat.Where(u => !u.Item.IsAircraft).ToLookup(u => u.Zone);
-        foreach (var zone in targets)
+        var eyes = new List<(double x, double y, double reach, double chance)>();
+        foreach (var u in side.Afloat)
+        {
+            if (u.Item.IsAircraft || !Theatre.IsSea(u.Zone) || u.Crew == Crew.None) continue;
+            double reach = Reach(u);
+            if (reach > 0 && u.Readiness > 0) eyes.Add((u.X, u.Y, reach, u.Readiness));
+        }
+        foreach (var f in Flights.Where(f => f.Side == side))
+            foreach (var plane in f.Planes.Where(p => !p.Sunk))
+                eyes.Add((f.X, f.Y, Reach(plane), plane.Readiness));
+        double coastMiss = Math.Pow(1 - Tuning.CoastWatchChance, share);
+        foreach (var t in targets)
         {
             double miss = 1;
-            foreach (var u in searchers[zone.Key])
-            {
-                double horizon = u.Item.IsShore ? Tuning.ShoreHorizonKm : u.Item.IsSubmarine ? Tuning.SubmarineHorizonKm : Tuning.ShipHorizonKm;
-                double reach = Math.Min(u.Item.SurfaceRadarKm, horizon) * u.Readiness;
-                miss *= Math.Exp(-reach / Tuning.ZoneSearchKm);
-                if (u.Item.IsSubmarine) miss *= 1 - Tuning.SubmarineReportChance * u.Readiness;
-            }
-            if (side == Player && Theatre.IsDefenderCoast(zone.Key)) miss *= 1 - Tuning.CoastWatchChance;
-            if (miss < 1 && rng.NextDouble() >= Math.Pow(miss, share)) Spot(side, zone);
+            foreach (var (x, y, reach, chance) in eyes)
+                if ((t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y) <= reach * reach) miss *= 1 - chance;
+            if (side == Player && Theatre.IsDefenderCoast(t.Zone)) miss *= coastMiss;
+            if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
         }
     }
 
