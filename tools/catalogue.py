@@ -462,12 +462,26 @@ def main():
             "carrier_capable": item.get("carrier_capable") == "yes",
             "air_wing": int(item["air_wing"]) if item.get("air_wing") else 0,
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
+            "top_knots": 0.0 if aircraft or folder == "land_units" else float(sections.get("Physics", {}).get("MaxForwardVelocity", "0").split("//")[0] or 0),
+            "cruise_knots": float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
         })
     rows = read_rows("items.csv")
     for c, (cost, guess) in zip(catalogue, running_costs(catalogue, rows).values()):
         c["running"] = round(cost, 3)
         if guess:
             c["guessed"] = sorted(set(c["guessed"]) | {"running cost"})
+    # A ship with no sourced cruising speed cruises at the median share of top speed of the sourced ships of its kind.
+    shares = collections.defaultdict(list)
+    for c, r in zip(catalogue, rows):
+        if r.get("cruise_measure") == "source" and c.get("top_knots"):
+            shares[c["kind"]].append(c["cruise_knots"] / c["top_knots"])
+    every = sorted(x for v in shares.values() for x in v)
+    median = lambda xs: sorted(xs)[len(xs) // 2]
+    for c, r in zip(catalogue, rows):
+        if r.get("cruise_measure") == "guess" and c.get("top_knots"):
+            share = median(shares[c["kind"]]) if shares[c["kind"]] else median(every)
+            c["cruise_knots"] = round(c["top_knots"] * share, 1)
+            c["guessed"] = sorted(set(c["guessed"]) | {"cruise speed"})
     for c, r in zip(catalogue, rows):
         c.setdefault("crew", 0)
         if r.get("crew_measure") == "guess":

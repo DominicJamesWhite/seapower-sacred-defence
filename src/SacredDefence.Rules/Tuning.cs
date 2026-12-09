@@ -109,6 +109,13 @@ public static class Tuning
     /// <summary>A foreign base's owner grants basing rights while its view of the player is at least this. A choice.</summary>
     public const double BaseRightsAbove = 0.3;
 
+    // ---------- Movement ----------
+
+    public const double KmPerNauticalMile = 1.852;
+    /// <summary>The speed used to time trips a whole force makes, such as minelaying: 15 knots, about the middle of the
+    /// sourced cruising speeds (7 to 20 knots). A choice.</summary>
+    public const double TypicalTransitKnots = 15;
+
     // ---------- Second-hand market (tools/research/second-hand-west.md and second-hand-east.md) ----------
 
     /// <summary>Offers each supplier may make in a year, from none up to this. A choice.</summary>

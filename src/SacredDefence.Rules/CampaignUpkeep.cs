@@ -25,6 +25,17 @@ public partial class Campaign
 
     static bool HasRefits(Item item) => item.IsSurface || item.IsSubmarine;
 
+    /// <summary>Days for a typical ship to sail between two areas: one an area on a map made by hand, otherwise the route's
+    /// length at the typical transit speed, at least one.</summary>
+    int SailDays(int from, int to)
+    {
+        if (Theatre.Place == null) return Theatre.Steps(from, to);
+        var route = Theatre.Route(from, to);
+        double km = 0;
+        for (int i = 0, at = from; i < route.Count; at = route[i++]) km += Theatre.DistanceKm(at, route[i]);
+        return Math.Max(1, (int)Math.Ceiling(km / (Tuning.TypicalTransitKnots * Tuning.KmPerNauticalMile * 24)));
+    }
+
     /// <summary>Service life in years, by kind.</summary>
     public static double ServiceLifeYears(Item item) =>
         item.IsAircraft ? Tuning.AircraftLifeYears : item.Kind == "boat" ? Tuning.SmallCraftLifeYears : Tuning.ShipLifeYears;

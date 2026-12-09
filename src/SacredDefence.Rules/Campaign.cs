@@ -96,6 +96,7 @@ public partial class Campaign
         var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
         Theatre = Scenario.Theatre == null ? drawn : Theatre.All.Select(make => make()).FirstOrDefault(t => t.Name == Scenario.Theatre) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
+        Player.MineZone = Enumerable.Range(0, Theatre.Areas.Count).Where(CanMine).OrderBy(a => Theatre.Steps(a, Theatre.Objective)).DefaultIfEmpty(Theatre.Objective).First();
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;
 
@@ -267,7 +268,7 @@ public partial class Campaign
                 continue;
             }
             int zone = side == Player
-                ? order.Item.IsShore ? Theatre.Objective : Theatre.DefenderPort
+                ? order.Item.IsShore ? Theatre.ShoreSiteArea : Theatre.DefenderPort
                 : Theatre.AttackerPort;
             var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
@@ -396,7 +397,7 @@ public partial class Campaign
     double CampaignDays => WarPlan switch
     {
         Plan.Blockade => Tuning.BlockadeDaysToWin,
-        Plan.Land => Tuning.DaysToHoldGoal + 2 * Theatre.Steps(Theatre.AttackerPort, Theatre.Objective),
+        Plan.Land => Tuning.DaysToHoldGoal + 2 * SailDays(Theatre.AttackerPort, Theatre.Objective),
         _ => Tuning.StrikeCampaignDays,
     };
 
@@ -680,14 +681,14 @@ public partial class Campaign
             retreating = false;
             Say("The neighbour's fleet sails again.");
         }
-        // The fleet keeps together: it advances one area beyond its leading ship, and the rest follow.
+        // The fleet sails for its goal, but stops short of the first area on the way it knows to be mined too thickly.
         int front = fleet.Count == 0 ? Theatre.AttackerPort : fleet.OrderBy(u => Theatre.Steps(u.Zone, PlanArea)).First().Zone;
-        int next = Theatre.Towards(front, PlanArea);
-        int target = retreating ? Theatre.AttackerPort : SweepFirst(next);
+        int mined = Theatre.Route(front, PlanArea).Select(a => (int?)a).FirstOrDefault(a => SweepFirst(a.Value) != a.Value) ?? -1;
+        int target = retreating ? Theatre.AttackerPort : mined >= 0 ? Theatre.Towards(mined, Theatre.AttackerPort) : PlanArea;
         foreach (var u in fleet) u.Destination = target;
         // Held back by mines: the sweepers go ahead and clear the lane.
-        if (!retreating && target != next)
-            foreach (var s in fleet.Where(u => u.Item.IsSweeper)) s.Destination = next;
+        if (!retreating && mined >= 0)
+            foreach (var s in fleet.Where(u => u.Item.IsSweeper)) s.Destination = mined;
         foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
     }
 
@@ -703,18 +704,31 @@ public partial class Campaign
                 continue;
             }
             if (Rough && u.Item.Kind == "boat") continue;
-            int next = Theatre.Towards(u.Zone, u.Destination);
-            int days = Theatre.DaysBetween(u.Zone, next);
-            if (days > 1)
+            // A day's sailing at cruising speed, across as many areas as it reaches. On a map with no real distances
+            // (areas a day apart), one area a day.
+            double km = Theatre.Place == null ? 0 : u.Item.CruiseKnots * Tuning.KmPerNauticalMile * 24;
+            bool first = true;
+            while (u.Zone != u.Destination)
             {
-                // A ship sets out on a long passage only with fuel for it, or with a supply ship alongside.
-                bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
-                if (!escorted && u.Item.EnduranceDays > 0 && days > u.Item.EnduranceDays - u.DaysAtSea) continue;
-                (u.PassageTo, u.PassageDaysLeft, u.Zone) = (next, days - 1, Theatre.Passage);
-                continue;
+                int next = Theatre.Towards(u.Zone, u.Destination);
+                int days = Theatre.DaysBetween(u.Zone, next);
+                if (days > 1)
+                {
+                    if (!first) break;
+                    // A ship sets out on a long passage only with fuel for it, or with a supply ship alongside.
+                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && s.Zone == u.Zone);
+                    if (!escorted && u.Item.EnduranceDays > 0 && days > u.Item.EnduranceDays - u.DaysAtSea) break;
+                    (u.PassageTo, u.PassageDaysLeft, u.Zone) = (next, days - 1, Theatre.Passage);
+                    break;
+                }
+                double step = Theatre.DistanceKm(u.Zone, next);
+                if (!first && step > km) break;
+                km -= step;
+                first = false;
+                u.Zone = next;
+                if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
+                if (u.Sunk) break;
             }
-            u.Zone = next;
-            if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
         }
     }
 

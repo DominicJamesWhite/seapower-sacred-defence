@@ -48,7 +48,7 @@ static class Session
     }
 
     /// <summary>The theatre new campaigns are fought in: the only one with a map so far.</summary>
-    internal const string MapTheatre = "A strait";
+    internal const string MapTheatre = "Strait of Hormuz";
 
     /// <summary>The campaign saved last, or a new one if there is none or it has no map.</summary>
     internal static void Open()

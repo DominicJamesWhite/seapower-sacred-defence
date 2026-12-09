@@ -73,13 +73,13 @@ static class BattleMission
         side.Afloat.Where(u => u.Zone == zone && (u.Item.IsSurface || u.Item.IsSubmarine) && !u.InRefit && u.Crew != Crew.None)
             .OrderBy(u => u.Id).ToList();
 
-    /// <summary>Open water near the theatre's real place: the Gulf of Oman for the strait, north-east of the Falklands for the islands.</summary>
-    static GeoPosition Centre(Campaign c) =>
-        c.Theatre.Name.Contains("strait") ? new GeoPosition(24.8, 57.75) : new GeoPosition(-50.5, -56.5);
+    /// <summary>Where the battle is fought: the middle of its cell on a real place; north-east of the Falklands for a map made by hand.</summary>
+    static GeoPosition Centre(Campaign c, int zone) =>
+        c.Theatre.Place != null ? new GeoPosition(c.Theatre.Place.Cells[zone].Lat, c.Theatre.Place.Cells[zone].Lon) : new GeoPosition(-50.5, -56.5);
 
     static string Mission(Campaign c, int zone, List<Unit> ours, List<Unit> theirs, BattlePlan plan)
     {
-        var centre = Centre(c);
+        var centre = Centre(c, zone);
         string place = c.Theatre.Zones[zone];
         bool limited = !c.PlayerMayAttack(zone);
         var ini = new StringBuilder();

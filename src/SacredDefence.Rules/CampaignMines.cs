@@ -141,7 +141,7 @@ public partial class Campaign
     double MinesLayable(int area, double days)
     {
         if (area != Player.MineZone || !CanMine(area)) return 0;
-        int trip = Math.Max(1, 2 * Theatre.Steps(Theatre.DefenderPort, area));
+        int trip = Math.Max(1, 2 * SailDays(Theatre.DefenderPort, area));
         double capacity = Player.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft).Sum(u => u.Item.MineLoad) * Math.Ceiling(days / trip);
         return Math.Min(Player.MinesInStock, capacity);
     }

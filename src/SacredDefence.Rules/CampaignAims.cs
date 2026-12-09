@@ -65,7 +65,7 @@ public partial class Campaign
         WarPlan = allowed[rng.Next(allowed.Count)];
     }
 
-    public string AimDescription => string.Format(AimText[WarAim], Theatre.Zones[Theatre.Objective].ToLower());
+    public string AimDescription => string.Format(AimText[WarAim], Theatre.ObjectiveLabel);
 
     /// <summary>Where the plan needs control: the objective, or, for a strike, wherever the player's ships are.</summary>
     int PlanArea => WarPlan == Plan.Strike ? Theatre.DefenderWaters : Theatre.Objective;
@@ -109,7 +109,7 @@ public partial class Campaign
         int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
         Landed += troops;
         unloaded.UnionWith(ships);
-        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.Zones[Theatre.Objective].ToLower()}. {Landed} of the {TroopsNeeded} it needs are ashore.");
+        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed} of the {TroopsNeeded} it needs are ashore.");
     }
 
     /// <summary>Whether the attacker has met its aim today. Updates the plan's own count.</summary>
@@ -121,7 +121,7 @@ public partial class Campaign
             case Plan.Land:
                 bool ashore = Landed >= TroopsNeeded;
                 GoalDaysHeld = ashore && control != Control.Player ? GoalDaysHeld + 1 : 0;
-                how = $"The enemy has {Landed} troops on {Theatre.Zones[Theatre.Objective].ToLower()} and has kept them supplied for {GoalDaysHeld} days.";
+                how = $"The enemy has {Landed} troops on {Theatre.ObjectiveLabel} and has kept them supplied for {GoalDaysHeld} days.";
                 return GoalDaysHeld >= Tuning.DaysToHoldGoal;
             case Plan.Blockade:
                 if (control == Control.Neighbour) BlockadeDays++;

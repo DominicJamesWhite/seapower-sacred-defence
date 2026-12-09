@@ -74,7 +74,67 @@ public class Theatre
     }
 
     /// <summary>All the maps, for a campaign to choose from.</summary>
-    public static readonly Func<Theatre>[] All = { Strait, Islands, DistantIslands };
+    public static readonly Func<Theatre>[] All = { Hormuz, Islands, DistantIslands };
+
+    /// <summary>The cells of the real place a theatre is drawn from, or null for a map made by hand.</summary>
+    public PlaceCells Place;
+    /// <summary>What the objective is called in messages, such as "the shipping lane".</summary>
+    public string ObjectiveName;
+    /// <summary>Every cell the objective covers: for a lane, all of it. The single Objective cell is where the enemy aims.</summary>
+    public List<int> ObjectiveAreas = new List<int>();
+
+    /// <summary>The Strait of Hormuz, cut into hexagons of sea from GEBCO depths by tools/places.py.</summary>
+    public static Theatre Hormuz() => FromPlace(PlaceData.All.First(p => p.Name == "Strait of Hormuz"));
+
+    /// <summary>
+    /// A theatre from a real place. Each cell is an area. The attacker's and defender's ports are the cells nearest their
+    /// first ports. A shipping lane, if there is one, carries the defender's trade, and the enemy aims to close it where it
+    /// can best be held: the lane cell that lies most nearly between the two ports, and among those the narrowest. Disputed
+    /// land, if there is any, makes a landing possible. A strike is always possible.
+    /// </summary>
+    public static Theatre FromPlace(PlaceCells place)
+    {
+        var t = new Theatre { Name = place.Name, Place = place };
+        foreach (var c in place.Cells)
+            t.Areas.Add(new Area { Name = c.Name, X = c.X, Y = c.Y, WidthKm = place.CellKm, DepthM = c.DepthM, DefenderCoast = c.DefenderCoast });
+        for (int i = 0; i < place.Cells.Length; i++)
+            foreach (int j in place.Cells[i].Links)
+                if (!t.Areas[i].Links.Contains(j)) t.Areas[i].Links.Add(j);
+        t.AttackerPort = place.AttackerPorts[0].Cell;
+        t.DefenderPort = place.DefenderPorts[0].Cell;
+        t.Areas[t.DefenderPort].DefenderCoast = true;
+        foreach (int lane in place.Lanes) t.Areas[lane].Trade = true;
+        t.Areas[t.DefenderPort].Trade = true;
+        var plans = new List<Plan>();
+        if (place.Disputed.Length > 0)
+        {
+            plans.Add(Plan.Land);
+            t.Objective = place.Disputed[0].Cell;
+            t.ObjectiveName = place.Disputed[0].Name;
+            t.ObjectiveAreas = place.Disputed.Select(d => d.Cell).Distinct().ToList();
+        }
+        else if (place.Lanes.Length > 0)
+        {
+            plans.Add(Plan.Blockade);
+            t.Objective = place.Lanes
+                .OrderBy(i => t.Steps(i, t.AttackerPort) + t.Steps(i, t.DefenderPort))
+                .ThenBy(i => t.Areas[i].Links.Count)
+                .First();
+            t.ObjectiveName = "the shipping lane";
+            t.ObjectiveAreas = place.Lanes.ToList();
+        }
+        else t.Objective = t.DefenderPort;
+        plans.Add(Plan.Strike);
+        t.Plans = plans.ToArray();
+        t.Aim = t.ObjectiveName ?? "your coast";
+        return t;
+    }
+
+    /// <summary>What the objective is called in messages.</summary>
+    public string ObjectiveLabel => ObjectiveName ?? Zones[Objective].ToLowerInvariant();
+
+    /// <summary>Where new shore sites go: the defender's coast cell nearest the objective.</summary>
+    public int ShoreSiteArea => Enumerable.Range(0, Areas.Count).Where(IsDefenderCoast).OrderBy(a => Steps(a, Objective)).DefaultIfEmpty(DefenderPort).First();
 
     /// <summary>
     /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
@@ -174,7 +234,7 @@ public class Theatre
     }
 
     /// <summary>The areas passed through on the shortest route, not counting the start.</summary>
-    List<int> Route(int from, int to)
+    public List<int> Route(int from, int to)
     {
         var previous = new Dictionary<int, int> { [from] = -1 };
         var queue = new Queue<int>();

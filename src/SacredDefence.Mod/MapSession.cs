@@ -128,12 +128,13 @@ static class MapSession
         var shapes = c == null ? null : Geography.Of(c.Theatre);
         if (shapes == null) return "";
         var text = new StringBuilder();
-        for (int z = 0; z < shapes.Length; z++)
+        // Cells are too many to name on the map. The objective is labelled where the enemy aims.
+        if (c.Theatre.ObjectiveName != null)
         {
-            var at = shapes[z].Label;
-            text.AppendLine($"[{c.Theatre.Zones[z].ToUpperInvariant()}]");
-            text.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "Location={0:0.####}, {1:0.####}", at._latitude, at._longitude));
-            text.AppendLine(z == c.Theatre.Objective ? "Colour=230,255,210,120" : "Colour=200,235,235,235");
+            var at = shapes[c.Theatre.Objective].Anchor;
+            text.AppendLine($"[{c.Theatre.ObjectiveName.ToUpperInvariant()}]");
+            text.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "Location={0:0.####}, {1:0.####}", at._latitude + 0.12, at._longitude));
+            text.AppendLine("Colour=230,255,210,120");
             text.AppendLine("FontSize=13");
             text.AppendLine();
         }
@@ -250,7 +251,8 @@ static class MapSession
     internal static void PickedChanged() => panelModel?.PickedChanged();
 
     static Brush Solid(byte a, byte r, byte g, byte b) => new SolidColorBrush(Noesis.Color.FromArgb(a, r, g, b));
-    static readonly Brush Edge = Solid(110, 230, 230, 230), NoFill = Solid(0, 0, 0, 0);
+    static readonly Brush Edge = Solid(55, 230, 230, 230), NoFill = Solid(0, 0, 0, 0);
+    static readonly Brush LaneEdge = Solid(120, 255, 200, 80), LaneFill = Solid(14, 255, 200, 80);
     static readonly Brush OursEdge = Solid(200, 90, 160, 230), OursFill = Solid(22, 90, 160, 230);
     static readonly Brush TheirsEdge = Solid(200, 230, 80, 70), TheirsFill = Solid(22, 230, 80, 70);
     static readonly Brush ContestedEdge = Solid(200, 255, 200, 80), ContestedFill = Solid(22, 255, 200, 80);
@@ -285,7 +287,7 @@ static class MapSession
                 Control.Player => (OursEdge, OursFill),
                 Control.Neighbour => (TheirsEdge, TheirsFill),
                 Control.Contested => (ContestedEdge, ContestedFill),
-                _ => (Edge, NoFill),
+                _ => c.Theatre.ObjectiveAreas.Contains(z) ? (LaneEdge, LaneFill) : (Edge, NoFill),
             };
             outlines[z].Stroke = edge;
             outlines[z].Fill = fill;
@@ -381,12 +383,12 @@ static class MapSession
         var zone = zones[force.Zone];
         if (kind == Kind.Aircraft && zone.Airfield.HasValue) return Around(zone.Airfield.Value, slot, 0.04, force.Enemy);
         if (zone.Base.HasValue) return Around(zone.Base.Value, slot + 1, 0.035, force.Enemy);
-        return Around(zone.Anchor, slot, 0.11, force.Enemy);
+        return Around(zone.Anchor, slot, 0.07, force.Enemy);
     }
 
     static GeoPosition Around(GeoPosition centre, int slot, double radius, bool enemy)
     {
-        if (slot == 0 && radius > 0.1) return new GeoPosition(centre._latitude + (enemy ? 0.06 : -0.06), centre._longitude);
+        if (slot == 0 && radius > 0.06) return new GeoPosition(centre._latitude + (enemy ? 0.04 : -0.04), centre._longitude);
         double angle = (enemy ? 90 : 270) + (slot % 2 == 0 ? 1 : -1) * 40 * ((slot + 1) / 2);
         double r = radius * (1 + slot / 6);
         return new GeoPosition(centre._latitude + r * Math.Sin(angle * Math.PI / 180), centre._longitude + r * Math.Cos(angle * Math.PI / 180));
@@ -478,7 +480,7 @@ static class MapSession
             }
             int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
             if (mines > 0)
-                Place($"Minefield, {mines} mines", true, new GeoPosition(zone.Anchor._latitude + 0.05, zone.Anchor._longitude - 0.12), neutral: true,
+                Place($"Minefield, {mines} mines", true, new GeoPosition(zone.Anchor._latitude + 0.03, zone.Anchor._longitude - 0.06), neutral: true,
                     about: $"{mines} mines laid in {c.Theatre.Zones[z]}. They threaten both sides' ships and neutral shipping.");
         }
     }

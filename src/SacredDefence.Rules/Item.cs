@@ -46,6 +46,8 @@ public class Item
     public double RunningCost;
     /// <summary>Days it can stay away from port without supply.</summary>
     public double EnduranceDays;
+    /// <summary>For a ship: its top speed in knots, from the game, and its economical cruising speed, from the sources.</summary>
+    public double TopKnots, CruiseKnots;
     /// <summary>Its missile launchers can be refilled at sea from a supply ship that carries munitions.</summary>
     public bool ReloadAtSea;
     /// <summary>A supply ship that can pass munitions at sea, not only fuel.</summary>
