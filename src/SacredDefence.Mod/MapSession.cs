@@ -40,9 +40,7 @@ static class MapSession
     static MapPolygon fuelRing;
     /// <summary>The selected force's routes and the places they end, and the route the pointer would give it.</summary>
     static readonly List<MapPolyline> routeLines = new List<MapPolyline>();
-    static readonly List<MapPolygon> destinationMarks = new List<MapPolygon>();
     static MapPolyline previewLine;
-    static MapPolygon previewMark;
     static MapPanel.Model panelModel;
 
     /// <summary>
@@ -597,10 +595,10 @@ static class MapSession
     static void ShowRoutes(Campaign c)
     {
         foreach (var l in routeLines) l.Visibility = Visibility.Collapsed;
-        foreach (var m in destinationMarks) m.Visibility = Visibility.Collapsed;
+        routeMarks.Clear();
         if (outlines.Count > 0) ColourZones(c);
         if (c.Theatre.Place == null) return;
-        var routes = new List<(List<GeoPosition> points, int zone)>();
+        var routes = new List<(List<GeoPosition> points, int zone, List<(int at, string time)> stops)>();
         if (Sel.Kind == SelKind.Flight)
         {
             var f = c.Flights.FirstOrDefault(x => x.Id == Sel.Flight);
@@ -608,26 +606,28 @@ static class MapSession
             if (f != null && marker?.Drawn != null)
             {
                 var (hx, hy) = c.Heading(f);
-                routes.Add((new List<GeoPosition> { marker.Drawn.GroupLocation, Geo(c, hx, hy) }, f.Target));
+                routes.Add((new List<GeoPosition> { marker.Drawn.GroupLocation, Geo(c, hx, hy) }, f.Target, new List<(int, string)> { (1, null) }));
             }
         }
         else if (Sel.Kind == SelKind.Units)
             foreach (var g in SelectedUnits(c).Where(u => !u.Item.IsAircraft && !u.Item.IsShore).GroupBy(u => (u.Destination, Math.Round(u.GoX, 1), Math.Round(u.GoY, 1), u.Route.Count)))
             {
                 var lead = g.OrderByDescending(u => u.Item.Price).First();
-                var path = c.PathOf(lead);
+                var (path, ends) = c.PathAndStops(lead);
                 if (path.Count == 0) continue;
                 var points = new List<GeoPosition> { Geo(c, lead.X, lead.Y) };
                 points.AddRange(path.Select(p => Geo(c, p.x, p.y)));
-                routes.Add((points, lead.Route.Count > 0 ? lead.Route[^1].zone : lead.Destination));
+                // Each stop's time is when the slowest of the ships there arrives.
+                var slowest = g.OrderBy(u => Campaign.CruiseKnots(u)).First();
+                var stops = ends.Select(e => (e + 1, MapPanel.Arrival(c, HoursAlong(c, slowest, path.Take(e + 1).ToList())))).ToList();
+                routes.Add((points, lead.Route.Count > 0 ? lead.Route[^1].zone : lead.Destination, stops));
             }
         for (int i = 0; i < routes.Count && i < routeLines.Count; i++)
         {
-            var (points, zone) = routes[i];
+            var (points, zone, stops) = routes[i];
             routeLines[i].Locations = points.ToArray();
             routeLines[i].Visibility = Visibility.Visible;
-            destinationMarks[i].Locations = Ring(points[points.Count - 1], 4f);
-            destinationMarks[i].Visibility = Visibility.Visible;
+            foreach (var (at, time) in stops) routeMarks.Add(points[Math.Min(at, points.Count - 1)], time, RouteEdge);
             if (zone >= 0 && zone < outlines.Count)
             {
                 outlines[zone].Stroke = RouteEdge;
@@ -735,6 +735,7 @@ static class MapSession
 
     static int hoverZone = -1;
     static bool hoverVia;
+    static double hoverX = double.NaN, hoverY = double.NaN;
     /// <summary>The port under the pointer while ships are selected, drawn bold as a target.</summary>
     static int portUnder = -1;
 
@@ -746,10 +747,15 @@ static class MapSession
     {
         int zone = zones == null ? -1 : Geography.ZoneAt(zones, at);
         bool via = Shift;
-        if (zone == hoverZone && via == hoverVia) return;
+        var c = Session.Commands.Campaign;
+        // On a real map the preview goes to the point under the pointer, as the order does; it is worked out again once
+        // the pointer has moved a km.
+        var (px, py) = c.Theatre.Place != null ? c.Theatre.KmOf(at._latitude, at._longitude) : (double.NaN, double.NaN);
+        bool near = double.IsNaN(px) || Math.Abs(px - hoverX) + Math.Abs(py - hoverY) < 1;
+        if (zone == hoverZone && via == hoverVia && near) return;
         hoverZone = zone;
         hoverVia = via;
-        var c = Session.Commands.Campaign;
+        (hoverX, hoverY) = (px, py);
         if (zone < 0 || Editing != null || Sel.Kind != SelKind.Units && Sel.Kind != SelKind.Port || c.Theatre.Place == null || previewLine == null) { ClearPreview(); return; }
         var units = Targets(c);
         var ships = units.Where(u => Campaign.Groupable(u)).ToList();
@@ -767,15 +773,15 @@ static class MapSession
             return;
         }
         // With Shift, the stop goes after the route already given, so the preview starts where that route ends.
-        List<(double x, double y)> PathFor(SacredDefence.Unit u) => via ? c.PathWithStop(u, zone) : c.PathTo(u, zone);
+        List<(double x, double y)> PathFor(SacredDefence.Unit u) => via ? c.PathWithStop(u, zone, px, py) : c.PathToPoint(u, px, py);
         var lead = ships.OrderByDescending(u => u.Item.Price).First();
         var path = PathFor(lead);
         if (path.Count == 0 && lead.Zone != zone) { panelModel?.SetPreview($"{c.Theatre.Zones[zone]}   NO ROUTE"); HidePreviewLine(); return; }
+        double hours = ships.Max(u => HoursAlong(c, u, PathFor(u)));
         var points = new List<GeoPosition> { Geo(c, lead.X, lead.Y) };
         points.AddRange(path.Select(p => Geo(c, p.x, p.y)));
-        DrawPreview(points);
-        double hours = ships.Max(u => HoursAlong(c, u, PathFor(u)));
-        var text = $"{(via ? "STOP " : "")}{c.Theatre.Zones[zone]}   ETA {MapPanel.Hours(hours)}";
+        DrawPreview(points, MapPanel.Arrival(c, hours));
+        var text = $"{(via ? "STOP " : "")}{c.Theatre.Zones[zone]}   ETA {MapPanel.Arrival(c, hours)}";
         double least = LeastFuelOnArrival(c, ships, u => HoursAlong(c, u, PathFor(u)));
         if (!double.IsNaN(least)) text += $"   FUEL ON ARRIVAL {Math.Max(0, least):P0}";
         // A friendly port under the pointer is drawn bold, with what it can do for the ships.
@@ -789,19 +795,70 @@ static class MapSession
         panelModel?.SetPreview(text);
     }
 
-    static void DrawPreview(List<GeoPosition> points)
+    static void DrawPreview(List<GeoPosition> points, string time = null)
     {
         previewLine.Locations = points.ToArray();
         previewLine.Visibility = Visibility.Visible;
-        previewMark.Locations = Ring(points[points.Count - 1], 4f);
-        previewMark.Visibility = Visibility.Visible;
+        previewMarks.Clear();
+        previewMarks.Add(points[points.Count - 1], time, PreviewEdge);
     }
 
     static void HidePreviewLine()
     {
         if (previewLine != null) previewLine.Visibility = Visibility.Collapsed;
-        if (previewMark != null) previewMark.Visibility = Visibility.Collapsed;
+        previewMarks.Clear();
     }
+
+    /// <summary>
+    /// The game's waypoints on a route: a small square at each stop with the arrival time beside it in small red type, as
+    /// the Tactical View draws them. Kept and reused, as they are drawn again on every refresh.
+    /// </summary>
+    sealed class Waypoints
+    {
+        readonly List<(Border box, TextBlock time)> made = new List<(Border, TextBlock)>();
+        int used;
+
+        public void Add(GeoPosition at, string time, Brush fill)
+        {
+            if (!(zoneLayer is MapControl.MapPanel layer)) return;
+            if (used == made.Count)
+            {
+                var box = new Border { Width = 7.5f, Height = 7.5f, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var label = new TextBlock { FontSize = 10f, Foreground = WaypointTime, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(7, 0, 0, 0) };
+                layer.Children.Add(box);
+                layer.Children.Add(label);
+                made.Add((box, label));
+            }
+            var (b, t) = made[used++];
+            var location = new Location(at._latitude, at._longitude);
+            b.Background = fill;
+            MapControl.MapPanel.SetLocation(b, location);
+            b.Visibility = Visibility.Visible;
+            t.Text = time ?? "";
+            MapControl.MapPanel.SetLocation(t, location);
+            t.Visibility = string.IsNullOrEmpty(time) ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        public void Clear()
+        {
+            foreach (var (b, t) in made)
+            {
+                b.Visibility = Visibility.Collapsed;
+                t.Visibility = Visibility.Collapsed;
+            }
+            used = 0;
+        }
+
+        /// <summary>Forgets the squares, for a map that is closing.</summary>
+        public void Drop()
+        {
+            made.Clear();
+            used = 0;
+        }
+    }
+
+    static readonly Waypoints routeMarks = new Waypoints(), previewMarks = new Waypoints();
+    static readonly Brush WaypointTime = Solid(255, 255, 0, 0);
 
     static void ClearPreview()
     {
@@ -953,18 +1010,15 @@ static class MapSession
         Bind(fuelRing);
         layer.Children.Add(fuelRing);
         routeLines.Clear();
-        destinationMarks.Clear();
+        routeMarks.Drop();
+        previewMarks.Drop();
         for (int i = 0; i < 8; i++)
         {
             routeLines.Add(NewLine(RouteEdge, null));
-            destinationMarks.Add(NewMark(RouteEdge));
             layer.Children.Add(routeLines[i]);
-            layer.Children.Add(destinationMarks[i]);
         }
         previewLine = NewLine(PreviewEdge, "4,3");
-        previewMark = NewMark(PreviewEdge);
         layer.Children.Add(previewLine);
-        layer.Children.Add(previewMark);
         box = new MapPolygon { StrokeThickness = 1f, IsHitTestVisible = false, Stroke = SelectEdge, Fill = Solid(25, 255, 255, 255), Visibility = Visibility.Collapsed };
         box.StrokeDashArray = "3,3";
         Bind(box);
@@ -1669,7 +1723,7 @@ static class MapSession
     /// <summary>The answer to a move order: where to, how many, when the slowest arrives and the least fuel it will have.</summary>
     static string Ordered(Campaign c, List<SacredDefence.Unit> sent, int zone, int asked, string refused, bool via)
     {
-        var text = $"{(via ? "STOP" : "TO")} {c.Theatre.Zones[zone]}   {sent.Count}/{asked}   ETA {MapPanel.Hours(sent.Max(u => HoursTo(c, u)))}";
+        var text = $"{(via ? "STOP" : "TO")} {c.Theatre.Zones[zone]}   {sent.Count}/{asked}   ETA {MapPanel.Arrival(c, sent.Max(u => HoursTo(c, u)))}";
         double least = LeastFuelOnArrival(c, sent, u => HoursTo(c, u));
         if (!double.IsNaN(least)) text += $"   FUEL ON ARRIVAL {Math.Max(0, least):P0}";
         return refused != null ? text + "   " + refused : text;
@@ -1904,9 +1958,9 @@ static class MapSession
         pressedRow = null;
         fuelRing = null;
         routeLines.Clear();
-        destinationMarks.Clear();
+        routeMarks.Drop();
+        previewMarks.Drop();
         previewLine = null;
-        previewMark = null;
         cardList = null;
         MapPanel.Model.AfterRefresh = null;
         Part("the panel", () =>

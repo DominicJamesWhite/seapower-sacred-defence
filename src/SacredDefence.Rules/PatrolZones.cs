@@ -509,14 +509,14 @@ public partial class Campaign
     }
 
     /// <summary>The points a ship would sail through if a stop in an area were added after its route: for a preview.</summary>
-    public List<(double x, double y)> PathWithStop(Unit u, int zone)
+    public List<(double x, double y)> PathWithStop(Unit u, int zone, double x = double.NaN, double y = double.NaN)
     {
         bool idle = u.Route.Count == 0 && u.Destination == u.Zone && !u.Joining;
-        if (idle || Phase == Phase.Peace) return PathTo(u, zone);
+        if (idle || Phase == Phase.Peace) return double.IsNaN(x) ? PathTo(u, zone) : PathToPoint(u, x, y);
         var path = PathOf(u);
         int from = u.Route.Count > 0 ? u.Route[^1].zone : u.Destination;
         var (fx, fy) = path.Count > 0 ? path[^1] : (u.X, u.Y);
-        path.AddRange(PathBetween(from, fx, fy, zone, double.NaN, double.NaN));
+        path.AddRange(PathBetween(from, fx, fy, zone, x, y));
         return path;
     }
 

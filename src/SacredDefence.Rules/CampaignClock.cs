@@ -319,10 +319,16 @@ public partial class Campaign
     /// then the point it was sent to. Empty if it is there already. The route stops short of a long passage, which a ship
     /// starts only from the campaign view.
     /// </summary>
-    public List<(double x, double y)> PathOf(Unit u)
+    public List<(double x, double y)> PathOf(Unit u) => PathAndStops(u).path;
+
+    /// <summary>A ship's route, as PathOf gives it, with where each stop is in it: the index of the point that ends the leg
+    /// to its destination, then of each point that ends a leg to a stop after it.</summary>
+    public (List<(double x, double y)> path, List<int> stops) PathAndStops(Unit u)
     {
         var path = PathTo(u, u.Destination);
-        if (u.Route.Count == 0) return path;
+        var stops = new List<int>();
+        if (path.Count > 0) stops.Add(path.Count - 1);
+        if (u.Route.Count == 0) return (path, stops);
         // Each stop after the destination, from the end of the leg before it.
         var (x, y, zone) = (u.X, u.Y, u.Zone);
         (u.X, u.Y, u.Zone) = path.Count > 0 ? (path[^1].x, path[^1].y, u.Destination) : (u.X, u.Y, u.Zone);
@@ -332,12 +338,16 @@ public partial class Campaign
             {
                 var leg = PathBetween(u.Zone, u.X, u.Y, z, sx, sy);
                 path.AddRange(leg);
-                if (leg.Count > 0) (u.X, u.Y) = leg[^1];
+                if (leg.Count > 0)
+                {
+                    (u.X, u.Y) = leg[^1];
+                    stops.Add(path.Count - 1);
+                }
                 u.Zone = z;
             }
         }
         finally { (u.X, u.Y, u.Zone) = (x, y, zone); }
-        return path;
+        return (path, stops);
     }
 
     /// <summary>The points from a place in one area to a point in another, through the middles of the areas between.</summary>
@@ -377,6 +387,14 @@ public partial class Campaign
         }
         if (Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) >= 0.5) path.Add((goX, goY));
         return path;
+    }
+
+    /// <summary>The points a ship would sail through if ordered to a point on the map, without giving the order: for a
+    /// preview.</summary>
+    public List<(double x, double y)> PathToPoint(Unit u, double x, double y)
+    {
+        if (u.Item.IsAircraft || u.Item.IsShore || u.Crew == Crew.None || u.InRefit || !Theatre.IsSea(u.Zone)) return new List<(double, double)>();
+        return PathBetween(u.Zone, u.X, u.Y, Theatre.AreaAt(x, y), x, y);
     }
 
     /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>

@@ -61,6 +61,16 @@ static class MapPanel
 
     internal static string ShortName(Unit u) => $"{ShortClass(u.Item)} {u.Id}";
 
+    /// <summary>When something some hours from now happens, on the campaign clock: "D4 14:20", the day of the war and the
+    /// time, as the game's waypoints show their arrival time. In peace, which moves a month at a time, the hours.</summary>
+    internal static string Arrival(Campaign c, double hours)
+    {
+        if (!c.AtWar || double.IsNaN(hours) || double.IsInfinity(hours)) return Hours(hours);
+        double minute = c.WarMinute + hours * 60;
+        var at = new DateTime(MapClock.FirstYear + c.Month / 12, c.Month % 12 + 1, 1).AddMinutes(minute);
+        return $"D{(int)(minute / Tuning.MinutesPerDay) + 1} {at:HH:mm}";
+    }
+
     internal static string Hours(double hours) => hours < 1 ? $"{hours * 60:0} min" : hours < 48 ? $"{(int)hours} h {(int)(hours * 60) % 60:00}" : $"{hours / 24:0.0} d";
 
     static string Ids(IEnumerable<Unit> units) => string.Join(",", units.Select(u => u.Id));
@@ -1492,10 +1502,10 @@ static class MapPanel
                 var slowest = moving.OrderByDescending(u => MapSession.HoursTo(c, u)).First();
                 double hours = MapSession.HoursTo(c, slowest);
                 chips.Add(new Chip { Label = "TO", Value = string.Join(", ", moving.Select(u => c.Theatre.Zones[u.Route.Count > 0 ? u.Route[^1].zone : u.Destination]).Distinct()) });
-                chips.Add(new Chip { Label = "ETA", Value = Hours(hours), Tip = $"{ShortName(slowest)} arrives last, at {Campaign.CruiseKnots(slowest):0} kn." });
+                chips.Add(new Chip { Label = "ETA", Value = Arrival(c, hours), Tip = $"{ShortName(slowest)} arrives last, at {Campaign.CruiseKnots(slowest):0} kn." });
             }
             int joining = ships.Count(u => u.Joining);
-            if (joining > 0) chips.Add(new Chip { Label = "JOINING", Value = $"{joining}", Tip = string.Join("\n", ships.Where(u => u.Joining).Select(u => $"{ShortName(u)}  ETA {Hours(MapSession.HoursTo(c, u))}")) });
+            if (joining > 0) chips.Add(new Chip { Label = "JOINING", Value = $"{joining}", Tip = string.Join("\n", ships.Where(u => u.Joining).Select(u => $"{ShortName(u)}  ETA {Arrival(c, MapSession.HoursTo(c, u))}")) });
             var ranges = ships.Select(Campaign.RangeNm).Where(r => !double.IsNaN(r)).ToList();
             if (ranges.Count > 0 && c.AtWar)
             {
