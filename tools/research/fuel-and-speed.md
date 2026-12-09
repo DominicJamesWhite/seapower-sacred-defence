@@ -64,7 +64,11 @@ Check at 29 kt: 484 + 0.183 × 24,389 = 4,947 GPH, against 5,100 measured.
 
 **Perry, as a check.** With V₀³ = 2,800, the rule turns 4,500 nm at 20 kt into 5,070 nm at 18 kt. The lead ship's figure is 5,000 nm.
 
-The campaign uses **V₀ = 14 kt** for every surface ship. This is a modelling choice. It rests on two gas-turbine ships and one check, all American. Steam and diesel ships, and small craft, may differ. No figures were found for them.
+The section "Ranges by class" gives V₀ for 25 more classes. The usable results run from 11.4 to 16.4 kt, centred near 14 kt. Plant type does not separate them. The proposed rule:
+
+- A class with two or more trusted figures uses its own published points, and interpolates fuel per nm between them. This also handles combined plants, where one cubic curve does not fit.
+- Outside its published points, a class uses the cubic curve with its own V₀.
+- A class with one figure or none uses V₀ = 14 kt. This is a guess, based on the middle of the measured and worked-out values.
 
 What the rule means in play:
 
@@ -163,13 +167,11 @@ Note that ru.wikipedia, kchf.ru and russianships.info often copy the same Soviet
 | **Sacramento** (AOE) | Steam: 4 boilers, 2 GE turbines, 100,000 shp, 2 shafts | 10,000 nm at 17 kn; 6,000 nm at 25 kn ([losbarcosdeeugenio](https://www.losbarcosdeeugenio.com/barcos/en/us/usn_TAOE1.html)). Low. [FAS](https://man.fas.org/dod-101/sys/ship/aoe-1.htm) gives a fuel rate of 9,527 gallons an hour "with all boilers at 100%". | 17/25 → **13.5 kn** (Low). |
 | **Leaf** class tanker (RFA) | Diesel: 1 × Doxford, or 2 × Crossley-Pielstick (Appleleaf), or 1 × B&W (Oakleaf); 1 shaft | Not found. [Wikipedia](https://en.wikipedia.org/wiki/Leaf-class_tanker) gives speed only (14–15 kn). | Not found. |
 
-### Summary
-
 ### Counts
 
 - 44 classes asked for (counting America separately).
 - 25 classes have figures at two or more speeds. Komar, Osa, Type 21, Petya II, Kashin, Krivak I, Kresta I, Kara, Moskva, Ropucha and Alligator each have three or four in at least one source.
-- 19 classes give a usable V0. La Combattante II, Forrestal and Sacramento are among them but rest on Low figures.
+- 19 classes give a usable V0. La Combattante II, Forrestal and Sacramento are among them, but their figures are Low.
 - 3 classes give a V0 from weak pairs: Perry, Hermes and Type 42.
 - 3 classes are inconsistent: Type 21, Petya II, and T-43 (only its communications variant has several speeds).
 - 17 classes have figures at one speed only, or no speed.
