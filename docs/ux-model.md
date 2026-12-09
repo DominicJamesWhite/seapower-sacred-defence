@@ -109,12 +109,12 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 
 | Verb | Object | When | Where | What the player sees before and after |
 |---|---|---|---|---|
-| **Select** | A group, unassigned ships, a flight | Any | Map: left-click. FLEET: click a row. | The card opens. The map shows the force's route and rings its destination. |
+| **Select** | A task force, submarine group, unassigned ship or flight | Any | Map: left-click. FLEET: click a row. | The card opens. The map shows the force's route and rings its destination. |
 | **Move** | The selected force, or the units selected in its card | Any | Map: right-click a sector | Before: a dashed route, arrival time and fuel on arrival. After: the route turns solid. |
-| **Detach** | Units selected in the card | Any | Card: DETACH button | The units become a new group, selected on the map, ready to move |
+| **Detach** | Units selected in the card | Any | Card: DETACH button | The units become a new task force or submarine group, selected on the map, ready to move |
 | **Join** | The selected force, onto another of yours | Any | Map: right-click the other force | The two markers become one |
-| **Disband** | A group | Any | Card menu | Its units become unassigned |
-| **Rename** | A group | Any | Card: right-click the name | The new name on the marker |
+| **Disband** | A task force or submarine group | Any | Card menu | Its units become unassigned |
+| **Rename** | A task force or submarine group | Any | Card: right-click the name | The new name on the marker |
 | **Set crew** | A unit, to 100%, 50% or 15% | Any | Card: right-click a row | Running cost and readiness before and after, in the menu |
 | **Put off refit** | A unit | Peace | Card: right-click a row | Readiness cost, in the menu |
 
@@ -199,7 +199,7 @@ STORES and BATTLES stop being drawers:
 
 ## 5. Decisions made
 
-1. Units in no group are **Unassigned**.
+1. Ships and submarines in no task force or submarine group are **Unassigned**.
 2. Crew levels are shown as the share of a full crew: **100%**, **50%** and **15%**.
 3. One hexagon is a **Sector**.
 4. The enemy's war aim shows in **peace** too, as the intelligence estimate sees it.
