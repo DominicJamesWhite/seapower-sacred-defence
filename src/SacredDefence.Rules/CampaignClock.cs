@@ -597,10 +597,17 @@ public partial class Campaign
         return Fuel.Hours(u.Item, u.Fuel - Tuning.FuelReserveShare, Knots(u)) >= days * 24;
     }
 
-    /// <summary>The km a ship must sail to the nearest friendly port: to its area's middle, then along the route.</summary>
+    /// <summary>The km a ship must sail to the nearest friendly port: on a real map by sea, round the land; otherwise to its
+    /// area's middle, then along the route.</summary>
     double KmToPort(Side side, Unit u)
     {
         int port = NearestPort(side, u.Zone);
+        if (Theatre.Nav() is Navigation nav)
+        {
+            var (px, py) = Theatre.Middle(port);
+            double sea = nav.KmBySea(u.X, u.Y, px, py);
+            if (!double.IsInfinity(sea)) return sea;
+        }
         double km = Math.Sqrt(Math.Pow(Theatre.Areas[u.Zone].X - u.X, 2) + Math.Pow(Theatre.Areas[u.Zone].Y - u.Y, 2));
         for (int at = u.Zone, legs = 0; at != port && legs < 100; legs++)
         {

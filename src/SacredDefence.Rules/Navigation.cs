@@ -156,6 +156,57 @@ public sealed class Navigation
         return km;
     }
 
+    /// <summary>
+    /// The km by sea from a point to a goal, such as a port: the straight line if it stays at sea, otherwise along the sea
+    /// squares, eight ways, which can run up to about 8% longer than a straightened route. Each goal's distances to every
+    /// square are worked out once and kept. Infinity if no sea route exists.
+    /// </summary>
+    public double KmBySea(double fx, double fy, double tx, double ty)
+    {
+        double straight = Math.Sqrt((tx - fx) * (tx - fx) + (ty - fy) * (ty - fy));
+        if (Clear(fx, fy, tx, ty)) return straight;
+        var key = (Math.Round(tx, 2), Math.Round(ty, 2));
+        if (!fields.TryGetValue(key, out var field)) fields[key] = field = Field(NearestSea(tx, ty));
+        int at = NearestSea(fx, fy);
+        if (double.IsInfinity(field[at])) return double.PositiveInfinity;
+        var (mx, my) = Middle(at);
+        var (gx, gy) = Middle(NearestSea(tx, ty));
+        return Math.Sqrt((mx - fx) * (mx - fx) + (my - fy) * (my - fy)) + field[at] * step + Math.Sqrt((tx - gx) * (tx - gx) + (ty - gy) * (ty - gy));
+    }
+
+    readonly Dictionary<(double, double), double[]> fields = new();
+
+    /// <summary>Every sea square's distance from one square, in squares, over the sea eight ways: Dijkstra's method.</summary>
+    double[] Field(int goal)
+    {
+        var cost = new double[rows * cols];
+        Array.Fill(cost, double.PositiveInfinity);
+        cost[goal] = 0;
+        var open = new Heap();
+        open.Enqueue(goal, 0);
+        while (open.Count > 0)
+        {
+            var (at, d) = open.DequeueWithCost();
+            if (d > cost[at]) continue;
+            int c = at % cols, r = at / cols;
+            for (int dr = -1; dr <= 1; dr++)
+                for (int dc = -1; dc <= 1; dc++)
+                {
+                    if (dr == 0 && dc == 0) continue;
+                    int nc = c + dc, nr = r + dr;
+                    if (!Inside(nc, nr)) continue;
+                    int n = nr * cols + nc;
+                    if (!sea[n]) continue;
+                    if (dr != 0 && dc != 0 && (!sea[r * cols + nc] || !sea[nr * cols + c])) continue;
+                    double g = d + (dr != 0 && dc != 0 ? 1.41421356 : 1);
+                    if (g >= cost[n]) continue;
+                    cost[n] = g;
+                    open.Enqueue(n, g);
+                }
+        }
+        return cost;
+    }
+
     /// <summary>A* over the sea squares, eight ways, with straight-line distance as the estimate. Null if no route.</summary>
     List<int> Search(int start, int goal)
     {
@@ -214,9 +265,11 @@ public sealed class Navigation
             }
         }
 
-        public int Dequeue()
+        public int Dequeue() => DequeueWithCost().cell;
+
+        public (int cell, double cost) DequeueWithCost()
         {
-            int top = items[0].cell;
+            var top = items[0];
             int last = items.Count - 1;
             items[0] = items[last];
             items.RemoveAt(last);
