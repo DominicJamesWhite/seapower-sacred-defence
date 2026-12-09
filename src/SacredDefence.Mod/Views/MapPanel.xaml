@@ -199,7 +199,41 @@
                         </StackPanel>
                         <TextBlock Grid.Column="3" Text="{Binding Count}" ToolTip="{Binding CountTip}" Style="{StaticResource Line}" TextAlignment="Right" VerticalAlignment="Top" Background="Transparent"/>
                         <ContentControl Grid.Column="4" Content="{Binding Fuel}" ContentTemplate="{StaticResource CellView}" Focusable="False" VerticalAlignment="Top"/>
-                        <ContentControl Grid.Column="5" Content="{Binding Status}" ContentTemplate="{StaticResource CellLeft}" Focusable="False" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Top">
+                            <Grid Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Icon}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <!-- Idle: an empty ring, amber in war. -->
+                                <Ellipse Width="10" Height="10" StrokeThickness="1.5" Visibility="{Binding IconIdle, Converter={StaticResource Shown}}">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Stroke" Value="{DynamicResource Brush.Foreground.Normal}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IconWarn}" Value="True"><Setter Property="Stroke" Value="{DynamicResource Brush.Damage.Moderate}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <!-- Air Staff: a star. -->
+                                <Path Stretch="None" Fill="{DynamicResource Brush.Foreground.Highlight}" Visibility="{Binding IconStaff, Converter={StaticResource Shown}}"
+                                      Data="M 7,1 L 8.8,5.2 L 13,5.5 L 9.8,8.3 L 10.8,12.5 L 7,10.2 L 3.2,12.5 L 4.2,8.3 L 1,5.5 L 5.2,5.2 Z"/>
+                                <!-- A patrol zone: a dashed square, as the zones are drawn. -->
+                                <Rectangle Width="10" Height="10" StrokeThickness="1.5" StrokeDashArray="2,1" Stroke="{DynamicResource Brush.Foreground.Emphasis}"
+                                           Visibility="{Binding IconZone, Converter={StaticResource Shown}}"/>
+                                <!-- Mixed: a ring half filled. -->
+                                <Grid Visibility="{Binding IconMixed, Converter={StaticResource Shown}}">
+                                    <Ellipse Width="10" Height="10" StrokeThickness="1.5" Stroke="{DynamicResource Brush.Foreground.Normal}"/>
+                                    <Path Stretch="None" Fill="{DynamicResource Brush.Foreground.Normal}" Data="M 7,2 A 5,5 0 0 1 7,12 Z"/>
+                                </Grid>
+                            </Grid>
+                            <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource CellLeft}" Focusable="False" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Grid>
                 </Border>
             </StackPanel>
@@ -215,6 +249,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="50"/>
                         <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="62"/>
                         <ColumnDefinition Width="58"/>
                         <ColumnDefinition Width="62"/>
                         <ColumnDefinition Width="42"/>
@@ -224,17 +259,21 @@
                         <ColumnDefinition Width="80"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Flag}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Foreground.Normal}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding NameTip}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}" Background="Transparent"/>
+                    <Button Grid.Column="1" Command="{Binding InfoCommand}" Focusable="False" HorizontalAlignment="Left" ToolTip="{Binding NameTip}" Cursor="Hand">
+                        <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
+                    </Button>
                     <TextBlock Grid.Column="2" Text="{Binding Crew}" Style="{StaticResource Line}" TextAlignment="Right"/>
                     <TextBlock Grid.Column="3" Text="{Binding Speed}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                    <TextBlock Grid.Column="4" Text="{Binding Build}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                    <TextBlock Grid.Column="5" Text="{Binding Running}" ToolTip="{Binding RunningTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
-                    <TextBlock Grid.Column="6" Text="{Binding AntiShip}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                    <TextBlock Grid.Column="7" Text="{Binding AntiAir}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                    <TextBlock Grid.Column="8" Text="{Binding AntiSub}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                    <TextBlock Grid.Column="9" Text="{Binding Price}" ToolTip="{Binding PriceTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"
+                    <TextBlock Grid.Column="4" Text="{Binding Range}" ToolTip="{Binding RangeTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
+                    <TextBlock Grid.Column="5" Text="{Binding Build}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="6" Text="{Binding Running}" ToolTip="{Binding RunningTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
+                    <TextBlock Grid.Column="7" Text="{Binding AntiShip}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="8" Text="{Binding AntiAir}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="9" Text="{Binding AntiSub}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="10" Text="{Binding Price}" ToolTip="{Binding PriceTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"
                                Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                    <Border Grid.Column="10" Background="Transparent" ToolTip="{Binding ButtonTip}" HorizontalAlignment="Right">
+                    <Border Grid.Column="11" Background="Transparent" ToolTip="{Binding ButtonTip}" HorizontalAlignment="Right">
                         <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="{Binding ButtonText}" Command="{Binding BuyCommand}" IsEnabled="{Binding Enabled}"/>
                     </Border>
                 </Grid>
@@ -368,6 +407,13 @@
                 <Button Content="CANCEL" Command="{Binding EditCancel}" Focusable="False" Padding="10,3" FontSize="12" ToolTip="Escape"/>
             </StackPanel>
         </Border>
+        <Border HorizontalAlignment="Center" Margin="0,4,0,0" Padding="14,6" Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.95"
+                Visibility="{Binding Picking, Converter={StaticResource Shown}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding PickText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
+                <Button Content="CANCEL" Command="{Binding PickCancel}" Focusable="False" Padding="10,3" FontSize="12" ToolTip="Escape"/>
+            </StackPanel>
+        </Border>
         <Border HorizontalAlignment="Center" Margin="0,4,0,0" Padding="12,4" Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.9"
                 Visibility="{Binding HasMessage, Converter={StaticResource Shown}}">
             <TextBlock Text="{Binding Message}" FontSize="13" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
@@ -418,8 +464,11 @@
                 Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.95" Visibility="{Binding HasCard, Converter={StaticResource Shown}}">
             <DockPanel>
                 <Grid DockPanel.Dock="Top">
-                    <TextBlock Text="{Binding CardTitle}" ToolTip="{Binding CardTitleTip}" FontSize="16" Foreground="{DynamicResource Brush.Foreground.Emphasis}" Background="Transparent"
-                               HorizontalAlignment="Left" Visibility="{Binding NotRenaming, Converter={StaticResource Shown}}"/>
+                    <Button Command="{Binding StartRename}" IsEnabled="{Binding CanRename}" Focusable="False" HorizontalAlignment="Left"
+                            ToolTip="{Binding CardTitleTip}" ToolTipService.ShowOnDisabled="True" Visibility="{Binding NotRenaming, Converter={StaticResource Shown}}">
+                        <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+                        <TextBlock Text="{Binding CardTitle}" FontSize="16" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
+                    </Button>
                     <Grid Visibility="{Binding Renaming, Converter={StaticResource Shown}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -517,6 +566,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="50"/>
                                     <ColumnDefinition Width="36"/>
+                                    <ColumnDefinition Width="62"/>
                                     <ColumnDefinition Width="58"/>
                                     <ColumnDefinition Width="62"/>
                                     <ColumnDefinition Width="42"/>
@@ -534,6 +584,7 @@
                                 <ContentControl Grid.Column="7" Content="{Binding SortHeads[6]}" ContentTemplate="{StaticResource SortHead}" Focusable="False" HorizontalAlignment="Right"/>
                                 <ContentControl Grid.Column="8" Content="{Binding SortHeads[7]}" ContentTemplate="{StaticResource SortHead}" Focusable="False" HorizontalAlignment="Right"/>
                                 <ContentControl Grid.Column="9" Content="{Binding SortHeads[8]}" ContentTemplate="{StaticResource SortHead}" Focusable="False" HorizontalAlignment="Right"/>
+                                <ContentControl Grid.Column="10" Content="{Binding SortHeads[9]}" ContentTemplate="{StaticResource SortHead}" Focusable="False" HorizontalAlignment="Right"/>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Shop}" ItemTemplate="{StaticResource ShopRowView}" Visibility="{Binding ShowNew, Converter={StaticResource Shown}}"/>
                             <StackPanel Visibility="{Binding ShowUsed, Converter={StaticResource Shown}}">
@@ -808,10 +859,77 @@
             <StackPanel>
                 <Grid Margin="0,0,0,8">
                     <TextBlock Text="{Binding DetailsTitle}" FontSize="17" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
-                    <Button Content="CLOSE" Command="{Binding CloseDetails}" Focusable="False" Padding="10,3" FontSize="12" HorizontalAlignment="Right" ToolTip="Escape"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="INFO" Command="{Binding ReferenceCommand}" Focusable="False" Padding="10,3" FontSize="12" Margin="0,0,4,0" ToolTip="The game's reference for the class"/>
+                        <Button Content="CLOSE" Command="{Binding CloseDetails}" Focusable="False" Padding="10,3" FontSize="12" ToolTip="Escape"/>
+                    </StackPanel>
                 </Grid>
                 <ItemsControl ItemsSource="{Binding DetailsRows}" ItemTemplate="{StaticResource DetailRowView}"/>
             </StackPanel>
+        </Border>
+        <!-- A question before an order. -->
+        <Border Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Width="420" Padding="18,12"
+                Background="{DynamicResource Brush.Window.BackgroundDark}" BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1"
+                Visibility="{Binding Asking, Converter={StaticResource Shown}}">
+            <StackPanel>
+                <TextBlock Text="{Binding AskText}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Foreground.Emphasis}" Margin="0,0,0,12"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{Binding AskYesText}" Command="{Binding AskYes}" Focusable="False" Padding="14,5" FontSize="12" Margin="0,0,4,0"/>
+                    <Button Content="CANCEL" Command="{Binding AskNo}" Focusable="False" Padding="14,5" FontSize="12" ToolTip="Escape"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- After action reports not yet read, newest first. -->
+        <Border Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Width="620" MaxHeight="640" Padding="18,12"
+                Background="{DynamicResource Brush.Window.BackgroundDark}" BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1"
+                Visibility="{Binding ShowNewReports, Converter={StaticResource Shown}}">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="AFTER ACTION REPORTS" FontSize="17" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
+                    <Button Content="CLOSE" Command="{Binding CloseNewReports}" Focusable="False" Padding="10,3" FontSize="12" HorizontalAlignment="Right" ToolTip="Escape"/>
+                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding NewReports}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
+                                                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="70"/>
+                                                            <ColumnDefinition Width="56"/>
+                                                            <ColumnDefinition Width="56"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Column="1" Text="FIRED" Style="{StaticResource HeadRight}"/>
+                                                        <TextBlock Grid.Column="2" Text="HIT" Style="{StaticResource HeadRight}"/>
+                                                        <TextBlock Grid.Column="3" Text="LOST" Style="{StaticResource Head}" Margin="16,0,0,0"/>
+                                                        <TextBlock Grid.Row="1" Text="YOURS" Style="{StaticResource Head}"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OursFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OursHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding OursLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Damage.Heavy}"/>
+                                                        <TextBlock Grid.Row="2" Text="ENEMY" Style="{StaticResource Head}"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TheirsFired}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding TheirsHit}" Style="{StaticResource Line}" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding TheirsLost}" FontSize="13" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </Grid>

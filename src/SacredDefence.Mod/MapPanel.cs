@@ -168,6 +168,13 @@ static class MapPanel
         public Cell Status { get; set; } = new Cell();
         public bool Selected { get; set; }
         public double Opacity { get; set; } = 1;
+        /// <summary>A squadron's orders as an icon: idle, Air Staff, a patrol zone, or mixed.</summary>
+        public string Icon { get; set; } = "";
+        public bool IconIdle => Icon == "idle";
+        public bool IconStaff => Icon == "staff";
+        public bool IconZone => Icon == "zone";
+        public bool IconMixed => Icon == "mixed";
+        public bool IconWarn { get; set; }
         /// <summary>What a click selects, a double-click does and the arrow opens or closes.</summary>
         internal Action<bool> Select;
         internal Action Activate;
@@ -190,6 +197,9 @@ static class MapPanel
         public string NameTip { get; set; }
         public string Crew { get; set; }
         public string Speed { get; set; }
+        public string Range { get; set; }
+        public string RangeTip { get; set; }
+        public ICommand InfoCommand { get; set; }
         public string Build { get; set; }
         public string Running { get; set; }
         public string RunningTip { get; set; }
@@ -343,6 +353,31 @@ static class MapPanel
         /// <summary>What a rename changes: a group's number, or a patrol zone's as a negative number.</summary>
         int renaming;
 
+        // Renaming by clicking the card's title.
+        public bool CanRename { get; private set; }
+
+        // An order waiting for its target.
+        public bool Picking => MapSession.Picking != null;
+        public string PickText => MapSession.Picking?.Text ?? "";
+        public ICommand PickCancel { get; } = new DelegateCommand(_ => MapSession.CancelPick());
+
+        // A question before an order: "Merge Task Force 2 into Task Force 1?".
+        Action askAction;
+        public bool Asking => askAction != null;
+        public string AskText { get; private set; } = "";
+        public string AskYesText { get; private set; } = "";
+        public ICommand AskYes { get; }
+        public ICommand AskNo { get; }
+
+        // After action reports not yet read, in a window.
+        public bool ShowNewReports { get; private set; }
+        public List<ReportCard> NewReports { get; private set; } = new List<ReportCard>();
+        public ICommand CloseNewReports { get; }
+
+        // The details window can open the game's own reference for the class.
+        Item detailsItem;
+        public ICommand ReferenceCommand { get; }
+
         // Drawing a patrol zone.
         public bool Editing => MapSession.Editing != null;
         public string EditText { get; private set; } = "";
@@ -462,6 +497,10 @@ static class MapPanel
             ConfirmMore = new DelegateCommand(_ => { pendingCount = Math.Min(20, pendingCount + 1); Refresh(); });
             ConfirmCancel = new DelegateCommand(_ => { pendingItem = null; Refresh(); });
             ConfirmBuy = new DelegateCommand(_ => Buy());
+            AskYes = new DelegateCommand(_ => { var act = askAction; askAction = null; Changed(nameof(Asking)); act?.Invoke(); });
+            AskNo = new DelegateCommand(_ => { askAction = null; Changed(nameof(Asking)); });
+            CloseNewReports = new DelegateCommand(_ => { ShowNewReports = false; Changed(nameof(ShowNewReports)); });
+            ReferenceCommand = new DelegateCommand(_ => { if (detailsItem != null && !MapSession.OpenReference(detailsItem)) Show("THE GAME'S REFERENCE WOULD NOT OPEN"); });
             var c = Session.Commands?.Campaign;
             if (c != null)
             {
@@ -564,7 +603,7 @@ static class MapPanel
             nameof(ShowLog), nameof(DrawerTitle), nameof(ShowFleet), nameof(CardLeft), nameof(FleetRows),
             nameof(HasCard), nameof(CardTitle), nameof(CardTitleTip), nameof(CardChips), nameof(CardActions), nameof(CardUnits), nameof(HasCardUnits),
             nameof(CardPreview), nameof(HasPreview), nameof(Renaming), nameof(NotRenaming), nameof(RenameText),
-            nameof(Editing), nameof(EditText), nameof(ShowControlLegend),
+            nameof(Editing), nameof(EditText), nameof(ShowControlLegend), nameof(CanRename), nameof(Picking), nameof(PickText),
             nameof(ShopChips), nameof(ShopTabs), nameof(ShowNew), nameof(ShowUsed), nameof(ShowStock), nameof(ShowOrders), nameof(ShowItemHeads),
             nameof(SortHeads), nameof(Shop), nameof(Used), nameof(NoUsed), nameof(OnOrder), nameof(NoOrders), nameof(Stock), nameof(ReloadCount),
             nameof(MineRows), nameof(MineActions), nameof(Confirming), nameof(ConfirmTitle), nameof(ConfirmCount), nameof(ConfirmHasCount), nameof(ConfirmRows),
@@ -715,7 +754,7 @@ static class MapPanel
                 alerts.Add(new Chip
                 {
                     Label = "REPORTS", Value = $"{reports}", Level = 1, Tip = "After action reports not yet read.",
-                    Command = new DelegateCommand(_ => { tab = "log"; logFilter = "reports"; Refresh(); }),
+                    Command = new DelegateCommand(_ => OpenNewReports()),
                 });
             var idle = c.Player.Afloat.Where(u => Campaign.Idle(u) && u.Crew != Crew.None).ToList();
             if (war && idle.Count > 0)
@@ -759,6 +798,31 @@ static class MapPanel
             if (c.Player.IntelLevel == 0)
                 return new Chip { Label = "ENEMY AIM", Value = "UNKNOWN", Tip = "Spend on intelligence to learn what the enemy wants." };
             return new Chip { Label = "ENEMY AIM", Value = plan, Tip = $"Your intelligence says the enemy wants {c.AimDescription}." };
+        }
+
+        /// <summary>The after action reports not yet read, newest first, in a window.</summary>
+        void OpenNewReports()
+        {
+            var c = Session.Commands.Campaign;
+            NewReports = c.Battles.Skip(Math.Max(0, reportsSeen)).Reverse().Select(r => Report(c, r)).ToList();
+            reportsSeen = c.Battles.Count;
+            ShowNewReports = NewReports.Count > 0;
+            Changed(nameof(NewReports));
+            Changed(nameof(ShowNewReports));
+            Refresh();
+        }
+
+        static ReportCard Report(Campaign c, BattleReport r)
+        {
+            string Lost(Side side) => Classes(r.Sunk.Where(u => side.Units.Contains(u)).ToList());
+            int zone = r.Zone;
+            return new ReportCard
+            {
+                Title = (r.Air ? r.Sorties > 0 ? $"{(r.By == c.Player ? "YOUR" : "ENEMY")} AIR STRIKE" : "AIR FIGHT" : "BATTLE") + $"  {c.Theatre.Zones[r.Zone]}",
+                OursFired = $"{r.FiredBy(c.Player)}", OursHit = $"{r.HitBy(c.Player)}", OursLost = Lost(c.Player),
+                TheirsFired = $"{r.FiredBy(c.Neighbour)}", TheirsHit = $"{r.HitBy(c.Neighbour)}", TheirsLost = Lost(c.Neighbour),
+                ShowCommand = new DelegateCommand(_ => MapSession.Centre(zone)),
+            };
         }
 
         // ---------- The fleet list ----------
@@ -828,6 +892,7 @@ static class MapPanel
                     {
                         Key = key, Arrow = isOpen ? "-" : "+", Name = carrier != null ? ShortName(carrier) : BaseName(c, zone),
                         Where = c.Theatre.Zones[zone], Count = $"{list.Count}", CountTip = Commands.Count(list),
+                        Icon = IconOf(list), IconWarn = c.AtWar && list.Any(Campaign.Idle), Status = SquadronState(c, list),
                         Selected = list.All(u => sel.Contains(u.Id)),
                         Select = add => { if (carrier != null) MapSession.SelectUnits(list.Select(u => u.Id), add); else MapSession.SelectPort(zone); },
                         Activate = () => MapSession.Centre(zone),
@@ -951,10 +1016,18 @@ static class MapPanel
                 Key = "s" + string.Join(",", ids), Indent = 14, Name = ShortClass(planes[0].Item), NameTip = planes[0].Item.Name,
                 Count = $"{planes.Count}", CountTip = $"{planes.Count(u => u.Flight == null && u.ReadyMinute <= c.WarMinute && u.AvailableToday)} ready",
                 Status = SquadronState(c, planes),
+                Icon = IconOf(planes), IconWarn = c.AtWar && planes.Any(Campaign.Idle),
                 Selected = ids.All(sel.Contains),
                 Select = add => MapSession.SelectUnits(ids, add),
                 Drag = ids,
             };
+        }
+
+        /// <summary>Aircraft's orders as an icon: all idle, all the Air Staff's, all in patrol zones, or mixed.</summary>
+        static string IconOf(List<Unit> planes)
+        {
+            var kinds = planes.Select(u => u.PatrolZone > 0 ? "zone" : u.AirStaff ? "staff" : "idle").Distinct().ToList();
+            return kinds.Count == 1 ? kinds[0] : "mixed";
         }
 
         /// <summary>A squadron's orders: Idle, a patrol zone, Air Staff, or Mixed.</summary>
@@ -1007,8 +1080,49 @@ static class MapPanel
             string ids = Ids(units);
             if (onto.DropAirStaff) Do($"airstaff {ids}");
             else if (onto.DropZone > 0) DoAll(units.Select(u => $"assign {u.Id} {onto.DropZone}"));
-            else if (onto.DropGroup > 0 && from.DragGroup > 0) Do($"merge {from.DragGroup} {onto.DropGroup}");
+            else if (onto.DropGroup > 0 && from.DragGroup > 0 && c.Player.GroupNames.TryGetValue(from.DragGroup, out var a) && c.Player.GroupNames.TryGetValue(onto.DropGroup, out var b))
+            {
+                int fromGroup = from.DragGroup, intoGroup = onto.DropGroup;
+                Ask($"Merge {a} into {b}?", "MERGE", () => Do($"merge {fromGroup} {intoGroup}"));
+            }
             else if (onto.DropGroup > 0) Do($"join {onto.DropGroup} {ids}");
+        }
+
+        /// <summary>Asks before an order, in a small window, as the game asks before a merge.</summary>
+        internal void Ask(string text, string yes, Action action)
+        {
+            AskText = text;
+            AskYesText = yes;
+            askAction = action;
+            Changed(nameof(AskText));
+            Changed(nameof(AskYesText));
+            Changed(nameof(Asking));
+        }
+
+        /// <summary>What a drop on this row would do, shown while dragging: join with the time to get there, merge, hand to
+        /// the Air Staff or assign.</summary>
+        internal string DragHint(FleetRow from, FleetRow over)
+        {
+            var c = Session.Commands.Campaign;
+            if (from?.Drag == null) return "";
+            var units = c.Player.Afloat.Where(u => from.Drag.Contains(u.Id)).ToList();
+            if (over == null || over.IsHeading || over == from) return $"{from.Name}: DROP ON A GROUP, THE AIR STAFF, A PATROL ZONE OR THE MAP";
+            if (over.DropAirStaff) return units.All(u => u.Item.IsAircraft) ? "HAND TO THE AIR STAFF" : "ONLY AIRCRAFT GO TO THE AIR STAFF";
+            if (over.DropZone > 0)
+            {
+                var z = c.ZoneById(over.DropZone);
+                return z != null && MapSession.AssignableZones(c, units).Contains(z) ? $"ASSIGN TO {z.Name.ToUpperInvariant()}" : "TYPE MISMATCH";
+            }
+            if (over.DropGroup > 0 && c.Player.GroupNames.TryGetValue(over.DropGroup, out var name))
+            {
+                if (from.DragGroup > 0) return $"MERGE {from.Name.ToUpperInvariant()} INTO {name.ToUpperInvariant()}";
+                var lead = c.Leader(over.DropGroup);
+                var ships = units.Where(Campaign.Groupable).ToList();
+                if (lead == null || ships.Count == 0) return $"JOIN {name.ToUpperInvariant()}";
+                double hours = ships.Max(u => u.Zone == lead.Zone ? 0 : MapSession.HoursAlongTo(c, u, lead.Zone));
+                return $"JOIN {name.ToUpperInvariant()}   ETA {Hours(hours)}";
+            }
+            return "";
         }
 
         internal void SetDrag(string text)
@@ -1038,6 +1152,7 @@ static class MapPanel
             CardActions = new List<Option>();
             CardUnits = new List<UnitRow>();
             CardTitleTip = null;
+            CanRename = false;
             if (!HasCard) { Renaming = false; return; }
             switch (sel.Kind)
             {
@@ -1058,7 +1173,8 @@ static class MapPanel
                 CardTitle = group > 0 ? c.Player.GroupNames[group]
                     : units.Count == 1 ? units[0].Name
                     : units.All(u => u.Item.IsAircraft) ? $"{units.Count} aircraft" : $"{units.Count} selected";
-                CardTitleTip = units.Count == 1 ? ShortName(units[0]) : null;
+                CardTitleTip = group > 0 ? "Click to rename." : units.Count == 1 ? ShortName(units[0]) : null;
+                CanRename = group > 0;
                 CardChips = ForceChips(c, units);
             }
             CardUnits = Rows(c, units);
@@ -1079,7 +1195,8 @@ static class MapPanel
         {
             if (z == null) { HasCard = false; return; }
             CardTitle = z.Name;
-            CardTitleTip = TypeName(z.Type);
+            CardTitleTip = $"{TypeName(z.Type)}\nClick to rename.";
+            CanRename = true;
             var units = c.Player.Afloat.Where(u => u.PatrolZone == z.Id).ToList();
             var planes = units.Where(u => u.Item.IsAircraft).ToList();
             var sectors = c.SectorsOf(z);
@@ -1179,37 +1296,38 @@ static class MapPanel
                 else
                     list.Add(new Option
                     {
-                        Text = "JOIN", Enabled = joinable.Count > 0, Tip = "Add to a group. Ships elsewhere sail to join it.",
-                        Command = new DelegateCommand(_ => MapSession.Menu(joinable.Select(g => (g.name, (Action)(() => Do($"join {g.id} {sids}")))))),
+                        Text = "JOIN", Enabled = joinable.Count > 0, Tip = "Then click a task force on the map or in the fleet list. Ships elsewhere sail to join it.",
+                        Command = new DelegateCommand(_ => MapSession.BeginPick("join", ships.Select(u => u.Id), "JOIN: CLICK A TASK FORCE")),
                     });
                 if (ships.Any(u => u.Group > 0) && (group == 0 || picked))
                     list.Add(new Option { Text = "DETACH", Tip = "Into a group of their own, holding where they are.", Command = new DelegateCommand(_ => Do($"detach {sids}")) });
                 list.Add(new Option { Text = "HOLD", Tip = "Stop where they are. Also cancels a move or a patrol.", Command = new DelegateCommand(_ => Do($"hold {sids}")) });
                 list.Add(new Option { Text = "RETURN TO BASE", Tip = "To the nearest port that can mend them: home for heavy damage.", Command = new DelegateCommand(_ => Do($"home {sids}")) });
-                var zones = c.Player.PatrolZones.Where(z => z.Type == ZoneType.MaritimePatrol || z.Type == ZoneType.AntiSurface
-                                                             || z.Type == ZoneType.Minefield && ships.All(u => u.Item.MineLoad > 0)).ToList();
+                var zones = MapSession.AssignableZones(c, ships);
                 list.Add(new Option
                 {
-                    Text = "ASSIGN", Enabled = zones.Count > 0, Tip = zones.Count == 0 ? "No patrol zone suits them. Make one in the fleet list." : "Patrol a zone's sectors in turn.",
-                    Command = new DelegateCommand(_ => MapSession.Menu(zones.Select(z => (z.Name, (Action)(() => DoAll(ships.Select(u => $"assign {u.Id} {z.Id}"))))))),
+                    Text = "ASSIGN", Enabled = zones.Count > 0,
+                    Tip = zones.Count == 0 ? "No patrol zone suits them. Make one in the fleet list." : "Then click a patrol zone on the map or in the fleet list. The ships patrol its sectors in turn.",
+                    Command = new DelegateCommand(_ => MapSession.BeginPick("assign", ships.Select(u => u.Id), "ASSIGN: CLICK A PATROL ZONE")),
                 });
             }
             if (planes.Count > 0)
             {
                 list.Add(new Option { Text = "AIR STAFF", Tip = "The Air Staff chooses their missions.", Chosen = planes.All(u => u.AirStaff && u.PatrolZone == 0), Command = new DelegateCommand(_ => Do($"airstaff {pids}")) });
                 list.Add(new Option { Text = "IDLE", Tip = "No orders. They stay on the ground.", Chosen = planes.All(Campaign.Idle), Command = new DelegateCommand(_ => Do($"idle {pids}")) });
-                var zones = c.Player.PatrolZones.Where(z => z.Type != ZoneType.Minefield).ToList();
+                var zones = MapSession.AssignableZones(c, planes);
                 list.Add(new Option
                 {
-                    Text = "ASSIGN", Enabled = zones.Count > 0, Tip = zones.Count == 0 ? "No patrol zones. Make one in the fleet list." : "Fly a patrol zone's missions.",
-                    Command = new DelegateCommand(_ => MapSession.Menu(zones.Select(z => ($"{z.Name}  {TypeShort(z.Type)}", (Action)(() => DoAll(planes.Select(u => $"assign {u.Id} {z.Id}"))))))),
+                    Text = "ASSIGN", Enabled = zones.Count > 0,
+                    Tip = zones.Count == 0 ? "No patrol zones. Make one in the fleet list." : "Then click a patrol zone on the map or in the fleet list. The aircraft fly its missions.",
+                    Command = new DelegateCommand(_ => MapSession.BeginPick("assign", planes.Select(u => u.Id), "ASSIGN: CLICK A PATROL ZONE")),
                 });
                 var targets = c.ContactsOf(c.Player).GroupBy(k => k.Zone).ToList();
                 list.Add(new Option
                 {
                     Text = "STRIKE", Enabled = c.Phase == Phase.War && targets.Count > 0,
                     Tip = c.Phase != Phase.War ? "Strikes fly only in war." : targets.Count == 0 ? "No contacts. Or right-click a contact on the map." : "Strike a contact now, with the ready aircraft.",
-                    Command = new DelegateCommand(_ => MapSession.Menu(targets.Select(g => ($"Strike {c.Theatre.Zones[g.Key]}  {g.Count()} seen", (Action)(() => Do($"strike {pids} {g.Key + 1}")))))),
+                    Command = new DelegateCommand(_ => MapSession.Menu(targets.Select(g => ($"{MapSession.StrikeLabel(c, planes, g.Key)}   {g.Count()} seen", (Action)(() => Do($"strike {pids} {g.Key + 1}")))))),
                 });
             }
             // Crew, for everything selected at once.
@@ -1233,7 +1351,11 @@ static class MapPanel
                 });
             }
             if (units.Count == 1 || units.Select(u => u.Item.Key).Distinct().Count() == 1)
-                list.Add(new Option { Text = "INFO", Command = new DelegateCommand(_ => Details(c, units[0])) });
+                list.Add(new Option
+                {
+                    Text = "INFO", Tip = "The game's reference for the class. Double-click a row for its campaign details.",
+                    Command = new DelegateCommand(_ => { if (!MapSession.OpenReference(units[0].Item)) Details(c, units[0]); }),
+                });
             return list;
         }
 
@@ -1497,6 +1619,7 @@ static class MapPanel
         {
             var i = u.Item;
             DetailsTitle = $"{u.Name}  [{Flag(i.Supplier)}]";
+            detailsItem = i;
             var rows = new List<TableRow>
             {
                 new TableRow { Label = "CLASS", A = i.Name },
@@ -1572,7 +1695,7 @@ static class MapPanel
                 new Option { Text = "WAR STOCK", Chosen = shopTab == "stock", Command = new DelegateCommand(_ => { shopTab = "stock"; pendingItem = null; Refresh(); }) },
                 new Option { Text = $"DELIVERIES {c.Player.Orders.Count}", Chosen = shopTab == "orders", Command = new DelegateCommand(_ => { shopTab = "orders"; pendingItem = null; Refresh(); }) },
             };
-            SortHeads = new[] { ("name", "CLASS"), ("crew", shopTab == "used" ? "AGE" : "CREW"), ("speed", "KN"), ("build", shopTab == "used" ? "ARRIVES" : "BUILD"),
+            SortHeads = new[] { ("name", "CLASS"), ("crew", shopTab == "used" ? "AGE" : "CREW"), ("speed", "KN"), ("range", "RANGE"), ("build", shopTab == "used" ? "ARRIVES" : "BUILD"),
                     ("running", shopTab == "used" ? "OPEN" : "RUN/YR"), ("asuw", "ASuW"), ("aaw", "AAW"), ("asw", "ASW"), ("price", "PRICE") }
                 .Select(h => new Option
                 {
@@ -1586,6 +1709,7 @@ static class MapPanel
                 "name" => items.OrderBy(i => ShortClass(i)),
                 "crew" => items.OrderBy(i => i.Crew),
                 "speed" => items.OrderByDescending(i => i.CruiseKnots),
+                "range" => items.OrderByDescending(i => RangeOf(i).sort),
                 "build" => items.OrderBy(i => i.BuildMonths),
                 "running" => items.OrderBy(i => i.RunningCost),
                 "asuw" => items.OrderByDescending(i => i.LoadOf(WeaponClass.AntiShip)),
@@ -1610,6 +1734,8 @@ static class MapPanel
                         NameTip = item.Name + $"\nFrom {item.Supplier}" + (item.Guessed.Count > 0 ? "\nGuessed: " + string.Join(", ", item.Guessed) : ""),
                         Crew = item.Crew > 0 ? $"{item.Crew:N0}" : "-",
                         Speed = item.CruiseKnots > 0 ? $"{item.CruiseKnots:0}" : "-",
+                        Range = RangeOf(item).text, RangeTip = RangeOf(item).tip,
+                        InfoCommand = new DelegateCommand(_ => { if (!MapSession.OpenReference(it)) Show("THE GAME'S REFERENCE WOULD NOT OPEN"); }),
                         Build = item.CanOrder ? $"{item.BuildMonths} mo" : "-",
                         Running = Campaign.Money(item.RunningCost) + (guessedRunning ? "*" : ""),
                         RunningTip = guessedRunning ? "A year to run. Guessed from crew size." : "A year to run, with a full crew.",
@@ -1637,6 +1763,8 @@ static class MapPanel
                     NameTip = $"{o.Item.Name}, {o.AgeYears:0} years old, from {o.Item.Supplier}. It arrives due for a refit.",
                     Crew = $"{o.AgeYears:0} yr",
                     Speed = o.Item.CruiseKnots > 0 ? $"{o.Item.CruiseKnots:0}" : "-",
+                    Range = RangeOf(o.Item).text, RangeTip = RangeOf(o.Item).tip,
+                    InfoCommand = new DelegateCommand(_ => { if (!MapSession.OpenReference(item)) Show("THE GAME'S REFERENCE WOULD NOT OPEN"); }),
                     Build = $"{t.DeliveryMonths} mo",
                     Running = $"{t.MonthsLeft} mo",
                     RunningTip = "How much longer the offer is open.",
@@ -1771,6 +1899,20 @@ static class MapPanel
             }).ToList();
         }
 
+        /// <summary>How far a class goes: a ship's range at cruising speed down to its fuel reserve, a submarine's or a
+        /// nuclear ship's days at sea, or an aircraft's combat radius.</summary>
+        static (string text, string tip, double sort) RangeOf(Item i)
+        {
+            if (i.IsAircraft && i.RadiusKm > 0) return ($"{i.RadiusKm:N0} km", "Combat radius", i.RadiusKm / Tuning.KmPerNauticalMile);
+            if (Fuel.Burns(i) && i.CruiseKnots > 0)
+            {
+                double nm = Fuel.Hours(i, 1 - Tuning.FuelReserveShare, i.CruiseKnots) * i.CruiseKnots;
+                return ($"{nm:N0} nm", $"Range at {i.CruiseKnots:0} kn, down to the fuel reserve", nm);
+            }
+            if (i.EnduranceDays > 0) return ($"{i.EnduranceDays:0} d", "Days at sea before it must return", i.EnduranceDays * 24 * Math.Max(1, i.CruiseKnots));
+            return ("-", null, 0);
+        }
+
         static string LoadText(Item item, WeaponClass cls) => item.LoadOf(cls) > 0 ? $"{item.LoadOf(cls)}" : "-";
 
         // ---------- Government ----------
@@ -1793,7 +1935,8 @@ static class MapPanel
             IntelOptions = Enumerable.Range(0, 4).Select(level => new Option
             {
                 Text = level == 0 ? "NONE" : $"{level}",
-                Tip = level == 0 ? "No spending. The enemy's aim stays unknown." : $"{Campaign.Money(level * Tuning.IntelCostPerLevel)} a year. Narrows the estimate of the enemy's forces, and reveals its aim.",
+                Tip = (level == 0 ? "No spending. The enemy's aim and doctrine stay unknown." : $"{Campaign.Money(level * Tuning.IntelCostPerLevel)} a year. Reveals the enemy's aim and doctrine.")
+                      + $"\nForce estimates within about ±{Math.Exp(Tuning.IntelError / Math.Pow(2, level)) - 1:P0} of the true count.",
                 Chosen = c.Player.IntelLevel == level,
                 Command = new DelegateCommand(_ => Do($"intel {level}")),
             }).ToList();
@@ -1848,6 +1991,11 @@ static class MapPanel
             EnemyChips = new List<Chip> { AimChip(c) };
             if (c.AtWar) EnemyChips.Add(new Chip { Label = "ENEMY WILL", Value = $"{c.Will:P0}", Tip = "At 0% the enemy gives up." });
             EnemyChips.Add(new Chip { Label = "INTELLIGENCE", Value = c.Player.IntelLevel == 0 ? "NONE" : $"LEVEL {c.Player.IntelLevel}", Tip = "Set in GOVERNMENT." });
+            EnemyChips.Add(new Chip
+            {
+                Label = "DOCTRINE", Value = c.Player.IntelLevel == 0 ? "UNKNOWN" : c.Doctrine.ToUpperInvariant(),
+                Tip = c.Player.IntelLevel == 0 ? "Spend on intelligence to learn how the enemy builds its navy." : "How the enemy builds its navy, as your intelligence sees it.",
+            });
             EnemyChips.Add(new Chip { Label = "BUYS FROM", Value = string.Join(" ", c.NeighbourBloc.Select(Flag)), Tip = string.Join(", ", c.NeighbourBloc) });
             EnemyEstimate = c.EnemyEstimate.OrderBy(e => e.Key).Select(e => new TableRow
             {
@@ -1913,18 +2061,7 @@ static class MapPanel
             if (logFilter == "reports")
             {
                 reportsSeen = c.Battles.Count;
-                Reports = c.Battles.AsEnumerable().Reverse().Take(30).Select(r =>
-                {
-                    string Lost(Side side) => Classes(r.Sunk.Where(u => side.Units.Contains(u)).ToList());
-                    int zone = r.Zone;
-                    return new ReportCard
-                    {
-                        Title = (r.Air ? r.Sorties > 0 ? $"{(r.By == c.Player ? "YOUR" : "ENEMY")} AIR STRIKE" : "AIR FIGHT" : "BATTLE") + $"  {c.Theatre.Zones[r.Zone]}",
-                        OursFired = $"{r.FiredBy(c.Player)}", OursHit = $"{r.HitBy(c.Player)}", OursLost = Lost(c.Player),
-                        TheirsFired = $"{r.FiredBy(c.Neighbour)}", TheirsHit = $"{r.HitBy(c.Neighbour)}", TheirsLost = Lost(c.Neighbour),
-                        ShowCommand = new DelegateCommand(_ => MapSession.Centre(zone)),
-                    };
-                }).ToList();
+                Reports = c.Battles.AsEnumerable().Reverse().Take(30).Select(r => Report(c, r)).ToList();
                 LogRows = new List<LogRow>();
                 return;
             }
@@ -1983,6 +2120,9 @@ static class MapPanel
         internal void Escape()
         {
             if (Renaming) { CancelRenaming(); return; }
+            if (askAction != null) { askAction = null; Changed(nameof(Asking)); return; }
+            if (MapSession.Picking != null) { MapSession.CancelPick(); return; }
+            if (ShowNewReports) { ShowNewReports = false; Changed(nameof(ShowNewReports)); return; }
             if (MapSession.Editing != null) { MapSession.CancelEdit(); return; }
             if (ShowDetails) { ShowDetails = false; Changed(nameof(ShowDetails)); return; }
             if (ShowReport) { ShowReport = false; Changed(nameof(ShowReport)); return; }

@@ -19,12 +19,13 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 - **A right-click is matched to the force under the pointer by what the game reports first.** If the game reports the map before the marker, a right-click on another of your forces moves to its zone instead of joining it.
 - **Zones out of fuel range are not dimmed.** The fuel ring round the selected force shows its range. The zones beyond it look the same as the rest.
 - **Fuel on arrival assumes a steady speed.** It takes the share of fuel above the reserve that the trip uses at cruising speed.
-- **Nothing can be dragged onto the map.** Drags work only between rows of the fleet list. Orders on the map are given with the right button.
 - **The map highlights one marker.** The game's map selects one group at a time. Other markers in a selection get a white ring instead.
 - **A patrol zone's name moves only when the map is drawn again.** A CAP zone following a task force shows its fill with the task force, but its name stays until the next order or change of markers.
 - **Ships stay 12 hours in each sector of a patrol zone.** The figure is a design choice, not taken from any source.
 - **CAP fighters stay on their old sector until relieved.** When a CAP zone changes, fighters already on station finish their time there.
-- **Intelligence reveals the enemy's aim at level 1.** Any spending on intelligence shows the aim. Better intelligence only narrows the estimate of forces.
+- **Intelligence reveals the enemy's aim and doctrine at level 1.** Any spending on intelligence shows both. Better intelligence only narrows the estimate of forces.
+- **Air Staff flights have no icon on the map.** Their map label ends in ", Air Staff". The fleet list marks them with a star.
+- **INFO opens the game's own reference.** It shows the class as the game models it. A double-click on a shipyard row opens the campaign's details: price, build time and running cost.
 - **Old saves play back differently.** The save is a list of orders. Saves from before patrol zones used orders that no longer exist, such as mines and fly with a mission, and aircraft then flew without being handed to the Air Staff.
 
 ## Not yet tested in the game
@@ -45,7 +46,11 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
   - clicking sectors while a patrol zone is drawn;
   - the patrol zone fills, the selection rings, the routes with stops and the dashed preview;
   - double-clicking the home port or a zone's name;
-  - Escape, Enter and Ctrl+A, which the game may also act on.
+  - Escape, Enter and Ctrl+A, which the game may also act on;
+  - dragging a row from the fleet list onto the map, which the game may read as a pan;
+  - a single click on a port or airbase, which works only if the game reports the place itself under the pointer;
+  - JOIN and ASSIGN by clicking the target on the map;
+  - INFO opening the game's reference window over the campaign view.
 - **The campaign view's panel.** The fleet list with its drags, the card's buttons, the drawers, the purchase window, the month's report, the details window and the legend have never been drawn by the game. Most likely to fail: the drags and double-clicks in the fleet list, the sortable column heads and the windows' layout. If the panel fails to load, the campaign view shows no bar at all, and BepInEx/LogOutput.log names the line.
 - **NEW CAMPAIGN on the main menu.** It asks to be pressed a second time, then starts a new campaign and opens it.
 - **Cell names on the map.** Each cell's name is a faint label in its top-left corner. Labels may crowd at low zoom.

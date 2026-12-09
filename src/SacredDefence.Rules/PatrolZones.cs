@@ -495,6 +495,31 @@ public partial class Campaign
         return null;
     }
 
+    /// <summary>What a strike now on a sector would be: the aircraft ready, those of them in reach, the distance from the
+    /// nearest base in km, and the hours out at the slowest aircraft's cruising speed. For a preview; it changes nothing.</summary>
+    public (int ready, int inReach, double km, double hours) StrikePreview(List<Unit> planes, int zone)
+    {
+        var ready = Grounded(Player).Where(planes.Contains).ToList();
+        var reach = ready.Where(u => Reaches(Player, u, zone)).ToList();
+        var pool = reach.Count > 0 ? reach : planes;
+        if (pool.Count == 0) return (0, 0, double.NaN, double.NaN);
+        double km = pool.Max(u => AirBases(Player, u).Select(b => Theatre.DistanceKm(b, zone)).DefaultIfEmpty(double.NaN).Min());
+        double knots = pool.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots);
+        return (ready.Count, reach.Count, km, km / (knots * Tuning.KmPerNauticalMile));
+    }
+
+    /// <summary>The points a ship would sail through if a stop in an area were added after its route: for a preview.</summary>
+    public List<(double x, double y)> PathWithStop(Unit u, int zone)
+    {
+        bool idle = u.Route.Count == 0 && u.Destination == u.Zone && !u.Joining;
+        if (idle || Phase == Phase.Peace) return PathTo(u, zone);
+        var path = PathOf(u);
+        int from = u.Route.Count > 0 ? u.Route[^1].zone : u.Destination;
+        var (fx, fy) = path.Count > 0 ? path[^1] : (u.X, u.Y);
+        path.AddRange(PathBetween(from, fx, fy, zone, double.NaN, double.NaN));
+        return path;
+    }
+
     /// <summary>Turns a flight for home.</summary>
     public string Recall(int flight)
     {
