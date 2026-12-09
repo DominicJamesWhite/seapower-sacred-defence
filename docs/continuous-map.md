@@ -37,12 +37,12 @@ The project uses no invented figures. These are not in the code or the catalogue
 | In port | When a ship counts as in port | Decided: at the port itself, within one 2 km square. |
 | Supply at sea | How close a supply ship must be to refuel or rearm | Decided: Sea Power's own supply range. No ship in the game sets one, so its default, 0.2 nm. |
 | Joined | When a ship sailing to join a group counts as joined | Decided: within 5 nm of the leader. A guess, chosen by the user. |
-| Objective | The radius of a landing or hold, and the width of a blockade lane | Needs a decision. |
+| Objective | The radius of a landing or hold, and the width of a blockade lane | Decided: a landing objective is the 12 nm round its land (UN Convention on the Law of the Sea). On the Strait of Hormuz the objective is the shipping lane, at the real traffic separation scheme's width: two 2 nm lanes and a 2 nm zone between, 6 nm in all, along the charted line. |
 | Enemy waters | Where politics treats a ship as in the enemy's waters | Decided: 12 nm territorial sea, from the UN Convention on the Law of the Sea, measured from the enemy's land on the 2 km map. |
-| Coast watchers | How far from the coast they see | Needs a decision or a source. |
+| Coast watchers | How far from the coast they see | Decided: each enemy ship's VisualIdentificationRange from its Sea Power unit file, measured from the player's coast. |
 | Ship patrols | How ships move inside a patrol zone | Copy how Sea Power's own AI patrols a zone, from the game's code. |
-| Air search | How the chance to find a target scales with the size of the searched area | Needs a decision. |
-| Strike aim | How far a target may move before a strike finds nothing | Needs a decision. |
+| Air search | How the chance to find a target scales with the size of the searched area | Decided: Koopman's random search law, 1 − e^(−sweep width × track ÷ area), from the stage where patrol zones become shapes. Search is already by distance until then. |
+| Strike aim | How far a target may move before a strike finds nothing | Decided: a missile strike finds the target within its missile's seeker range of the aim point, from the game's weapon files; a bomb strike within the aircraft's own search reach. |
 | Fighter patrols | Where fighters stand over a zone or a task force | Copy Sea Power's own patrol zone behaviour. |
 
 Two theatres, Islands and Distant Islands, have no real map. They stay in the command-line tool, and their links act as the routes.
