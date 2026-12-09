@@ -214,6 +214,7 @@ static class MapSession
             map.Center = zones != null ? Geography.Centre(zones) : new GeoPosition(26.3, 56.5);
             map.Zoom = 7f;
         });
+        Part("the globe", UseGlobe);
         Part("the game's updates", () => Singleton<CampaignMain>.Instance.AllowUpdating());
         Part("the clock", () => GameTime.OnStart(isDynamicCampaign: true));
         Active = true;
@@ -227,6 +228,54 @@ static class MapSession
         Entry.Log.LogInfo("Campaign map open.");
     }
 
+
+    // ---------- Globe ----------
+
+    static MapInstance globe;
+    static MapProjection flatProjection;
+    static List<object> flatLayers;
+
+    /// <summary>
+    /// Shows the campaign map as the game's 3D globe, the same map the Tactical View uses, with the player's own
+    /// Tactical map theme and the game's terrain. The game's campaign map is flat by default; the flat tiles are kept
+    /// aside and put back when the map closes.
+    /// </summary>
+    static void UseGlobe()
+    {
+        var map = Singleton<CampaignViewModel>.Instance.Map.Map;
+        if (map.Instance != null) return;
+        flatProjection = map.Projection;
+        flatLayers = map.BackgroundElements.OfType<MapTileLayer>().Cast<object>().ToList();
+        foreach (var layer in flatLayers) map.BackgroundElements.Remove(layer);
+        map.Projection = new OrthographicProjection();
+        var palette = new SeaPower.LiveMap.MapPalette(SeaPower.LiveMap.MapThemeSettings.Shared("Tactical"));
+        var options = new MapInstance.Options
+        {
+            Name = "SacredDefence",
+            HostActive = () => Active && CampaignView.Instance != null && CampaignView.Instance.IsVisible,
+        };
+        try { globe = new MapInstance(in options, map, new MapRegistry(), new MapTerrainBackground(palette), new MapGeometryOverlay(palette)); }
+        catch
+        {
+            DropGlobe();
+            throw;
+        }
+    }
+
+    static void DropGlobe()
+    {
+        var map = Singleton<CampaignViewModel>.InstanceExists() ? Singleton<CampaignViewModel>.Instance.Map?.Map : null;
+        var was = globe;
+        globe = null;
+        was?.Dispose();
+        if (map != null && flatProjection != null)
+        {
+            map.Projection = flatProjection;
+            foreach (var layer in flatLayers ?? new List<object>()) map.BackgroundElements.Insert(0, layer);
+        }
+        flatProjection = null;
+        flatLayers = null;
+    }
 
     /// <summary>Shown in the bar once the map is open, as after a battle.</summary>
     internal static string openingMessage;
@@ -1848,6 +1897,7 @@ static class MapSession
             if (clock != null) clock.Visibility = Visibility.Visible;
             clock = null;
         });
+        Part("the globe", DropGlobe);
         Part("the zone", () =>
         {
             var map = Singleton<CampaignViewModel>.Instance?.Map?.Map;

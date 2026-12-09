@@ -17,15 +17,16 @@ The war already runs on positions in km. Each 10-minute step moves every unit, s
 
 Each stage builds, and the command-line sweep runs without errors before the next starts.
 
-1. **Same positions in both views.** One conversion, ports and bases at their real places, no jumps to a hexagon's middle, each ship handed over at its own position.
-2. **Navigation.** A land mask from GEBCO depths. Routes avoid land: a path over the sea cells, then straightened. The cells stay inside the rules only.
-3. **Waypoints and arrival times.** Routes are lists of points. The map and the card show arrival times on the clock, such as "D4 14:20". Old saves still load.
-4. **Distances in place of hexagons.** Ports, supply at sea, joining a group, fuel to port, coast watchers, enemy waters, landings.
-5. **Air.** Reach from a base's real place. Strikes aim at a contact or a point. Patrols search an area.
-6. **Patrol zones as shapes.** Drawn as Sea Power draws them: left-click adds a point, right-click removes the last, Escape cancels.
-7. **Mines.** Minefields as shapes.
-8. **Control of the sea, the enemy's aims and plans.** The enemy's objective becomes a place and a radius.
-9. **Clean-up.** The hexagons leave the map and the text.
+1. **Globe.** The campaign map is the game's 3D globe, the same map as the Tactical View, with the player's Tactical map theme. The game's own campaign map is flat; it goes back to flat when the Sacred Defence map closes.
+2. **Same positions in both views.** One conversion, ports and bases at their real places, no jumps to a hexagon's middle, each ship handed over at its own position.
+3. **Navigation.** A 2 km land mask from Sea Power's own terrain heights. Routes avoid land: a path over the sea cells, then straightened. The cells stay inside the rules only.
+4. **Waypoints and arrival times.** Routes are lists of points. The map and the card show arrival times on the clock, such as "D4 14:20". Old saves still load.
+5. **Distances in place of hexagons.** Ports, supply at sea, joining a group, fuel to port, coast watchers, enemy waters, landings.
+6. **Air.** Reach from a base's real place. Strikes aim at a contact or a point. Patrols search an area.
+7. **Patrol zones as shapes.** Drawn as Sea Power draws them: left-click adds a point, right-click removes the last, Escape cancels.
+8. **Mines.** Minefields as shapes.
+9. **Control of the sea, the enemy's aims and plans.** The enemy's objective becomes a place and a radius.
+10. **Clean-up.** The hexagons leave the map and the text.
 
 ## Figures that need a decision
 
