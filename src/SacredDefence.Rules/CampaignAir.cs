@@ -317,6 +317,66 @@ public partial class Campaign
         Rearm(side, u);
     }
 
+    /// <summary>Aircraft still in the air as the tactical view closes, waiting to be formed into flights by FlyOn.</summary>
+    readonly List<(Side side, Unit plane, UnitOutcome o)> aloft = new List<(Side, Unit, UnitOutcome)>();
+
+    void Aloft(Side side, Unit u, UnitOutcome o)
+    {
+        if (u.Flight != null)
+        {
+            u.Flight.Planes.Remove(u);
+            u.Flight = null;
+        }
+        aloft.Add((side, u, o));
+    }
+
+    /// <summary>
+    /// Aircraft still in the air as the tactical view closes become flights again. Those of one type flying together, within
+    /// 10 km and bound for the same area, form one flight.
+    /// <list type="bullet">
+    /// <item>Its mission follows its kind: patrol aircraft patrol, strike aircraft strike, and fighters guard.</item>
+    /// <item>It flies to the area it was going to in the tactical view, or stays over the one it is in.</item>
+    /// <item>Its fuel left decides how long it can stay there before it must fly home.</item>
+    /// </list>
+    /// </summary>
+    void FlyOn()
+    {
+        foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
+                     Theatre.AreaAt(double.IsNaN(a.o.GoX) ? a.o.X : a.o.GoX, double.IsNaN(a.o.GoY) ? a.o.Y : a.o.GoY))).ToList())
+        {
+            var (side, _, _, _, station) = group.Key;
+            var planes = group.Select(a => a.plane).ToList();
+            var first = group.First().o;
+            var lead = planes[0];
+            var mission = Searcher(lead) ? Mission.Patrol : Striker(lead) ? Mission.Strike : Mission.Guard;
+            var (baseArea, carrier) = NearestBase(side, lead, station);
+            var f = new Flight
+            {
+                Id = nextFlightId++, Side = side, Mission = mission, Target = station, Station = station, Base = baseArea,
+                CarrierId = carrier?.Id ?? 0, X = first.X, Y = first.Y, Knots = planes.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots),
+            };
+            f.Zone = Theatre.AreaAt(f.X, f.Y);
+            f.Planes.AddRange(planes);
+            foreach (var u in planes) u.Flight = f;
+            // Fuel left, as km it can still fly, less the way to the station and home from it.
+            double fuel = group.Min(a => Math.Clamp(a.o.Fuel, 0, 1));
+            double rangeKm = fuel * 2 * planes.Min(u => u.Item.RadiusKm);
+            var (hx, hy) = HomeOf(f);
+            double sx = Theatre.Areas[station].X, sy = Theatre.Areas[station].Y;
+            double spareKm = rangeKm - Math.Sqrt(Math.Pow(sx - f.X, 2) + Math.Pow(sy - f.Y, 2)) - Math.Sqrt(Math.Pow(hx - sx, 2) + Math.Pow(hy - sy, 2));
+            f.StationMinutes = mission == Mission.Strike ? 0 : Math.Max(0, (int)(spareKm / (f.Knots * Tuning.KmPerNauticalMile) * 60));
+            if (spareKm < 0 || (mission != Mission.Strike && f.StationMinutes < Tuning.StepMinutes)) f.Homeward = true;
+            else if (f.Zone == station && mission != Mission.Strike)
+            {
+                (f.X, f.Y) = (sx, sy);
+                f.OnStation = true;
+                f.StationUntil = WarMinute + f.StationMinutes;
+            }
+            Flights.Add(f);
+        }
+        aloft.Clear();
+    }
+
     /// <summary>A side's aircraft on the ground and ready to fly: not in the air, not rearming, and fit to fly today.</summary>
     public IEnumerable<Unit> Grounded(Side side) => Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute);
 

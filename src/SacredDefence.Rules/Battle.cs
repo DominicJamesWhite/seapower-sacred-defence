@@ -21,6 +21,9 @@ public class UnitOutcome
     /// <summary>For the player's ships and submarines: the point the player sent it to in the tactical view, in km on the
     /// theatre's map, or NaN if its campaign orders stand.</summary>
     public double GoX = double.NaN, GoY = double.NaN;
+    /// <summary>For aircraft still in the air when the tactical view closes: the share of fuel left, or NaN for one on the
+    /// ground. Its position is X and Y, and where it was going is GoX and GoY.</summary>
+    public double Fuel = double.NaN;
 }
 
 /// <summary>What happened in one battle.</summary>

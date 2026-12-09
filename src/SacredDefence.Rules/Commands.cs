@@ -379,8 +379,8 @@ public class Commands
             case "result":
             {
                 // Written by the mod after the tactical view: the battle's number, then for each unit
-                // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew:order x km:order y km. All after missiles
-                // fired may be left out, and "-" stands for no position or no new order.
+                // id:sunk:damage:rounds left share:missiles fired:x km:y km:flew:order x km:order y km:fuel. All after
+                // missiles fired may be left out, and "-" stands for no position, no new order, or an aircraft on the ground.
                 // "t" and the game minutes the tactical view ran may follow the battle's number.
                 int minutes = w.Length > 2 && w[2].StartsWith("t") ? int.Parse(w[2].Substring(1)) : 0;
                 var outcomes = w.Skip(minutes > 0 || (w.Length > 2 && w[2].StartsWith("t")) ? 3 : 2).Select(Outcome).ToList();
@@ -515,6 +515,7 @@ public class Commands
             o.GoX = double.Parse(p[8], System.Globalization.CultureInfo.InvariantCulture);
             o.GoY = double.Parse(p[9], System.Globalization.CultureInfo.InvariantCulture);
         }
+        if (p.Length > 10 && p[10] != "-") o.Fuel = double.Parse(p[10], System.Globalization.CultureInfo.InvariantCulture);
         var u = OutcomeUnit(id);
         if (u != null)
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
@@ -524,8 +525,9 @@ public class Commands
 
     /// <summary>One unit's outcome as a "result" line carries it.</summary>
     public static string Encode(UnitOutcome o, double roundsLeftShare) =>
-        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}:{5}:{6}:{7}:{8}:{9}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare,
-            roundsLeftShare, o.MissilesFired, Km(o.X), Km(o.Y), o.Flew ? 1 : 0, Km(o.GoX), Km(o.GoY));
+        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2:0.###}:{3:0.###}:{4}:{5}:{6}:{7}:{8}:{9}:{10}", o.UnitId, o.Sunk ? 1 : 0, o.DamageShare,
+            roundsLeftShare, o.MissilesFired, Km(o.X), Km(o.Y), o.Flew ? 1 : 0, Km(o.GoX), Km(o.GoY),
+            double.IsNaN(o.Fuel) ? "-" : o.Fuel.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
 
     static string Km(double km) => double.IsNaN(km) ? "-" : km.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 

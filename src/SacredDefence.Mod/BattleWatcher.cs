@@ -44,6 +44,10 @@ public class BattleWatcher : MonoBehaviour
     /// <summary>By side and aircraft type: how many are left, and every aircraft seen in the air.</summary>
     readonly Dictionary<(int, string), int> aircraftLeft = new Dictionary<(int, string), int>();
     readonly Dictionary<(int, string), HashSet<ObjectBase>> flown = new Dictionary<(int, string), HashSet<ObjectBase>>();
+    /// <summary>By side and aircraft type, those in the air at the last count: where each is, the last waypoint it has, and
+    /// its share of fuel left.</summary>
+    readonly Dictionary<(int, string), List<(double lat, double lon, double goLat, double goLon, double fuel)>> airborne =
+        new Dictionary<(int, string), List<(double, double, double, double, double)>>();
 
     /// <summary>Game seconds the mission has run, and the game second of the last contact. Contact: either side holds a live
     /// track on an enemy ship, submarine or land unit, a weapon is in the air, or an air strike is under way.</summary>
@@ -270,6 +274,7 @@ public class BattleWatcher : MonoBehaviour
         var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
         if (objects == null) return;
         var left = new Dictionary<(int, string), int>();
+        var inAir = new Dictionary<(int, string), List<(double, double, double, double, double)>>();
         foreach (var o in objects)
         {
             if (o == null || o.IsDestroyed || o._obp == null) continue;
@@ -281,6 +286,13 @@ public class BattleWatcher : MonoBehaviour
                 left[key] = left.GetValueOrDefault(key) + 1;
                 if (!flown.TryGetValue(key, out var seen)) flown[key] = seen = new HashSet<ObjectBase>();
                 seen.Add(o);
+                if (o._geoPosition != null)
+                {
+                    var go = LastWaypoint(o);
+                    double fuel = o._obp._maxFuel > 0 ? o._obp._currentFuelMass / o._obp._maxFuel : 0.5;
+                    if (!inAir.TryGetValue(key, out var list)) inAir[key] = list = new List<(double, double, double, double, double)>();
+                    list.Add((o._geoPosition._latitude, o._geoPosition._longitude, go?._latitude ?? double.NaN, go?._longitude ?? double.NaN, fuel));
+                }
             }
             var deck = o._obp._flightDeck;
             if (deck?._vehiclesOnBoard == null) continue;
@@ -291,6 +303,8 @@ public class BattleWatcher : MonoBehaviour
         if (left.Count == 0 && aircraftLeft.Count > 0) return;
         aircraftLeft.Clear();
         foreach (var kv in left) aircraftLeft[kv.Key] = kv.Value;
+        airborne.Clear();
+        foreach (var kv in inAir) airborne[kv.Key] = kv.Value;
     }
 
     /// <summary>Rounds in a unit's launchers and their magazines: missiles, torpedoes and rockets, but not shells.</summary>
@@ -355,12 +369,27 @@ public class BattleWatcher : MonoBehaviour
             var planes = type.OrderByDescending(a => a.Airborne).ToList();
             int lost = aircraftLeft.Count == 0 ? 0 : Math.Max(0, planes.Count - aircraftLeft.GetValueOrDefault(type.Key));
             int flew = Math.Min(planes.Count, flown.TryGetValue(type.Key, out var seen) ? seen.Count : 0);
+            // Of those not lost, as many as are still in the air stay in the air in the campaign.
+            var up = airborne.TryGetValue(type.Key, out var u) ? u : new List<(double, double, double, double, double)>();
             for (int i = 0; i < planes.Count; i++)
-                parts.Add(Commands.Encode(new UnitOutcome { UnitId = planes[i].UnitId, Sunk = i < lost, Flew = i < flew || planes[i].Airborne }, 1));
+            {
+                var o = new UnitOutcome { UnitId = planes[i].UnitId, Sunk = i < lost, Flew = i < flew || planes[i].Airborne };
+                int a = i - lost;
+                if (!o.Sunk && a < up.Count)
+                {
+                    var (lat, lon, goLat, goLon, fuel) = up[a];
+                    (o.X, o.Y) = plan.KmOf(lat, lon);
+                    if (!double.IsNaN(goLat)) (o.GoX, o.GoY) = plan.KmOf(goLat, goLon);
+                    o.Fuel = fuel;
+                    o.Flew = true;
+                }
+                parts.Add(Commands.Encode(o, 1));
+            }
             if (type.Key.Side == 1) aircraftLost += lost;
         }
         aircraftLeft.Clear();
         flown.Clear();
+        airborne.Clear();
         Entry.Log.LogInfo($"Battle {plan.Battle} near {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
         // The last part of a step counts as a whole one if it is at least half.
         if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }

@@ -93,7 +93,7 @@ The clock stops, and the player chooses to:
 - **fight it in the tactical view,** or
 - **let the game resolve it,** using the auto-resolve. Only the units in the battle fight, and each fires only at targets in range. Aircraft keep flying their missions on the clock.
 
-The tactical view is Sea Power's own 3D game. A battle fought there holds both sides' whole forces in the theatre, on the largest map the game allows: 5,000 nm along its longest edge, centred on the battle.
+The tactical view is Sea Power's own 3D game. The player can open it at any time in war with TACTICAL VIEW, or to fight a waiting battle. It holds both sides' whole forces in the theatre, on the largest map the game allows: 5,000 nm along its longest edge, centred on the battle.
 
 - Ships, submarines and shore sites stand where the campaign has them. Ships in a group stand in a line 2 nm apart.
 - Each ship, or each group's leader, sails its campaign route as waypoints at its cruising speed. A ship at its station waits.
@@ -109,7 +109,8 @@ When the player returns to the campaign view:
 
 - losses, damage, missiles spent and ships' positions carry back;
 - where the player sent their own ships becomes their new station;
-- aircraft that flew rearm for 4 hours;
+- aircraft that flew and have landed rearm for 4 hours;
+- aircraft still in the air become flights again. Those of one type within 10 km of each other and bound for the same area fly together. Patrol aircraft patrol, strike aircraft strike and fighters guard, over the area they were heading for. Their fuel left decides how long they stay before flying home;
 - every battle that was waiting is settled;
 - the clock carries on from where the tactical view left it.
 

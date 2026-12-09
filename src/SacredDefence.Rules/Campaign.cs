@@ -488,7 +488,8 @@ public partial class Campaign
             var side = Player.Units.Contains(u) ? Player : Neighbour;
             lastFought[u] = WarMinute;
             foreach (var kv in o.Rounds) u.Rounds[kv.Key] = Math.Min(u.Item.LoadOf(kv.Key), Math.Max(0, kv.Value));
-            if (u.Item.IsAircraft) Land(side, u, o.Flew);
+            if (u.Item.IsAircraft && !double.IsNaN(o.Fuel) && !o.Sunk) Aloft(side, u, o);
+            else if (u.Item.IsAircraft) Land(side, u, o.Flew);
             else if ((u.Item.IsSurface || u.Item.IsSubmarine) && !double.IsNaN(o.X))
             {
                 (u.X, u.Y) = (o.X, o.Y);
@@ -504,6 +505,7 @@ public partial class Campaign
             else u.Damage = Math.Max(u.Damage, o.DamageShare * u.HitPoints);
         }
         Flights.RemoveAll(f => f.Planes.Count == 0);
+        FlyOn();
         report.MissilesFired = outcomes.Sum(o => o.MissilesFired);
         if (report.Sunk.Count > 0 || report.MissilesFired > 0)
         {
