@@ -97,6 +97,6 @@ public class MenuButton : MonoBehaviour
 
     public sealed class Model : Observable
     {
-        public ICommand OpenCommand { get; } = new DelegateCommand(_ => CampaignScreen.Show());
+        public ICommand OpenCommand { get; } = new DelegateCommand(_ => MapSession.Open());
     }
 }
