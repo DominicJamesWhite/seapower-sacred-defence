@@ -78,6 +78,11 @@ public class Theatre
 
     /// <summary>The cells of the real place a theatre is drawn from, or null for a map made by hand.</summary>
     public PlaceCells Place;
+
+    Navigation nav;
+
+    /// <summary>Routes round the land of a real place, from Sea Power's own terrain; null for a theatre with no real map.</summary>
+    public Navigation Nav() => nav ??= Place?.Mask != null ? new Navigation(Place) : null;
     /// <summary>What the objective is called in messages, such as "the shipping lane".</summary>
     public string ObjectiveName;
     /// <summary>Every cell the objective covers: for a lane, all of it. The single Objective cell is where the enemy aims.</summary>

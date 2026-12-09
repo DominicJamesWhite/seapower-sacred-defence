@@ -19,12 +19,17 @@ Each place says:
 """
 import json
 import math
+import os
+import struct
 import time
 import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 CACHE = REPO / "tools" / "places-cache.json"
+GAME = Path(os.environ.get("SEAPOWER_DIR", r"D:\SteamLibrary\steamapps\common\Sea Power"))
+TERRAIN = GAME / "Sea Power_Data" / "StreamingAssets" / "original" / "terrain" / "data"
+MASK_KM = 2.0
 OUT = REPO / "src" / "SacredDefence.Rules" / "PlaceData.cs"
 
 PLACES = [
@@ -100,6 +105,42 @@ def owner(point, sides):
         if any(inside(point, outline) for outline in data["land"]):
             return side
     return None
+
+
+_TILES = {}
+
+
+def game_height(lat, lon):
+    """The height the game itself uses at a point, from its elevation tiles: above 0 is land, below 0 is sea. The tiles
+    cover 20 degrees each, 2,400 by 2,400 points of 30 arc-seconds, as 16-bit numbers compressed with LZ4. The scale
+    does not matter here, only the sign."""
+    import lz4.block
+    gx = (lon + 180 - 1 / 120) * 120
+    gy = (90 - lat - 1 / 120) * 120
+    col, row = int(gx // 2400) + 1, int(gy // 2400) + 1
+    key = f"y{row}x{col:02d}"
+    if key not in _TILES:
+        raw = (TERRAIN / f"{key}.lz4").read_bytes()
+        _TILES[key] = lz4.block.decompress(raw[:-4], uncompressed_size=2400 * 2400 * 2)
+    lx, ly = int(gx) - (col - 1) * 2400, int(gy) - (row - 1) * 2400
+    return struct.unpack_from("<h", _TILES[key], (ly * 2400 + lx) * 2)[0]
+
+
+def game_mask(south, west, kx, ky, width_km, height_km):
+    """Sea and land on a grid of MASK_KM squares, from the game's own heights: '.' where most of the square is sea,
+    '#' where most is land. The first row is the southmost."""
+    rows = []
+    for r in range(math.ceil(height_km / MASK_KM)):
+        line = ""
+        for c in range(math.ceil(width_km / MASK_KM)):
+            sea = 0
+            for i in range(3):
+                for j in range(3):
+                    x, y = (c + (j + 0.5) / 3) * MASK_KM, (r + (i + 0.5) / 3) * MASK_KM
+                    sea += game_height(south + y / ky, west + x / kx) < 0
+            line += "." if sea >= 5 else "#"
+        rows.append(line)
+    return rows
 
 
 def build(place):
@@ -209,7 +250,8 @@ def build(place):
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
     return {"name": place["name"], "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
-            "cells": out, "sides": sides, "lanes": lanes, "disputed": disputed}
+            "cells": out, "sides": sides, "lanes": lanes, "disputed": disputed,
+            "mask": game_mask(south, west, kx, ky, width_km, height_km)}
 
 
 def cs_string(s):
@@ -219,7 +261,7 @@ def cs_string(s):
 def write(built):
     f = lambda v: f"{v:.5f}"
     lines = [
-        "// Written by tools/places.py from GEBCO 2020 depths. Do not edit by hand.",
+        "// Written by tools/places.py from GEBCO 2020 depths and Sea Power's own heights. Do not edit by hand.",
         "namespace SacredDefence;",
         "",
         "public static partial class PlaceData",
@@ -247,6 +289,12 @@ def write(built):
         lines.append(f"            Lanes = new[] {{ {', '.join(map(str, b['lanes']))} }},")
         items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["disputed"])
         lines.append(f"            Disputed = new PlaceSite[] {{ {items} }},")
+        lines.append(f"            MaskKm = {MASK_KM},")
+        lines.append("            Mask = new[]")
+        lines.append("            {")
+        for row in b["mask"]:
+            lines.append(f'                "{row}",')
+        lines.append("            },")
         lines.append("        },")
     lines += ["    };", "}", ""]
     OUT.write_text("\n".join(lines), encoding="utf-8")

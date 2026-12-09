@@ -345,6 +345,7 @@ public partial class Campaign
     {
         var path = new List<(double, double)>();
         if (double.IsNaN(tx)) (tx, ty) = (Theatre.Areas[to].X, Theatre.Areas[to].Y);
+        if (Theatre.Nav() is Navigation nav) return Math.Abs(fx - tx) + Math.Abs(fy - ty) < 0.5 ? path : nav.Path(fx, fy, tx, ty);
         int at = from;
         for (int legs = 0; at != to && legs < 40; legs++)
         {
@@ -364,6 +365,8 @@ public partial class Campaign
         if (u.Item.IsAircraft || u.Item.IsShore || u.Crew == Crew.None || u.InRefit || !Theatre.IsSea(u.Zone)) return path;
         if (destination < 0 || destination >= Theatre.Areas.Count) return path;
         var (goX, goY) = destination == u.Destination ? Goal(u) : (Theatre.Areas[destination].X, Theatre.Areas[destination].Y);
+        if (Theatre.Nav() is Navigation nav)
+            return Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.5 ? path : nav.Path(u.X, u.Y, goX, goY);
         int at = u.Zone;
         for (int legs = 0; at != destination && legs < 40; legs++)
         {
@@ -410,16 +413,18 @@ public partial class Campaign
             Place(u);
             if (u.Item.IsShore) continue;
             var (x, y) = (u.X, u.Y);
-            MoveOne(side, u, hours);
-            Burn(side, u, Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)), hours);
+            double sailed = MoveOne(side, u, hours);
+            Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
         }
     }
 
-    void MoveOne(Side side, Unit u, double hours)
+    /// <summary>Moves one ship for some hours. Returns the km it sailed on a real place's map, or NaN on a map of areas only,
+    /// where the distance is measured from where it started.</summary>
+    double MoveOne(Side side, Unit u, double hours)
     {
         {
-            if (u.Crew == Crew.None || u.InRefit) return;
-            if (Fuel.Burns(u.Item) && u.Fuel <= 0) return;
+            if (u.Crew == Crew.None || u.InRefit) return 0;
+            if (Fuel.Burns(u.Item) && u.Fuel <= 0) return 0;
             bool passage = Theatre.Passage >= 0 && u.Zone == Theatre.Passage;
             var (goX, goY) = Goal(u);
             if (!passage && u.Route.Count > 0 && !u.Refuelling && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01)
@@ -427,9 +432,10 @@ public partial class Campaign
                 NextStop(u);
                 (goX, goY) = Goal(u);
             }
-            if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) return;
-            if (!passage && Rough && u.Item.Kind == "boat") return;
+            if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) return 0;
+            if (!passage && Rough && u.Item.Kind == "boat") return 0;
             double km = Knots(u) * Tuning.KmPerNauticalMile * hours;
+            if (!passage && Theatre.Nav() is Navigation nav) return Sail(side, u, nav, goX, goY, km);
             for (int legs = 0; km > 1e-6 && legs < 20 && !u.Sunk; legs++)
             {
                 if (Theatre.Passage >= 0 && u.Zone == Theatre.Passage)
@@ -467,6 +473,54 @@ public partial class Campaign
                 }
             }
         }
+        return double.NaN;
+    }
+
+    /// <summary>Each ship's route round the land to the point it is heading for, kept until the point changes. Not saved:
+    /// a save replays the campaign, which rebuilds the routes the same way.</summary>
+    readonly Dictionary<Unit, (double goX, double goY, List<(double x, double y)> points)> routes = new();
+
+    /// <summary>
+    /// Sails a ship some km along its route round the land on a real place's map. Its area is the one whose middle is
+    /// nearest, checked every few km, so it passes through each area on the way. The attacker's surface ships may hit
+    /// mines as they enter an area. On arrival it is in the area it was sent to. Returns the km sailed.
+    /// </summary>
+    double Sail(Side side, Unit u, Navigation nav, double goX, double goY, double km)
+    {
+        if (!routes.TryGetValue(u, out var route) || !Same(route.goX, goX) || !Same(route.goY, goY)
+            || route.points.Count > 0 && !nav.Clear(u.X, u.Y, route.points[0].x, route.points[0].y))
+        {
+            route = (goX, goY, nav.Path(u.X, u.Y, goX, goY));
+            routes[u] = route;
+        }
+        double sailed = 0;
+        while (km > 1e-6 && route.points.Count > 0 && !u.Sunk)
+        {
+            var (fx, fy) = (u.X, u.Y);
+            var (px, py) = route.points[0];
+            double left = Advance(u, px, py, km);
+            double leg = km - left;
+            sailed += leg;
+            if (Math.Abs(u.X - px) + Math.Abs(u.Y - py) < 1e-6) route.points.RemoveAt(0);
+            // The areas passed on this leg, every 5 km.
+            int samples = Math.Max(1, (int)Math.Ceiling(leg / 5));
+            for (int i = 1; i <= samples && !u.Sunk; i++)
+            {
+                double t = (double)i / samples;
+                int area = route.points.Count == 0 && i == samples ? u.Destination : Theatre.AreaAt(fx + (u.X - fx) * t, fy + (u.Y - fy) * t);
+                if (area == u.Zone) continue;
+                u.Zone = u.PlacedIn = area;
+                if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
+            }
+            km = left;
+        }
+        if (route.points.Count == 0)
+        {
+            (u.X, u.Y) = (goX, goY);
+            u.Zone = u.PlacedIn = u.Destination;
+            routes.Remove(u);
+        }
+        return sailed;
     }
 
     // ---------- Fuel ----------

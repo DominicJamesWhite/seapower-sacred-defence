@@ -45,6 +45,10 @@ public class PlaceCells
     /// <summary>Cells on shipping lanes.</summary>
     public int[] Lanes;
     public PlaceSite[] Disputed;
+    /// <summary>Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km: '.' is
+    /// sea and '#' is land. Mask[0] is the southmost row, and each row runs west to east.</summary>
+    public double MaskKm;
+    public string[] Mask;
 }
 
 public static partial class PlaceData { }
