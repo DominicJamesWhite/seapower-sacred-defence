@@ -1,10 +1,9 @@
 <!-- The bar across the top of our campaign map, and a drawer below it on the right for the fleet, shipyard, stores,
      government, battles and the log. Figures in columns, detail in tooltips, orders in right-click menus.
      The game's own colours and buttons. Bound to MapPanel.Model. -->
-<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            VerticalAlignment="Top" HorizontalAlignment="Stretch">
-    <StackPanel.Resources>
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.Resources>
         <BooleanToVisibilityConverter x:Key="Shown"/>
 
         <Style x:Key="Heading" TargetType="TextBlock">
@@ -114,7 +113,7 @@
                 <TextBlock Text="{Binding Heading}" Style="{StaticResource Heading}" Visibility="{Binding IsHeading, Converter={StaticResource Shown}}"/>
                 <Grid Height="24" Background="Transparent" Visibility="{Binding IsUnit, Converter={StaticResource Shown}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="4"/>
                         <ColumnDefinition Width="28"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="48"/>
@@ -134,13 +133,11 @@
                             <MenuItem Header="Reserve crew" IsCheckable="True" IsChecked="{Binding CrewReserve, Mode=OneWay}" Command="{Binding SetReserve}"
                                       Visibility="{Binding IsShip, Converter={StaticResource Shown}}"/>
                             <MenuItem Header="{Binding RefitText}" Command="{Binding RefitCommand}" Visibility="{Binding HasRefit, Converter={StaticResource Shown}}"/>
-                            <MenuItem Header="Strike..." Command="{Binding StrikeCommand}" Visibility="{Binding IsAircraft, Converter={StaticResource Shown}}"/>
-                            <MenuItem Header="Patrol..." Command="{Binding PatrolCommand}" Visibility="{Binding IsAircraft, Converter={StaticResource Shown}}"/>
-                            <MenuItem Header="Guard..." Command="{Binding GuardCommand}" Visibility="{Binding IsAircraft, Converter={StaticResource Shown}}"/>
                             <MenuItem Header="Air staff decides" Command="{Binding AutoCommand}" Visibility="{Binding IsAircraft, Converter={StaticResource Shown}}"/>
+                            <MenuItem Header="New group" Command="{Binding NewGroupCommand}"/>
+                            <MenuItem Header="Remove from group" Command="{Binding LeaveGroupCommand}" Visibility="{Binding InGroup, Converter={StaticResource Shown}}"/>
                         </ContextMenu>
                     </Grid.ContextMenu>
-                    <CheckBox IsChecked="{Binding Picked, Mode=TwoWay}" Focusable="False" VerticalAlignment="Center" IsEnabled="{Binding CanMove}" ToolTip="Tick to split off or send"/>
                     <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Foreground.Normal}"/>
                     <TextBlock Grid.Column="2" Text="{Binding Name}" ToolTip="{Binding NameTip}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}" Background="Transparent"/>
                     <ContentControl Grid.Column="3" Content="{Binding Fuel}" ContentTemplate="{StaticResource CellView}" Focusable="False"/>
@@ -165,7 +162,7 @@
         <DataTemplate x:Key="UnitHead">
             <Grid Margin="0,6,0,2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="4"/>
                     <ColumnDefinition Width="28"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="48"/>
@@ -176,7 +173,7 @@
                     <ColumnDefinition Width="46"/>
                     <ColumnDefinition Width="104"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="2" Text="UNIT" Style="{StaticResource Head}" ToolTip="Right-click a unit for its orders." Background="Transparent"/>
+                <TextBlock Grid.Column="2" Text="UNIT" Style="{StaticResource Head}" ToolTip="Click to select units, Ctrl or Shift for more. Right-click for crew, refit and groups." Background="Transparent"/>
                 <Path Grid.Column="3" Width="14" Height="10" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="1.5" Opacity="0.7"
                       Stroke="{DynamicResource Brush.Foreground.Normal}" Data="M 1,9 A 6,6 0 0 1 13,9 M 7,9 L 10,4" Margin="0,0,0,2"/>
                 <Rectangle Grid.Column="3" Fill="Transparent" ToolTip="Fuel left. Point at a figure to see how long it lasts."/>
@@ -250,8 +247,9 @@
             <Setter Property="StrokeThickness" Value="1.4"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-    </StackPanel.Resources>
+    </Grid.Resources>
 
+    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Stretch">
     <!-- The top bar -->
     <Grid>
         <Border Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.9"/>
@@ -301,70 +299,59 @@
 
                     <!-- Fleet -->
                     <StackPanel Visibility="{Binding ShowFleet, Converter={StaticResource Shown}}">
-                        <Grid Visibility="{Binding HasPicked, Converter={StaticResource Shown}}" Margin="0,8,0,4">
+                        <Grid Margin="0,8,0,2">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="56"/>
+                                <ColumnDefinition Width="140"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding PickedText}" Style="{StaticResource Line}" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Foreground.Emphasis}"
-                                       ToolTip="Right-click a zone on the map to send the ticked units there." Background="Transparent"/>
-                            <TextBox Grid.Column="1" Text="{Binding NewGroupName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"/>
-                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="2" Content="FORM GROUP" Command="{Binding FormCommand}" Margin="6,0,0,0"/>
-                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="3" Content="TO RESERVE" Command="{Binding LeaveCommand}" Margin="6,0,0,0"/>
-                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="4" Content="UNTICK" Command="{Binding ClearPicked}" Margin="6,0,0,0"/>
+                            <TextBlock Text="FORCE" Style="{StaticResource Head}" ToolTip="Click a force to select it on the map." Background="Transparent"/>
+                            <TextBlock Grid.Column="1" Text="WHERE" Style="{StaticResource Head}"/>
+                            <TextBlock Grid.Column="2" Text="UNITS" Style="{StaticResource HeadRight}"/>
+                            <Path Grid.Column="3" Width="14" Height="10" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="1.5" Opacity="0.7"
+                                  Stroke="{DynamicResource Brush.Foreground.Normal}" Data="M 1,9 A 6,6 0 0 1 13,9 M 7,9 L 10,4" Margin="0,0,0,2"/>
+                            <Rectangle Grid.Column="3" Fill="Transparent" ToolTip="The lowest fuel in the force"/>
+                            <TextBlock Grid.Column="4" Text="STATUS" Style="{StaticResource Head}" Margin="12,0,0,0"/>
                         </Grid>
-
-                        <StackPanel Visibility="{Binding HasSelected, Converter={StaticResource Shown}}">
-                            <Grid Margin="0,10,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding SelectedTitle}" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                                <TextBox Grid.Column="1" Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"
-                                         Visibility="{Binding SelectedIsGroup, Converter={StaticResource Shown}}"/>
-                                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="2" Content="RENAME" Command="{Binding RenameCommand}" Margin="6,0,0,0"
-                                        Visibility="{Binding SelectedIsGroup, Converter={StaticResource Shown}}"/>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding SelectedChips}" ItemTemplate="{StaticResource ChipView}" Margin="0,2,0,0">
-                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                            <ContentControl ContentTemplate="{StaticResource UnitHead}" Content="{Binding}" Focusable="False"/>
-                            <ItemsControl ItemsSource="{Binding SelectedUnits}" ItemTemplate="{StaticResource UnitRow}"/>
-                        </StackPanel>
-
-                        <StackPanel Visibility="{Binding HasGroups, Converter={StaticResource Shown}}">
-                            <TextBlock Text="GROUPS" Style="{StaticResource Heading}"/>
-                            <ItemsControl ItemsSource="{Binding Groups}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Height="28">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="200"/>
-                                                <ColumnDefinition Width="36"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Count}" ToolTip="{Binding WhereTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Where}" ToolTip="{Binding WhereTip}" Style="{StaticResource Line}" Margin="14,0,0,0" Background="Transparent"/>
-                                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="3" Content="SHOW" Command="{Binding ShowCommand}" Margin="8,0,0,0"/>
-                                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="4" Content="ADD TICKED" Command="{Binding AddCommand}" Margin="4,0,0,0"
-                                                    Visibility="{Binding DataContext.HasPicked, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource Shown}}"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-
-                        <TextBlock Text="RESERVE" Style="{StaticResource Heading}" ToolTip="Units in no group, by where they are." Background="Transparent"/>
-                        <ContentControl ContentTemplate="{StaticResource UnitHead}" Content="{Binding}" Focusable="False"/>
-                        <ItemsControl ItemsSource="{Binding Reserve}" ItemTemplate="{StaticResource UnitRow}"/>
+                        <ItemsControl ItemsSource="{Binding Overview}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Heading}" Style="{StaticResource Heading}" Visibility="{Binding IsHeading, Converter={StaticResource Shown}}"/>
+                                        <Button Command="{Binding ShowCommand}" Focusable="False" HorizontalContentAlignment="Stretch" Visibility="{Binding IsForce, Converter={StaticResource Shown}}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Back" Background="Transparent" Padding="0,2">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Back" Property="Background" Value="{DynamicResource Brush.Item.BackgroundOver}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <Grid Height="22">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="44"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                    <ColumnDefinition Width="140"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Where}" Style="{StaticResource Line}"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Count}" ToolTip="{Binding CountTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
+                                                <ContentControl Grid.Column="3" Content="{Binding Fuel}" ContentTemplate="{StaticResource CellView}" Focusable="False"/>
+                                                <ContentControl Grid.Column="4" Content="{Binding Status}" ContentTemplate="{StaticResource CellLeft}" Focusable="False" Margin="12,0,0,0"/>
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
 
                     <!-- Shipyard -->
@@ -629,4 +616,42 @@
             </ScrollViewer>
         </DockPanel>
     </Border>
-</StackPanel>
+    </StackPanel>
+
+    <!-- The selected force, above the game's bottom bar. Right-click the map to send it; select rows to send only those. -->
+    <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="20,0,0,10" Width="700" MaxHeight="430" Padding="14,10,14,10"
+            Background="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.95" Visibility="{Binding HasCard, Converter={StaticResource Shown}}">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top">
+                <TextBlock Text="{Binding CardTitle}" FontSize="16" Foreground="{DynamicResource Brush.Foreground.Emphasis}" Background="Transparent" HorizontalAlignment="Left"
+                           Visibility="{Binding NotRenaming, Converter={StaticResource Shown}}"
+                           ToolTip="Right-click the map to send it. Select rows to send only those. Right-click another of your forces to join it.">
+                    <TextBlock.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Rename" Command="{Binding StartRename}" Visibility="{Binding CardIsGroup, Converter={StaticResource Shown}}"/>
+                        </ContextMenu>
+                    </TextBlock.ContextMenu>
+                </TextBlock>
+                <Grid Visibility="{Binding Renaming, Converter={StaticResource Shown}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="OK" Command="{Binding RenameCommand}" Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <Button Grid.Column="2" Content="CANCEL" Command="{Binding CancelRename}" Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                </Grid>
+            </Grid>
+            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding CardChips}" ItemTemplate="{StaticResource ChipView}" Margin="0,6,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding CardPreview}" FontSize="13" Margin="0,6,0,0" Foreground="{DynamicResource Brush.Foreground.Highlight}"
+                       Visibility="{Binding HasPreview, Converter={StaticResource Shown}}"/>
+            <ContentControl DockPanel.Dock="Top" ContentTemplate="{StaticResource UnitHead}" Content="{Binding}" Focusable="False"/>
+            <ListBox x:Name="CardList" ItemsSource="{Binding CardUnits}" ItemTemplate="{StaticResource UnitRow}" SelectionMode="Extended"
+                     Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" Focusable="False"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        </DockPanel>
+    </Border>
+</Grid>

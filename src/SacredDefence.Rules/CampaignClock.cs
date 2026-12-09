@@ -315,15 +315,19 @@ public partial class Campaign
     /// then the point it was sent to. Empty if it is there already. The route stops short of a long passage, which a ship
     /// starts only from the campaign view.
     /// </summary>
-    public List<(double x, double y)> PathOf(Unit u)
+    public List<(double x, double y)> PathOf(Unit u) => PathTo(u, u.Destination);
+
+    /// <summary>The points a ship would sail through if ordered to an area, without giving the order: for a preview.</summary>
+    public List<(double x, double y)> PathTo(Unit u, int destination)
     {
         var path = new List<(double, double)>();
         if (u.Item.IsAircraft || u.Item.IsShore || u.Crew == Crew.None || u.InRefit || !Theatre.IsSea(u.Zone)) return path;
-        var (goX, goY) = Goal(u);
+        if (destination < 0 || destination >= Theatre.Areas.Count) return path;
+        var (goX, goY) = destination == u.Destination ? Goal(u) : (Theatre.Areas[destination].X, Theatre.Areas[destination].Y);
         int at = u.Zone;
-        for (int legs = 0; at != u.Destination && legs < 40; legs++)
+        for (int legs = 0; at != destination && legs < 40; legs++)
         {
-            int next = Theatre.Towards(at, u.Destination);
+            int next = Theatre.Towards(at, destination);
             if (next == at || Theatre.DaysBetween(at, next) > 1) return path;
             path.Add((Theatre.Areas[next].X, Theatre.Areas[next].Y));
             at = next;
