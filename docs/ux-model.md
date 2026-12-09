@@ -1,6 +1,6 @@
 # Sacred Defence: nouns and verbs
 
-This document lists every thing the player deals with (nouns) and everything they can do (verbs). It gives each one name, one meaning and one place in the interface. The interface is built from it.
+This document lists every thing the player deals with (nouns) and everything they can do (verbs). It gives each one name, one meaning and one place in the interface, where a player would expect to find it.
 
 The inventory comes from the code: the 37 orders the campaign accepts, the data it keeps, and every label the campaign view shows today.
 
@@ -10,73 +10,7 @@ The inventory comes from the code: the 37 orders the campaign accepts, the data 
 - **Shown as** is how the player sees it without asking: an icon, a figure, a colour or a mark on the map.
 - **Today** is what the interface does now, where that is a problem.
 
-## 1. The decisions the player makes
-
-The player makes decisions whose results show months or years later, without knowing the enemy's real strength or plans. The interface has three jobs for each decision:
-
-- give the player what they need to make it well;
-- show what they cannot know as uncertainty, not hide it or fake it;
-- tie the result back to the decision when it shows.
-
-The decisions fall into four timescales. Each table gives the trade-off, what the player needs, what they cannot know, and when the result shows.
-
-### Years: shaping the navy
-
-These decisions are made in peace. Most of their results show only in the war.
-
-| Decision | Trades off | Needs to know | Cannot know | Result shows |
-|---|---|---|---|---|
-| **What to buy** | What a class adds, against its price, running cost, crew and build time | What it adds against each plan the enemy might follow. Running cost after, against the budget. Crew needed, against people free. Delivery date, against when war might come. | The enemy's real fleet, its plan and the war date | In the war. Earlier, if it pushes the war back. |
-| **New or second-hand** | A cheap hull now, against age, a refit on arrival and years of payments | Age, years of life left, the refit, the payments and the seller | — | At delivery, in running costs, and in each month's payments |
-| **Hulls or staying power** | More ships, against war stock to rearm them and mines to lay | How long the fleet's weapons last in a war, and what a reload costs | How long the war will last | In the war, when ships run out of missiles |
-| **Who to buy from** | The best class for the price, against depending on a supplier that may stop spare parts in a war | Each supplier's mood, and what makes it cool | Which suppliers will stop parts once war starts | When war starts |
-| **How hard to deter** | Spending on strength now, against money for other things | That strength pushes the war back, and roughly how far. The signs the enemy is getting ready. | The war date. Some leaks are lies. | Each month the war does not start. At the end, the years of delay won. |
-| **Budget and intelligence** | More money or a clearer picture, against support for the navy and money | Support lost each month, and how much the estimate narrows | — | Each month, in support and in the estimate's range |
-
-### Months: keeping the navy ready
-
-| Decision | Trades off | Needs to know | Result shows |
-|---|---|---|---|
-| **Crew level** | Running cost against readiness | Running cost and readiness at each level, and how long readiness takes to rebuild | Each month in costs. In the war, in how ready the unit is. |
-| **Putting off a refit** | Ships at sea now, against readiness falling while the refit is overdue | How much readiness falls each month | Each month, in readiness |
-| **Where to lay mines** | Closing a sector to the enemy, against harm to your own and neutral shipping | Which sectors the enemy's plans need. Which sectors your own shipping uses. | When war starts |
-
-### Days: the war
-
-| Decision | Trades off | Needs to know | Cannot know | Result shows |
-|---|---|---|---|---|
-| **Where to put each force** | Control of a sector, against the risk to the ships there | Who controls each sector, and why: whose ships, aircraft, missiles, submarines and mines can strike it | Where unseen enemies are | Hours to days, in control and in losses |
-| **How long to stay out** | Presence, against fuel, provisions and weapons running down | Each ship's fuel, provisions and weapons, the trip home, and what is left on arrival | — | When ships must go home |
-| **What aircraft do** | Striking, patrolling or guarding, against losses and time to rearm | Range, the threat in the sector, and what is there | Unseen enemies | Hours, in reports |
-| **Calling up people** | Crews later in the war, against cost and support | When they arrive | How long the war will last | Weeks |
-| **Using a ceasefire** | Repairing and rearming, against moving forces into place | Days left, and what each ship needs | When the war resumes | When the war resumes |
-| **Rules of engagement** | To be reworked | — | — | — |
-
-### Minutes: battles
-
-| Decision | Trades off | Needs to know | Result shows |
-|---|---|---|---|
-| **Fight or auto resolve** | Control of the battle, against the time it takes | Both sides' strength, reach, and who has found whom | At once, in a report |
-
-### What follows for the interface
-
-1. **Show uncertainty as a range, and say how sure it is.** "3 to 5 frigates" with the intelligence level, not "4 frigates".
-2. **Show the time a decision plays out over.** A purchase shows its delivery date beside the range of dates war might come.
-3. **Show the effect on what matters, not only the price.** Buying a class shows the running cost after, the crew it takes, and the sectors whose control it would change.
-4. **Tie results back to causes.**
-   - A report says why a battle went as it did, such as "no air cover" or "out of missiles".
-   - The end of the campaign shows which purchases and decisions mattered, and how many years of delay deterrence won.
-5. **Do not ask for a decision the player has nothing to base it on.** If the information is not in the game yet, the decision waits.
-
-### Not built yet
-
-These are in the design but not in the game. The interface should not show them until they are:
-
-- standing orders for battles, such as spread out or mass together;
-- the enemy changing what it buys in answer to the player's purchases;
-- planting your own leaks to push the war back.
-
-## 2. Nouns
+## 1. Nouns
 
 ### Places
 
@@ -164,7 +98,7 @@ These are in the design but not in the game. The interface should not show them 
 | **Campaign clock** | War time, run by the game's time panel | The game's time panel | Clear; the year is a placeholder |
 | **Log** | Everything that has happened, newest first | LOG drawer | Clear |
 
-## 3. Verbs
+## 2. Verbs
 
 Each verb has one name and one place. **Map** means done on the map. **Card** means the selected force's card. A drawer is named in capitals.
 
@@ -218,7 +152,7 @@ Each verb has one name and one place. **Map** means done on the map. **Card** me
 | **Visit** | The tactical view, with no battle | War | Top bar: TACTICAL VIEW | The tactical view opens |
 | **Show on map** | A report, a log entry, a battle | Any | Its card or row | The map centres on the place |
 
-## 4. Collisions to fix
+## 3. Collisions to fix
 
 These are the words that mean more than one thing today. Each needs one meaning.
 
@@ -241,19 +175,17 @@ These are the words that mean more than one thing today. Each needs one meaning.
 7. **Contact and battle**: a contact is an enemy you have seen, and a battle is a fight waiting to be settled. Battle cards stop saying CONTACT.
 8. **Splitting off happens without being asked.** Today a right-click with some units selected quietly makes a new group. It becomes an explicit **Detach**.
 
-## 5. Where things live
+## 4. Where things live
 
-Each drawer answers one question.
-
-| Place | Question | Holds |
-|---|---|---|
-| Map | Where is everything, and where should it go? | Forces, contacts, places, control, routes, all movement and air orders |
-| Card | What is this force, and can it keep going? | The selected force: place, orders, arrival, range, its units' fuel, weapons, damage and crew |
-| Top bar | How am I doing? | Date, funds, support, and in war the enemy's aim, its will, peace pressure and weapons free. Alerts. |
-| FLEET | What do I have? | Every force and shore site. A click selects on the map. |
-| SHIPYARD | What can I buy? | New, second-hand, war stock, mines, deliveries |
-| GOVERNMENT | Where do money, people and backing come from? | Budget, support, people, debt, intelligence, the enemy estimate, suppliers, call-ups |
-| LOG | What happened? | Reports and every log entry, filtered, each tied to a place |
+| Place | Holds |
+|---|---|
+| Map | Forces, contacts, places, control, routes, all movement and air orders |
+| Card | The selected force: place, orders, arrival, range, and its units' fuel, weapons, damage and crew |
+| Top bar | Date, funds, support. In war, the enemy's aim, its will and peace pressure. Alerts. |
+| FLEET | Every force and shore site. A click selects on the map. |
+| SHIPYARD | New, second-hand, war stock, mines, deliveries |
+| GOVERNMENT | Budget, support, people, debt, intelligence, the enemy estimate, suppliers, call-ups |
+| LOG | Reports and every log entry, filtered, each tied to a place |
 
 STORES and BATTLES stop being drawers:
 
@@ -261,16 +193,7 @@ STORES and BATTLES stop being drawers:
 - Battles are alerts that open their cards.
 - Reports join the LOG.
 
-## 6. Rules every screen follows
-
-1. Every noun the player sees has its one name from this document, and a tooltip saying what it is in one line.
-2. Every figure says what full or good looks like: 4/8, not 4.
-3. Every colour has a meaning given in a legend or a tooltip.
-4. Every verb shows its cost or result before the player commits, where it has one.
-5. Every verb is done in one place. A second way in, such as a FLEET row selecting on the map, leads to that place rather than doing the verb itself.
-6. Nothing happens to the player's forces that they did not ask for, without an alert.
-
-## 7. Decisions made
+## 5. Decisions made
 
 1. Units in no group are **Unassigned**.
 2. Crew levels are shown as the share of a full crew: **100%**, **50%** and **15%**.
