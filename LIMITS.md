@@ -63,4 +63,3 @@ Nothing in the tactical view has run in the game yet. These are the most likely 
 ## Campaign
 
 - **Island theatres are not on the map.** Both keep their hand-made zones.
-- **Submarine wars run long.** In the 200-campaign test, a submarine navy's war lasts a median of 118 days, against 15–25 days for other navies.
