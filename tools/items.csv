@@ -1,7 +1,7 @@
 # What a navy can buy in the model.
 # key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
 # kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield at sea;
-#   landing ships; strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
+#   landing and supply ships; strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
 # supplier: the nation that sells it.
 # build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md, and
 #   tools/research/build-times-aircraft.md for aircraft. An aircraft's time is a normal order from a running production line:
@@ -21,6 +21,10 @@
 # endurance_measure: source, or guess where no figure was found. The guesses: Oberon 30, like the Daphne's 24 and the
 #   Type 209's 33. Adjutant and Aggressive 7, like the T-43. Jianghu I 10, like Western frigates of its size. Luda 8, like
 #   the Kashin it resembles. Landing ships 15: built for ocean passages with troops aboard.
+# passes_munitions: yes for a supply ship that can pass missiles and ammunition at sea, not only fuel.
+# Supply ships: build times and crews from tools/research/logistics.md. Their endurance of 30 days is a guess: they carry
+#   fuel for others and so for themselves, and are limited by stores, like the Kara's stated 30 days. T2 tankers are left
+#   out because no source says they could refuel warships under way. Kilauea, Boris Chilikin and Delvar have no price yet.
 # reload_at_sea: yes where a ship's missile launchers could be refilled at sea from a supply ship: the Mk 13 (Perry) and
 #   Mk 26 (Kidd, early Ticonderoga) launchers, and Sea Dart (Type 42), which HMS Coventry took on at sea in 1982.
 #   Every other ship reloads only in port. tools/research/logistics.md.
@@ -37,7 +41,7 @@
 # unit_size: aircraft in the air arm's basic unit, from tools/research/unit-sizes.md. The enemy orders in units of this size.
 #   Empty means no size was found.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order,,,,,,29,source,5,source,
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order,,,,,,31,source,4.4,source,
@@ -136,3 +140,5 @@ wp_bdk_alligator,Alligator landing ship,landing,USSR,17,keel,,,,376,,69,source,1
 wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,source,15,guess,
 # The Yukan's build time is a guess: as a Ropucha of the same size, 14 months from keel-laying plus 12 to order it.
 plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,
+usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes
+rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,

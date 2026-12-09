@@ -458,6 +458,7 @@ def main():
             "crew": people(item),
             "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
             "reload_at_sea": item.get("reload_at_sea") == "yes",
+            "transfers_munitions": item.get("passes_munitions") == "yes",
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
         })
     rows = read_rows("items.csv")

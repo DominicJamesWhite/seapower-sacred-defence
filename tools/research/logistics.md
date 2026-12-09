@@ -417,3 +417,217 @@ That is 10 RFA tankers. en.wikipedia, "British logistics in the Falklands War", 
 - Sea Dart and Sea Wolf stocks at the end of the Falklands war.
 - SIPRI order-to-delivery years for missiles.
 - Search results were capped for this file. Many "not found" entries were not searched for in full.
+
+## Supply ships
+
+This section covers six supply ships in the game. Three have a sourced price: Sacramento, the Leaf class and the T2 tanker. Kilauea, Boris Chilikin and Delvar have none.
+
+Amounts are in the currency and year of the source. US prices are estimates or shipbuilder figures and may leave out government-furnished equipment, which is the gear the Navy buys itself and hands to the yard.
+
+### Summary
+
+| Key | Ship | Price | Build time | Crew | Cargo | Confidence |
+|---|---|---|---|---|---|---|
+| rn_ao_leaf | Leaf-class support tanker (1979–86 group) | about £5m each, worked out from a 1973 order of 4 for about £20m | Appleleaf: 37 months from keel to completion. Bayleaf: 107 months from order to service | 56, civilian RFA | cargo capacity not found; deadweight 29,999 to 34,800 t | low for price, medium for the rest |
+| usn_aoe_sacramento | Sacramento-class fast combat support ship | $66m estimated, FY1961 | Sacramento: 43 months from order to commissioning, 33 from keel | 600 Navy (24 officers, 576 enlisted) | 177,000 barrels of fuel, 2,150 t of ammunition, 750 t of stores | low for price, medium for the rest |
+| usn_ae_kilauea | Kilauea-class ammunition ship | not found | Kilauea: 40 months from order to commissioning, 29 from keel | 411 Navy; later 125 civilians and 55 Navy under Military Sealift Command | 6,000 t of munitions | medium |
+| usn_ao_t2 | T2 tanker (Mission class, T2-SE-A2) | about $3m each, built 1943–45 | about 4 to 5 months from keel to completion | about 48, civilian | 141,200 barrels; 16,613 t deadweight | medium |
+| wp_vt_boris_chilikin | Boris Chilikin (Project 1559-V) oiler | not found | Boris Butoma: 18 months from keel to service | 75 to 93 | 11,300 t of fuel, 1,000 t of water, 220 t of dry cargo | medium |
+| ir_aor_delvar | Delvar-class coastal support ship | not found | not found; class completed 1978–82 | 20 | not found; 777 t deadweight | medium |
+
+### What the game files hold
+
+- **rn_ao_leaf.** A stand-in. The file copies `civ_ms_sealift_pacific.ini`, the medium tanker, and says "Leaf-class stand-in using the medium tanker's model, systems and performance." The variants file lists 8 hulls whose service overlapped 1980–89: Appleleaf, Bayleaf, Brambleleaf, Cherryleaf, Oakleaf, Orangeleaf, Pearleaf and Plumleaf. These come from 3 different designs. Pearleaf and Plumleaf date from 1960. Cherryleaf is a 1963 ship chartered 1973–80. The other 5 are the 1979–86 group. The figures below are for that group unless marked.
+- **usn_aoe_sacramento.** 4 variants, Sacramento, Camden, Seattle and Detroit. `Displacement=53000`. The cargo hold has `AvailableLoadouts=Oil` only.
+- **usn_ae_kilauea.** 8 variants, AE-26 to AE-35. `Displacement=20500`. Cargo hold `AvailableLoadouts=Munitions`.
+- **usn_ao_t2.** 23 variants. Most are Mission-class T2-SE-A2 tankers. Others are Cove Tide, David E. Day, Fort Charlotte, Fort Schuyler, Hat Creek, Kettleman Hills, Paoli, Badger State, Schuylkill and Ponce de Leon. Two are Argentine: Puerto Rosales and Punta Médanos. `Displacement=16250`.
+- **wp_vt_boris_chilikin.** 6 variants. `Displacement=24460`. Three oil holds.
+- **ir_aor_delvar.** 7 variants. `Displacement=904`, which matches the class's gross tonnage, not its displacement. globalsecurity.org gives "approx. 1,300 tons full load". No cargo hold.
+
+### rn_ao_leaf: Leaf-class support tanker
+
+**Price.** John Hudson Fuel & Shipping ordered 4 merchant tankers from Cammell Laird. The Ministry of Defence chartered them later rather than buying them. Bayleaf was bought outright in 2001; no price was found.
+
+- historicalrfa.org, "RFA Appleleaf (3)", http://www.historicalrfa.org/rfa-appleleaf-3: "30 April 1973 ordered as part of a 4-ship order valued at around £20 million". The Bayleaf page says the same. Worked out: £20m ÷ 4 = £5m each.
+- Same page: "October 1973 a loan of £4,296,160 was secured with Barclays Bank for her construction costs". historicalrfa.org, "RFA Bayleaf", http://www.historicalrfa.org/rfa-bayleaf: "a loan of £4,356,169 was secured with Williams and Glynn Bank". Both loans fit a price near £5m.
+- Charter rates: not found. en.wikipedia, "Leaf-class tanker", https://en.wikipedia.org/wiki/Leaf-class_tanker: the Ministry "declared its intention to charter two laid up tankers in October 1978".
+- Confidence: low. One hobby source, and it is a merchant ship price.
+
+**Build time.**
+
+- Appleleaf: keel 5 November 1973, completed December 1976, then laid up. Bareboat chartered 8 June 1979 and "entered operational service on a 10 year charter" in September 1979 (historicalrfa.org). Worked out: November 1973 to December 1976 is 37 months.
+- Bayleaf: ordered 30 April 1973. Laid down 1 February 1975 (en.wikipedia, "RFA Bayleaf (A109)", https://en.wikipedia.org/wiki/RFA_Bayleaf_(A109)) or 14 February 1975 (historicalrfa.org). Launched 27 October 1981. In service 26 March 1982. Worked out: April 1973 to March 1982 is 107 months.
+- Older hulls: Pearleaf launched 15 October 1959 and completed 31 January 1960 (en.wikipedia, "Leaf-class tanker"). Keel dates not found.
+- Confidence: medium.
+
+**Crew.** 56, civilian Royal Fleet Auxiliary. en.wikipedia, "RFA Bayleaf (A109)", infobox: complement "56". The Brambleleaf article gives "56 RFA". Medium.
+
+**What it carries and transfers.**
+
+- Fuel. Appleleaf at Gibraltar on 1 April 1982 "loaded 6,610 metric tons of FFO and 19,530 metric tons of Diesel oil" (historicalrfa.org). Worked out: 6,610 + 19,530 = 26,140 t on one load. FFO is furnace fuel oil.
+- Stores. Appleleaf was diverted to Gibraltar on 27 March 1982 "to embark general naval stores" (historicalrfa.org). en.wikipedia, "RFA Bayleaf (A109)", says the ship provided "fuel, food, fresh water, ammunition and other supplies". No other source supports ammunition. Low.
+- Missiles: not found. The class had no flight deck.
+- Ships at once: 3. en.wikipedia, "Leaf-class tanker": "an amidships derrick allowing a single vessel on either beam" and a single point for a vessel astern. Medium.
+
+**Cargo capacity.** Not found. Deadweight is the upper limit: Appleleaf 33,750 t, Brambleleaf 33,257 t, Bayleaf 29,999 t, Oakleaf 34,800 t (en.wikipedia, "Leaf-class tanker"). The MoD recycling report for Brambleleaf gives "Deadweight: 33257" (https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/27675/RFA_Brambleleaf_Recycling.pdf). Medium.
+
+### usn_aoe_sacramento: Sacramento-class fast combat support ship
+
+**Price.**
+
+- Commander Robert W. Baker, "USS Sacramento (AOE-1)", USNI Proceedings, September 1964, https://www.usni.org/magazines/proceedings/1964/september/uss-sacramento-aoe-1. Two search summaries of this article agree it says the ship was in the FY1961 budget and "authorized by the Congress at an estimated cost of 66 million dollars". The page refused a direct read. Low.
+- FAS, "AOE-1 Sacramento", https://man.fas.org/dod-101/sys/ship/aoe-1.htm: "Unit Cost: $458-568 million", with no year. This looks like a late-1990s figure, not the build cost. Low. Not used.
+
+**Build time.** shipscribe.com, "USS Sacramento (AOE 1) Class", https://www.shipscribe.com/usnaux2/AOE/AOE01.html, construction table:
+
+| Ship | Ordered | Keel | Launched | Commissioned |
+|---|---|---|---|---|
+| Sacramento | 8 Aug 1960 | 30 Jun 1961 | 14 Sep 1963 | 14 Mar 1964 |
+| Camden | 25 Apr 1963 | 17 Feb 1964 | 29 May 1965 | 1 Apr 1967 |
+| Seattle | 19 Dec 1964 | 1 Oct 1965 | 2 Mar 1968 | 5 Apr 1969 |
+| Detroit | 29 Dec 1965 | 29 Nov 1966 | 21 Jun 1969 | 28 Mar 1970 |
+
+Worked out: Sacramento 43 months from order and about 33 from keel. Detroit 51 months from order and 40 from keel. FAS gives Seattle's order as 29 December 1964. Medium.
+
+**Crew.** Navy, commissioned. en.wikipedia, "Sacramento-class fast combat support ship", https://en.wikipedia.org/wiki/Sacramento-class_fast_combat_support_ship: "24 officers, 576 enlisted". shipscribe.com gives accommodation for "34 officers and 602 enlisted". Medium.
+
+**What it carries and transfers.**
+
+- Fuel, ammunition, missiles and stores in one hull. shipscribe.com: the ship was to "transport and rapidly deliver simultaneously petroleum products, missiles, nuclear ordnance, and limited provisions and fleet freight to the force underway, servicing ships along both sides at the same time."
+- Missiles at sea: yes. shipscribe.com: anti-aircraft missile stowage was set at "10% TALOS, 55% TERRIER, and 35% TARTAR". Sacramento had the automated FAST system, meant to pass one missile "every 90 seconds". FAST was dropped from 1967. With the simpler STREAM rig, "the time to transfer missiles … increased from the theoretical 90 seconds of FAST to a still acceptable five minutes." Sacramento was converted to STREAM in 1977. Medium.
+- Stations. shipscribe.com: "nine replenishment stations to port and six to starboard", placed for a Forrestal-class carrier to port and smaller ships to starboard. FAS lists "four heavy and three standard lift STREAM cargo stations" and "four double and two single hose (STREAM) fuel lines".
+- Ships at once: 2, one on each side (shipscribe.com, as quoted). Medium.
+- Endurance of a group. FAS: one AOE "can provide integral logistic support for one conventionally-fueled, large-decked aircraft carrier" and "three gas turbine powered guided missile escort cruisers or destroyers". Medium.
+- 2 CH-46 helicopters for vertical replenishment (FAS).
+
+**Cargo capacity.**
+
+- Fuel: 177,000 barrels. en.wikipedia class article: "177,000 US bbl (5,600,000 US gal) fuel". shipscribe.com gives the same "177,000 barrel liquid cargo capacity" for the 1958 requirement. FAS gives "LIQUID CARGO CAPACITY 8,219,387 Gallons". Tonnes not found.
+- Ammunition: "2150 tons" (en.wikipedia; FAS text). FAS specifications say "ORDNANCE CAPACITY 3,000 Tons". Sources differ.
+- Stores: "500 tons dry stores, 250 tons refrigerated stores" (en.wikipedia). Worked out: 750 t.
+- Confidence: medium.
+
+### usn_ae_kilauea: Kilauea-class ammunition ship
+
+**Price.** Not found. Searches of shipbuildinghistory.com, shipscribe.com, FAS, DANFS and Wikipedia gave no figure. Leads: Navy SCN budget justifications for FY1965, FY1966 and FY1968; House and Senate Armed Services hearings on those budgets.
+
+**Build time.** shipscribe.com, "USS Kilauea (AE 26) Class", https://www.shipscribe.com/usnaux2/AE/AE26.html:
+
+| Ship | Ordered | Builder | Keel | Commissioned |
+|---|---|---|---|---|
+| Kilauea | 30 Mar 1965 | Quincy | 10 Mar 1966 | 10 Aug 1968 |
+| Butte | 30 Mar 1965 | Quincy | 21 Jul 1966 | 14 Dec 1968 |
+| Santa Barbara | 26 Jan 1966 | Sparrows Point | 20 Dec 1966 | 11 Jul 1970 |
+| Mount Hood | 26 Jan 1966 | Sparrows Point | 8 May 1967 | 1 May 1971 |
+| Flint | 8 Mar 1968 | Ingalls | 4 Aug 1969 | 20 Nov 1971 |
+| Shasta | 8 Mar 1968 | Ingalls | 10 Nov 1969 | 26 Feb 1972 |
+| Mount Baker | 8 Mar 1968 | Ingalls | 5 Oct 1970 | 22 Jul 1972 |
+| Kiska | 8 Mar 1968 | Ingalls | 8 Apr 1971 | 16 Dec 1972 |
+
+Worked out: Kilauea about 40 months from order and 29 from keel. Kiska 57 months from order and 20 from keel. Medium.
+
+**Crew.**
+
+- Navy, while commissioned: "411 (USN)" (en.wikipedia, "Kilauea-class ammunition ship", https://en.wikipedia.org/wiki/Kilauea-class_ammunition_ship). shipscribe.com gives "28 officers, 375 enlisted (AE 26)", which is 403. Medium.
+- Military Sealift Command, civilian: "130 (MSC)" (en.wikipedia). FAS, https://man.fas.org/dod-101/sys/ship/tae-26.htm: "125 civilians, plus 55 naval personnel, including a helicopter detachment". Kilauea moved to MSC on 1 October 1980; the others went in 1995–98. Medium.
+
+**What it carries and transfers.**
+
+- Ammunition and missiles. FAS: the ships "replenish other Fleet units with bombs, bullets, missiles, mines". Medium.
+- Missiles at sea: yes. The ships were "designed for the FAST … UNREP system but this had been cancelled in 1967" (shipscribe.com). The 1963 design "could be rigged either for a total of 50 TALOS, 275 TERRIER, and 230 TARTAR missiles". That is a design figure, not the built ships. Low for the missile count.
+- Stations. FAS: "7 Replenishment stations for (CONREP)". shipscribe.com: "four pairs of replenishment stations … one on each side, plus two more single stations near the centerline". Ships at once: not found; the layout suggests one on each side.
+- 2 helicopters, "UH-46 or MH-60" (en.wikipedia).
+
+**Cargo capacity.** FAS: "Cargo Hold: 60,000 cu.ft./6,000 Tons of Munitions". FAS also lists "7 100,000 Gallon Fuel Tanks/ 2,500 Tons", without saying whether that is cargo or the ship's own fuel. Medium for ammunition, low for fuel.
+
+### usn_ao_t2: T2 tanker in navy service
+
+Most of the game's variants are Mission-class T2-SE-A2 tankers. Marinship built all 27 in 1943–45. The Navy took them over in October 1947 as civilian-crewed tankers. They later served with the Military Sea Transportation Service (MSTS) and Military Sealift Command. The figures below are for T2-SE-A1 and T2-SE-A2 ships, which had the same hull.
+
+**Price.**
+
+- Capt. James McNamara, "Maritime History Notes: 'Jumboized' T-2 tankers", FreightWaves, 27 October 2020, https://www.freightwaves.com/news/maritime-history-notes-jumboized-t-2-tankers: "It cost the U.S. government just over $3 million to construct each ship." The same article gives the 1946 Merchant Ship Sales Act value: "the ships were valued at $2,026,500 apiece".
+- en.wikipedia, "SS Schenectady" (a T2-SE-A1), infobox: "Cost: $2,700,000".
+- Confidence: medium. Two sources agree within 10%.
+
+**Build time.**
+
+- t2tanker.org, "A Brief History of the T2 Tanker", https://t2tanker.org/brief-history-of-t2-tanker/: "The average production time from laying of the keel to completion for sea trials was about 70 days". The record was Huntington Hills, "in just 33 days".
+- Mission class, shipscribe.com, "Mission Buenaventura (T-AO 111) class", https://www.shipscribe.com/usnaux2/AOT/AOT111.html: Mission Carmel keel 1 January 1944, completed 17 May 1944. Mission San Diego keel 20 December 1943, completed 30 April 1944. Worked out: about 4.5 months each.
+- Confidence: medium.
+
+**Crew.** Civilian. shipscribe.com: "manned by civilian crews of about 9 officers and 39 men", and accommodation for "11-13 officers, 34-36 unlicensed". en.wikipedia, "Mission Buenaventura-class oiler", gives a complement of 52. Medium.
+
+**What it carries and transfers.**
+
+- Fuel only.
+- Use: carrying fuel between ports. shipscribe.com quotes MSTS on "world-wide point-to-point transportation" of bulk fuel. Whether these ships could refuel warships under way: not found. One, Mission Santa Clara, was given "a limited conversion to a fleet (underway replenishment) oiler" in 1962 before going to Pakistan (shipscribe.com). Medium.
+- Missiles and ammunition: none found.
+
+**Cargo capacity.** t2tanker.org: "Total cargo was about 5,930,000 gallons, about 141,200 barrels." Deadweight "16,613" tons. Medium. Tonnes of fuel not found.
+
+### wp_vt_boris_chilikin: Boris Chilikin (Project 1559-V) oiler
+
+**Price.** Not found. A 1977 CIA paper on Soviet shipbuilding costs gives only rouble-to-dollar ratios, not ship prices (seen as a search summary). A forum figure of $68.4m has no source and is not used.
+
+**Build time.** The Baltic Shipyard in Leningrad built 6 ships, 1970–78 (en.wikipedia, "Boris Chilikin-class fleet oiler", https://en.wikipedia.org/wiki/Boris_Chilikin-class_fleet_oiler).
+
+- Boris Butoma: keel 27 April 1977, in service 30 October 1978. russianships.info, http://russianships.info/vspomog/1559.htm. Worked out: 18 months. Low, because the page's headings could not be read cleanly.
+- Ivan Bubnov: launched 20 April 1974, in service 19 July 1975. ru.wikipedia, "Танкеры проекта 1559-В". Worked out: 15 months from launch.
+- Medium overall.
+
+**Crew.** en.wikipedia gives "75-93". ru.wikipedia, https://ru.wikipedia.org/wiki/Танкеры_проекта_1559-В, gives "93 человек" (93 people). Medium.
+
+**What it carries and transfers.**
+
+- Fuel, water and some stores. globalsecurity.org, https://www.globalsecurity.org/military/world/russia/1559v.htm: "They have only a minimal dry cargo/stores replenishment capability." Medium.
+- Method: alongside ("траверзным способом"), which "allowed performing cargo operations in a high sea state" (globalsecurity.org). Gear: two 3 t booms and three 3.2 t cranes (ru.wikipedia, citing Kuzin and Nikolsky, 1996, p. 273).
+- Missiles and ammunition: not found. No source lists ammunition as cargo.
+- Ships at once: not found.
+
+**Cargo capacity.** ru.wikipedia and en.wikipedia, both citing Kuzin and Nikolsky, *Военно-Морской флот СССР 1945–1991* (1996), p. 273:
+
+- Fuel oil 8,250 t, diesel 2,050 t, jet fuel 1,000 t. Worked out: 11,300 t of fuel.
+- Drinking water 1,000 t, boiler water 450 t, lubricating oil 250 t.
+- Dry cargo 220 t and provisions 220 t (ru.wikipedia).
+- Ammunition: not found.
+- Medium.
+
+### ir_aor_delvar: Delvar-class coastal support ship
+
+The Delvar class are small coastal lighters, not fleet replenishment ships. Sources do not agree on each ship's role.
+
+**Price.** Not found.
+
+**Build time.** Not found for any ship. Karachi Shipyard & Engineering Works in Pakistan built the class. en.wikipedia, "Delvar-class vessel", https://en.wikipedia.org/wiki/Delvar-class_vessel, citing *IHS Jane's Fighting Ships 2015–2016*, p. 393, gives 1980–82. globalsecurity.org, https://www.globalsecurity.org/military/world/iran/delvar.htm: "Completed 1978-82". Military Periscope gives Daylam as 1978 and Souru as 1982. Medium.
+
+**Crew.** 20 (en.wikipedia, citing Jane's; globalsecurity.org). Medium.
+
+**What it carries and transfers.**
+
+- Roles. globalsecurity.org: Delvar and Chiroo "munitions lighter"; Dayer and Sirjan "water tanker"; Charak and Souru "cargo lighter"; Dilim "cargo lighter / Water tanker?".
+- en.wikipedia codes Delvar and Sirjan AEL (ammunition lighter). It codes Charak, Chiroo and Souru AKL (cargo lighter). It codes Deylam and Dayer AWI, a code it does not explain. Military Periscope codes Daylam AWT (water tanker).
+- Sources differ on Sirjan and Chiroo.
+- globalsecurity.org: "they can be used as mineplanters".
+- Replenishment at sea, missiles, ships at once: not found.
+
+**Cargo capacity.** Not found. Deadweight 777 t and gross tonnage 904 (en.wikipedia, citing Jane's). Medium.
+
+### Proposed rows for tools/costs.csv
+
+```
+usn_aoe_sacramento,66,USD,1961,medium,estimated cost when Congress authorised AOE-1 in the FY1961 budget; seen through search summaries of Baker "USS Sacramento (AOE-1)" USNI Proceedings Sep 1964
+rn_ao_leaf,5,GBP,1973,medium,merchant tanker price; 4-ship order of 30 Apr 1973 by John Hudson Fuel & Shipping valued at about £20m; construction loans of £4.30m and £4.36m; MoD chartered rather than bought (historicalrfa.org Appleleaf and Bayleaf pages)
+usn_ao_t2,3,USD,1944,medium,"just over $3 million" each to build 1943-45 (FreightWaves 27 Oct 2020); SS Schenectady $2.7m (Wikipedia infobox)
+```
+
+Not found: usn_ae_kilauea, wp_vt_boris_chilikin, ir_aor_delvar.
+
+### Gaps in supply ships
+
+- Kilauea price. Leads: Navy SCN budget books and Armed Services hearings for FY1965, FY1966 and FY1968.
+- A Sacramento price read directly from the 1964 Proceedings article or a budget document.
+- Leaf charter rates. Lead: Hansard written answers, 1978–86.
+- Fuel capacity in tonnes for the Leaf class, Sacramento and the T2.
+- Ships served at once for Kilauea and Boris Chilikin.
+- Any price, build dates or cargo figure for the Delvar class. Lead: Jane's Fighting Ships of the early 1980s.

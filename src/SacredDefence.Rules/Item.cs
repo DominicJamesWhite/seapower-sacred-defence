@@ -10,7 +10,7 @@ public class Item
 {
     public string Key;
     public string Name;
-    /// <summary>At sea: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield.
+    /// <summary>At sea: boat, submarine, sweeper, frigate, destroyer, cruiser, landing, supply, battery or minefield.
     /// In the air: strike, fighter, patrol, aew or helicopter. On land: samsite, radar or airbase.</summary>
     public string Kind;
     public string Supplier;

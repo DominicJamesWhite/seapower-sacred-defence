@@ -73,10 +73,10 @@ public partial class Campaign
 
     static readonly Dictionary<string, Dictionary<string, double>> Doctrines = new Dictionary<string, Dictionary<string, double>>
     {
-        ["Blue water"] = new Dictionary<string, double> { ["cruiser"] = 3, ["destroyer"] = 3, ["frigate"] = 2, ["submarine"] = 1, ["sweeper"] = 0.5, ["fighter"] = 1, ["patrol"] = 0.5 },
+        ["Blue water"] = new Dictionary<string, double> { ["cruiser"] = 3, ["destroyer"] = 3, ["frigate"] = 2, ["submarine"] = 1, ["sweeper"] = 0.5, ["fighter"] = 1, ["patrol"] = 0.5, ["supply"] = 0.5 },
         ["Missile boats"] = new Dictionary<string, double> { ["boat"] = 4, ["frigate"] = 1, ["submarine"] = 1, ["sweeper"] = 1, ["fighter"] = 0.5 },
         ["Submarines"] = new Dictionary<string, double> { ["submarine"] = 4, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5, ["patrol"] = 0.5 },
-        ["Balanced"] = new Dictionary<string, double> { ["destroyer"] = 2, ["frigate"] = 2, ["boat"] = 1, ["submarine"] = 1.5, ["sweeper"] = 1, ["strike"] = 1, ["fighter"] = 1, ["patrol"] = 0.5 },
+        ["Balanced"] = new Dictionary<string, double> { ["destroyer"] = 2, ["frigate"] = 2, ["boat"] = 1, ["submarine"] = 1.5, ["sweeper"] = 1, ["strike"] = 1, ["fighter"] = 1, ["patrol"] = 0.5, ["supply"] = 0.5 },
         // Land-based naval aviation, as the Soviet navy built it: missile bombers, scouts and fighters, with a small fleet.
         ["Naval aviation"] = new Dictionary<string, double> { ["strike"] = 4, ["fighter"] = 2, ["patrol"] = 1, ["frigate"] = 1, ["boat"] = 1, ["sweeper"] = 0.5 },
     };

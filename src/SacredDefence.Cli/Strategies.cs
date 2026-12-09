@@ -26,7 +26,7 @@ class Strategy
         new Strategy { Name = "submarines", Description = "buys submarines and sends them to the enemy's objective",
             Buys = { ["submarine"] = 1 } },
         new Strategy { Name = "balanced", Description = "buys a mix of frigates, boats, submarines and batteries",
-            Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1 } },
+            Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1, ["supply"] = 0.5 } },
         new Strategy { Name = "air", Description = "buys fighters, strike and patrol aircraft and anti-air sites, with a few boats",
             Buys = { ["fighter"] = 3, ["strike"] = 3, ["patrol"] = 1, ["samsite"] = 1, ["boat"] = 1 } },
     };
