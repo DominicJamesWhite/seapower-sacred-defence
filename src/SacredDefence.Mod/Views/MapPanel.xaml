@@ -27,12 +27,6 @@
         <Style x:Key="HeadRight" TargetType="TextBlock" BasedOn="{StaticResource Head}">
             <Setter Property="TextAlignment" Value="Right"/>
         </Style>
-        <Style x:Key="Small" TargetType="Button">
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Padding" Value="10,3"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
 
         <!-- A figure: normal, low (amber) or short (red); a dash is dimmed. -->
         <DataTemplate x:Key="CellView">
@@ -223,7 +217,7 @@
                     <TextBlock Grid.Column="8" Text="{Binding Price}" ToolTip="{Binding PriceTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"
                                Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
                     <Border Grid.Column="9" Background="Transparent" ToolTip="{Binding ButtonTip}" HorizontalAlignment="Right">
-                        <Button Content="{Binding ButtonText}" Command="{Binding BuyCommand}" IsEnabled="{Binding Enabled}" Style="{StaticResource Small}"/>
+                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="{Binding ButtonText}" Command="{Binding BuyCommand}" IsEnabled="{Binding Enabled}"/>
                     </Border>
                 </Grid>
             </StackPanel>
@@ -243,7 +237,7 @@
                 <TextBlock Grid.Column="1" Text="{Binding A}" Style="{StaticResource Line}" TextAlignment="Right"/>
                 <TextBlock Grid.Column="2" Text="{Binding B}" Style="{StaticResource Line}" TextAlignment="Right"/>
                 <TextBlock Grid.Column="3" Text="{Binding C}" Style="{StaticResource Line}" TextAlignment="Right"/>
-                <Button Grid.Column="4" Content="{Binding ButtonText}" Command="{Binding Command}" IsEnabled="{Binding Enabled}" Style="{StaticResource Small}" HorizontalAlignment="Right"
+                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="4" Content="{Binding ButtonText}" Command="{Binding Command}" IsEnabled="{Binding Enabled}" HorizontalAlignment="Right"
                         Visibility="{Binding HasButton, Converter={StaticResource Shown}}"/>
             </Grid>
         </DataTemplate>
@@ -300,7 +294,7 @@
         <DockPanel>
             <Grid DockPanel.Dock="Top" Margin="16,10,16,0">
                 <TextBlock Text="{Binding DrawerTitle}" FontSize="17" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
-                <Button Content="CLOSE" Command="{Binding CloseDrawer}" Style="{StaticResource Small}" HorizontalAlignment="Right"/>
+                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="CLOSE" Command="{Binding CloseDrawer}" HorizontalAlignment="Right"/>
             </Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,4,16,14">
                 <StackPanel>
@@ -318,9 +312,9 @@
                             <TextBlock Text="{Binding PickedText}" Style="{StaticResource Line}" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Foreground.Emphasis}"
                                        ToolTip="Right-click a zone on the map to send the ticked units there." Background="Transparent"/>
                             <TextBox Grid.Column="1" Text="{Binding NewGroupName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"/>
-                            <Button Grid.Column="2" Content="FORM GROUP" Command="{Binding FormCommand}" Style="{StaticResource Small}" Margin="6,0,0,0"/>
-                            <Button Grid.Column="3" Content="TO RESERVE" Command="{Binding LeaveCommand}" Style="{StaticResource Small}" Margin="6,0,0,0"/>
-                            <Button Grid.Column="4" Content="UNTICK" Command="{Binding ClearPicked}" Style="{StaticResource Small}" Margin="6,0,0,0"/>
+                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="2" Content="FORM GROUP" Command="{Binding FormCommand}" Margin="6,0,0,0"/>
+                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="3" Content="TO RESERVE" Command="{Binding LeaveCommand}" Margin="6,0,0,0"/>
+                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="4" Content="UNTICK" Command="{Binding ClearPicked}" Margin="6,0,0,0"/>
                         </Grid>
 
                         <StackPanel Visibility="{Binding HasSelected, Converter={StaticResource Shown}}">
@@ -333,7 +327,7 @@
                                 <TextBlock Text="{Binding SelectedTitle}" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
                                 <TextBox Grid.Column="1" Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13" VerticalAlignment="Center"
                                          Visibility="{Binding SelectedIsGroup, Converter={StaticResource Shown}}"/>
-                                <Button Grid.Column="2" Content="RENAME" Command="{Binding RenameCommand}" Style="{StaticResource Small}" Margin="6,0,0,0"
+                                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="2" Content="RENAME" Command="{Binding RenameCommand}" Margin="6,0,0,0"
                                         Visibility="{Binding SelectedIsGroup, Converter={StaticResource Shown}}"/>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding SelectedChips}" ItemTemplate="{StaticResource ChipView}" Margin="0,2,0,0">
@@ -359,8 +353,8 @@
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Line}" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Count}" ToolTip="{Binding WhereTip}" Style="{StaticResource Line}" TextAlignment="Right" Background="Transparent"/>
                                             <TextBlock Grid.Column="2" Text="{Binding Where}" ToolTip="{Binding WhereTip}" Style="{StaticResource Line}" Margin="14,0,0,0" Background="Transparent"/>
-                                            <Button Grid.Column="3" Content="SHOW" Command="{Binding ShowCommand}" Style="{StaticResource Small}" Margin="8,0,0,0"/>
-                                            <Button Grid.Column="4" Content="ADD TICKED" Command="{Binding AddCommand}" Style="{StaticResource Small}" Margin="4,0,0,0"
+                                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="3" Content="SHOW" Command="{Binding ShowCommand}" Margin="8,0,0,0"/>
+                                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Grid.Column="4" Content="ADD TICKED" Command="{Binding AddCommand}" Margin="4,0,0,0"
                                                     Visibility="{Binding DataContext.HasPicked, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource Shown}}"/>
                                         </Grid>
                                     </DataTemplate>
@@ -496,7 +490,7 @@
                         <TextBlock Text="NEIGHBOUR'S FORCES" Style="{StaticResource Heading}" ToolTip="Your intelligence estimate. More spending narrows the range." Background="Transparent"/>
                         <ItemsControl ItemsSource="{Binding EnemyEstimate}" ItemTemplate="{StaticResource TableRowView}"/>
 
-                        <Button Content="{Binding NewCampaignText}" Command="{Binding NewCampaign}" Style="{StaticResource Small}" HorizontalAlignment="Left" Margin="0,18,0,0"
+                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="{Binding NewCampaignText}" Command="{Binding NewCampaign}" HorizontalAlignment="Left" Margin="0,18,0,0"
                                 ToolTip="Ends this campaign and starts a new one."/>
                     </StackPanel>
 
@@ -539,17 +533,17 @@
                                                            Foreground="{DynamicResource Brush.Foreground.Normal}" Background="Transparent"/>
                                             </Grid>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Content="SHOW ON MAP" Command="{Binding ShowCommand}" Style="{StaticResource Small}" Margin="0,0,4,0"/>
-                                                <Button Content="AUTO RESOLVE" Command="{Binding AutoCommand}" Style="{StaticResource Small}" Margin="0,0,4,0"
+                                                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" Margin="0,0,4,0"/>
+                                                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="AUTO RESOLVE" Command="{Binding AutoCommand}" Margin="0,0,4,0"
                                                         ToolTip="Settle this battle without fighting it."/>
-                                                <Button Content="TACTICAL VIEW" Command="{Binding TacticalCommand}" ToolTip="{Binding TacticalTip}" Style="{StaticResource Small}"/>
+                                                <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="TACTICAL VIEW" Command="{Binding TacticalCommand}" ToolTip="{Binding TacticalTip}"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Content="AUTO RESOLVE ALL" Command="{Binding AutoAll}" Style="{StaticResource Small}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                        <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="AUTO RESOLVE ALL" Command="{Binding AutoAll}" HorizontalAlignment="Left" Margin="0,0,0,8"
                                 Visibility="{Binding HasBattles, Converter={StaticResource Shown}}"/>
 
                         <StackPanel Visibility="{Binding HasReports, Converter={StaticResource Shown}}">
@@ -561,7 +555,7 @@
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,6">
                                                     <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{DynamicResource Brush.Foreground.Emphasis}" VerticalAlignment="Center"/>
-                                                    <Button Content="SHOW ON MAP" Command="{Binding ShowCommand}" Style="{StaticResource Small}" HorizontalAlignment="Right"/>
+                                                    <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="SHOW ON MAP" Command="{Binding ShowCommand}" HorizontalAlignment="Right"/>
                                                 </Grid>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -592,7 +586,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button Content="CLEAR REPORTS" Command="{Binding ClearReports}" Style="{StaticResource Small}" HorizontalAlignment="Left"/>
+                            <Button Focusable="False" Padding="10,3" FontSize="12" VerticalAlignment="Center" Content="CLEAR REPORTS" Command="{Binding ClearReports}" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -623,7 +617,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Foreground.Normal}"/>
-                                        <Button Grid.Column="3" Content="MAP" Command="{Binding ShowCommand}" Style="{StaticResource Small}" Padding="6,1" FontSize="10" Margin="8,0,0,0"
+                                        <Button Focusable="False" Grid.Column="3" Content="MAP" Command="{Binding ShowCommand}" Padding="6,1" FontSize="10" Margin="8,0,0,0"
                                                 VerticalAlignment="Top" ToolTip="Show the place on the map" Visibility="{Binding HasPlace, Converter={StaticResource Shown}}"/>
                                     </Grid>
                                 </DataTemplate>
