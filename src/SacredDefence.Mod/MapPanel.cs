@@ -1358,21 +1358,14 @@ static class MapPanel
                     Command = new DelegateCommand(_ => DoAll(refits.Select(u => delayed ? $"defer {u.Id} off" : $"defer {u.Id}"))),
                 });
             }
-            string info = MapSession.GameText("ContextMenu", "Information", "Info");
-            var classes = units.GroupBy(u => u.Item.Key).Select(g => g.First()).ToList();
-            if (classes.Count == 1)
+            // As in the game, Info is for a unit or a class, never for a formation.
+            if (units.Select(u => u.Item.Key).Distinct().Count() == 1)
                 list.Add(new Option
                 {
-                    Text = "INFO", MenuText = info, Tip = "The game's reference for the class. Double-click a row for its campaign details.",
+                    Text = "INFO", MenuText = MapSession.GameText("ContextMenu", "Information", "Info"),
+                    Tip = "The game's reference for the class. Double-click a row for its campaign details.",
                     Command = new DelegateCommand(_ => { if (!MapSession.OpenReference(units[0].Item)) Details(c, units[0]); }),
                 });
-            else
-            {
-                var each = Choose("INFO", "The game's reference for each class.",
-                    classes.Select(u => (u.Item.Name, (Action)(() => { if (!MapSession.OpenReference(u.Item)) Details(c, u); }))));
-                each.MenuText = info;
-                list.Add(each);
-            }
             return list;
         }
 
