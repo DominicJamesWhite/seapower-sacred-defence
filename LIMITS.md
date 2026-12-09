@@ -1,0 +1,32 @@
+# Known limits
+
+This file lists what Sacred Defence does not do yet, and what has not been tested. Remove an item once it is fixed or tested.
+
+## Tactical view
+
+- **New aircraft wait for the next session.** No safe way was found to add aircraft to an airfield while a mission runs. A flight bought or delivered during a session appears in the next one.
+- **Your ships keep their tactical orders.** The campaign may give one of your ships a new order during a session, such as going home for fuel at midnight. The alert log shows it, but the ship is not steered. The order applies when you return to the campaign view, unless you have sent the ship somewhere yourself. Only enemy ships get new routes while you play.
+- **Aircraft start with full tanks.** A flight already in the air when the session opens has full fuel, however long it has flown. Its fuel is read back when you return.
+- **Ships burn no fuel in the tactical view.** Sea Power gives fuel only to aircraft. Ship fuel is not built yet.
+
+## Not yet tested in the game
+
+Nothing in the tactical view has run in the game yet. These are the most likely to fail:
+
+- **Holding fire.** During a ceasefire, every unit's weapons are set to hold. The enemy AI may set its own units' weapons free again.
+- **Deliveries during a session.** A ship delivered while the tactical view is open should appear at its port. None of the command-line test campaigns had a ship due during a session.
+- **Enemy aircraft.** It is not known whether the enemy AI launches aircraft from its airfields.
+- **Aircraft losses.** Losses are worked out by counting each type at the end of a session, in the air and on the ground. The count has never been checked against a real mission.
+- **Shore sites and bought airbases.** Each stands in the middle of its sea cell, so some may end up on water.
+- **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain. A slow load would make dipping in and out painful. A smaller map is the fallback.
+
+## Fuel model
+
+- **Ranges are missing for many classes.** 17 of 44 classes have a published range at one speed only, and 2 have none. They use a guessed V₀ of 14 knots. V₀ is the speed at which the engines burn as much fuel as everything else on board. tools/research/fuel-and-speed.md has the figures.
+- **Combined plants do not fit the fuel curve.** Ships with separate cruise and boost engines, such as the Type 21 and Petya II, burn far more above the changeover speed than one curve allows.
+- **Submarines count days at sea, not fuel.**
+
+## Campaign
+
+- **Island theatres are not on the map.** Both keep their hand-made zones.
+- **Submarine wars run long.** In the 200-campaign test, a submarine navy's war lasts a median of 118 days, against 15–25 days for other navies.
