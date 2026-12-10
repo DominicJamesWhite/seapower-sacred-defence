@@ -550,12 +550,12 @@ public partial class Campaign
     public string CancelOrder(Order order, out double refund)
     {
         refund = 0;
-        if (!Player.Orders.Contains(order)) return "No such order.";
+        if (!Human.Orders.Contains(order)) return "No such order.";
         if (order.UsedAgeYears >= 0) return "A second-hand ship cannot be cancelled.";
         refund = order.Item.Price * Math.Clamp((double)order.MonthsLeft / Math.Max(1, order.Item.BuildMonths), 0, 1);
-        Player.Orders.Remove(order);
-        Player.Treasury += refund;
-        Player.SpentOnUnits -= refund;
+        Human.Orders.Remove(order);
+        Human.Treasury += refund;
+        Human.SpentOnUnits -= refund;
         return null;
     }
 }

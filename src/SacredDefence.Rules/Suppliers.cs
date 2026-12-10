@@ -35,6 +35,16 @@ public static class Suppliers
         _ => 0.5,
     };
 
+    /// <summary>A supplier's first view of a bloc's nation: West and East as their alignments; China warm to itself,
+    /// refused by the USSR after the split, and between with the West. Null is non-aligned. A design choice.</summary>
+    public static double StartingRelationOfBloc(string bloc, string supplier) => bloc switch
+    {
+        "West" => StartingRelation(Alignment.West, supplier),
+        "East" => StartingRelation(Alignment.East, supplier),
+        "China" => supplier == "China" ? 0.8 : supplier == "USSR" ? -0.2 : 0.3,
+        _ => 0.5,
+    };
+
     /// <summary>The groups a generated neighbour buys from.</summary>
     public static readonly string[][] Blocs =
     {

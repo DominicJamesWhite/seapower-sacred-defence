@@ -147,7 +147,7 @@ public partial class Campaign
             u.Sunk = true;
             side.ValueLost += u.BookValue;
             played?.Remove(u);
-            Say(side == Player ? $"{u.Name} lost." : u.Item.IsAircraft ? $"Enemy {u.Item.Name} shot down." : $"Enemy {u.Item.Name} sunk.", LogKind.Battle, u.Zone);
+            Say(side == Human ? $"{u.Name} lost." : u.Item.IsAircraft ? $"Enemy {u.Item.Name} shot down." : $"Enemy {u.Item.Name} sunk.", LogKind.Battle, u.Zone);
         }
     }
 
@@ -192,7 +192,7 @@ public partial class Campaign
         if (AtWar)
             foreach (var u in played.Where(u => !reported.Contains(u) && u.Item.IsSurface))
                 Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
-        var enemy = played.Where(u => Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
+        var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
         {
@@ -204,8 +204,11 @@ public partial class Campaign
         {
             if (WarMinute % 60 == 0)
             {
-                AttackerOrders();
-                LandingOrders();
+                if (!PlayAttacker)
+                {
+                    AttackerOrders();
+                    LandingOrders();
+                }
                 JoinOrders();
                 PatrolOrders();
                 MinelayingOrders();
@@ -300,7 +303,12 @@ public partial class Campaign
             Upkeep(side);
             AircraftAvailability(side);
         }
-        if (WarDay % 30 == 0) NeighbourBuys();
+        if (!PlayAttacker && WarDay % 30 == 0) NeighbourBuys();
+        if (PlayAttacker)
+        {
+            if (WarDay % 30 == 0) defender.Deploy(this);
+            defender.Air(this);
+        }
         SpareParts();
 
         if (Phase == Phase.Ceasefire)
@@ -346,10 +354,10 @@ public partial class Campaign
                 * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
         Pressure += 1.0 / Tuning.DaysToCeasefire;
 
-        if (met) End(false, $"{how} You have lost the war.");
-        else if (Will <= 0) End(true, $"{Foe(true)} gives up. You have won the war.");
+        if (met) End(false, $"{how} You have lost the war.", $"{how} You have won the war.");
+        else if (Will <= 0) End(true, $"{AttackerName(true)} gives up. You have won the war.", "Your government gives up the war. You have lost the war.");
         else if (!Neighbour.Afloat.Any(u => u.Item.IsWarship) && Neighbour.Orders.Count == 0)
-            End(true, $"{Foe(true)} has no warships left. You have won the war.");
+            End(true, $"{AttackerName(true)} has no warships left. You have won the war.", "You have no warships left. You have lost the war.");
         else if (Pressure >= 1)
         {
             Phase = Phase.Ceasefire;
@@ -718,9 +726,9 @@ public partial class Campaign
             u.Destination = NearestPort(side, u.Zone);
             low.Add(u);
         }
-        if (warn.Count > 0)
+        if (side == Human && warn.Count > 0)
             Say($"Fuel for {Tuning.FuelWarningHours} hours more, then home: {string.Join(", ", warn.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, warn[0].Zone);
-        if (side == Player && low.Count > 0)
+        if (side == Human && low.Count > 0)
             Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, low[0].Zone);
     }
 

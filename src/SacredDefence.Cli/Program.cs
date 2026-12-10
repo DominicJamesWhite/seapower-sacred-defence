@@ -9,7 +9,7 @@ static class Program
     const string Usage = @"Sacred Defence campaign model.
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
-    sacred play [seed [place [a|b [rank [west|east|none [neighbour|distant]]]]]]   play one campaign by hand
+    sacred play [seed [place [a|b [rank [west|east|none [neighbour|distant [attack]]]]]]]   play one campaign by hand
     sacred watch strategy [seed [place [a|b]]]   print the log of one campaign played by a scripted strategy
 ";
 
@@ -55,6 +55,7 @@ static class Program
         if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithDifficulty(rank);
         s.Alignment = args.ElementAtOrDefault(at + 3) switch { "west" => Alignment.West, "east" => Alignment.East, _ => Alignment.NonAligned };
         if (args.ElementAtOrDefault(at + 4) == "distant") s.Opponent = Opponent.DistantPower;
+        s.PlayAttacker = args.ElementAtOrDefault(at + 5) == "attack";
         return s;
     }
 

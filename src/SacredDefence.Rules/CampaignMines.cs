@@ -100,7 +100,7 @@ public partial class Campaign
             foreach (var u in g) { u.MinesAboard = 0; u.MineTarget = -1; }
             Mines[area] = Mines.GetValueOrDefault(area) + laid;
             LaneMines[area] = LaneMines.GetValueOrDefault(area) + laid * LaneShare(area);
-            Say($"{g.Count()} of your ships lay {laid} mines in {Theatre.InText(area)}. {Mines[area]} are there now.", LogKind.War, area);
+            if (!PlayAttacker) Say($"{g.Count()} of your ships lay {laid} mines in {Theatre.InText(area)}. {Mines[area]} are there now.", LogKind.War, area);
         }
     }
 

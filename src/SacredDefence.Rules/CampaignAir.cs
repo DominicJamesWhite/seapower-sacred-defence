@@ -136,7 +136,7 @@ public partial class Campaign
         {
             var package = strikers.Where(u => Reaches(side, u, target)).Concat(free.Where(u => escorts.Contains(u) && Reaches(side, u, target))).ToList();
             Launch(side, Mission.Strike, target, package);
-            if (side == Player && package.Count > 0) Say($"Air Staff: strike on {Theatre.Zones[target]}, {Commands.Count(package)}.", LogKind.Battle, target);
+            if (side == Human && package.Count > 0) Say($"Air Staff: strike on {Theatre.Zones[target]}, {Commands.Count(package)}.", LogKind.Battle, target);
         }
 
         int cap = CapZone(side);

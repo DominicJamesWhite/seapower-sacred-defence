@@ -65,7 +65,19 @@ public partial class Campaign
         WarPlan = allowed[rng.Next(allowed.Count)];
     }
 
-    public string AimDescription => string.Format(AimText[WarAim], Theatre.ObjectiveLabel);
+    public string AimDescription => string.Format((PlayAttacker ? OwnAimText : AimText)[WarAim], Theatre.ObjectiveLabel);
+
+    /// <summary>The aims as the attacker states them to itself, when the human attacks.</summary>
+    static readonly Dictionary<Aim, string> OwnAimText = new Dictionary<Aim, string>
+    {
+        [Aim.TakeTerritory] = "to take {0}",
+        [Aim.RetakeTerritory] = "to take back {0}",
+        [Aim.ChangeGovernment] = "to overthrow its government",
+        [Aim.ProtectPeople] = "to protect your people living on {0}",
+        [Aim.RuinEconomy] = "to ruin its economy",
+        [Aim.ForceConcession] = "to force it to give way in talks",
+        [Aim.Punish] = "to punish it",
+    };
 
     /// <summary>Where the plan needs control: the objective, or, for a strike, wherever the player's ships are.</summary>
     int PlanArea => WarPlan == Plan.Strike ? Theatre.DefenderWaters : Theatre.Objective;
@@ -109,7 +121,8 @@ public partial class Campaign
         int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
         Landed += troops;
         unloaded.UnionWith(ships);
-        Say($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.", LogKind.War, Theatre.Objective);
+        Say(View($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.",
+            $"{ships.Count} of your landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} you need are ashore."), LogKind.War, Theatre.Objective);
     }
 
     /// <summary>Whether the attacker has met its aim today. Updates the plan's own count.</summary>
@@ -121,16 +134,19 @@ public partial class Campaign
             case Plan.Land:
                 bool ashore = Landed >= TroopsNeeded;
                 GoalDaysHeld = ashore && control != Control.Player ? GoalDaysHeld + 1 : 0;
-                how = $"The enemy has {Landed} troops on {Theatre.ObjectiveLabel} and has kept them supplied for {GoalDaysHeld} days.";
+                how = View($"The enemy has {Landed} troops on {Theatre.ObjectiveLabel} and has kept them supplied for {GoalDaysHeld} days.",
+                    $"You have {Landed} troops on {Theatre.ObjectiveLabel} and have kept them supplied for {GoalDaysHeld} days.");
                 return GoalDaysHeld >= Tuning.DaysToHoldGoal;
             case Plan.Blockade:
                 if (control == Control.Neighbour) BlockadeDays++;
-                how = $"The enemy has blockaded your trade for {BlockadeDays} days. Your economy has collapsed.";
+                how = View($"The enemy has blockaded your trade for {BlockadeDays} days. Your economy has collapsed.",
+                    $"You have blockaded {DefenderName}'s trade for {BlockadeDays} days. Its economy has collapsed.");
                 return BlockadeDays >= Tuning.BlockadeDaysToWin;
             default:
                 // A punishing blow must cost the enemy less than it inflicts, or it is no win.
                 double lost = Player.ValueLost - playerLostAtWarStart, paid = Neighbour.ValueLost - neighbourLostAtWarStart;
-                how = $"The enemy has destroyed {Money(lost)} of your forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what you had, for {Money(paid)} of its own.";
+                how = View($"The enemy has destroyed {Money(lost)} of your forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what you had, for {Money(paid)} of its own.",
+                    $"You have destroyed {Money(lost)} of the enemy's forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what it had, for {Money(paid)} of your own.");
                 return lost >= Tuning.StrikeShareToWin * playerValueAtWarStart && paid < lost;
         }
     }

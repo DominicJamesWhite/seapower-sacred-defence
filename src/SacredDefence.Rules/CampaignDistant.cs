@@ -24,14 +24,16 @@ public partial class Campaign
     /// <summary>The distant power's bloc: West, East or China. Null for a neighbour.</summary>
     public string DistantBloc;
 
-    /// <summary>The distant powers that may come to a place: the bloc that leans against the player's, East for a Western
-    /// player and West for an Eastern one. A non-aligned player, or one whose opposite bloc cannot come, may meet any bloc
-    /// that can.</summary>
-    public static List<PlaceHome> DistantChoices(PlaceCells place, Alignment alignment)
+    /// <summary>The distant powers that may come to a place. Against a human defender, the bloc that leans against the
+    /// human's: East for a Western player and West for an Eastern one, or any for a non-aligned one. A human who plays the
+    /// distant power is its own bloc's: West, East, or China when non-aligned. If that bloc cannot come, any bloc that can.</summary>
+    public static List<PlaceHome> DistantChoices(PlaceCells place, Alignment alignment, bool humanIsPower = false)
     {
         var homes = place?.Homes ?? Array.Empty<PlaceHome>();
-        string opposite = alignment == Alignment.West ? "East" : alignment == Alignment.East ? "West" : null;
-        var choices = homes.Where(h => h.Bloc == opposite).ToList();
+        string wanted = humanIsPower
+            ? alignment == Alignment.West ? "West" : alignment == Alignment.East ? "East" : "China"
+            : alignment == Alignment.West ? "East" : alignment == Alignment.East ? "West" : null;
+        var choices = homes.Where(h => h.Bloc == wanted).ToList();
         return choices.Count > 0 ? choices : homes.ToList();
     }
 
@@ -43,7 +45,7 @@ public partial class Campaign
     void ChooseDistantPower(int seed)
     {
         if (Scenario.Opponent != Opponent.DistantPower) return;
-        var choices = DistantChoices(Theatre.Place, Scenario.Alignment);
+        var choices = DistantChoices(Theatre.Place, Scenario.Alignment, Scenario.PlayAttacker);
         if (choices.Count == 0) return;
         var home = choices[new Random(seed ^ 0x2d5a1f).Next(choices.Count)];
         DistantBloc = home.Bloc;
@@ -55,10 +57,6 @@ public partial class Campaign
 
     /// <summary>The distant power's invented name, or null for a neighbour.</summary>
     public string DistantName => DistantBloc == null ? null : PlaceData.Powers.First(p => p.Bloc == DistantBloc).Name;
-
-    /// <summary>The opponent's name inside a message: the distant power's or the facing nation's invented name, or "the
-    /// neighbour" on a map with no real place. Start is true at the start of a sentence.</summary>
-    public string Foe(bool start) => DistantName ?? Theatre.Place?.OpponentNation ?? (start ? "The neighbour" : "the neighbour");
 
     /// <summary>Sends a distant power's ship home, or keeps it there: it leaves the theatre and arrives where the passage
     /// ends after the passage and the extra days. It then makes for the host port.</summary>

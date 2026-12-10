@@ -75,14 +75,14 @@ public partial class Campaign
             double reservists = side.StartingCrews * Tuning.ReservistShare;
             side.Trained += reservists;
             side.ReservistsDueDay = 0;
-            if (side == Player) Say($"{reservists:N0} reservists report for duty.", LogKind.Fleet);
+            if (side == Human) Say($"{reservists:N0} reservists report for duty.", LogKind.Fleet);
         }
         foreach (var u in side.Afloat.Where(u => u.Crew == Crew.None).OrderBy(u => u.Id).ToList())
         {
             var crew = BestCrew(side, u.Item);
             if (crew == Crew.None) break;
             u.Crew = crew;
-            if (side == Player) Say($"{u.Name} has a crew at last.", LogKind.Fleet);
+            if (side == Human) Say($"{u.Name} has a crew at last.", LogKind.Fleet);
         }
     }
 

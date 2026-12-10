@@ -59,7 +59,7 @@ public partial class Campaign
             if (Phase == Phase.Peace && u.AgeYears >= ServiceLifeYears(u.Item))
             {
                 u.Retired = true;
-                if (side == Player) Say($"{u.Name} reaches the end of its service life and is retired.", LogKind.Fleet);
+                if (side == Human) Say($"{u.Name} reaches the end of its service life and is retired.", LogKind.Fleet);
                 continue;
             }
             if (!HasRefits(u.Item)) continue;
@@ -70,7 +70,7 @@ public partial class Campaign
                 u.RefitDueDay = Today + Tuning.RefitIntervalDays;
                 if (side == Neighbour && Distant) SendHome(u, 0);
                 u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
-                if (side == Player) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
+                if (side == Human) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
                 continue;
             }
             u.OverdueYears = Math.Max(0, (Today - u.RefitDueDay) / 360.0);
@@ -85,7 +85,7 @@ public partial class Campaign
                 u.RefitUntilDay += Theatre.PassageDays;
                 u.Zone = u.Destination = Theatre.EntryArea;
             }
-            if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.", LogKind.Fleet);
+            if (side == Human) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.", LogKind.Fleet);
         }
     }
 
@@ -160,9 +160,9 @@ public partial class Campaign
             }
             if (u.Refuelling) u.Destination = NearestPort(side, u.Zone);
         }
-        if (side == Player && rearmed.Count > 0)
+        if (side == Human && rearmed.Count > 0)
             Say($"Rearmed at sea: {Commands.Count(rearmed)}.", LogKind.Fleet, rearmed[0].Zone);
-        if (side == Player)
+        if (side == Human)
             foreach (var (what, ships) in new[] { ("stores", low.Where(u => Fuel.Burns(u.Item)).ToList()), ("fuel", low.Where(u => !Fuel.Burns(u.Item)).ToList()) })
                 if (ships.Count > 0)
                     Say($"Low on {what}, heading for port: {string.Join(", ", ships.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, ships[0].Zone);

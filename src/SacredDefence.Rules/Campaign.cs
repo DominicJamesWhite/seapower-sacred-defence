@@ -27,7 +27,10 @@ public class Scenario
     /// <summary>Who the player fights: the nation on the facing coast, or a distant power that uses that coast's ports and
     /// airfields as its hosts. Only a real place can have a distant power.</summary>
     public Opponent Opponent = Opponent.Neighbour;
-    /// <summary>Whose suppliers start friendly to the player.</summary>
+    /// <summary>Whether the human plays the attacker, the larger neighbour or the distant power, and the computer the
+    /// defender. False by default: the human defends.</summary>
+    public bool PlayAttacker;
+    /// <summary>Whose suppliers start friendly to the human's side.</summary>
     public Alignment Alignment = Alignment.NonAligned;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
     public int Difficulty { get; private set; } = 2;
@@ -121,17 +124,19 @@ public partial class Campaign
         Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         Scenario = scenario ?? new Scenario();
         rng = new Random(seed);
+        defender = new DefenderAI(seed);
         // Drawn even when the theatre is chosen, so the rest of the campaign's draws are the same either way.
         var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
         Theatre = Scenario.Theatre == null ? drawn : Theatre.Named(Scenario.Theatre, Scenario.PlayerIsA) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
-        foreach (var s in Suppliers.All) Player.Relations[s] = Suppliers.StartingRelation(Scenario.Alignment, s);
+        foreach (var s in Suppliers.All) Player.Relations[s] = Suppliers.StartingRelation(Scenario.PlayAttacker ? Alignment.NonAligned : Scenario.Alignment, s);
 
         Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
         doctrineWeights = Doctrines[Doctrine];
         NeighbourBloc = Suppliers.Blocs[rng.Next(Suppliers.Blocs.Length)];
         ChooseDistantPower(seed);
+        if (Scenario.PlayAttacker) HumanAttackerSuppliers();
         EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
         ChooseAim();
         // A neighbour that plans to land buys landing ships.
@@ -148,7 +153,7 @@ public partial class Campaign
         ChooseBaseOwner();
         UpdateEstimate();
         NewOffers();
-        Say($"Your navy: {Player.Afloat.Count()} ships, worth {Money(Player.FleetValue)}. Budget {Money(Player.BudgetPerYear)} a year.");
+        Say($"Your navy: {Human.Afloat.Count()} ships, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
     }
 
     static readonly Dictionary<string, double> PlayerDefaultKinds = new Dictionary<string, double>
@@ -201,6 +206,7 @@ public partial class Campaign
         if (Phase == Phase.Over) return "The campaign is over.";
         if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
+        if (!Buyable(side, item)) return "Shore sites and mines are for the defender's coast only.";
         if (side.Treasury < item.Price) return $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
         side.Treasury -= item.Price;
         side.SpentOnUnits += item.Price;
@@ -209,6 +215,10 @@ public partial class Campaign
         side.Orders.Add(new Order { Item = item, MonthsLeft = item.BuildMonths });
         return null;
     }
+
+    /// <summary>Whether a side may buy a kind of item at all: shore sites and mines only go on the defender's coast and in
+    /// its waters, so the attacker buys neither.</summary>
+    public bool Buyable(Side side, Item item) => side == Player || !(item.IsShore || item.IsMinefield);
 
     /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone) => Station(unit, zone, double.NaN, double.NaN);
@@ -246,16 +256,21 @@ public partial class Campaign
             TrainCrews(side, 1.0 / 12);
             Upkeep(side);
         }
-        NeighbourBuys();
+        if (!PlayAttacker) NeighbourBuys();
         MarketMonth();
-        NeighbourBuysUsed();
-        TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
+        if (!PlayAttacker)
+        {
+            NeighbourBuysUsed();
+            TopUpStock(Neighbour, Tuning.NeighbourStockReloads, Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare);
+        }
+        else defender.Month(this);
         PeacePolitics();
         CheckBaseRights();
         Events();
         UpdateEstimate();
         Month++;
-        ConsiderAttack();
+        if (PlayAttacker) defender.Deploy(this);
+        else ConsiderAttack();
     }
 
     void PayRunning(Side side, double years)
@@ -300,7 +315,7 @@ public partial class Campaign
             if (order.Item.IsMinefield)
             {
                 side.MinesInStock += Tuning.MinesPerField;
-                if (side == Player) Say($"{Tuning.MinesPerField} mines delivered. {Player.MinesInStock} in store.", LogKind.Delivery);
+                if (side == Human) Say($"{Tuning.MinesPerField} mines delivered. {side.MinesInStock} in store.", LogKind.Delivery);
                 continue;
             }
             int zone = side == Player
@@ -323,7 +338,7 @@ public partial class Campaign
                 unit.Cost = order.UsedPrice;
                 unit.CostAgeYears = order.UsedAgeYears;
             }
-            if (side == Player)
+            if (side == Human)
                 Say(crew == Crew.None ? $"{unit.Name} delivered. No crew: it waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} enters service with half a crew."
                     : $"{unit.Name} enters service.", LogKind.Delivery, unit.Zone);
@@ -363,13 +378,13 @@ public partial class Campaign
             if (rng.NextDouble() < 0.6)
             {
                 Tension *= 1.2;
-                Say(Pick("A fishing boat is fired on near the border.", $"{Foe(true)}'s new leader makes a speech about lost islands.",
+                if (!PlayAttacker) Say(Pick("A fishing boat is fired on near the border.", $"{Foe(true)}'s new leader makes a speech about lost islands.",
                     "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."), LogKind.Warning);
             }
             else
             {
                 Tension *= 0.85;
-                Say(Pick($"{Foe(true)}'s moderates win an election.", "Talks on fishing rights make progress.",
+                if (!PlayAttacker) Say(Pick($"{Foe(true)}'s moderates win an election.", "Talks on fishing rights make progress.",
                     $"{Foe(true)}'s economy is in trouble; its papers talk of cuts."), LogKind.Warning);
             }
         }
@@ -378,13 +393,14 @@ public partial class Campaign
             bool lie = rng.NextDouble() < 0.3;
             if (rng.NextDouble() < 0.5)
             {
+                if (PlayAttacker) return;
                 int yearsLeft = Math.Max(0, (EarliestWarMonth - Month) / 12) + (lie ? rng.Next(-2, 3) : 0);
                 Say(yearsLeft <= 1
             ? $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within a year."
             : $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.", LogKind.Warning);
             }
-            else if (Neighbour.Orders.Count > 0 && !lie)
-                Say($"A defence magazine reports {Foe(false)} has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.", LogKind.Warning);
+            else if (Computer.Orders.Count > 0 && !lie)
+                Say($"A defence magazine reports {Foe(false)} has ordered a {Computer.Orders[rng.Next(Computer.Orders.Count)].Item.Name}.", LogKind.Warning);
             else
                 Say($"A defence magazine reports {Foe(false)} has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.", LogKind.Warning);
         }
@@ -473,6 +489,15 @@ public partial class Campaign
 
     // ---------- War ----------
 
+    /// <summary>The human attacker starts the war. The computer never attacks for it.</summary>
+    public string DeclareWar()
+    {
+        if (!PlayAttacker) return "Only the attacker can start the war.";
+        if (Phase != Phase.Peace) return "The war has already started.";
+        StartWar();
+        return null;
+    }
+
     void StartWar()
     {
         Phase = Phase.War;
@@ -483,11 +508,17 @@ public partial class Campaign
         CallUpConscripts(Neighbour);
         RallyAtWarStart();
         StartAim();
+        if (PlayAttacker)
+        {
+            defender.Deploy(this);
+            RecallReservists(Player);
+            CallUpConscripts(Player);
+        }
         // The clock starts at midnight, with the first day's accounts kept at once.
         WarMinute = lastMidnight = 0;
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         StartOfDay();
-        Say($"War. {Foe(true)} attacks. It wants {AimDescription}.", LogKind.War);
+        Say(View($"War. {AttackerName(true)} attacks. It wants {AimDescription}.", $"War. You attack {DefenderName}. Your aim is {AimDescription}."), LogKind.War);
     }
 
     /// <summary>Settles a waiting battle with the auto-resolve.</summary>
@@ -562,12 +593,16 @@ public partial class Campaign
         EndTactical();
     }
 
-    void End(bool playerWon, string message)
+    /// <summary>Ends the war. The message is the defender's view, and the attacker's when the human attacks.</summary>
+    void End(bool playerWon, string defenderView, string attackerView)
     {
         Phase = Phase.Over;
         PlayerWon = playerWon;
-        Say(message, LogKind.War);
+        Say(View(defenderView, attackerView), LogKind.War);
     }
+
+    /// <summary>Whether the human won, once the war is over; null before.</summary>
+    public bool? HumanWon => PlayerWon == null ? null : PlayAttacker ? !PlayerWon : PlayerWon;
 
     /// <summary>Refills a unit's magazines from the side's war stock, as far as the stock goes. Rounds with no price yet
     /// reload freely. A supplier that has stopped sending spares stops its missiles too.</summary>
@@ -594,7 +629,7 @@ public partial class Campaign
             if (!Player.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
             if (rng.NextDouble() >= Tuning.SparesCutChancePerDay) continue;
             Player.SparesCut.Add(supplier);
-            Say($"{supplier} stops sending spare parts and missiles for its ships.", LogKind.Warning);
+            if (!PlayAttacker) Say($"{supplier} stops sending spare parts and missiles for its ships.", LogKind.Warning);
         }
         foreach (var u in Player.Afloat.Where(u => Player.SparesCut.Contains(u.Item.Supplier)))
             u.Readiness = Math.Max(0, u.Readiness - Tuning.SparesCutReadinessLossPerDay);
@@ -638,18 +673,18 @@ public partial class Campaign
     {
         string place = Theatre.InText(r.Zone);
         string head = r.Air
-            ? r.Sorties > 0 ? $"{(r.By == Player ? "Your" : "Enemy")} air strike: {place}, {r.Sorties} aircraft." : $"Air fight: {place}."
+            ? r.Sorties > 0 ? $"{(r.By == Human ? "Your" : "Enemy")} air strike: {place}, {r.Sorties} aircraft." : $"Air fight: {place}."
             : $"Battle: {place}.";
         var parts = new List<string> { head };
-        foreach (var side in new[] { Player, Neighbour })
+        foreach (var side in new[] { Human, Computer })
         {
             int fired = r.FiredBy(side), hit = r.HitBy(side);
-            if (fired > 0) parts.Add($"{(side == Player ? "You" : "Enemy")} fired {fired}, {hit} hit.");
+            if (fired > 0) parts.Add($"{(side == Human ? "You" : "Enemy")} fired {fired}, {hit} hit.");
         }
         string Lost(IEnumerable<Unit> units) => string.Join(", ", units.GroupBy(u => u.Item.Name)
             .Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}{(g.Key.EndsWith("s") ? "" : "s")}"));
-        var ours = r.Sunk.Where(u => Player.Units.Contains(u)).ToList();
-        var theirs = r.Sunk.Where(u => Neighbour.Units.Contains(u)).ToList();
+        var ours = r.Sunk.Where(u => Human.Units.Contains(u)).ToList();
+        var theirs = r.Sunk.Where(u => Computer.Units.Contains(u)).ToList();
         if (ours.Count > 0) parts.Add($"You lost: {Lost(ours)}.");
         if (theirs.Count > 0) parts.Add($"Enemy lost: {Lost(theirs)}.");
         return string.Join(" ", parts);

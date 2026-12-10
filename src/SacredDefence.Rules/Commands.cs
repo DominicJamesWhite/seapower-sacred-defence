@@ -36,9 +36,14 @@ public class Commands
     /// <summary>The opening lines of a campaign.</summary>
     public void Intro()
     {
-        Out($"Sacred Defence: campaign {c.Seed}. You are a small nation. Your neighbour is larger and angry.");
+        Out(c.PlayAttacker
+            ? c.Distant
+                ? $"Sacred Defence: campaign {c.Seed}. You are {c.AttackerName(true)}, a great power far from {c.Foe(true)}. Your ships sail from {c.Theatre.DistantHome}, {c.Theatre.PassageDays} days away."
+                : $"Sacred Defence: campaign {c.Seed}. You are {c.AttackerName(true)}, the larger nation. {c.Foe(true)} is your smaller neighbour."
+            : $"Sacred Defence: campaign {c.Seed}. You are a small nation. Your neighbour is larger and angry.");
         Out($"Theatre: {c.Theatre.Name}. Zones: {Zones()}.");
-        Out("War is coming. You do not know when. Type help for commands.");
+        Out(c.PlayAttacker ? "Build your fleet, then type declare to start the war. Type help for commands."
+            : "War is coming. You do not know when. Type help for commands.");
         Out("");
         Flush();
         Status();
@@ -74,6 +79,7 @@ public class Commands
     const string PeaceHelp = @"Commands in peace:
   shop                  list what you can buy
   buy <number> [count]  order an item from the shop list
+  declare               start the war, when you play the attacker
   used                  list used ships and submarines for sale
   buyused <offer>       buy one
   status                money, people, budget and support
@@ -163,7 +169,7 @@ public class Commands
             case "map": Map(); break;
             case "suppliers":
                 foreach (var s in Suppliers.All)
-                    Out($"  {s,-13}{Mood(c.Player.RelationWith(s))}{(c.Player.SparesCut.Contains(s) ? "  (spare parts stopped)" : "")}");
+                    Out($"  {s,-13}{Mood(c.Human.RelationWith(s))}{(c.Human.SparesCut.Contains(s) ? "  (spare parts stopped)" : "")}");
                 break;
             case "buy":
             {
@@ -171,7 +177,7 @@ public class Commands
                 int count = w.Length > 2 ? int.Parse(w[2]) : 1;
                 for (int i = 0; i < count; i++)
                 {
-                    var why = c.Buy(c.Player, item);
+                    var why = c.Buy(c.Human, item);
                     if (why != null) { Out(why); break; }
                     Out($"Ordered: {item.Name}, {Campaign.Money(item.Price)}, ready in {item.BuildMonths} months.");
                 }
@@ -180,21 +186,21 @@ public class Commands
             case "used":
                 if (c.Offers.Count == 0) { Out("No used ships are offered at the moment. Suppliers make offers each January."); break; }
                 foreach (var o in c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind))
-                    Out("  " + Describe(c.TermsFor(c.Player, o)) + (c.Player.WillSell(o.Item) ? "" : "  REFUSES"));
+                    Out("  " + Describe(c.TermsFor(c.Human, o)) + (c.Human.WillSell(o.Item) ? "" : "  REFUSES"));
                 break;
             case "buyused":
             {
                 int id = int.Parse(w[1]);
                 var offer = c.Offers.FirstOrDefault(o => o.Id == id);
-                var terms = offer == null ? null : c.TermsFor(c.Player, offer);
-                var why = c.BuyUsed(c.Player, id);
+                var terms = offer == null ? null : c.TermsFor(c.Human, offer);
+                var why = c.BuyUsed(c.Human, id);
                 Out(why ?? $"Bought: {terms.Item.Name}, {terms.AgeYears:0} years old. It arrives in {Months(terms.DeliveryMonths)}, due for a refit.");
                 break;
             }
             case "crew":
             {
                 var unit = Find(w[1]);
-                var why = c.SetCrew(c.Player, unit, w[2] switch { "full" => Crew.Full, "reduced" => Crew.Reduced, "reserve" => Crew.Reserve, _ => throw new FormatException() });
+                var why = c.SetCrew(c.Human, unit, w[2] switch { "full" => Crew.Full, "reduced" => Crew.Reduced, "reserve" => Crew.Reserve, _ => throw new FormatException() });
                 if (why != null) { Out(why); break; }
                 Out($"{unit.Name}: {unit.Crew.ToString().ToLower()} crew. Running cost {Campaign.Money(unit.RunningCostPerYear)} a year.");
                 break;
@@ -340,14 +346,14 @@ public class Commands
             case "deliveries":
             {
                 int n = 1;
-                foreach (var o in c.Player.Orders)
+                foreach (var o in c.Human.Orders)
                     Out($"  {n++,3} {o.Item.Name}, {Months(o.MonthsLeft)} left" + (o.UsedAgeYears >= 0 ? ", second-hand" : ""));
                 break;
             }
             case "cancel":
             {
                 int n = int.Parse(w[1]);
-                var order = n >= 1 && n <= c.Player.Orders.Count ? c.Player.Orders[n - 1] : null;
+                var order = n >= 1 && n <= c.Human.Orders.Count ? c.Human.Orders[n - 1] : null;
                 var why = order == null ? "No such order." : c.CancelOrder(order, out double refund);
                 Out(why ?? $"Cancelled: {order.Item.Name}.");
                 break;
@@ -393,31 +399,36 @@ public class Commands
                 if (w.Length >= 3)
                 {
                     var cls = w[1] switch { "ship" => WeaponClass.AntiShip, "air" => WeaponClass.AntiAir, "sub" => WeaponClass.AntiSub, _ => throw new FormatException() };
-                    Out(c.OrderStock(c.Player, cls, double.Parse(w[2])) ?? $"Ordered. It arrives in {Tuning.StockDeliveryMonths} months.");
+                    Out(c.OrderStock(c.Human, cls, double.Parse(w[2])) ?? $"Ordered. It arrives in {Tuning.StockDeliveryMonths} months.");
                 }
                 foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
                 {
-                    double reload = c.Player.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
-                    double coming = c.Player.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
-                    Out($"  {cls,-9} in store {Campaign.Money(c.Player.Stock.GetValueOrDefault(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
+                    double reload = c.Human.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
+                    double coming = c.Human.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                    Out($"  {cls,-9} in store {Campaign.Money(c.Human.Stock.GetValueOrDefault(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
                 }
                 break;
             }
             case "budget":
+                if (c.PlayAttacker) { Out("Your budget is fixed."); break; }
                 Out(c.AskBudget(double.Parse(w[1]) / 100) ?? $"Budget {Campaign.Money(c.PlayerBudget)} a year. Support for the navy {c.Support:P0}.");
                 break;
             case "weaponsfree":
+                if (c.PlayAttacker) { Out("Your forces may attack anywhere."); break; }
                 Out(c.LiftLimits() ?? "Your forces may now attack anywhere.");
                 break;
             case "reservists":
-                Out(c.RecallReservists(c.Player) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
+                Out(c.RecallReservists(c.Human) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
                 break;
             case "conscripts":
-                Out(c.CallUpConscripts(c.Player) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
+                Out(c.CallUpConscripts(c.Human) ?? $"Conscription begins. The first conscripts finish basic training in {Tuning.ConscriptTrainingDays} days.");
+                break;
+            case "declare":
+                { var refused = c.DeclareWar(); if (refused != null) Out(refused); }
                 break;
             case "intel":
-                c.Player.IntelLevel = Math.Clamp(int.Parse(w[1]), 0, 3);
-                Out($"Intelligence level {c.Player.IntelLevel}: {Campaign.Money(c.Player.IntelLevel * Tuning.IntelCostPerLevel)} a year.");
+                c.Human.IntelLevel = Math.Clamp(int.Parse(w[1]), 0, 3);
+                Out($"Intelligence level {c.Human.IntelLevel}: {Campaign.Money(c.Human.IntelLevel * Tuning.IntelCostPerLevel)} a year.");
                 break;
             case "next":
             {
@@ -531,7 +542,7 @@ public class Commands
     }
 
     /// <summary>The shop in the order "buy" numbers it, from 1.</summary>
-    public List<Item> ShopList() => c.Catalogue.OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
+    public List<Item> ShopList() => c.Catalogue.Where(i => c.Buyable(c.Human, i)).OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
 
     void Shop()
     {
@@ -540,14 +551,14 @@ public class Commands
         foreach (var i in ShopList())
         {
             string guess = i.Guessed.Count > 0 ? "  (guessed: " + string.Join(", ", i.Guessed) + ")" : "";
-            string refuse = c.Player.WillSell(i) ? "" : "  REFUSES";
+            string refuse = c.Human.WillSell(i) ? "" : "  REFUSES";
             Out($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{Campaign.Money(i.RunningCost),9}{i.Crew,6}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
         }
     }
 
     void Fleet()
     {
-        foreach (var u in c.Player.Afloat.OrderBy(u => u.Id))
+        foreach (var u in c.Human.Afloat.OrderBy(u => u.Id))
             Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13}"
                               + (u.Flight != null ? $"  in the air, {Doing(u.Flight)}" : "")
                               + (u.PatrolZone > 0 && c.ZoneById(u.PatrolZone) != null ? $"  in {c.ZoneById(u.PatrolZone).Name}" : u.Item.IsAircraft ? (u.AirStaff ? "  Air Staff" : "  idle") : "")
@@ -560,17 +571,17 @@ public class Commands
                               + (c.Phase != Phase.Peace && !u.Item.IsAircraft && !double.IsNaN(Campaign.FuelShare(u)) ? $"  fuel {Campaign.FuelShare(u):P0} ({string.Join(", ", Campaign.FuelLasts(u))})" : "")
                               + (u.Damage > 0 ? $"  damaged {u.Damage / u.HitPoints:P0}" : "")
                               + (u.Item.LoadOf(WeaponClass.AntiShip) > 0 ? $"  missiles {u.RoundsOf(WeaponClass.AntiShip)}/{u.Item.LoadOf(WeaponClass.AntiShip)}" : ""));
-        foreach (var o in c.Player.Orders)
+        foreach (var o in c.Human.Orders)
             Out((o.UsedAgeYears >= 0 ? $"      bought used: {o.Item.Name}, arrives in {Months(o.MonthsLeft)}" : $"      on order: {o.Item.Name}, {o.MonthsLeft} months of building left")
-                              + (c.Player.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
+                              + (c.Human.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
                                  && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
-        if (c.Player.MinesInStock > 0)
-            Out($"      {c.Player.MinesInStock} mines in store" + (c.MineSectors.Count > 0 ? $", to be laid in {string.Join(", ", c.MineSectors.Select(a => c.Theatre.Zones[a]))} once war starts" : ", with no minefield zone to lay them in"));
+        if (c.Human.MinesInStock > 0)
+            Out($"      {c.Human.MinesInStock} mines in store" + (c.MineSectors.Count > 0 ? $", to be laid in {string.Join(", ", c.MineSectors.Select(a => c.Theatre.Zones[a]))} once war starts" : ", with no minefield zone to lay them in"));
     }
 
     void Enemy()
     {
-        Out($"Your intelligence (level {c.Player.IntelLevel}) says {c.Foe(false)} has:");
+        Out($"Your intelligence (level {c.Human.IntelLevel}) says {c.Foe(false)} has:");
         foreach (var (kind, (low, high)) in c.EnemyEstimate.OrderBy(e => e.Key))
             Out(low == high ? $"  {low} {kind}s" : $"  {low} to {high} {kind}s");
     }
@@ -579,7 +590,7 @@ public class Commands
     {
         for (int z = 0; z < c.Theatre.Zones.Length; z++)
         {
-            int ours = c.Player.Afloat.Count(u => u.Zone == z), theirs = c.Neighbour.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
+            int ours = c.Human.Afloat.Count(u => u.Zone == z), theirs = c.Computer.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
             int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
             Out($"  {z + 1}. {c.Theatre.Zones[z],-13} yours {ours,3}   enemy seen {theirs,3}" + (mines > 0 ? $"   mines {mines}" : "")
                               + (z == c.Theatre.Objective ? "   <- the enemy's objective" : "")
@@ -589,8 +600,8 @@ public class Commands
 
     void Status()
     {
-        line.Append($"{c.When}. Money {Campaign.Money(c.Player.Treasury)}. Fleet worth {Campaign.Money(c.Player.FleetValue)}, running cost {Campaign.Money(c.Player.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Player)):N0} of {c.Player.Trained:N0}, {c.Player.Intake:N0} trained a year. Budget {Campaign.Money(c.PlayerBudget)} a year; support for the navy {c.Support:P0}.");
-        if (c.Phase == Phase.War) line.Append($" Enemy lost {Campaign.Money(c.Neighbour.ValueLost)}; you lost {Campaign.Money(c.Player.ValueLost)}.");
+        line.Append($"{c.When}. Money {Campaign.Money(c.Human.Treasury)}. Fleet worth {Campaign.Money(c.Human.FleetValue)}, running cost {Campaign.Money(c.Human.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Human)):N0} of {c.Human.Trained:N0}, {c.Human.Intake:N0} trained a year. Budget {Campaign.Money(c.HumanBudget)} a year; " + (c.PlayAttacker ? $"will to fight {c.Will:P0}." : $"support for the navy {c.Support:P0}."));
+        if (c.Phase == Phase.War) line.Append($" Enemy lost {Campaign.Money(c.Computer.ValueLost)}; you lost {Campaign.Money(c.Human.ValueLost)}.");
         if (c.Phase == Phase.Ceasefire) line.Append($" Ceasefire: {c.CeasefireDaysLeft} days left.");
         Out(line.ToString()); line.Clear();
     }
@@ -602,11 +613,15 @@ public class Commands
 
     void Summary()
     {
-        Out($"\n{c.Foe(true)}'s doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");
-        Out($"It was ready in year {c.EarliestWarMonth / 12 + 1}. You delayed the war by {c.DelayYears:0.0} years.");
+        if (c.PlayAttacker) Out($"\n{c.Foe(true)}'s defence was \"{c.DefenderDoctrine}\".");
+        else
+        {
+            Out($"\n{c.Foe(true)}'s doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");
+            Out($"It was ready in year {c.EarliestWarMonth / 12 + 1}. You delayed the war by {c.DelayYears:0.0} years.");
+        }
         Out($"The war lasted {c.WarDay} days with {c.Ceasefires} ceasefires.");
-        Out($"Value sunk: enemy {Campaign.Money(c.Neighbour.ValueLost)}, yours {Campaign.Money(c.Player.ValueLost)}.");
-        Out($"You spent {Campaign.Money(c.Player.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Player.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Player.SpentOnRunning)} running them.");
+        Out($"Value sunk: enemy {Campaign.Money(c.Computer.ValueLost)}, yours {Campaign.Money(c.Human.ValueLost)}.");
+        Out($"You spent {Campaign.Money(c.Human.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Human.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Human.SpentOnRunning)} running them.");
     }
 
     /// <summary>One used hull on offer, with its terms for the player.</summary>
@@ -626,7 +641,7 @@ public class Commands
     List<int> Sectors(string text) => text.Split(',').Select(Zone).Distinct().ToList();
 
     Unit Find(string id) =>
-        c.Player.Afloat.FirstOrDefault(u => u.Id == int.Parse(id)) ?? throw new FormatException();
+        c.Human.Afloat.FirstOrDefault(u => u.Id == int.Parse(id)) ?? throw new FormatException();
 
     string Zones() => string.Join(", ", c.Theatre.Zones.Select((z, i) => $"{i + 1} {z}"));
 

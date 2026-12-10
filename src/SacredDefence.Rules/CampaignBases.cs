@@ -58,14 +58,14 @@ public partial class Campaign
         var owners = Suppliers.All.Where(s => s != Suppliers.Local && Player.RelationWith(s) >= Tuning.BaseRightsAbove).ToList();
         BaseOwner = owners.Count > 0 ? owners[rng.Next(owners.Count)] : Suppliers.All.First(s => s != Suppliers.Local);
         hadRights = BaseRights;
-        Say($"{BaseOwner} owns {Theatre.InText(Theatre.ForeignBase)}. It lets your ships and aircraft use it while relations stay good.");
+        if (!PlayAttacker) Say($"{BaseOwner} owns {Theatre.InText(Theatre.ForeignBase)}. It lets your ships and aircraft use it while relations stay good.");
     }
 
     void CheckBaseRights()
     {
         if (Theatre.ForeignBase < 0 || BaseRights == hadRights) return;
         hadRights = BaseRights;
-        Say(hadRights ? $"{BaseOwner} grants your forces the use of {Theatre.InText(Theatre.ForeignBase)} again."
+        if (!PlayAttacker) Say(hadRights ? $"{BaseOwner} grants your forces the use of {Theatre.InText(Theatre.ForeignBase)} again."
             : $"{BaseOwner} withdraws your rights to {Theatre.InText(Theatre.ForeignBase)}.");
     }
 
@@ -124,7 +124,7 @@ public partial class Campaign
             {
                 u.Sunk = true;
                 side.ValueLost += u.BookValue;
-                if (side == Player) Say($"{u.Name} is lost with {carrier.Name}.", LogKind.Battle, carrier.Zone);
+                if (side == Human) Say($"{u.Name} is lost with {carrier.Name}.", LogKind.Battle, carrier.Zone);
             }
         }
         foreach (var carrier in carriers.Where(c => !c.Sunk && !c.Retired && c.Crew != Crew.None && !c.InRefit))
