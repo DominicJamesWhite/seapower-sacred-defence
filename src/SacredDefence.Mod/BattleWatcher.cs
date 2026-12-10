@@ -341,7 +341,8 @@ public class BattleWatcher : MonoBehaviour
     /// <item>The human's ships sail for the end of their orders in the game: a leading or lone ship for its last waypoint,
     /// a ship in a formation for its place beside its leader's. The computer's ships follow the campaign's orders.</item>
     /// <item>Afterwards each ship is put where the rules have it, with the rest of its route as waypoints. Ships at one
-    /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.</item>
+    /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.
+    /// Shore sites stay where they stand.</item>
     /// <item>Ships the rules lost, as to mines, leave the scene. The game's clock and date move on by the time jumped.</item>
     /// <item>Aircraft are left as they are.</item>
     /// </list>
@@ -397,7 +398,9 @@ public class BattleWatcher : MonoBehaviour
         var nav = c.Theatre.Nav();
         bool Sea(double x, double y) => nav == null || nav.IsSea(x, y) || c.IsHarbourSlot(x, y);
         var taken = new HashSet<(double x, double y)>();
-        foreach (var spot in live.Where(w => !w.Sunk).GroupBy(w =>
+        // Only ships and submarines are put back: a shore site stays where it stands, as the rules never move one, and a
+        // site on land would otherwise be given a clear sea square.
+        foreach (var spot in live.Where(w => !w.Sunk && (units[w.Placed.UnitId].Item.IsSurface || units[w.Placed.UnitId].Item.IsSubmarine)).GroupBy(w =>
                  {
                      var u = units[w.Placed.UnitId];
                      return (Math.Round(u.X * 2) / 2, Math.Round(u.Y * 2) / 2);
