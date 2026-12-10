@@ -116,8 +116,8 @@ public partial class Campaign
         return t;
     }
 
-    /// <summary>Buys a used hull. Returns why not, or null on success.</summary>
-    public string BuyUsed(Side side, int offerId)
+    /// <summary>Why a side cannot buy a used hull now, or null if it can.</summary>
+    public string WhyNotBuyUsed(Side side, int offerId)
     {
         var o = Offers.FirstOrDefault(x => x.Id == offerId);
         if (o == null) return "That offer has gone.";
@@ -126,6 +126,16 @@ public partial class Campaign
         var t = TermsFor(side, o);
         double now = t.Credit ? t.MonthlyPayment : t.Price;
         if (side.Treasury < now) return $"You have {Money(side.Treasury)}; it needs {Money(now)} now.";
+        return null;
+    }
+
+    /// <summary>Buys a used hull. Returns why not, or null on success.</summary>
+    public string BuyUsed(Side side, int offerId)
+    {
+        if (WhyNotBuyUsed(side, offerId) is string why) return why;
+        var o = Offers.First(x => x.Id == offerId);
+        var t = TermsFor(side, o);
+        double now = t.Credit ? t.MonthlyPayment : t.Price;
         side.Treasury -= now;
         side.SpentOnUnits += now;
         if (t.Credit && t.Payments > 1)

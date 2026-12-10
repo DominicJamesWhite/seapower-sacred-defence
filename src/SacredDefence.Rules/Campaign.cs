@@ -227,14 +227,22 @@ public partial class Campaign
 
     // ---------- Player actions ----------
 
-    /// <summary>Orders an item. Returns why not, or null on success.</summary>
-    public string Buy(Side side, Item item)
+    /// <summary>Why a side cannot order some of an item now, or null if it can.</summary>
+    public string WhyNotBuy(Side side, Item item, int count = 1)
     {
         if (Phase == Phase.Over) return "The campaign is over.";
         if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
         if (!Buyable(side, item)) return "Shore sites and mines are for the defender's coast only.";
-        if (side.Treasury < item.Price) return $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
+        if (side.Treasury < item.Price * count)
+            return count > 1 ? $"You have {Money(side.Treasury)}; {count} cost {Money(item.Price * count)}." : $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
+        return null;
+    }
+
+    /// <summary>Orders an item. Returns why not, or null on success.</summary>
+    public string Buy(Side side, Item item)
+    {
+        if (WhyNotBuy(side, item) is string why) return why;
         side.Treasury -= item.Price;
         side.SpentOnUnits += item.Price;
         side.NoteBought(item);

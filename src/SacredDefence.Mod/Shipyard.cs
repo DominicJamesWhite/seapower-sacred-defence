@@ -365,6 +365,10 @@ public sealed class ShipyardModel : Observable
     public string Quantity => quantity.ToString();
     public Visibility QuantityVisibility { get; private set; } = Visibility.Collapsed;
     public string ActText { get; private set; } = "ORDER";
+    /// <summary>Why the selection cannot be bought now, or null.</summary>
+    string ActWhy;
+    /// <summary>Under the action: why it cannot be done now, or else the answer to the last order.</summary>
+    public string ActNote => ActWhy ?? Answer;
     public bool CanAct { get; private set; }
 
     // STORES
@@ -492,7 +496,7 @@ public sealed class ShipyardModel : Observable
                      nameof(Orders), nameof(OrdersEmpty),
                      nameof(DetailVisibility), nameof(NoDetailVisibility), nameof(DetailProfile), nameof(DetailFlag), nameof(DetailCost),
                      nameof(DetailTitle), nameof(DetailClass), nameof(DetailFacts), nameof(Quantity), nameof(QuantityVisibility),
-                     nameof(ActText), nameof(CanAct),
+                     nameof(ActText), nameof(CanAct), nameof(ActNote),
                      nameof(Stores),
                      nameof(FleetShips), nameof(FleetSubmarines), nameof(FleetShore), nameof(FleetShoreVisibility), nameof(FleetSummary),
                      nameof(BudgetChoices), nameof(IntelChoices), nameof(WarMeasures), nameof(Suppliers), nameof(Debts),
@@ -589,7 +593,8 @@ public sealed class ShipyardModel : Observable
                     new Fact { Label = "CREW", Value = t.Item.Crew > 0 ? $"{t.Item.Crew:N0}" : "-" },
                 };
                 ActText = "BUY";
-                CanAct = c.Human.WillSell(t.Item);
+                ActWhy = c.WhyNotBuyUsed(c.Human, t.Id);
+                CanAct = ActWhy == null;
                 QuantityVisibility = Visibility.Collapsed;
             }
         }
@@ -606,11 +611,12 @@ public sealed class ShipyardModel : Observable
                 new Fact { Label = "SUPPLIER", Value = selected.Supplier },
             };
             ActText = "ORDER";
-            CanAct = selected.CanOrder && c.Human.WillSell(selected);
+            ActWhy = c.WhyNotBuy(c.Human, selected, selected.IsAircraft ? quantity : 1);
+            CanAct = ActWhy == null;
             QuantityVisibility = selected.IsAircraft ? Visibility.Visible : Visibility.Collapsed;
         }
         DetailVisibility = item != null ? Visibility.Visible : Visibility.Collapsed;
-        if (item == null) { DetailFacts = new List<Fact>(); CanAct = false; return; }
+        if (item == null) { DetailFacts = new List<Fact>(); CanAct = false; ActWhy = null; return; }
         DetailProfile = Art.Profile(item.Key);
         DetailFlag = Art.Flag(item.Supplier);
         DetailClass = $"{Names.ShortClass(item)} class - {Names.KindName(item.Kind)}";
