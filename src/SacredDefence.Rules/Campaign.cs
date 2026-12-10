@@ -40,6 +40,9 @@ public class Scenario
     /// <summary>Whether the sea state changes each day in peace as it does in war. Off for saves from before, so they
     /// replay as they were played.</summary>
     public bool PeaceWeather = true;
+    /// <summary>Whether a real place has its own chances of rough seas, from SeaStateData. Off for saves from before, whose
+    /// real places had calm seas, so they replay as they were played.</summary>
+    public bool SeaData = true;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
     public int Difficulty { get; private set; } = 2;
 
@@ -180,6 +183,11 @@ public partial class Campaign
         // Drawn even when the theatre is chosen, so the rest of the campaign's draws are the same either way.
         var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
         Theatre = Scenario.Theatre == null ? drawn : Theatre.Named(Scenario.Theatre, Scenario.PlayerIsA) ?? drawn;
+        if (!Scenario.SeaData && Theatre.Place != null)
+        {
+            Array.Clear(Theatre.RoughChance, 0, 12);
+            Array.Clear(Theatre.SevereChance, 0, 12);
+        }
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = Suppliers.StartingRelation(Scenario.PlayAttacker ? Alignment.NonAligned : Scenario.Alignment, s);

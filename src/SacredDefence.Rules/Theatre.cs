@@ -60,7 +60,7 @@ public class Theatre
     public IEnumerable<int> SeaAreas => Enumerable.Range(0, Areas.Count).Where(IsSea);
 
     /// <summary>Chance of rough seas (sea state 6 or worse, waves over 4 m) and of severe seas (7 or worse, over 6 m) on a
-    /// day, by month from January. Zero unless the map sets them.</summary>
+    /// day, by month from January. A real place takes them from SeaStateData; zero unless set.</summary>
     public double[] RoughChance = new double[12], SevereChance = new double[12];
 
     public (double rough, double severe) RoughSeas(int month) => (RoughChance[month], SevereChance[month]);
@@ -121,6 +121,8 @@ public class Theatre
     public static Theatre FromPlace(PlaceCells place)
     {
         var t = new Theatre { Name = place.Name, Place = place };
+        if (SeaStateData.ByPlace.TryGetValue(place.Name, out var seas))
+            for (int m = 0; m < 12; m++) (t.RoughChance[m], t.SevereChance[m]) = seas[m];
         foreach (var c in place.Cells)
             t.Areas.Add(new Area { Name = c.Name, X = c.X, Y = c.Y, WidthKm = place.CellKm, DepthM = c.DepthM, DefenderCoast = c.DefenderCoast });
         for (int i = 0; i < place.Cells.Length; i++)
