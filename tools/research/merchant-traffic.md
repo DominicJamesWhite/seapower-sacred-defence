@@ -104,3 +104,39 @@ The war began on 28 February 2026, with US and Israeli strikes on Iran. Most fig
 - https://wisevoter.com/world/us/2026/11/03/gas-record-price-midterm-election-day
 - https://www.npr.org/2026/05/06/nx-s1-5810555/trump-iran-gas-prices-midterms-polling
 - https://www.kut.org/politics/2026-11-04/democrats-win-full-control-of-congress-ushering-in-a-new-era-of-divided-government
+
+# Effects on distant powers, across cases
+
+## Red Sea, 2023–25
+
+- Trade through the Suez Canal fell 42% from late November 2023 to late January 2024 (UNCTAD, via VoxEU). IMF PortWatch counted 52% fewer sailings.
+- Ships went round the Cape of Good Hope. Freight from Asia to Europe more than doubled within four weeks. Shanghai to Rotterdam rates rose about 80% from 2023 to 2025 (Coface).
+- No effect showed in Europe's main economic indicators in the first months, including December 2023 inflation (Insurance Journal).
+
+## How much passes through each place
+
+Oil flows in million barrels a day, from the US Energy Information Administration (World Oil Transit Chokepoints, updated 3 March 2026):
+
+| Place | Flow | Year |
+|---|---|---|
+| Strait of Malacca | 23.7 | 2023 |
+| Strait of Hormuz | 20, about 20% of world use | 2024 |
+| Suez Canal and SUMED pipeline | 4.9 | first half of 2025 |
+| Turkish Straits | 3.7 | first half of 2025 |
+| Panama Canal | 2.3 | 2025 fiscal year |
+| Cape of Good Hope, the way round | 9.1 | first half of 2025 |
+
+## Fuel prices and a government's standing
+
+- A 10-cent rise in the US petrol price went with a 0.6 point fall in presidential approval, 1976 to 2007 (Krosnick, Harbridge and Wooldridge, 2016, via S&P Global). Later work finds the link uneven, and weaker in the last decade (Gupta, Pierdzioch and Tiwari, 2025; Center for Politics).
+
+## Sources for these cases
+
+- https://VoxEU.org/voxeu/columns/sailing-through-storms-fallout-red-sea-disruptions-global-trade-and-inflation
+- https://foxbusiness.com/industrials/freight-suez-canal-sinks-45-houthi-attacks
+- https://www.coface.com/news-economy-and-insights/houthi-attacks-in-the-red-sea-why-maritime-trade-is-still-not-smooth-sailing
+- https://www.insurancejournal.com/news/international/2024/01/23/756864.htm
+- https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints
+- https://spglobal.com/commodity-insights/en/news-research/latest-news/crude-oil/062624-us-elections-gasoline-price-fluctuations-could-play-role-in-2024-presidential-election
+- https://www.psypost.org/machine-learning-reveals-how-gasoline-prices-drive-presidential-approval-ratings-2026-03-19/
+- https://centerforpolitics.org/crystalball/?p=23243
