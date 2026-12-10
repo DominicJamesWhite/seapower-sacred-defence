@@ -9,11 +9,11 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Aircraft across a time jump. The game cannot run ahead, so the campaign's rules fly the air through the jump:
 /// <list type="bullet">
-/// <item>Before it, each aircraft in the air in the game is reported to the rules, with where it is going, its fuel and its
-/// loadout. The rules fly it on as part of a flight with a standing task, and relieve it when it turns for home.</item>
+/// <item>Before it, each aircraft in the air in the game is reported to the rules, with where it is going, its fuel, its
+/// loadout, and its radar, sonar and weapons settings. The rules fly it on as part of a flight with a standing task, and relieve it when it turns for home.</item>
 /// <item>After it, every aircraft lands on its base or carrier at once, with the call the game makes at the end of a Task
 /// Force mission. Then each aircraft the rules have in the air is taken off its base's deck and put in the air where the
-/// rules have it, with its fuel and loadout, flying its task.</item>
+/// rules have it, with its fuel, loadout and settings, flying its task.</item>
 /// </list>
 /// </summary>
 static class AirJump
@@ -55,8 +55,27 @@ static class AirJump
             var go = lastWaypoint(o);
             var (gx, gy) = go.HasValue ? plan.KmOf(go.Value._latitude, go.Value._longitude) : (double.NaN, double.NaN);
             string loadout = Uri.EscapeDataString(o._obp._loadoutVariant ?? "");
-            yield return FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}");
+            yield return FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}:{Settings(o)}");
         }
+    }
+
+    /// <summary>An aircraft's settings as the player or the game left them, as four digits: air search radar on (1) or off
+    /// (0), surface search radar on or off, active sonar on or off, and its weapons status as the game numbers it.</summary>
+    static string Settings(ObjectBase o) =>
+        $"{(o.IsAirSearchRadarsOn.Value ? 1 : 0)}{(o.IsSurfaceSearchRadarsOn.Value ? 1 : 0)}{(o.IsActiveSonarsOn.Value ? 1 : 0)}{(int)o.WeaponState.Value}";
+
+    /// <summary>Gives an aircraft the settings Settings coded, with the game's own switches.</summary>
+    static void Apply(ObjectBase o, string code)
+    {
+        if (code == null || code.Length < 4 || !code.All(char.IsDigit)) return;
+        try
+        {
+            if (code[0] == '1') o.EnableRadars(RadarParameters.Role.Air); else o.DisableRadars(RadarParameters.Role.Air);
+            if (code[1] == '1') o.EnableRadars(RadarParameters.Role.Surface); else o.DisableRadars(RadarParameters.Role.Surface);
+            if (code[2] == '1') o.EnableActiveSonars(voiceover: false); else o.DisableActiveSonars(voiceover: false);
+            o.SetWeaponStatus((ObjectBase.WeaponStatus)(code[3] - '0'));
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not set the settings of {o.name}: {e.Message}"); }
     }
 
     /// <summary>Lands every aircraft on its base or carrier at once, on both sides, with the game's own call: refuelled, its
@@ -146,6 +165,7 @@ static class AirJump
         }
         else if (made._obp._codeAnimations.TryGetValue("Gear_Extend", out var gear)) gear.setClosedState();
         SetFuel(made, f.FuelLeft);
+        Apply(made, f.Settings);
 
         if (f.Homeward)
         {

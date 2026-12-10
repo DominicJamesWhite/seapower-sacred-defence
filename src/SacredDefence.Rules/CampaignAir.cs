@@ -53,6 +53,10 @@ public class Flight
     /// air staff launched, which the game fits for its mission. A relief carries the loadout of the flight it relieves.</summary>
     public string Loadout;
 
+    /// <summary>The game's sensor and weapons settings of its aircraft, as they flew in the tactical view, as a code the
+    /// rules carry but do not read; null for one the air staff launched. A relief carries those of the flight it relieves.</summary>
+    public string Settings;
+
     /// <summary>The share of a full load of fuel left in its shortest-legged aircraft, from 0 to 1.</summary>
     public double FuelLeft => Planes.Count == 0 ? 0 : Math.Clamp(1 - KmFlown / (2 * Planes.Min(u => u.Item.RadiusKm)), 0, 1);
 }
@@ -404,10 +408,10 @@ public partial class Campaign
     /// </summary>
     void FlyOn(bool standing = false)
     {
-        foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, a.o.Loadout, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
+        foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, a.o.Loadout, a.o.Settings, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
                      Theatre.AreaAt(double.IsNaN(a.o.GoX) ? a.o.X : a.o.GoX, double.IsNaN(a.o.GoY) ? a.o.Y : a.o.GoY))).ToList())
         {
-            var (side, _, loadout, _, _, station) = group.Key;
+            var (side, _, loadout, settings, _, _, station) = group.Key;
             var planes = group.Select(a => a.plane).ToList();
             var first = group.First().o;
             var lead = planes[0];
@@ -438,6 +442,7 @@ public partial class Campaign
             }
             f.Standing = standing;
             f.Loadout = loadout;
+            f.Settings = settings;
             Flights.Add(f);
         }
         aloft.Clear();
@@ -447,9 +452,9 @@ public partial class Campaign
     /// A time jump takes over the aircraft the game was flying. The rules' own flights stood still while the game flew
     /// them, so they are dropped, and each aircraft in the air in the game becomes part of a flight again, as at the end of
     /// a battle: see FlyOn. Each keeps its task as a standing one. The aircraft are given by side, 1 for the human's and 2
-    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left and its loadout.
+    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left, its loadout and its settings.
     /// </summary>
-    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout)> air)
+    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings)> air)
     {
         foreach (var f in Flights)
             foreach (var u in f.Planes) u.Flight = null;
@@ -460,7 +465,7 @@ public partial class Campaign
             var side = g.Key.side == 1 ? Human : Computer;
             var pool = side.Afloat.Where(u => u.Item.IsAircraft && u.Item.Key == g.Key.type).OrderBy(u => u.Id).ToList();
             foreach (var (a, u) in g.Zip(pool, (a, u) => (a, u)))
-                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout }));
+                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout, Settings = a.settings }));
         }
         FlyOn(standing: true);
     }
@@ -477,7 +482,7 @@ public partial class Campaign
         if (relief.Count == 0) return;
         int before = Flights.Count;
         Launch(f.Side, f.Mission, f.Target, relief);
-        foreach (var g in Flights.Skip(before)) (g.Standing, g.Loadout) = (true, f.Loadout);
+        foreach (var g in Flights.Skip(before)) (g.Standing, g.Loadout, g.Settings) = (true, f.Loadout, f.Settings);
     }
 
     /// <summary>A side's aircraft on the ground and ready to fly: not in the air, not rearming, and fit to fly today.</summary>
