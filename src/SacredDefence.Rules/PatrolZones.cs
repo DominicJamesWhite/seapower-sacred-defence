@@ -28,6 +28,11 @@ public class PatrolZone
     /// <summary>For a combat air patrol: the task force it follows, or 0. Its fighters then guard the area the task force is
     /// in, wherever it goes.</summary>
     public int Parent;
+    /// <summary>For a minefield: its corners in km, the mines in it, the mines in the lane the enemy sweeps through it, and
+    /// whether the enemy knows of it, from a hit or from sweeping.</summary>
+    public List<(double x, double y)> Corners = new List<(double x, double y)>();
+    public double Mines, LaneMines;
+    public bool Known;
 }
 
 /// <summary>
@@ -268,9 +273,8 @@ public partial class Campaign
     {
         id = 0;
         var owner = side ?? Human;
-        // Only the defender lays mines: the attacker cannot buy them (Buyable).
-        if (type == ZoneType.Minefield && owner != Player) return "Only the defender lays mines.";
         var why = WhyNotSectors(type, sectors);
+        if (why == null && type == ZoneType.Minefield) return NewMinefield(owner, SquareIn(sectors[0]), name, out id, sectors.Distinct().ToList());
         if (why != null) return why;
         var z = new PatrolZone { Id = owner.NextPatrolZone++, Type = type, Sectors = sectors.Distinct().ToList() };
         z.Name = string.IsNullOrWhiteSpace(name) ? ZoneName(type, z.Id) : name;
@@ -284,6 +288,7 @@ public partial class Campaign
     {
         var z = ZoneById(id);
         if (z == null) return "No such patrol zone.";
+        if (z.Type == ZoneType.Minefield) return "A minefield cannot be moved. Mark a new one.";
         var why = WhyNotSectors(z.Type, sectors);
         if (why != null) return why;
         z.Sectors = sectors.Distinct().ToList();

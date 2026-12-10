@@ -37,7 +37,6 @@ public partial class Campaign
     /// <summary>What the attacker had lost when the day began.</summary>
     double lostBeforeToday;
     /// <summary>Swept mines not yet counted whole, by area.</summary>
-    readonly Dictionary<int, double> sweptCarry = new Dictionary<int, double>();
 
     public bool AtWar => Phase == Phase.War || Phase == Phase.Ceasefire;
 
@@ -176,6 +175,7 @@ public partial class Campaign
     public List<Unit> TacticalStep(IEnumerable<(int id, double x, double y)> positions)
     {
         var changed = new List<Unit>();
+        TacticalMineHits = new List<(Unit, PatrolZone)>();
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();
         if (played == null || Phase == Phase.Over) return changed;
@@ -200,7 +200,7 @@ public partial class Campaign
         // The human's ships the rules send home for fuel in this step get a route there too, and so do those on
         // their way whose goal in the harbour changes, as from the anchorage to a berth once rearmed.
         var sentHome = played.Where(u => Human.Units.Contains(u) && !u.Refuelling).ToList();
-        var homeward = played.Where(u => Human.Units.Contains(u) && u.Refuelling).ToDictionary(u => u, u => Goal(u));
+        var homeward = played.Where(u => Human.Units.Contains(u) && (u.Refuelling || u.Item.MineLoad > 0)).ToDictionary(u => u, u => Goal(u));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
         {
             lastMidnight = WarMinute;
@@ -227,12 +227,14 @@ public partial class Campaign
             Move(Neighbour, hours);
             FuelOrders(Player);
             FuelOrders(Neighbour);
+            Sweep((double)Tuning.StepMinutes / Tuning.MinutesPerDay);
+            LayMines();
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
         else if (Phase == Phase.Peace) PeaceStep(Tuning.StepMinutes);
         changed.AddRange(sentHome.Where(u => u.Refuelling && !u.Sunk && played.Contains(u)));
         foreach (var (u, goal) in homeward)
-            if (u.Refuelling && !u.Sunk && played.Contains(u) && (!Same(Goal(u).x, goal.x) || !Same(Goal(u).y, goal.y))) changed.Add(u);
+            if ((u.Refuelling || u.MineTarget >= 0) && !u.Sunk && played.Contains(u) && (!Same(Goal(u).x, goal.x) || !Same(Goal(u).y, goal.y))) changed.Add(u);
         SyncPlayed();
         foreach (var u in enemy)
         {
@@ -738,6 +740,7 @@ public partial class Campaign
             double sailed = MoveOne(side, u, hours);
             Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
         }
+        if (AtWar) MineChecks(side);
     }
 
     /// <summary>Moves one ship for some hours. Returns the km it sailed on a real place's map, or NaN on a map of areas only,
@@ -791,7 +794,6 @@ public partial class Campaign
                 if (KmTo(u, next) < KmTo(u, u.Zone))
                 {
                     u.Zone = u.PlacedIn = next;
-                    if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
                 }
             }
         }
@@ -832,7 +834,6 @@ public partial class Campaign
                 int area = route.points.Count == 0 && i == samples ? u.Destination : Theatre.AreaAt(fx + (u.X - fx) * t, fy + (u.Y - fy) * t);
                 if (area == u.Zone) continue;
                 u.Zone = u.PlacedIn = area;
-                if (side == Neighbour && u.Item.IsSurface) MineCheck(u);
             }
             km = left;
         }

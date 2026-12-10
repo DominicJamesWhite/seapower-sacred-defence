@@ -80,9 +80,9 @@ public partial class Campaign
             damage += Math.Min(Tuning.TorpedoesPerAttack, sub.RoundsOf(WeaponClass.AntiShip)) * Tuning.TorpedoHitChance * sub.Readiness
                       * sub.Item.WarheadOf(WeaponClass.AntiShip) / Tuning.WarheadPerHitPoint * unseen;
 
-        // Mines the player has laid in the enemy's lane.
-        if (side == Player && !onlyAircraft && !onlySubmarines)
-            damage += MineHitChance(area, FleetBeamM(enemy)) * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
+        // Mines the side has laid in the enemy's lane.
+        if (!onlyAircraft && !onlySubmarines)
+            damage += MineHitChance(side, area, FleetBeamM(enemy)) * Tuning.MineWarhead / Tuning.WarheadPerHitPoint;
         return damage;
     }
 

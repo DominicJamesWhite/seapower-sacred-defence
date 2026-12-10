@@ -622,7 +622,7 @@ public class Commands
         for (int z = 0; z < c.Theatre.Zones.Length; z++)
         {
             int ours = c.Human.Afloat.Count(u => u.Zone == z), theirs = c.Computer.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
-            int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
+            int mines = (int)Math.Round(Campaign.FieldsOf(c.Human).Where(f => f.Sectors.Contains(z)).Sum(f => f.Mines));
             Out($"  {z + 1}. {c.Theatre.Zones[z],-13} yours {ours,3}   enemy seen {theirs,3}" + (mines > 0 ? $"   mines {mines}" : "")
                               + (z == c.Theatre.Objective ? (c.PlayAttacker ? "   <- your objective" : "   <- the enemy's objective") : "")
                               + (c.Phase != Phase.Peace && c.Controls.TryGetValue(z, out var ctl) ? $"   control: {ctl.ToString().ToLower()}" : ""));

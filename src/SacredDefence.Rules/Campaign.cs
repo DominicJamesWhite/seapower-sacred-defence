@@ -99,10 +99,6 @@ public partial class Campaign
     bool retreating;
     double resolveAtWarStart;
 
-    /// <summary>Mines laid by the player, by zone.</summary>
-    public readonly Dictionary<int, int> Mines = new Dictionary<int, int>();
-    /// <summary>Mines the attacker knows about, by zone.</summary>
-    readonly HashSet<int> knownMines = new HashSet<int>();
 
     /// <summary>Messages for the player, oldest first.</summary>
     public readonly List<string> Log = new List<string>();
@@ -227,7 +223,7 @@ public partial class Campaign
 
     /// <summary>Whether a side may buy a kind of item at all: shore sites and mines only go on the defender's coast and in
     /// its waters, so the attacker buys neither.</summary>
-    public bool Buyable(Side side, Item item) => side == Player || !(item.IsShore || item.IsMinefield);
+    public bool Buyable(Side side, Item item) => side == Player || !item.IsShore;
 
     /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone) => Station(unit, zone, double.NaN, double.NaN);
@@ -398,7 +394,8 @@ public partial class Campaign
         double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
         for (int n = 0; n < 3; n++)
         {
-            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore && !i.IsMinefield
+            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore
+                                            && (!i.IsMinefield || Neighbour.Afloat.Any(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft))
                                             && (!i.IsLanding || WantsLandingShips)
                                             && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve
                                             && CanCrew(Neighbour, i, i.IsAircraft ? OrderSize(i) : 1));
@@ -465,15 +462,14 @@ public partial class Campaign
         var zones = fleet.ToDictionary(u => u, u => u.Zone);
         foreach (var u in fleet) u.Zone = area;
         // Mines the player could lay there during the campaign count as if already laid.
-        double lane = LaneMines.GetValueOrDefault(area);
-        LaneMines[area] = lane + MinesLayable(area, CampaignDays) * LaneShare(area);
+        (imaginedArea, imaginedLaneMines) = (area, MinesLayable(area, CampaignDays) * Math.Min(1, Tuning.SweptLaneWidthKm / Math.Max(0.1, Theatre.Areas[area].WidthKm)));
         double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
         double theirs = Threat(Player, Neighbour, area) * error;
         // Aircraft fly from home and submarines cannot be struck from the air: both last the whole campaign.
         double lasting = (Threat(Player, Neighbour, area, onlyAircraft: true) + Threat(Player, Neighbour, area, onlySubmarines: true)) * error;
         double ours = Threat(Neighbour, Player, area);
         foreach (var u in fleet) u.Zone = zones[u];
-        LaneMines[area] = lane;
+        imaginedArea = -1;
 
         double days = CampaignDays;
         // Ships and shore sites there last until the enemy's strikes destroy them. Shore sites must be found first, which takes
@@ -545,6 +541,7 @@ public partial class Campaign
         RallyAtWarStart();
         StartAim();
         ComputerClosesLanes();
+        ComputerLaysMines();
         if (PlayAttacker)
         {
             defender.Deploy(this);
