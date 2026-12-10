@@ -500,6 +500,14 @@ public class Commands
                 FightRequested(battle.Id);
                 break;
             }
+            case "commission":
+            {
+                // The starting navy, once, before the first day: item key:count for each choice, none for an empty navy.
+                var choices = w.Skip(1).Select(t => t.Split(':')).Select(p => (c.Catalogue.FirstOrDefault(i => i.Key == p[0]), int.Parse(p[1]))).ToList();
+                if (choices.Any(x => x.Item1 == null)) { Out("No such item."); break; }
+                Out(c.Commission(choices) ?? "Your navy is commissioned.");
+                break;
+            }
             case "tactical":
             {
                 // Written by the mod. "tactical begin <battle>" as the tactical view opens, 0 for no battle; "tactical step"

@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Input;
+using Noesis;
+using SeaPower;
+using SeapowerUI;
+using SeapowerUI.ViewModels;
+
+namespace SacredDefence.Mod;
+
+/// <summary>
+/// The setup screen's second page: the player commissions their starting navy with the money a starting fleet is worth.
+/// On the left, what the player's suppliers sell, by tab; on the right, the navy chosen, what it costs, and what it costs
+/// to run each year against the budget. START commissions it and loads the campaign. BACK returns to the first page.
+/// </summary>
+public sealed class CommissionScreen : Observable, IMenuSystemPage
+{
+    public object PreviousWindow { get; set; }
+    public LanguageResourceHandler LanguageResourceHandler => Singleton<LanguageResourceHandler>.Instance;
+
+    public List<CommissionTab> Tabs { get; private set; }
+    public List<CommissionGroup> Groups { get; private set; }
+    public List<CommissionRow> Chosen { get; private set; }
+    public string Spent { get; private set; }
+    public string Left { get; private set; }
+    public string Running { get; private set; }
+    public string Crew { get; private set; }
+    public string Opponent { get; private set; }
+    public double SpentShare { get; private set; }
+    public string Message { get; private set; } = "";
+    public string StartText => starting ? "LOADING..." : "START";
+
+    public ICommand BackCommand { get; }
+    public ICommand StartCommand { get; }
+
+    static readonly (string name, Func<Item, bool> fits)[] TabKinds =
+    {
+        ("SHIPS", i => i.IsSurface),
+        ("SUBMARINES", i => i.IsSubmarine),
+        ("AIRCRAFT", i => i.IsAircraft),
+        ("SHORE", i => i.IsShore),
+    };
+
+    static readonly Dictionary<string, string> KindNames = new()
+    {
+        ["carrier"] = "Carriers", ["cruiser"] = "Cruisers", ["destroyer"] = "Destroyers", ["frigate"] = "Frigates",
+        ["boat"] = "Missile and patrol boats", ["sweeper"] = "Minesweepers", ["landing"] = "Landing ships", ["supply"] = "Supply ships",
+        ["submarine"] = "Submarines", ["fighter"] = "Fighters", ["strike"] = "Strike aircraft", ["patrol"] = "Patrol aircraft",
+        ["aew"] = "Airborne early warning", ["helicopter"] = "Helicopters", ["battery"] = "Shore missile batteries",
+        ["samsite"] = "Surface-to-air missile sites", ["radar"] = "Radars", ["airbase"] = "Airbases",
+    };
+
+    readonly Campaign campaign;
+    readonly Dictionary<Item, int> counts = new();
+    readonly object setup;
+    int tab;
+    bool starting;
+
+    CommissionScreen(Campaign c, object setup)
+    {
+        campaign = c;
+        this.setup = setup;
+        BackCommand = new DelegateCommand(_ => Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup);
+        StartCommand = new DelegateCommand(_ => !starting && Cost <= c.CommissionMoney + 1e-6, _ => Start());
+        Refresh();
+    }
+
+    /// <summary>Shows the page for the campaign just made, over the setup screen given, which BACK returns to.</summary>
+    internal static void Show(Campaign c, object setup)
+    {
+        var menu = Singleton<MenuSystemViewModel>.Instance;
+        menu.CurrentWindow = new UserControl { Content = Views.Load("Commission.xaml"), DataContext = new CommissionScreen(c, setup) };
+    }
+
+    double Cost => counts.Sum(kv => kv.Key.Price * kv.Value);
+
+    void Add(Item i, int n)
+    {
+        counts[i] = Math.Max(0, counts.GetValueOrDefault(i) + n);
+        if (counts[i] == 0) counts.Remove(i);
+        Refresh();
+    }
+
+    /// <summary>A ship or shore site is added one at a time, aircraft a unit of the air arm's size at a time.</summary>
+    static int Step(Item i) => i.IsAircraft ? Campaign.OrderSize(i) : 1;
+
+    void Refresh()
+    {
+        var c = campaign;
+        var sale = c.Catalogue.Where(c.Commissionable).ToList();
+        Tabs = TabKinds.Select((t, n) => new CommissionTab(t.name, n == tab, sale.Any(t.fits), () => { tab = n; Refresh(); })).ToList();
+        double left = c.CommissionMoney - Cost;
+        Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => KindNames.Keys.ToList().IndexOf(g.Key) is int k && k >= 0 ? k : 99)
+            .Select(g => new CommissionGroup(KindNames.GetValueOrDefault(g.Key, g.Key), g.OrderByDescending(i => i.Price)
+                .Select(i => Row(i, Step(i) * i.Price <= left + 1e-6)).ToList()))
+            .ToList();
+        Chosen = counts.OrderByDescending(kv => kv.Key.Price * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.Price <= left + 1e-6)).ToList();
+        Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
+        SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
+        Left = left >= 0 ? $"{Campaign.Money(left)} left. Money not spent is not kept." : $"{Campaign.Money(-left)} over";
+        double running = counts.Sum(kv => kv.Key.RunningCost * kv.Value);
+        Running = $"{Campaign.Money(running)} a year, of a budget of {Campaign.Money(c.Human.BudgetPerYear)}";
+        Crew = counts.Sum(kv => kv.Key.Crew * kv.Value).ToString("N0", CultureInfo.InvariantCulture);
+        Opponent = $"{c.Foe(true)} starts with a navy worth about {Campaign.Money(c.PlayAttacker ? c.Scenario.PlayerStartFleet : c.Scenario.NeighbourStartFleet)}.";
+        foreach (var name in new[] { nameof(Tabs), nameof(Groups), nameof(Chosen), nameof(Spent), nameof(SpentShare), nameof(Left), nameof(Running), nameof(Crew), nameof(Opponent) })
+            Changed(name);
+        ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
+    }
+
+    CommissionRow Row(Item i, bool affordable)
+    {
+        int n = counts.GetValueOrDefault(i);
+        string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
+            .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
+        string detail = string.Join(" · ", new[] { i.Type, i.Supplier, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
+        string each = i.IsAircraft ? $"{Campaign.Money(i.Price * Step(i))} for {Step(i)}" : Campaign.Money(i.Price);
+        return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
+            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)));
+    }
+
+    void Start()
+    {
+        try
+        {
+            starting = true;
+            Changed(nameof(StartText));
+            ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
+            string line = ("commission " + string.Join(" ", counts.Select(kv => $"{kv.Key.Key}:{kv.Value}"))).TrimEnd();
+            Session.RunQuietly(line);
+            if (campaign.Commissioning) throw new InvalidOperationException("The navy was not commissioned.");
+            BattleMission.LaunchCampaign(campaign);
+        }
+        catch (Exception e)
+        {
+            starting = false;
+            Entry.Log.LogError($"Commissioning: {e}");
+            Message = $"The campaign did not start: {e.Message}";
+            Changed(nameof(Message));
+            Changed(nameof(StartText));
+            ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
+        }
+    }
+}
+
+public sealed class CommissionTab
+{
+    public string Name { get; }
+    public bool Selected { get; }
+    public bool Enabled { get; }
+    public ICommand Command { get; }
+
+    internal CommissionTab(string name, bool selected, bool enabled, Action choose)
+    {
+        (Name, Selected, Enabled) = (name, selected, enabled);
+        Command = new DelegateCommand(_ => enabled, _ => choose());
+    }
+}
+
+public sealed class CommissionGroup
+{
+    public string Heading { get; }
+    public List<CommissionRow> Rows { get; }
+    internal CommissionGroup(string heading, List<CommissionRow> rows) => (Heading, Rows) = (heading, rows);
+}
+
+/// <summary>An item to commission: its name, type, supplier and weapons, its price, and how many are chosen.</summary>
+public sealed class CommissionRow
+{
+    public string Name { get; }
+    public string Detail { get; }
+    public string Price { get; }
+    public string Count { get; }
+    public bool Selected { get; }
+    public ICommand AddCommand { get; }
+    public ICommand RemoveCommand { get; }
+
+    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, Action add, Action remove)
+    {
+        (Name, Detail, Price, Count, Selected) = (name, detail, price, count, chosen);
+        AddCommand = new DelegateCommand(_ => affordable, _ => add());
+        RemoveCommand = new DelegateCommand(_ => chosen, _ => remove());
+    }
+}

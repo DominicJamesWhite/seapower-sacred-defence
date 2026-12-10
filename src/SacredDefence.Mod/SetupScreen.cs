@@ -13,8 +13,8 @@ namespace SacredDefence.Mod;
 
 /// <summary>
 /// The new campaign's setup screen, shown in the game's menu in place of the main menu as the Survivors screen is: the
-/// region, then the chosen region's map, then your role, your nation, the rank and the alignment. START begins the campaign and
-/// loads it as its tactical mission. The choices are kept while the game runs.
+/// region, then the chosen region's map, then your role, your nation, the rank and the alignment. NEXT makes the campaign and opens the
+/// second page, CommissionScreen, where the player commissions their starting navy before it loads. The choices are kept while the game runs.
 /// </summary>
 public sealed class SetupScreen : Observable, IMenuSystemPage
 {
@@ -34,7 +34,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     public List<RankTab> Ranks { get; private set; }
     public List<AlignmentRow> Alignments { get; private set; }
     public string Message { get; private set; } = "";
-    public string StartText => starting ? "LOADING..." : "START";
+    public string StartText => starting ? "LOADING..." : "NEXT";
 
     public ICommand BackCommand { get; }
     public ICommand StartCommand { get; }
@@ -87,9 +87,13 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             starting = true;
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
-            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attack }
+            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attack, OwnFleet = true }
                 .WithRank(rank));
-            BattleMission.LaunchCampaign(Session.Commands.Campaign);
+            // The second page, where the player commissions their starting navy, then loads the campaign.
+            starting = false;
+            Changed(nameof(StartText));
+            ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
+            CommissionScreen.Show(Session.Commands.Campaign, Singleton<MenuSystemViewModel>.Instance.CurrentWindow);
         }
         catch (Exception e)
         {

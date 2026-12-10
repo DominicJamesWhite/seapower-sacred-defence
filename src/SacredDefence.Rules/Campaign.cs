@@ -30,6 +30,9 @@ public class Scenario
     /// <summary>Whether the human plays the attacker, the larger neighbour or the distant power, and the computer the
     /// defender. False by default: the human defends.</summary>
     public bool PlayAttacker;
+    /// <summary>The human commissions its own starting navy, and the computer builds its own to a doctrine. Off for saves
+    /// from before the choice, which keep their random fleets.</summary>
+    public bool OwnFleet;
     /// <summary>Whose suppliers start friendly to the human's side.</summary>
     public Alignment Alignment = Alignment.NonAligned;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
@@ -93,7 +96,7 @@ public partial class Campaign
     public bool? PlayerWon;
 
     // The neighbour's plans.
-    public readonly string Doctrine;
+    public string Doctrine { get; private set; }
     public string[] NeighbourBloc { get; private set; }
     Dictionary<string, double> doctrineWeights;
     bool retreating;
@@ -145,10 +148,14 @@ public partial class Campaign
         // A neighbour that plans to land buys landing ships.
         if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
 
-        StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort,
-            i => i.Supplier != Suppliers.Local && !i.IsMinefield && Player.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow);
-        StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort,
-            i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips));
+        Func<Item, bool> playerAllowed = i => i.Supplier != Suppliers.Local && !i.IsMinefield && Player.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow;
+        Func<Item, bool> neighbourAllowed = i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips);
+        if (Scenario.OwnFleet) StartingNavies(playerAllowed, neighbourAllowed);
+        else
+        {
+            StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort, playerAllowed);
+            StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort, neighbourAllowed);
+        }
         StartCrews(Player);
         StartCrews(Neighbour);
         StartStocks(Player);
@@ -158,7 +165,7 @@ public partial class Campaign
         ChooseBaseOwner();
         UpdateEstimate();
         NewOffers();
-        Say($"Your navy: {Human.Afloat.Count()} ships, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
+        if (!Commissioning) Say($"Your navy: {Human.Afloat.Count()} ships, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
     }
 
     static readonly Dictionary<string, double> PlayerDefaultKinds = new Dictionary<string, double>
@@ -181,7 +188,7 @@ public partial class Campaign
         }
     }
 
-    static int OrderSize(Item item) => item.UnitSize > 0 ? item.UnitSize : Tuning.DefaultOrderSize;
+    public static int OrderSize(Item item) => item.UnitSize > 0 ? item.UnitSize : Tuning.DefaultOrderSize;
 
     Unit AddUnit(Side side, Item item, double readiness, int zone)
     {

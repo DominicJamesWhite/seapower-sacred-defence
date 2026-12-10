@@ -145,7 +145,10 @@ public class MenuButton : MonoBehaviour
             try
             {
                 open();
-                BattleMission.LaunchCampaign(Session.Commands.Campaign);
+                // A campaign left before its starting navy was commissioned goes back to that page.
+                if (Session.Commands.Campaign.Commissioning)
+                    CommissionScreen.Show(Session.Commands.Campaign, Singleton<MenuSystemViewModel>.Instance.CurrentWindow);
+                else BattleMission.LaunchCampaign(Session.Commands.Campaign);
             }
             catch (Exception e) { Entry.Log.LogError($"Campaign: {e}"); }
         }

@@ -115,7 +115,7 @@ static class Session
     {
         $"seed {seed}", $"theatre {scenario.Theatre}", $"side {(scenario.PlayerIsA ? "a" : "b")}",
         $"rank {scenario.Difficulty}", $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
-        $"role {(scenario.PlayAttacker ? "attacker" : "defender")}",
+        $"role {(scenario.PlayAttacker ? "attacker" : "defender")}", $"fleet {(scenario.OwnFleet ? "own" : "random")}",
     };
 
     /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
@@ -134,6 +134,7 @@ static class Session
             else if (parts[0] == "align") s.Alignment = (Alignment)Enum.Parse(typeof(Alignment), parts[1]);
             else if (parts[0] == "opponent") s.Opponent = (Opponent)Enum.Parse(typeof(Opponent), parts[1]);
             else if (parts[0] == "role") s.PlayAttacker = parts[1] == "attacker";
+            else if (parts[0] == "fleet") s.OwnFleet = parts[1] == "own";
             else break;
         }
         return s;
