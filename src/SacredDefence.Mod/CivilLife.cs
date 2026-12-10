@@ -471,10 +471,9 @@ static class CivilLife
     static readonly Dictionary<(ObjectBase, Taskforce), Vehicle> identified = new();
 
     /// <summary>
-    /// The civilian traffic the campaign runs is expected: merchant ships on their lanes, fishing boats and airliners.
-    /// So once either side's sensors pick one up, the contact is identified at once, in peace and in war, as the game's own
-    /// CAP does when a contact answers its call (Utils.RevealContactToObject, "Comms", identify). Anything else stays
-    /// unknown until the side identifies it.
+    /// Civilian traffic a side expects is identified as soon as that side's sensors pick it up, in peace and in war, as the
+    /// game's own CAP does when a contact answers its call (Utils.RevealContactToObject, "Comms", identify). Anything else
+    /// stays unknown until the side identifies it.
     /// </summary>
     static void Identify()
     {
@@ -484,7 +483,7 @@ static class CivilLife
             if (host == null) continue;
             foreach (var o in Civilians())
             {
-                if (!(o is Vessel) && !o.IsAirUnit) continue;
+                if (!Expected(o, tf)) continue;
                 var seen = o.GetMapVehicle(tf);
                 if (seen == null || seen.Identified.Value) continue;
                 if (identified.TryGetValue((o, tf), out var done) && done == seen) continue;
@@ -502,6 +501,10 @@ static class CivilLife
         }
         foreach (var k in identified.Keys.Where(k => k.Item1 == null || k.Item1.IsDestroyed).ToList()) identified.Remove(k);
     }
+
+    /// <summary>Whether a side expects a civilian: every side expects airliners, which fly filed flight plans and answer
+    /// radar with civil transponder codes. Ships are not expected: each side checks them itself.</summary>
+    static bool Expected(ObjectBase o, Taskforce tf) => o.IsAirUnit;
 
     /// <summary>An airliner that took off from a civil airfield belongs to it, and the game would fly it back there at the
     /// end of its route. Once in the air it is let go, so it leaves the map instead.</summary>
