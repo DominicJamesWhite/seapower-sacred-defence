@@ -34,15 +34,13 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     public ICommand BackCommand { get; }
     public ICommand StartCommand { get; }
-    public ICommand CloseReferenceCommand { get; }
 
-    /// <summary>The game's unit reference for the unit last clicked, as the Task Force builder's Unit Reference button
-    /// opens it, drawn over the page. Null when closed.</summary>
-    public FrameworkElement Reference { get; private set; }
-    public string ReferenceTitle { get; private set; } = "";
-    public Visibility ReferenceVisibility => Reference != null ? Visibility.Visible : Visibility.Collapsed;
-    ObjectInformationViewModel referenceModel;
+    /// <summary>Open unit references: the game's reference view in the game's floating window, as the Task Force builder
+    /// opens one, on a layer over the page.</summary>
+    readonly Dictionary<string, (SeapowerUI.Window window, ObjectInformationViewModel model)> references = new();
     UIElement page;
+    Panel layer;
+    static ControlTemplate windowTemplate;
 
     static readonly (string name, Func<Item, bool> fits)[] TabKinds =
     {
@@ -71,8 +69,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     {
         campaign = c;
         this.setup = setup;
-        BackCommand = new DelegateCommand(_ => { ShowReference(null); Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup; });
-        CloseReferenceCommand = new DelegateCommand(_ => ShowReference(null));
+        BackCommand = new DelegateCommand(_ => { CloseReferences(); Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup; });
         StartCommand = new DelegateCommand(_ => !starting && Cost <= c.CommissionMoney + 1e-6, _ => Start());
         Refresh();
     }
@@ -84,34 +81,76 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         var screen = new CommissionScreen(c, setup);
         var control = new UserControl { Content = Views.Load("Commission.xaml"), DataContext = screen };
         screen.page = control;
+        screen.layer = (control.Content as FrameworkElement)?.FindName("ReferenceLayer") as Panel;
         menu.CurrentWindow = control;
     }
 
-    /// <summary>Shows the game's reference for a unit type, with its browsing tree, or closes it.</summary>
-    void ShowReference(Item i)
+    /// <summary>Opens the game's reference for a unit type in a floating window, with its browsing tree, as the Task Force
+    /// builder's Unit Reference button does. A type already open comes to the front.</summary>
+    void OpenReference(Item i)
     {
-        referenceModel?.Dispose();
-        (referenceModel, Reference, ReferenceTitle) = (null, null, "");
-        if (i != null)
+        if (layer == null) return;
+        if (references.TryGetValue(i.Key, out var open))
         {
-            try
-            {
-                referenceModel = new ObjectInformationViewModel(page, i.Key, 0, true, null);
-                Reference = new ObjectInformationView { DataContext = referenceModel };
-                ReferenceTitle = i.Name.ToUpperInvariant();
-            }
-            catch (Exception e)
-            {
-                Entry.Log.LogWarning($"The game's reference for {i.Key} did not open: {e.Message}");
-                referenceModel?.Dispose();
-                (referenceModel, Reference) = (null, null);
-                Message = $"The reference for {i.Name} did not open.";
-                Changed(nameof(Message));
-            }
+            layer.Children.Remove(open.window);
+            layer.Children.Add(open.window);
+            return;
         }
-        Changed(nameof(Reference));
-        Changed(nameof(ReferenceTitle));
-        Changed(nameof(ReferenceVisibility));
+        ObjectInformationViewModel model = null;
+        try
+        {
+            model = new ObjectInformationViewModel(page, i.Key, 0, true, null);
+            int n = references.Count % 8;
+            var w = new SeapowerUI.Window
+            {
+                Header = i.Name.ToUpperInvariant(), CanResize = true, Width = 1000, Height = 500, MinWidth = 300, MinHeight = 200,
+                MaxWidth = 1200, MaxHeight = 1000, X = 160 + 30 * n, Y = 120 + 30 * n,
+                DataContext = model, Content = new ObjectInformationView { DataContext = model },
+            };
+            if (WindowTemplate() is ControlTemplate t) w.Template = t;
+            string key = i.Key;
+            w.CloseAction = new DelegateCommand(_ => CloseReference(key));
+            references[key] = (w, model);
+            layer.Children.Add(w);
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"The game's reference for {i.Key} did not open: {e.Message}");
+            model?.Dispose();
+            references.Remove(i.Key);
+            Message = $"The reference for {i.Name} did not open.";
+            Changed(nameof(Message));
+        }
+    }
+
+    void CloseReference(string key)
+    {
+        if (!references.TryGetValue(key, out var open)) return;
+        references.Remove(key);
+        layer?.Children.Remove(open.window);
+        open.model.Dispose();
+    }
+
+    void CloseReferences()
+    {
+        foreach (var key in references.Keys.ToList()) CloseReference(key);
+    }
+
+    /// <summary>The template the game's reference window uses, from the game's own window styles.</summary>
+    static ControlTemplate WindowTemplate()
+    {
+        if (windowTemplate != null) return windowTemplate;
+        try
+        {
+            if (Noesis.GUI.LoadXaml("Assets/Scripts/Campaign/Window.xaml") is ResourceDictionary d)
+                windowTemplate = d["WindowLayoutNoScroll"] as ControlTemplate;
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"The game's window styles did not load: {e.Message}");
+        }
+        if (windowTemplate == null) Entry.Log.LogWarning("The game's window template was not found; the reference window has the default look.");
+        return windowTemplate;
     }
 
     double Cost => counts.Sum(kv => kv.Key.Price * kv.Value);
@@ -157,7 +196,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         string detail = string.Join(" · ", new[] { i.Type, i.Supplier, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
         string each = i.IsAircraft ? $"{Campaign.Money(i.Price * Step(i))} for {Step(i)}" : Campaign.Money(i.Price);
         return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => ShowReference(i));
+            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
     }
 
     void Start()
@@ -168,7 +207,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
             string line = ("commission " + string.Join(" ", counts.Select(kv => $"{kv.Key.Key}:{kv.Value}"))).TrimEnd();
-            ShowReference(null);
+            CloseReferences();
             Session.RunQuietly(line);
             if (campaign.Commissioning) throw new InvalidOperationException("The navy was not commissioned.");
             BattleMission.LaunchCampaign(campaign);
