@@ -157,11 +157,14 @@ static class CivilLife
     static readonly Dictionary<ObjectBase, double> fishing = new();
     /// <summary>Boats seen still on their way out, so a boat that reaches its ground fishes for the whole time.</summary>
     static readonly HashSet<ObjectBase> outbound = new();
+    /// <summary>How near its ground a boat found after a load must be to count as fishing there. A design choice: a
+    /// stopped boat barely drifts, and one sailing home at 8 knots is past this in 15 minutes.</summary>
+    const double OnGroundNm = 2;
 
     /// <summary>
     /// A boat that reaches its ground stops there (All Stop) for its fishing time, then sails home on its route at the
-    /// civil routes' Telegraph 3. A boat placed past its ground when the mission starts fishes for a random part of the
-    /// time. Stopped, not trawling slowly, is a design choice: the game's routes cannot circle a ground.
+    /// civil routes' Telegraph 3. This runs every tick, so the mod, not the route, ends the stop. The timers are not
+    /// saved: after a load, a boat on its ground fishes for a random part of the time, and one away from it sails on home. Stopped, not trawling slowly, is a design choice: the game's routes cannot circle a ground.
     /// </summary>
     static void Fish()
     {
@@ -178,8 +181,14 @@ static class CivilLife
                     if (until > 0 && clock >= until) { boat.setTelegraph(3); fishing[boat] = -1; }
                     continue;
                 }
-                double seconds = r.FishingHours * 3600 * (outbound.Remove(boat) ? 1 : UnityEngine.Random.value);
-                fishing[boat] = clock + seconds;
+                bool arrived = outbound.Remove(boat);
+                if (!arrived && (boat._geoPosition == null || Traffic.Nm(boat._geoPosition, r.Points[1]) > OnGroundNm))
+                {
+                    // Not seen sailing out and away from its ground: it was sailing home when the mission was saved.
+                    fishing[boat] = -1;
+                    continue;
+                }
+                fishing[boat] = clock + r.FishingHours * 3600 * (arrived ? 1 : UnityEngine.Random.value);
                 boat.setTelegraph(0);
             }
         foreach (var gone in fishing.Keys.Where(b => b == null || b.IsDestroyed).ToList()) fishing.Remove(gone);
