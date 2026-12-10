@@ -41,6 +41,10 @@ public partial class Campaign
     /// <summary>Months to the neighbour's readiness seen at or below each level: Strained, Crisis and Mobilising. Design
     /// choices: a navy two years from ready is a worry, six months from ready is an emergency.</summary>
     static readonly double[] ReadyWithin = { double.MaxValue, 24, 6 };
+    /// <summary>The clear margin before the level drops back: the danger seen must fall 10% below a step's start, or the
+    /// months to readiness rise half as far again past it, so an estimate wavering at a step does not flip the level back
+    /// and forth. Design choices.</summary>
+    const double DangerMargin = 0.9, ReadyMargin = 1.5;
 
     /// <summary>Tells the human a sign, in the log as a warning, and keeps it.</summary>
     void Signal(int trend, string text)
@@ -122,7 +126,7 @@ public partial class Campaign
         return (Math.Clamp(guess / s, 0, 1), guess, Math.Clamp(guess * s, 0, 1));
     }
 
-    /// <summary>The warning level now. In peace it is the lower of two: how near an attack is to being worth it to the
+    /// <summary>The warning level now. It drops back only by a clear margin: see DangerMargin. In peace it is the lower of two: how near an attack is to being worth it to the
     /// neighbour, by the danger seen, and how soon its navy is ready, by the months seen. A neighbour that would gain
     /// nothing by attacking is not a danger however ready, and one not near ready is not a danger however strong.</summary>
     public WarningLevel Warning
@@ -132,13 +136,19 @@ public partial class Campaign
             if (Phase != Phase.Peace) return WarningLevel.War;
             if (PlayAttacker) return WarningLevel.Calm;
             double seen = DangerSeen().guess, months = ReadySeen().guess;
-            int worth = 0, ready = 0;
-            for (int i = 0; i < WarningFrom.Length; i++)
+            int Level(double dangerScale, double readyScale)
             {
-                if (seen >= WarningFrom[i]) worth = i + 1;
-                if (months <= ReadyWithin[i]) ready = i + 1;
+                int worth = 0, ready = 0;
+                for (int i = 0; i < WarningFrom.Length; i++)
+                {
+                    if (seen >= WarningFrom[i] * dangerScale) worth = i + 1;
+                    if (months <= ReadyWithin[i] * readyScale) ready = i + 1;
+                }
+                return Math.Min(worth, ready);
             }
-            return (WarningLevel)Math.Min(worth, ready);
+            // A rise takes the steps as they are; a fall must clear them by the margin.
+            int up = Level(1, 1), held = Math.Min((int)LastWarning, Level(DangerMargin, ReadyMargin));
+            return (WarningLevel)Math.Min((int)WarningLevel.Mobilising, Math.Max(up, held));
         }
     }
 
