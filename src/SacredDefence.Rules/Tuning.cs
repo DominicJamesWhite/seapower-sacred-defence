@@ -348,21 +348,21 @@ public static class Tuning
     /// <summary>How much each supplier's view of a side falls for each merchant ship its forces hit. A choice.</summary>
     public const double MerchantHitIllwill = 0.02;
     /// <summary>Real merchant sailings each merchant ship on the map stands for. A choice, so the busiest lanes do not fill
-    /// the game with hundreds of ships: Hormuz, at 92 a day, shows about 18 at sea at once.</summary>
-    public const double MerchantSailingsPerShip = 5;
+    /// the game with ships and slow it: Hormuz, at 92 a day, shows about 5 at sea at once.</summary>
+    public const double MerchantSailingsPerShip = 20;
     /// <summary>Share of a fishing fleet at sea on a day, where a source counts only the fleet. A design choice: no source
     /// gives it.</summary>
     public const double FleetAtSeaShare = 0.5;
     /// <summary>Real fishing boats at sea each one on the map stands for. A design choice, as for merchant ships.</summary>
-    public const double BoatsPerMapBoat = 20;
+    public const double BoatsPerMapBoat = 80;
     /// <summary>Most fishing boats on the map from one port or ground at once. A design choice, to keep the game quick:
     /// Palk Bay alone has over 9,500 boats.</summary>
-    public const int MapBoatsPerPort = 10;
+    public const int MapBoatsPerPort = 3;
     /// <summary>A fishing trip's length where no source gives one: steaming out, fishing and steaming home. A design
     /// choice: small-scale fishing is defined as trips of under 24 hours.</summary>
     public const double DefaultTripHours = 12;
     /// <summary>Real aircraft movements each airliner on the map stands for. A design choice, as for merchant ships.</summary>
-    public const double MovementsPerMapFlight = 5;
+    public const double MovementsPerMapFlight = 20;
     /// <summary>Share of civil flights that still fly in war. Dubai International, which normally handles about 1,200 flights
     /// a day, handled 22 on 2 March 2026 during the Gulf war (Airnav Radar, 2026).</summary>
     public const double WarFlightShare = 22.0 / 1200;
