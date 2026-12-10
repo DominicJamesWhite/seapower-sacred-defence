@@ -593,13 +593,14 @@ public class Commands
                         // there, :x km:y km of their end.
                         // Then each aircraft in the air there: a, its side (1 the human's, 2 the computer's), then
                         // :type:x km:y km:x km:y km of where it is going, or NaN:NaN, :its share of fuel left, :its
-                        // loadout's name, escaped as in a URL, and :its sensor and weapons settings, as AirJump codes them.
+                        // loadout's name, escaped as in a URL, and :its sensor and weapons settings, as AirJump codes them,
+                        // and :its damage as the game counts it.
                         static double D(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
                         var ships = w.Skip(3).Where(t => !t.StartsWith("a")).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), D(p[1]), D(p[2]),
                             p.Length > 4 ? D(p[3]) : double.NaN, p.Length > 4 ? D(p[4]) : double.NaN)).ToList();
                         var air = w.Skip(3).Where(t => t.StartsWith("a")).Select(t => t.Substring(1).Split(':')).Select(p => (int.Parse(p[0]), p[1],
                             D(p[2]), D(p[3]), D(p[4]), D(p[5]), D(p[6]), p.Length > 7 && p[7].Length > 0 ? Uri.UnescapeDataString(p[7]) : null,
-                            p.Length > 8 && p[8].Length > 0 ? p[8] : null)).ToList();
+                            p.Length > 8 && p[8].Length > 0 ? p[8] : null, p.Length > 9 ? D(p[9]) : 0.0)).ToList();
                         Jumped = c.Jump(int.Parse(w[2]), ships, air);
                         Retasked = new List<Unit>();
                         break;

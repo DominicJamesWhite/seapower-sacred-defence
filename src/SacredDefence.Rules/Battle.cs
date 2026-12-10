@@ -26,6 +26,8 @@ public class UnitOutcome
     /// <summary>For an aircraft in the air in a time jump: the game's sensor and weapons settings, as a code the rules carry
     /// but do not read, or null.</summary>
     public string Settings;
+    /// <summary>For an aircraft in the air in a time jump: its damage, as the game counts it. See Unit.AirframeDamage.</summary>
+    public double AirframeDamage;
     /// <summary>For aircraft still in the air when the tactical view closes: the share of fuel left, or NaN for one on the
     /// ground. Its position is X and Y, and where it was going is GoX and GoY.</summary>
     public double Fuel = double.NaN;

@@ -361,6 +361,7 @@ public partial class Campaign
             u.Flight = null;
             u.Zone = carrier?.Zone ?? f.Base;
             u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
+            u.AirframeDamage = 0;
             Rearm(f.Side, u);
         }
         Flights.Remove(f);
@@ -381,6 +382,7 @@ public partial class Campaign
         }
         if (!flew) return;
         u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
+        u.AirframeDamage = 0;
         Rearm(side, u);
     }
 
@@ -413,6 +415,7 @@ public partial class Campaign
         {
             var (side, _, loadout, settings, _, _, station) = group.Key;
             var planes = group.Select(a => a.plane).ToList();
+            foreach (var a in group) a.plane.AirframeDamage = a.o.AirframeDamage;
             var first = group.First().o;
             var lead = planes[0];
             var mission = Searcher(lead) ? Mission.Patrol : Striker(lead) ? Mission.Strike : Mission.Guard;
@@ -452,20 +455,22 @@ public partial class Campaign
     /// A time jump takes over the aircraft the game was flying. The rules' own flights stood still while the game flew
     /// them, so they are dropped, and each aircraft in the air in the game becomes part of a flight again, as at the end of
     /// a battle: see FlyOn. Each keeps its task as a standing one. The aircraft are given by side, 1 for the human's and 2
-    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left, its loadout and its settings.
+    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left, its loadout, its settings and its damage.
     /// </summary>
-    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings)> air)
+    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings, double damage)> air)
     {
         foreach (var f in Flights)
             foreach (var u in f.Planes) u.Flight = null;
         Flights.Clear();
         aloft.Clear();
+        // An aircraft not in the air in the game is on its deck, where the game keeps no damage.
+        foreach (var u in Player.Units.Concat(Neighbour.Units).Where(u => u.Item.IsAircraft)) u.AirframeDamage = 0;
         foreach (var g in air.GroupBy(a => (a.side, a.type)))
         {
             var side = g.Key.side == 1 ? Human : Computer;
             var pool = side.Afloat.Where(u => u.Item.IsAircraft && u.Item.Key == g.Key.type).OrderBy(u => u.Id).ToList();
             foreach (var (a, u) in g.Zip(pool, (a, u) => (a, u)))
-                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout, Settings = a.settings }));
+                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout, Settings = a.settings, AirframeDamage = a.damage }));
         }
         FlyOn(standing: true);
     }

@@ -82,6 +82,9 @@ public class Unit
     /// <summary>For aircraft: the flight it is in while airborne, and the war minute it can fly again after landing.</summary>
     public Flight Flight;
     public int ReadyMinute;
+    /// <summary>For an aircraft in the air across a time jump: the damage it carries from the tactical view, as the game
+    /// counts it, its gun damage taken. The rules carry it but do not read it, and landing clears it, as in the game.</summary>
+    public double AirframeDamage;
     /// <summary>The patrol zone it is assigned to, by number, or 0 for none.</summary>
     public int PatrolZone;
     /// <summary>For the player's aircraft: handed to the Air Staff, which chooses its missions. An aircraft in no patrol zone

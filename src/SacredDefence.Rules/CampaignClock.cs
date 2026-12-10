@@ -304,7 +304,7 @@ public partial class Campaign
     /// Returns the minutes jumped.
     /// </summary>
     public int Jump(int minutes, IEnumerable<(int id, double x, double y, double goX, double goY)> positions,
-                    IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings)> air = null)
+                    IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings, double damage)> air = null)
     {
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();

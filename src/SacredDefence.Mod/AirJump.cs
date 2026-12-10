@@ -10,10 +10,10 @@ namespace SacredDefence.Mod;
 /// Aircraft across a time jump. The game cannot run ahead, so the campaign's rules fly the air through the jump:
 /// <list type="bullet">
 /// <item>Before it, each aircraft in the air in the game is reported to the rules, with where it is going, its fuel, its
-/// loadout, and its radar, sonar and weapons settings. The rules fly it on as part of a flight with a standing task, and relieve it when it turns for home.</item>
+/// loadout, its radar, sonar and weapons settings, and its damage. The rules fly it on as part of a flight with a standing task, and relieve it when it turns for home.</item>
 /// <item>After it, every aircraft lands on its base or carrier at once, with the call the game makes at the end of a Task
 /// Force mission. Then each aircraft the rules have in the air is taken off its base's deck and put in the air where the
-/// rules have it, with its fuel, loadout and settings, flying its task.</item>
+/// rules have it, with its fuel, loadout, settings and damage, flying its task.</item>
 /// </list>
 /// </summary>
 static class AirJump
@@ -55,7 +55,7 @@ static class AirJump
             var go = lastWaypoint(o);
             var (gx, gy) = go.HasValue ? plan.KmOf(go.Value._latitude, go.Value._longitude) : (double.NaN, double.NaN);
             string loadout = Uri.EscapeDataString(o._obp._loadoutVariant ?? "");
-            yield return FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}:{Settings(o)}");
+            yield return FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}:{Settings(o)}:{o._ciwsDamageTaken:0.###}");
         }
     }
 
@@ -166,6 +166,12 @@ static class AirJump
         else if (made._obp._codeAnimations.TryGetValue("Gear_Extend", out var gear)) gear.setClosedState();
         SetFuel(made, f.FuelLeft);
         Apply(made, f.Settings);
+        // The damage it carries: the same type has the same toughness, so the game's own figure carries over as it is.
+        if (u.AirframeDamage > 0)
+        {
+            made._ciwsDamageTaken = (float)u.AirframeDamage;
+            made.UpdateGunDamageState();
+        }
 
         if (f.Homeward)
         {
