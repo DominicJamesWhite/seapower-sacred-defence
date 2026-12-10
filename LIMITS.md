@@ -42,7 +42,7 @@ Nothing in this section has been run in the game.
 - **The shipyard window updates only while open,** once for each batch of campaign steps.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
-- **No merchant traffic yet.** The design is set in docs/tactical-war.md, item 7. The daily sailings for each place need sources first.
+- **No merchant traffic yet.** The design is set in docs/tactical-war.md, item 7. Sourced daily sailings are in tools/research/sailings.md: 19 of the 25 places have a count, and 9 have one from the 1980s.
 - **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
 
 ## Tactical view
