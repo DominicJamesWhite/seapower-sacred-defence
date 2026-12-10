@@ -8,7 +8,11 @@ Nothing in this section has been run in the game.
 
 - **The whole campaign is one tactical mission.** NEW CAMPAIGN opens the setup screen, whose START loads it. CONTINUE loads the saved campaign.
 - **The setup screen has not been seen in the game.** Its view and map textures are built from code; only the maps were checked, by drawing them outside the game.
-- **The player is always the defender,** whichever coast is chosen, against the neighbour or a distant power.
+- **An attacking player has not been seen in the game.** The console plays it: ordered landings win, and a fleet left idle never lands. The shipyard's GOVERNMENT page and the setup screen's Role choice are built from code only.
+- **The computer defender follows one plan all war.** It buys by one of three doctrines, and each month puts shore sites and submarines at the objective, surface ships in home waters and minelayers on a minefield. It does not move ships to meet a landing. Against an attacker's landing ships in the same area as their port, the war can be won in 14 days.
+- **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war and recovers 10% in each ceasefire, so an idle attacker's war runs for years.
+- **An attacking player cannot lay mines.** Only the defender buys mines and makes minefields.
+- **A distant power's starting fleet is drawn like a neighbour's.** It comes from its bloc's suppliers by the same rules, so it can hold missile boats and old frigates that a great power would not send.
 - **A distant power's hosts never withdraw.** The facing coast lends it every port and airfield for the whole campaign. The host has no forces of its own.
 - **A distant power's new aircraft reach the host airfield at once.** Its ships sail from home: the passage is the shortest sea path over the game's own terrain on a 20 km grid, which runs up to 8% long, at 15 knots.
 - **In peace, ships sailing from home arrive at the start of a month.** The campaign counts days in peace by whole months, so a 4-day passage can take up to 30.
@@ -27,15 +31,15 @@ Nothing in this section has been run in the game.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
 - **No merchant traffic yet.** The game loads civilian routes for aircraft and helicopters only, so merchant ships must be added as units of a side, as the game's own Hormuz mission does. The number of sailings and the cost of a loss need sources.
-- **The neighbour's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The neighbour's ships take the campaign's orders every hour of war.
+- **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
 
 ## Tactical view
 
-- **Your ships keep their orders in the game.** The campaign may give one of your ships an order, such as going home for fuel at midnight. The message log shows it, but the ship is not steered. Only enemy ships get new routes while the mission runs.
+- **Your ships keep their orders in the game.** The campaign may give one of your ships an order, such as going home for fuel at midnight. The message log shows it, but the ship is not steered. Only the computer's ships get new routes while the mission runs.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
 - **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. In peace no fuel is burned.
 - **The mission's date is a placeholder.** It starts on the 15th of the campaign's month in 1985. The campaign has no calendar of its own yet.
-- **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned. A save in a theatre with no map is put aside.
+- **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned, as the defender. A save in a theatre with no map is put aside.
 
 ## Not yet tested in the game
 

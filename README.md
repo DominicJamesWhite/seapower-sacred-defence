@@ -43,8 +43,9 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
 3. Press NEW CAMPAIGN under SACRED DEFENCE, on the right of the main menu. CONTINUE loads the campaign saved last.
 4. On the setup screen, choose:
    - a region: one of 25 real seas, grouped as chokepoints, trade routes, archipelagos and flashpoints;
-   - your nation: one of the two invented nations on its coasts;
-   - a rank: the opponent has 2, 3, 4, 6 or 8 times your budget and starting fleet;
+   - a role: defend as the smaller nation, or attack as the larger neighbour or a distant power;
+   - your nation: one of the two invented nations on its coasts, or for a distant power its host;
+   - a rank: the larger side has 2, 3, 4, 6 or 8 times the smaller side's budget and starting fleet, and a higher rank is harder;
    - an alignment: West, East or non-aligned, which sets which suppliers sell to you.
 
    Press START. The campaign opens as one Sea Power mission, with both navies at their ports and airfields.
@@ -55,7 +56,7 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
    - STORES orders war stock of missiles and torpedoes.
    - FLEET sets each unit's crew and puts off or allows its refit.
    - GOVERNMENT sets the budget and intelligence spending, and holds the war measures.
-7. Let time run. Each 30 days the campaign keeps its accounts, and new ships appear at the home port. The war starts when the neighbour decides; the two sides then turn hostile.
+7. Let time run. Each 30 days the campaign keeps its accounts, and new ships appear at the home port. A defender's war starts when the opponent decides. An attacker starts it with DECLARE WAR on the GOVERNMENT page. The two sides then turn hostile.
 8. Save with the game's own save. Each save keeps a copy of the campaign beside it, and loading the save puts the campaign back as it was.
 
 The campaign is saved after every order in `campaign.txt`, in the game's data folder under `SacredDefence`.

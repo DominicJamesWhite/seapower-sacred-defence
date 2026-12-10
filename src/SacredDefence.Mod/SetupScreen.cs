@@ -13,7 +13,7 @@ namespace SacredDefence.Mod;
 
 /// <summary>
 /// The new campaign's setup screen, shown in the game's menu in place of the main menu as the Survivors screen is: the
-/// region, then the chosen region's map, then your nation, the rank and the alignment. START begins the campaign and
+/// region, then the chosen region's map, then your role, your nation, the rank and the alignment. START begins the campaign and
 /// loads it as its tactical mission. The choices are kept while the game runs.
 /// </summary>
 public sealed class SetupScreen : Observable, IMenuSystemPage
@@ -26,7 +26,10 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     public string RegionKind { get; private set; }
     public ImageSource Map { get; private set; }
     public List<SetupFact> Facts { get; private set; }
+    public List<OpponentRow> Roles { get; private set; }
     public List<NationCard> Nations { get; private set; }
+    public string NationHeading { get; private set; }
+    public string OpponentHeading { get; private set; }
     public List<OpponentRow> Opponents { get; private set; }
     public List<RankTab> Ranks { get; private set; }
     public List<AlignmentRow> Alignments { get; private set; }
@@ -38,7 +41,9 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
 
     /// <summary>The choices last made, kept while the game runs.</summary>
     static string region = "Strait of Hormuz";
+    /// <summary>Whether the defender's coast is side A, whichever role the player takes.</summary>
     static bool playerIsA;
+    static bool attack;
     static int rank = 2;
     static Alignment alignment = Alignment.NonAligned;
     static Opponent opponent = Opponent.Neighbour;
@@ -82,7 +87,8 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             starting = true;
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
-            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent }.WithDifficulty(rank));
+            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attack }
+                .WithRank(rank));
             BattleMission.LaunchCampaign(Session.Commands.Campaign);
         }
         catch (Exception e)
@@ -110,20 +116,40 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             .Where(g => g.Rows.Count > 0).ToList();
         RegionName = place.Name;
         RegionKind = Kinds.FirstOrDefault(k => k.kind == place.Kind).heading?.TrimEnd('s') ?? "";
-        Map = MapOf(place, playerIsA);
+        // The map shows the player's own coast in light grey: an attacker's is the facing one.
+        Map = MapOf(place, attack ? !playerIsA : playerIsA);
         Facts = new List<SetupFact>
         {
             new SetupFact("Disputed", place.Disputed.Length > 0 ? string.Join(", ", place.Disputed.Select(d => d.Name)) : "None"),
             new SetupFact("Sea areas", place.Cells.Length.ToString(CultureInfo.InvariantCulture)),
         };
-        var powers = Campaign.DistantChoices(place, alignment);
+        Roles = new List<OpponentRow>
+        {
+            new OpponentRow("Defend", "The smaller nation", null, new List<string>
+            {
+                "You defend your coast against a larger opponent.",
+                "It attacks when it judges the war worth the cost.",
+            }, !attack, () => Choose(() => attack = false)),
+            new OpponentRow("Attack", "The larger side", null, new List<string>
+            {
+                "You build the larger force and declare the war.",
+                "The computer buys and fights for the smaller nation.",
+            }, attack, () => Choose(() => attack = true)),
+        };
+        var powers = Campaign.DistantChoices(place, alignment, attack);
         if (powers.Count == 0) opponent = Opponent.Neighbour;
-        string other = opponent == Opponent.DistantPower ? "Host" : "Opponent";
+        bool distant = opponent == Opponent.DistantPower;
+        // A defender picks their own coast. An attacker picks the facing coast: their own, or their host's.
+        string defenderState = attack ? "Opponent" : "You", attackerState = attack && !distant ? "You" : distant ? "Host" : "Opponent";
         Nations = new List<NationCard>
         {
-            new NationCard(place.ANation, place.AFlag, place.APorts, place.AAirfields, playerIsA, other, () => Choose(() => playerIsA = true)),
-            new NationCard(place.BNation, place.BFlag, place.BPorts, place.BAirfields, !playerIsA, other, () => Choose(() => playerIsA = false)),
+            new NationCard(place.ANation, place.AFlag, place.APorts, place.AAirfields, playerIsA != attack, playerIsA ? defenderState : attackerState,
+                () => Choose(() => playerIsA = !attack)),
+            new NationCard(place.BNation, place.BFlag, place.BPorts, place.BAirfields, playerIsA == attack, playerIsA ? attackerState : defenderState,
+                () => Choose(() => playerIsA = attack)),
         };
+        NationHeading = attack && distant ? "Your host" : "Your nation";
+        OpponentHeading = attack ? "You play" : "Opponent";
         string facing = playerIsA ? place.BNation : place.ANation;
         Opponents = new List<OpponentRow>
         {
@@ -143,18 +169,24 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         Ranks = Enumerable.Range(0, Scenario.OpponentMultiples.Length).Select(r =>
         {
             int chosen = r;
-            var s = new Scenario().WithDifficulty(r);
-            return new RankTab(RankNames[r], r + 1, new List<string>
-            {
-                $"Opponent's budget {Bn(s.NeighbourBudget)} a year, against your {Bn(basis.PlayerBudget)}",
-                $"Opponent's starting fleet {Bn(s.NeighbourStartFleet)}, against your {Bn(basis.PlayerStartFleet)}",
-            }, r == rank, () => Choose(() => rank = chosen));
+            var s = new Scenario { PlayAttacker = attack }.WithRank(r);
+            return new RankTab(RankNames[r], r + 1, attack
+                ? new List<string>
+                {
+                    $"Your budget {Bn(s.NeighbourBudget)} a year, against the defender's {Bn(basis.PlayerBudget)}",
+                    $"Your starting fleet {Bn(s.NeighbourStartFleet)}, against the defender's {Bn(basis.PlayerStartFleet)}",
+                }
+                : new List<string>
+                {
+                    $"Opponent's budget {Bn(s.NeighbourBudget)} a year, against your {Bn(basis.PlayerBudget)}",
+                    $"Opponent's starting fleet {Bn(s.NeighbourStartFleet)}, against your {Bn(basis.PlayerStartFleet)}",
+                }, r == rank, () => Choose(() => rank = chosen));
         }).ToList();
         Alignments = new[] { Alignment.NonAligned, Alignment.West, Alignment.East }
             .Select(a => new AlignmentRow(a, a == alignment, () => Choose(() => alignment = a))).ToList();
         Message = "";
         foreach (var name in new[] { nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
-                     nameof(Nations), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Message) })
+                     nameof(Roles), nameof(Nations), nameof(NationHeading), nameof(OpponentHeading), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Message) })
             Changed(name);
     }
 

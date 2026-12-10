@@ -52,10 +52,10 @@ static class Program
     {
         if (args.Length <= at) return null;
         var s = new Scenario { Theatre = args[at], PlayerIsA = args.ElementAtOrDefault(at + 1) == "a" };
-        if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithDifficulty(rank);
         s.Alignment = args.ElementAtOrDefault(at + 3) switch { "west" => Alignment.West, "east" => Alignment.East, _ => Alignment.NonAligned };
         if (args.ElementAtOrDefault(at + 4) == "distant") s.Opponent = Opponent.DistantPower;
         s.PlayAttacker = args.ElementAtOrDefault(at + 5) == "attack";
+        if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithRank(rank);
         return s;
     }
 

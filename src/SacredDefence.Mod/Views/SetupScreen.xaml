@@ -174,11 +174,42 @@
                 </Grid>
             </Border>
 
-            <!-- Your nation, the rank and the alignment -->
+            <!-- Your role, your nation, the rank and the alignment -->
             <Border Grid.Column="4" Style="{StaticResource Pane}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
-                        <TextBlock Text="Your nation" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="Role" Style="{StaticResource Heading}"/>
+                        <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>
+                        <!-- Defend or attack, side by side; what each means is the tooltip -->
+                        <ItemsControl ItemsSource="{Binding Roles}" Margin="0,0,-4,10">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SelectableRow}" Command="{Binding Command}" Margin="0,0,4,0" MinHeight="44"
+                                            ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="60000">
+                                        <Button.ToolTip>
+                                            <ToolTip>
+                                                <ItemsControl ItemsSource="{Binding Effects}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="0,2,0,0"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ToolTip>
+                                        </Button.ToolTip>
+                                        <StackPanel Margin="10,4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Name}"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource RowNote}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{Binding NationHeading}" Style="{StaticResource Heading}"/>
                         <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>
                         <ItemsControl ItemsSource="{Binding Nations}" Margin="0,0,0,10">
                             <ItemsControl.ItemTemplate>
@@ -205,7 +236,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Opponent" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="{Binding OpponentHeading}" Style="{StaticResource Heading}"/>
                         <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>
                         <!-- The neighbour, or a distant power; where a distant power sails from is the tooltip -->
                         <ItemsControl ItemsSource="{Binding Opponents}" Margin="0,0,0,10">

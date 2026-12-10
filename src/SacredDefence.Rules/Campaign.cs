@@ -46,6 +46,13 @@ public class Scenario
         NeighbourStartFleet = PlayerStartFleet * OpponentMultiples[Difficulty];
         return this;
     }
+
+    /// <summary>The rank the player chose, from 0 (Lieutenant) to 4 (Rear Admiral). A higher rank is harder: a defender
+    /// faces a larger opponent, and an attacker has a smaller lead over the defender. Set PlayAttacker first.</summary>
+    public int Rank => PlayAttacker ? OpponentMultiples.Length - 1 - Difficulty : Difficulty;
+
+    /// <summary>Sets the rank the player chose. See Rank.</summary>
+    public Scenario WithRank(int rank) => WithDifficulty(PlayAttacker ? OpponentMultiples.Length - 1 - rank : rank);
 }
 
 /// <summary>Who the player fights.</summary>
