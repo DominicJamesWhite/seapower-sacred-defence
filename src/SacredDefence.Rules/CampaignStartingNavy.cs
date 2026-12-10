@@ -26,10 +26,9 @@ public partial class Campaign
     /// so a role with plenty of money buys a second class rather than a swarm of the first.</summary>
     const int MostShipsOfClass = 12, MostAircraftUnitsOfClass = 4;
 
-    /// <summary>What the human may commission at the start: from a supplier that sells to it, never mines, and shore sites
-    /// only for the defender.</summary>
-    public bool Commissionable(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && Buyable(Human, i)
-                                          && Human.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow;
+    /// <summary>What the human may commission at the start: from any supplier that will sell to it, never mines, and
+    /// shore sites only for the defender. A supplier it is cool with may stop spare parts in war, as in the shop.</summary>
+    public bool Commissionable(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && Buyable(Human, i) && Human.WillSell(i);
 
     /// <summary>Both starting navies in a campaign from the setup screen: the computer's by doctrine, the human's left to it.</summary>
     void StartingNavies(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)
@@ -45,6 +44,7 @@ public partial class Campaign
             var open = NavyDoctrine.Attacker.Where(d => Catalogue.Any(i => computerAllowed(i) && d.Roles[0].Fits(i)
                                                                          && i.Price <= d.Roles[0].Share * computerValue)).ToList();
             doctrine = open.Count > 0 ? open[rng.Next(open.Count)] : NavyDoctrine.Attacker.Last();
+            if (Scenario.Doctrine != null) doctrine = open.FirstOrDefault(d => d.Name == Scenario.Doctrine) ?? doctrine;
             // A neighbour that plans to land gives a tenth of its money to landing ships, taken from every other role alike.
             if (WantsLandingShips)
                 doctrine = new NavyDoctrine(doctrine.Name, doctrine.Roles

@@ -33,6 +33,8 @@ public class Scenario
     /// <summary>The human commissions its own starting navy, and the computer builds its own to a doctrine. Off for saves
     /// from before the choice, which keep their random fleets.</summary>
     public bool OwnFleet;
+    /// <summary>For tests: the attacker doctrine the computer must use, by name, if it is open to it. Null: drawn.</summary>
+    public string Doctrine;
     /// <summary>Whose suppliers start friendly to the human's side.</summary>
     public Alignment Alignment = Alignment.NonAligned;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
@@ -98,6 +100,8 @@ public partial class Campaign
     // The neighbour's plans.
     public string Doctrine { get; private set; }
     public string[] NeighbourBloc { get; private set; }
+    /// <summary>The bloc a neighbour leans to, in a campaign from the setup screen.</summary>
+    public Alignment NeighbourAlignment { get; private set; } = Alignment.NonAligned;
     Dictionary<string, double> doctrineWeights;
     bool retreating;
     double resolveAtWarStart;
@@ -140,7 +144,16 @@ public partial class Campaign
 
         Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
         doctrineWeights = Doctrines[Doctrine];
-        NeighbourBloc = Suppliers.Blocs[rng.Next(Suppliers.Blocs.Length)];
+        int blocDraw = rng.Next(Suppliers.Blocs.Length);
+        NeighbourBloc = Suppliers.Blocs[blocDraw];
+        // A neighbour in a campaign from the setup screen leans to a bloc as the player does, and buys from every supplier
+        // that will sell to it, not from one nation. A distant power still sends its own bloc's units.
+        if (Scenario.OwnFleet)
+        {
+            NeighbourAlignment = (Alignment)blocDraw;
+            foreach (var s in Suppliers.All) Neighbour.Relations[s] = Suppliers.StartingRelation(NeighbourAlignment, s);
+            NeighbourBloc = Suppliers.All.Where(s => Neighbour.RelationWith(s) >= Tuning.RefuseBelow).ToArray();
+        }
         ChooseDistantPower(seed);
         if (Scenario.PlayAttacker) HumanAttackerSuppliers();
         EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
