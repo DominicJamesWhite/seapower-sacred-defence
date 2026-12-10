@@ -9,8 +9,8 @@ static class Program
     const string Usage = @"Sacred Defence campaign model.
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
-    sacred play [seed [place [a|b [rank [west|east|none [neighbour|distant [attack]]]]]]]   play one campaign by hand
-    sacred watch strategy [seed [place [a|b]]]   print the log of one campaign played by a scripted strategy
+    sacred play [seed [place [a|b [rank [west|east|none [neighbour|distant [attack|defend [defcon]]]]]]]]   play one campaign by hand
+    sacred watch strategy [seed [place [a|b [rank [west|east|none [neighbour|distant [attack|defend [defcon]]]]]]]]   print the log of one campaign played by a scripted strategy
 ";
 
     static int Main(string[] args)
@@ -56,6 +56,7 @@ static class Program
         if (args.ElementAtOrDefault(at + 4) == "distant") s.Opponent = Opponent.DistantPower;
         s.PlayAttacker = args.ElementAtOrDefault(at + 5) == "attack";
         if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithRank(rank);
+        if (int.TryParse(args.ElementAtOrDefault(at + 6), out int defcon)) s.WithDefcon(defcon);
         return s;
     }
 

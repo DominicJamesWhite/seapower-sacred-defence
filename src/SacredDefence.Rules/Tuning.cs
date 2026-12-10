@@ -395,8 +395,6 @@ public static class Tuning
 
     // ---------- The neighbour ----------
 
-    /// <summary>The earliest month the neighbour plans to be ready, chosen at random between these.</summary>
-    public const int EarliestWarMonthMin = 36, EarliestWarMonthMax = 96;
     /// <summary>The losses the neighbour will accept, as a share of its fleet's value, and how fast that grows each year.</summary>
     public const double ResolveShare = 0.15, ResolveGrowthPerYear = 0.12;
     /// <summary>The neighbour only attacks with a fleet worth at least this many times the player's.</summary>

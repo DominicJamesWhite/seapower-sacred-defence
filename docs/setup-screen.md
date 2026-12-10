@@ -13,7 +13,19 @@ NEW CAMPAIGN opens a setup screen before the campaign mission loads. It follows 
    - **a neighbour**: the nation on the facing coast;
    - **a distant power**: a great power with no territory in the region. It fights from bases that allied host nations lend it, and from carriers and ships that sail in from outside the map.
 5. **Difficulty.** Ranks like Survivors' insignia. The five ranks give the larger side 2, 3, 4, 6 or 8 times the smaller side's budget and starting fleet. A higher rank is harder: a defender faces the larger multiple, and an attacker gets the smaller one, so a Lieutenant attacks with 8 times the defender's budget. The middle rank, 4 times, is the default. These multiples are a design choice.
-6. **Alignment.** West, East or non-aligned. An attacker's alignment picks which distant power it plays: Atlantica for the West, Varangia for the East, Cathay for non-aligned, where it can come. An attacking neighbour starts with its bloc's suppliers. It sets how suppliers view you on the first day, which also decides what your starting fleet is made of. It will also decide whom a distant power's hosts favour. The starting views are a design choice:
+6. **Starting tension.** For a defender only, from DEFCON 6 to DEFCON 1. It sets when the opponent's navy is ready to attack, drawn at random in a window, and the latest it attacks after that, whatever the odds. Between the two, it attacks when it judges the war worth the cost. An attacker starts the war when they choose, so they do not see this choice. DEFCON 6 is the default. All the figures are design choices:
+
+   | DEFCON | Navy ready | Attacks at the latest |
+   |---|---|---|
+   | 6: war is years away | 3 to 8 years in | 20 years after ready |
+   | 5 | 2 to 5 years in | 20 years after ready |
+   | 4 | 1 to 3 years in | 10 years after ready |
+   | 3 | 6 to 18 months in | 5 years after ready |
+   | 2 | 1 to 6 months in | 1 year after ready |
+   | 1: war could break out any month | from the start | 2 months in |
+
+   The opponent decides at the end of each month, so the earliest war starts at the end of the first month.
+7. **Alignment.** West, East or non-aligned. An attacker's alignment picks which distant power it plays: Atlantica for the West, Varangia for the East, Cathay for non-aligned, where it can come. An attacking neighbour starts with its bloc's suppliers. It sets how suppliers view you on the first day, which also decides what your starting fleet is made of. It will also decide whom a distant power's hosts favour. The starting views are a design choice:
 
    | Alignment | Western suppliers | USSR | China |
    |---|---|---|---|

@@ -102,7 +102,7 @@
 
         <StackPanel Margin="0,0,0,15">
             <TextBlock Text="SACRED DEFENCE" FontSize="36" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="0,17.5,0,0"/>
-            <TextBlock Text="Choose a region, your nation, your opponent, a rank and an alignment." FontSize="12" Margin="0,2,0,0"/>
+            <TextBlock Text="Choose a region, your nation, your opponent, a rank, the starting tension and an alignment." FontSize="12" Margin="0,2,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -307,6 +307,39 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- DEFCON 6 to 1, for a defender only. When the opponent is ready and attacks is the tooltip. -->
+                        <StackPanel Visibility="{Binding TensionVisibility}">
+                            <TextBlock Text="Starting tension" Style="{StaticResource Heading}"/>
+                            <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding Tensions}" Margin="0,0,-6,10">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource SelectableRow}" Command="{Binding Command}" Margin="0,0,6,0" Height="44"
+                                                ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="60000">
+                                            <Button.ToolTip>
+                                                <ToolTip>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Name}"/>
+                                                        <ItemsControl ItemsSource="{Binding Effects}" Margin="0,4,0,0">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="0,2,0,0"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </ToolTip>
+                                            </Button.ToolTip>
+                                            <TextBlock Text="{Binding Number}" Style="{StaticResource Name}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
                         <TextBlock Text="Alignment" Style="{StaticResource Heading}"/>
                         <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>

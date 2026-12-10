@@ -33,6 +33,9 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     public List<OpponentRow> Opponents { get; private set; }
     public List<RankTab> Ranks { get; private set; }
     public List<AlignmentRow> Alignments { get; private set; }
+    public List<DefconTab> Tensions { get; private set; }
+    /// <summary>Only a defender chooses the starting tension: an attacker starts the war when they choose.</summary>
+    public Visibility TensionVisibility => attack ? Visibility.Collapsed : Visibility.Visible;
     public string Message { get; private set; } = "";
     public string StartText => starting ? "LOADING..." : "NEXT";
 
@@ -45,6 +48,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     static bool playerIsA;
     static bool attack;
     static int rank = 2;
+    static int defcon = 6;
     static Alignment alignment = Alignment.NonAligned;
     static Opponent opponent = Opponent.Neighbour;
     static readonly Dictionary<string, ImageSource> maps = new Dictionary<string, ImageSource>();
@@ -88,7 +92,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
             Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attack, OwnFleet = true }
-                .WithRank(rank));
+                .WithRank(rank).WithDefcon(defcon));
             // The second page, where the player commissions their starting navy, then loads the campaign.
             starting = false;
             Changed(nameof(StartText));
@@ -188,11 +192,30 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         }).ToList();
         Alignments = new[] { Alignment.NonAligned, Alignment.West, Alignment.East }
             .Select(a => new AlignmentRow(a, a == alignment, () => Choose(() => alignment = a))).ToList();
+        Tensions = Enumerable.Range(1, Scenario.DefconTimings.Length).Reverse().Select(level =>
+        {
+            var (from, to, latest) = Scenario.DefconTimings[level - 1];
+            string ready = to == 0 ? "Opponent's navy is ready from the start"
+                : $"Opponent's navy is ready in {Months(from)} to {Months(to)}";
+            return new DefconTab(level, DefconNames[level - 1], new List<string> { ready, $"It attacks within {Months(latest)} of being ready" },
+                level == defcon, () => Choose(() => defcon = level));
+        }).ToList();
         Message = "";
         foreach (var name in new[] { nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
-                     nameof(Roles), nameof(Nations), nameof(NationHeading), nameof(OpponentHeading), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Message) })
+                     nameof(Roles), nameof(Nations), nameof(NationHeading), nameof(OpponentHeading), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Tensions), nameof(TensionVisibility), nameof(Message) })
             Changed(name);
     }
+
+    /// <summary>What each starting tension means, by its number less one.</summary>
+    static readonly string[] DefconNames =
+    {
+        "War could break out any month", "War is months away", "War is a year or two away", "War is a few years away",
+        "War is some years away", "War is years away",
+    };
+
+    static string Months(int months) => months == 0 ? "0 months" : months % 12 == 0
+        ? (months == 12 ? "1 year" : $"{months / 12} years")
+        : (months == 1 ? "1 month" : $"{months} months");
 
     static string Bn(double millions) => millions >= 950
         ? string.Format(CultureInfo.InvariantCulture, "${0:0.0}bn", millions / 1000)
@@ -382,6 +405,25 @@ public sealed class RankTab
         // Gold bars across the board, from its square end, 5 wide with 3 between.
         var bars = Enumerable.Range(0, stripes).Select(i => FormattableString.Invariant($"M{10 + i * 8},4 L{15 + i * 8},4 L{15 + i * 8},22 L{10 + i * 8},22 Z"));
         Stripes = Geometry.Parse(string.Join(" ", bars));
+        Effects = effects;
+        Selected = selected;
+        Command = new DelegateCommand(_ => choose());
+    }
+}
+
+/// <summary>A starting tension: its DEFCON number, what it means, and when the opponent's navy is ready.</summary>
+public sealed class DefconTab
+{
+    public string Number { get; }
+    public string Name { get; }
+    public List<string> Effects { get; }
+    public bool Selected { get; }
+    public ICommand Command { get; }
+
+    internal DefconTab(int level, string name, List<string> effects, bool selected, Action choose)
+    {
+        Number = level.ToString(CultureInfo.InvariantCulture);
+        Name = $"DEFCON {level}: {name}";
         Effects = effects;
         Selected = selected;
         Command = new DelegateCommand(_ => choose());

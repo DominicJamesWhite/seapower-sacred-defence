@@ -115,6 +115,8 @@ Sources for these figures are in tools/research/peacetime-tasks.md.
 - **Land borders are generated, not real.** The two countries are fictional, so their borders are grown over Sea Power's own heights by Martin O'Leary's method for fantasy maps (MIT licence): each country spreads from where it starts, and borders settle on ridges and rivers. Each side starts from its coast, ports and airfields, and unnamed neighbours start from the map's edge at least 100 km inland, so each side's land ends inland. Smooth random swings of up to 30 km bend borders on flat land. Neither side takes the other's land more than 50 km past the drawn line. No country has an exclave or enclave on land; islands keep their drawn side. The step costs, swing, neighbour distances (100 km in, 200 km apart) and smallest kept piece (500 km²) are design choices. Rivers come from the 2 km squares' heights, so small streams and rivers on flat deltas are missed.
 - **The tint is turned off under Map Features on the map's menu,** as Territory. It comes back on at each mission load, as the game's own map features do, because the game does not save them.
 - **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned, as the defender. A save in a theatre with no map is put aside.
+- **Saves from before the starting tension** load at DEFCON 6, the timing they were made with.
+- **War starts only at the end of a month, even at DEFCON 1.** The opponent decides once a month, so the earliest war starts at the end of the first month. At DEFCON 1 it attacks by the end of the second month at the latest.
 
 ## Not yet tested in the game
 

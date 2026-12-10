@@ -43,6 +43,24 @@ public class Scenario
     /// <summary>How many times the player's budget and starting fleet the opponent has, at each rank. A design choice.</summary>
     public static readonly double[] OpponentMultiples = { 2, 3, 4, 6, 8 };
 
+    /// <summary>The starting tension, from 6 (war is years away) to 1 (war could start at any month's end). 6 is the
+    /// default.</summary>
+    public int Defcon { get; private set; } = 6;
+
+    /// <summary>For each starting tension, by its number less one: the months from which the neighbour's navy is ready,
+    /// drawn at random between the two, and the months after that by which it attacks whatever the odds. DEFCON 6 is
+    /// the campaign's original timing. All are design choices.</summary>
+    public static readonly (int from, int to, int latest)[] DefconTimings =
+        { (0, 0, 2), (1, 6, 12), (6, 18, 60), (12, 36, 120), (24, 60, 240), (36, 96, 240) };
+
+    /// <summary>Sets the starting tension, and the latest the neighbour attacks with it.</summary>
+    public Scenario WithDefcon(int level)
+    {
+        Defcon = System.Math.Clamp(level, 1, DefconTimings.Length);
+        MaxDelayMonths = DefconTimings[Defcon - 1].latest;
+        return this;
+    }
+
     /// <summary>Sets the rank, and the opponent's budget and starting fleet with it.</summary>
     public Scenario WithDifficulty(int rank)
     {
@@ -156,7 +174,8 @@ public partial class Campaign
         }
         ChooseDistantPower(seed);
         if (Scenario.PlayAttacker) HumanAttackerSuppliers();
-        EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
+        var timing = Scenario.DefconTimings[Scenario.Defcon - 1];
+        EarliestWarMonth = rng.Next(timing.from, timing.to + 1);
         ChooseAim();
         // A neighbour that plans to land buys landing ships.
         if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
