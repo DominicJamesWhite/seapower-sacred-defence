@@ -344,6 +344,8 @@ public sealed class ShipyardModel : Observable
     public string DeferText { get; private set; } = "PUT OFF REFIT";
     public List<Choice> MineChoices { get; private set; } = new List<Choice>();
     public Visibility MineVisibility { get; private set; } = Visibility.Collapsed;
+    public List<Choice> SiteChoices { get; private set; } = new List<Choice>();
+    public Visibility SiteVisibility { get; private set; } = Visibility.Collapsed;
     public bool CanDefer { get; private set; }
 
     // GOVERNMENT
@@ -442,7 +444,7 @@ public sealed class ShipyardModel : Observable
                      nameof(Offers), nameof(OfferDetails), nameof(OfferName), nameof(OfferEmpty), nameof(BuyUsedText), nameof(CanBuyUsed),
                      nameof(Stores),
                      nameof(Fleet), nameof(UnitDetails), nameof(UnitName), nameof(UnitVisibility), nameof(RefitVisibility),
-                     nameof(DeferText), nameof(CanDefer), nameof(MineChoices), nameof(MineVisibility),
+                     nameof(DeferText), nameof(CanDefer), nameof(MineChoices), nameof(MineVisibility), nameof(SiteChoices), nameof(SiteVisibility),
                      nameof(BudgetChoices), nameof(IntelChoices), nameof(WarMeasures), nameof(Suppliers), nameof(Debts),
                      nameof(SupportText), nameof(SupportTip), nameof(SupportValue), nameof(WarVisibility),
                      nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading) })
@@ -574,9 +576,9 @@ public sealed class ShipyardModel : Observable
             {
                 Flag = Names.Flag(u.Item.Supplier),
                 Name = $"{Names.ShortClass(u.Item)} {u.Id}",
-                Price = u.InRefit ? "REFIT" : $"{u.Readiness:P0}",
+                Price = u.InRefit ? "REFIT" : u.Unplaced ? "UNPLACED" : c.SiteAway(u) ? "SETTING UP" : $"{u.Readiness:P0}",
                 Tip = $"{u.Name}\nCrew: {u.Crew.ToString().ToLower()}. Readiness {u.Readiness:P0}.",
-                Opacity = u.InRefit || u.Crew == Crew.None ? 0.45 : 1,
+                Opacity = u.InRefit || u.Crew == Crew.None || c.SiteAway(u) ? 0.45 : 1,
                 Border = id == selectedUnit ? Chosen : Clear,
                 Select = new DelegateCommand(_ => { selectedUnit = id; Answer = ""; Refresh(); }),
             };
@@ -589,6 +591,7 @@ public sealed class ShipyardModel : Observable
         CanDefer = refits && !chosen.InRefit;
         DeferText = chosen != null && chosen.RefitDeferred ? "ALLOW REFIT" : "PUT OFF REFIT";
         RefreshMines(c, chosen);
+        RefreshSite(c, chosen);
         if (chosen == null) { UnitDetails = new List<Fact>(); return; }
         string refit = !refits ? "-"
             : chosen.InRefit ? $"{Months(chosen.RefitUntilDay - c.Today)} left"
@@ -602,6 +605,29 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "AGE", Value = $"{chosen.AgeYears:0} years" },
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(chosen.RunningCostPerYear)}/yr" },
             new Fact { Label = "REFIT", Value = refit, Tip = chosen.RefitDeferred ? "Put off. Readiness falls while the refit is overdue." : null },
+        };
+    }
+
+    /// <summary>A shore site's spot: PLACE ON MAP for a new site, MOVE for one already placed. An airbase does not move.</summary>
+    void RefreshSite(Campaign c, Unit chosen)
+    {
+        bool site = chosen != null && chosen.Item.IsShore && c.PlacesSites && (chosen.Unplaced || !chosen.Item.IsAirbase);
+        SiteVisibility = site ? Visibility.Visible : Visibility.Collapsed;
+        if (!site) { SiteChoices = new List<Choice>(); return; }
+        int id = chosen.Id;
+        double hours = Tuning.SiteSetUpHours(chosen.Item) + (chosen.Unplaced ? 0 : Tuning.SiteTakeDownHours(chosen.Item));
+        double left = (chosen.SettingUpUntil - c.NowMinutes) / 60;
+        SiteChoices = new List<Choice>
+        {
+            new Choice
+            {
+                Text = chosen.Unplaced ? "PLACE ON MAP" : "MOVE",
+                Tip = (chosen.Unplaced ? "Click a spot on your own land on the map." : "Click a new spot on your own land on the map.")
+                      + $"\nThe site is out of action for {hours:0.#} hours while it {(chosen.Unplaced ? "sets up" : "packs up, moves and sets up")}."
+                      + "\nRight-click or press Escape to stop."
+                      + (left > 0 ? $"\nReady in {left:0.#} hours." : ""),
+                Command = new DelegateCommand(_ => { Shipyard.Hide(); SitePlacer.Start(id); }),
+            },
         };
     }
 

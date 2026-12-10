@@ -305,6 +305,13 @@ public static class Tuning
     /// <summary>Mines in one minefield item.</summary>
     public const int MinesPerField = 50;
 
+    // ---------- Shore sites ----------
+
+    /// <summary>Hours a shore site takes to set up at a new spot, and to pack up before it moves, by kind. Design choices,
+    /// until tools/research/shore-relocation.md gives figures.</summary>
+    public static double SiteSetUpHours(Item i) => i.Kind switch { "airbase" => 0, "samsite" => 4, _ => 2 };
+    public static double SiteTakeDownHours(Item i) => i.Kind switch { "airbase" => 0, "samsite" => 2, _ => 1 };
+
     // ---------- War ----------
 
     /// <summary>Days with no merchant sailings before outside pressure forces a ceasefire, and how long a ceasefire lasts.

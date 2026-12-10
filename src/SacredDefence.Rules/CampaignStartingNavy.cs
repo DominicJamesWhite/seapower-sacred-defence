@@ -129,6 +129,8 @@ public partial class Campaign
         StartCrews(Human);
         StartStocks(Human);
         Say($"Your navy: {Human.Afloat.Count()} ships, aircraft and shore sites, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
+        int unplaced = Human.Afloat.Count(u => u.Unplaced);
+        if (unplaced > 0) Say(unplaced == 1 ? "1 shore site waits to be placed on your land, from FLEET." : $"{unplaced} shore sites wait to be placed on your land, from FLEET.");
         return null;
     }
 

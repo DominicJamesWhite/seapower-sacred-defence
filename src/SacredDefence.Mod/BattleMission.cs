@@ -301,7 +301,8 @@ static class BattleMission
         foreach (var u in c.Fighters(side).Where(u => u.Item.IsShore).OrderBy(u => u.Id))
         {
             var s = Open(ini, counts, tf, "LandUnit", u.Item.Key, u.Readiness);
-            var at = Geography.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
+            // A site the player placed stands where they put it; others where the map puts them.
+            var at = u.SitePlaced ? Geo(plan, u.X, u.Y) : Geography.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("RadarsActive=True");

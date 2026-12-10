@@ -190,6 +190,29 @@ public sealed class Navigation
         return fromDefender[r * cols + c] * step;
     }
 
+    /// <summary>True if the point, in km on the place's map, is on the defender's land, its islands included.</summary>
+    public bool IsDefenderLand(double x, double y)
+    {
+        int c = Col(x), r = Row(y);
+        return Inside(c, r) && defender[r * cols + c];
+    }
+
+    /// <summary>The middle of the defender's land square nearest a point, or null if the map has none.</summary>
+    public (double x, double y)? NearestDefenderLand(double x, double y)
+    {
+        (double x, double y)? best = null;
+        double bestKm = double.MaxValue;
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+            {
+                if (!defender[r * cols + c]) continue;
+                double cx = (c + 0.5) * step, cy = (r + 0.5) * step;
+                double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+                if (d < bestKm) (best, bestKm) = ((cx, cy), d);
+            }
+        return best;
+    }
+
     /// <summary>True if the point is in the attacker's territorial sea: within 12 nm of its coast or islands.</summary>
     public bool EnemyWaters(double x, double y)
     {

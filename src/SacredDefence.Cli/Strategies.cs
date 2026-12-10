@@ -65,6 +65,8 @@ class Strategy
     /// Minelayers are assigned to a minefield nearest the objective. Aircraft stay at the airbase, handed to the Air Staff.</summary>
     public void Deploy(Campaign c)
     {
+        foreach (var u in c.Player.Afloat.Where(u => u.Unplaced).ToList())
+            if (c.DefaultSiteSpot() is (double x, double y)) c.PlaceSite(u, x, y);
         foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
             c.Station(u, c.RefitDue(u) ? c.Theatre.DefenderPort
                 : u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);

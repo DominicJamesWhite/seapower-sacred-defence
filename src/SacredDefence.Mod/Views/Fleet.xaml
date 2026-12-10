@@ -114,6 +114,10 @@
                             <TextBlock Text="MINEFIELD" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Top" Padding="0,4,0,0" />
                             <ItemsControl ItemsSource="{Binding MineChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding SiteVisibility}" Margin="0,2,0,0">
+                            <TextBlock Text="SITE" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Top" Padding="0,4,0,0" />
+                            <ItemsControl ItemsSource="{Binding SiteChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
+                        </StackPanel>
                         <TextBlock Text="{Binding Answer}" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     </StackPanel>
                     <ContentControl Grid.Row="1" Content="{Binding UnitReference}" />

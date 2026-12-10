@@ -252,18 +252,19 @@ public partial class Campaign
         return changed.Distinct().ToList();
     }
 
-    /// <summary>Ships and submarines that left service since the tactical view last stepped leave it, and those that
-    /// entered service join it, in TacticalDepartures and TacticalArrivals.</summary>
+    /// <summary>Ships, submarines and shore sites that left service since the tactical view last stepped leave it, and those
+    /// that entered service join it, in TacticalDepartures and TacticalArrivals. A shore site that is moving leaves, and
+    /// joins again once it is set up.</summary>
     void SyncPlayed()
     {
         var serving = new HashSet<Unit>(Fighters(Player).Concat(Fighters(Neighbour)));
-        foreach (var u in played.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !u.Sunk && !serving.Contains(u)).ToList())
+        foreach (var u in played.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine || u.Item.IsShore) && !u.Sunk && !serving.Contains(u)).ToList())
         {
             played.Remove(u);
             TacticalDepartures.Add(u);
         }
         foreach (var side in new[] { Player, Neighbour })
-            foreach (var u in Fighters(side).Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u)).ToList())
+            foreach (var u in Fighters(side).Where(u => (u.Item.IsSurface || u.Item.IsSubmarine || u.Item.IsShore) && !played.Contains(u)).ToList())
             {
                 Place(u);
                 played.Add(u);
@@ -1095,7 +1096,7 @@ public partial class Campaign
 
     /// <summary>Units that can take part in a battle: ships, submarines and shore sites at sea, not on passage.</summary>
     public IEnumerable<Unit> Fighters(Side side) =>
-        side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.ArrivesDay <= Today);
+        side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.ArrivesDay <= Today && !SiteAway(u));
 
     /// <summary>
     /// A battle starts when a unit that can fire on ships has a current track on an enemy ship within its weapons' range.

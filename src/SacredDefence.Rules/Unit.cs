@@ -50,6 +50,14 @@ public class Unit
     public bool Retired;
     /// <summary>On a long passage: the area it is bound for and the days left. Its zone is the theatre's passage meanwhile.</summary>
     public int PassageTo, PassageDaysLeft;
+    /// <summary>For the human defender's shore site on a real map: waiting for the player to give it a spot. Out of action
+    /// until then.</summary>
+    public bool Unplaced;
+    /// <summary>For a shore site: it stands where the player put it, at X and Y, not at a spot the map picks.</summary>
+    public bool SitePlaced;
+    /// <summary>For a shore site: the campaign minute, as Campaign.NowMinutes counts, until which it is packing up, moving or
+    /// setting up. Out of action until then.</summary>
+    public double SettingUpUntil;
     /// <summary>For a distant power's ship away from the region, at home or on passage: the day it arrives. It is out of the
     /// theatre until then.</summary>
     public int ArrivesDay;

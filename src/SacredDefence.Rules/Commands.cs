@@ -391,6 +391,19 @@ public class Commands
                 foreach (var (id, name, units) in c.Human.Groups)
                     Out($"  {id,3} {name}: {Count(units)}");
                 break;
+            case "site":
+            {
+                // site <unit> <lat>:<lon>: puts a shore site there, or moves it.
+                var unit = Find(w[1]);
+                var q = w[2].Split(':');
+                var (x, y) = c.Theatre.KmOf(Num(q[0]), Num(q[1]));
+                bool moving = unit != null && !unit.Unplaced;
+                var why = c.PlaceSite(unit, x, y);
+                double hours = why == null ? (unit.SettingUpUntil - c.NowMinutes) / 60 : 0;
+                Out(why ?? (moving ? $"{unit.Name} packs up and moves. It is ready again in {hours:0.#} hours."
+                                   : $"{unit.Name} sets up. It is ready in {hours:0.#} hours."));
+                break;
+            }
             case "defer":
             {
                 var unit = Find(w[1]);

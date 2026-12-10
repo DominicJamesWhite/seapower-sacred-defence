@@ -574,6 +574,7 @@ public class BattleWatcher : MonoBehaviour
     /// own calls for units that appear mid-mission.</summary>
     void Arrive(Campaign c, BattlePlan plan, Unit u)
     {
+        if (u.Item.IsShore) { ArriveSite(c, plan, u); return; }
         try
         {
             int side = c.Human.Units.Contains(u) ? 1 : 2;
@@ -611,6 +612,30 @@ public class BattleWatcher : MonoBehaviour
         catch (Exception e)
         {
             Entry.Log.LogWarning($"Could not bring unit {u.Id} into the tactical view: {e.Message}");
+        }
+    }
+
+    /// <summary>A shore site that enters the tactical view: where the player placed it, or where the map puts it, made with
+    /// the game's own call for land units.</summary>
+    void ArriveSite(Campaign c, BattlePlan plan, Unit u)
+    {
+        try
+        {
+            int side = c.Human.Units.Contains(u) ? 1 : 2;
+            var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
+            var at = u.SitePlaced ? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon)
+                : Geography.ShoreSpot(c, u) ?? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon);
+            var objects = Singleton<ObjectsManager>.Instance;
+            var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
+            var made = objects.createLandUnit("Variant1", "default", u.Item.Key, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf);
+            if (made == null) return;
+            var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, GoalLat = at._latitude, GoalLon = at._longitude };
+            plan.Units.Add(placed);
+            watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) });
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not bring site {u.Id} into the tactical view: {e.Message}");
         }
     }
 

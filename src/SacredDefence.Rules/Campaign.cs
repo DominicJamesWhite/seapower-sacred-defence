@@ -206,6 +206,8 @@ public partial class Campaign
     Unit AddUnit(Side side, Item item, double readiness, int zone)
     {
         var unit = new Unit(nextUnitId++, item, readiness, zone) { LifeYears = ServiceLifeYears(item) };
+        // The human defender gives each new shore site its spot on the map.
+        unit.Unplaced = item.IsShore && side == Human && PlacesSites;
         side.Units.Add(unit);
         return unit;
     }
@@ -253,6 +255,7 @@ public partial class Campaign
     {
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
+        if (unit.Item.IsShore && PlacesSites && Human.Units.Contains(unit)) return "Shore sites are placed on the map.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         if (unit.InRefit) return $"{unit.Name} is in refit in its yard.";
         unit.Destination = zone;
@@ -380,6 +383,7 @@ public partial class Campaign
             else if (side == Human)
                 Say(crew == Crew.None ? $"{unit.Name} delivered. No crew: it waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} enters service with half a crew."
+                    : unit.Unplaced ? $"{unit.Name} enters service. Place it on your land from FLEET."
                     : $"{unit.Name} enters service.", LogKind.Delivery, unit.Zone);
         }
     }
