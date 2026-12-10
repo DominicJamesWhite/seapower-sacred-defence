@@ -131,22 +131,304 @@ def game_height(lat, lon):
 def game_mask(south, west, kx, ky, width_km, height_km):
     """Sea and land on a grid of MASK_KM squares, from the game's own heights: '.' where most of the square is sea,
     '#' where most is land. The first row is the southmost. mark_waters then marks each side's land and sea. Also gives
-    the squares marked sea that hold some land, as (row, column)."""
+    the squares marked sea that hold some land, as (row, column), and each square's mean height in metres."""
     rows = []
     partly_land = set()
+    heights = {}
     for r in range(math.ceil(height_km / MASK_KM)):
         line = ""
         for c in range(math.ceil(width_km / MASK_KM)):
-            sea = 0
+            sea, total = 0, 0
             for i in range(3):
                 for j in range(3):
                     x, y = (c + (j + 0.5) / 3) * MASK_KM, (r + (i + 0.5) / 3) * MASK_KM
-                    sea += game_height(south + y / ky, west + x / kx) < 0
+                    h = game_height(south + y / ky, west + x / kx)
+                    sea += h < 0
+                    total += h
             line += "." if sea >= 5 else "#"
+            heights[(r, c)] = total / 9
             if 5 <= sea < 9:
                 partly_land.add((r, c))
         rows.append(line)
-    return rows, partly_land
+    return rows, partly_land, heights
+
+
+# How far either side of a place's drawn line between the coasts its land border may wander: the user's choice.
+BORDER_BAND_KM = 50
+# The cost of a step downhill, from Martin O'Leary's map generator (https://github.com/mewo2/terrain, MIT licence):
+# 1 + K * slope squared, with a slope uphill counted at a tenth. His heights run 0 to 1 across a map 1 wide; these are
+# metres over metres, so K is set so that a 1 in 10 slope downhill doubles the cost. A design choice.
+SLOPE_COST = 2000
+# The cost of leaving a square that water runs through, as O'Leary's: RIVER_COST times the square root of the share
+# of the place's land that drains through it.
+RIVER_COST = 100
+# Smooth random roughness in the cost of each step, so that on flat land, where neither ridges nor rivers lead, the
+# border wanders as old borders do, instead of running straight. As the displacement by smooth noise in
+# https://pvigier.github.io/2019/05/19/vagabond-borders-rivers-cities-roads.html. The cost is multiplied by e to the
+# power ROUGHNESS times the noise, which runs from -1 to 1, in waves of each ROUGHNESS_KM. Design choices.
+ROUGHNESS = 1.0
+ROUGHNESS_KM = (60, 20, 8)
+# Broad swings in the land borders, where the land gives no lead: up to BEND_KM either way, in waves of each
+# BEND_WAVES_KM. See grow_borders. Design choices.
+BEND_KM = 30
+BEND_WAVES_KM = (60, 25, 10)
+# Unnamed neighbour countries, which take no part in a campaign, grow from land within 4 km of the map's edge at least
+# NEIGHBOUR_FROM_KM from the two sides' coasts, ports and airfields. Their middles are at least NEIGHBOUR_SPACING_KM
+# apart, farthest first, and each holds the stretch of the edge nearest its middle. Their land is no side's, so each side's land ends inland at a border too. Design choices.
+NEIGHBOUR_FROM_KM = 100
+NEIGHBOUR_SPACING_KM = 200
+# The smallest piece of a country kept on a land mass it shares with other countries, when the piece holds no port or
+# airfield: see no_pieces. A design choice.
+MIN_PIECE_KM2 = 500
+
+
+def smooth_noise(seed, height, width, waves=ROUGHNESS_KM):
+    """Smooth noise from -1 to 1 on the mask's squares: random values on a coarse grid for each wave length in km,
+    eased between, with each shorter wave at 0.7 of the strength of the one before, stretched to fill -1 to 1."""
+    import random
+    rng = random.Random(seed)
+    out = [[0.0] * width for _ in range(height)]
+    for i, km in enumerate(waves):
+        weight = 0.7 ** i
+        n = km / MASK_KM
+        grid = [[rng.uniform(-1, 1) for _ in range(int(width / n) + 2)] for _ in range(int(height / n) + 2)]
+        ease = lambda t: t * t * (3 - 2 * t)
+        for r in range(height):
+            gy, ty = int(r / n), ease(r / n - int(r / n))
+            for c in range(width):
+                gx, tx = int(c / n), ease(c / n - int(c / n))
+                top = grid[gy + 1][gx] * (1 - tx) + grid[gy + 1][gx + 1] * tx
+                bottom = grid[gy][gx] * (1 - tx) + grid[gy][gx + 1] * tx
+                out[r][c] += weight * (bottom * (1 - ty) + top * ty)
+    # Blending pulls the values towards 0, so they are stretched back out to fill -1 to 1.
+    top = max(abs(v) for row in out for v in row) or 1
+    return [[v / top for v in row] for row in out]
+
+
+def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
+    """Each side's land squares, with borders that follow ridges and rivers, as if made by history rather than drawn.
+
+    Every country grows over the land from where it starts, as the territories in Martin O'Leary's map generator do:
+    - The two sides start from their coasts, ports and airfields, which always stay their own, so borders move only
+      inland.
+    - Unnamed neighbours, which take no part in a campaign, start from stretches of the map's edge far inland. Their land
+      is no side's, so each side's land ends inland at a border, not at the edge of the map.
+    A step costs its length times 1 + SLOPE_COST * slope squared, with a slope uphill counted at a tenth, so a country
+    climbs a range easily but finds the far side, where the land falls away, costly: a border settles on the ridge.
+    Leaving a square that drains much of the land costs more, so a border settles on a river. Smooth random roughness in
+    each step's cost adds small turns.
+
+    Each country's cost to reach each square is worked out separately, and each square goes to the country with the
+    lowest cost after a smooth random swing of up to the cost of BEND_KM on level land, different for each country. On
+    flat land, where costs change slowly, the swing bends a border by tens of km, as an old border bends. On a ridge or
+    river the costs jump, so the border keeps to it. The randomness is the same on every run for a place.
+
+    Neither side may take the other's land, by the drawn line or outlines, more than BORDER_BAND_KM from the line, and
+    no neighbour may take land within that band, so the two sides still meet where the line was drawn. Land no country
+    reaches, such as an island with no port, keeps the drawn side. Returns 'a', 'b' or None for each land square, as
+    (row, column)."""
+    import heapq
+    height, width = len(raw), len(raw[0])
+    land = {(r, c) for r in range(height) for c in range(width) if raw[r][c] == "#"}
+    at = lambda r, c: (south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx)
+    drawn = {k: owner(at(*k), sides, divide) for k in land}
+    around = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+
+    # How far each square is from each side's land, by steps across the squares, up to the band.
+    def distance_from(side):
+        dist = {k: 0.0 for k, s in drawn.items() if s == side}
+        q = [(0.0, k) for k in dist]
+        heapq.heapify(q)
+        while q:
+            d, (r, c) = heapq.heappop(q)
+            if d > dist.get((r, c), math.inf) or d > BORDER_BAND_KM:
+                continue
+            for dr, dc in around:
+                n = (r + dr, c + dc)
+                if 0 <= n[0] < height and 0 <= n[1] < width:
+                    nd = d + MASK_KM * math.hypot(dr, dc)
+                    if nd < dist.get(n, math.inf):
+                        dist[n] = nd
+                        heapq.heappush(q, (nd, n))
+        return dist
+    near = {"a": distance_from("b"), "b": distance_from("a")}
+
+    # Where water runs: each land square drains to its lowest neighbour, once hollows are filled so that every square
+    # drains to the sea or the edge of the map (priority flood, Barnes and others 2014).
+    filled, q, seen = {}, [], set()
+    for r in range(height):
+        for c in range(width):
+            k = (r, c)
+            if k not in land or any((r + dr, c + dc) not in land for dr, dc in around):
+                filled[k] = max(heights[k], 0) if k in land else 0
+                if k in land:
+                    heapq.heappush(q, (filled[k], k))
+                seen.add(k)
+    order = []
+    while q:
+        h, (r, c) = heapq.heappop(q)
+        order.append((r, c))
+        for dr, dc in around:
+            n = (r + dr, c + dc)
+            if n in land and n not in seen:
+                seen.add(n)
+                filled[n] = max(heights[n], h + 1e-3)
+                heapq.heappush(q, (filled[n], n))
+    flux = {k: 1.0 for k in land}
+    for r, c in reversed(order):
+        low = min(((r + dr, c + dc) for dr, dc in around), key=lambda n: filled.get(n, -math.inf))
+        if low in flux and filled[low] < filled[(r, c)]:
+            flux[low] += flux[(r, c)]
+    share = {k: f / max(1, len(land)) for k, f in flux.items()}
+
+    rough = smooth_noise(seed, height, width)
+    per_km = sorted((1 + RIVER_COST * math.sqrt(share[k])) * math.exp(ROUGHNESS * rough[k[0]][k[1]]) for k in land)
+    per_km = per_km[len(per_km) // 2] if per_km else 1
+
+    # Where each country starts: each side from its ports and airfields, each neighbour from its point near the edge.
+    starts = {"a": set(), "b": set()}
+    sites = []
+    for side, data in sides.items():
+        for lat, lon in list(data["ports"].values()) + list(data["airfields"].values()):
+            r0, c0 = (lat - south) * ky / MASK_KM, (lon - west) * kx / MASK_KM
+            sites.append((r0, c0))
+            k = min(land, key=lambda k: (k[0] - r0) ** 2 + (k[1] - c0) ** 2, default=None)
+            if k is not None and (k[0] - r0) ** 2 + (k[1] - c0) ** 2 <= 9:
+                starts[side].add(k)
+    anchors = {k: s for s in ("a", "b") for k in starts[s]}
+    fixed = dict(anchors)
+    # A side holds its own coast: each of its land squares beside the sea.
+    for k, side in drawn.items():
+        if side is not None and any((k[0] + dr, k[1] + dc) not in land and 0 <= k[0] + dr < height and 0 <= k[1] + dc < width
+                                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            starts[side].add(k)
+            fixed[k] = side
+            sites.append(k)
+    from_sites = lambda k: min((math.hypot(k[0] - r0, k[1] - c0) * MASK_KM for r0, c0 in sites), default=math.inf)
+    edge = sorted((k for k in land if min(k[0], k[1], height - 1 - k[0], width - 1 - k[1]) <= 1
+                   and from_sites(k) >= NEIGHBOUR_FROM_KM), key=from_sites, reverse=True)
+    middles = []
+    for k in edge:
+        if all(math.hypot(k[0] - o[0], k[1] - o[1]) * MASK_KM >= NEIGHBOUR_SPACING_KM for o in middles):
+            middles.append(k)
+    # Each neighbour holds the stretch of the edge nearest its middle, so it meets each side along a front.
+    for k in edge:
+        i = min(range(len(middles)), key=lambda i: (k[0] - middles[i][0]) ** 2 + (k[1] - middles[i][1]) ** 2)
+        starts.setdefault(f"n{i}", set()).add(k)
+
+    def allowed(k, who):
+        """Whether a country may hold a square: neither side may take the other's land beyond the band."""
+        mine = drawn[k]
+        if mine not in ("a", "b"):
+            return True
+        band = near[mine].get(k, math.inf) <= BORDER_BAND_KM
+        if who in ("a", "b"):
+            return who == mine or band
+        return not band
+
+    def grow(who):
+        cost = {k: 0.0 for k in starts[who]}
+        q = [(0.0, k) for k in cost]
+        heapq.heapify(q)
+        while q:
+            d, u = heapq.heappop(q)
+            if d > cost[u]:
+                continue
+            for dr, dc in around:
+                v = (u[0] + dr, u[1] + dc)
+                if v not in land or not allowed(v, who):
+                    continue
+                horiz = MASK_KM * math.hypot(dr, dc)
+                vert = (filled[v] - filled[u]) / 1000
+                if vert > 0:
+                    vert /= 10
+                step = horiz * (1 + SLOPE_COST * (vert / horiz) ** 2 + RIVER_COST * math.sqrt(share[u])) \
+                    * math.exp(ROUGHNESS * rough[v[0]][v[1]])
+                if d + step < cost.get(v, math.inf):
+                    cost[v] = d + step
+                    heapq.heappush(q, (d + step, v))
+        return cost
+    costs = {who: grow(who) for who in starts}
+    swing = {who: smooth_noise(f"{seed} bend {who}", height, width, BEND_WAVES_KM) for who in starts}
+
+    held = {}
+    for k in land:
+        score = {who: c[k] + BEND_KM * per_km * swing[who][k[0]][k[1]] for who, c in costs.items() if k in c}
+        held[k] = fixed.get(k) or (min(score, key=score.get) if score else drawn[k] or "none")
+    no_pieces(held, land, around, set(anchors))
+    lost = [k for k, s in anchors.items() if held[k] != s]
+    if lost:
+        print(f"  {seed}: {len(lost)} port or airfield squares fell in another country's land; kept as their own")
+        for k in lost:
+            held[k] = fixed[k]
+    return {k: s if s in ("a", "b") else None for k, s in held.items()}
+
+
+def no_pieces(held, land, around, anchors):
+    """No exclaves or enclaves, which confuse the eye. On each land mass a country keeps only its largest piece. On a
+    land mass it shares, even that piece goes unless it holds a port or airfield (anchors), is the country's largest
+    anywhere, or is at least MIN_PIECE_KM2. A piece that goes is given to the country it borders most, until none is
+    left. An island of one country is a land mass of its own, so it keeps its side."""
+    four = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    for _ in range(20):
+        changed = False
+        seen, pieces = set(), {}
+        for k in land:
+            if k in seen:
+                continue
+            piece, todo = [], [k]
+            seen.add(k)
+            while todo:
+                u = todo.pop()
+                piece.append(u)
+                for dr, dc in four:
+                    v = (u[0] + dr, u[1] + dc)
+                    if v in land and v not in seen and held[v] == held[k]:
+                        seen.add(v)
+                        todo.append(v)
+            pieces.setdefault(held[k], []).append(piece)
+        # The land mass of each square, joined across corners as the land is.
+        mass, label = {}, 0
+        for k in land:
+            if k in mass:
+                continue
+            mass[k], todo = label, [k]
+            while todo:
+                u = todo.pop()
+                for dr, dc in around:
+                    v = (u[0] + dr, u[1] + dc)
+                    if v in land and v not in mass:
+                        mass[v] = label
+                        todo.append(v)
+            label += 1
+        shared = {}
+        for k in land:
+            shared.setdefault(mass[k], set()).add(held[k])
+        for who, list_ in pieces.items():
+            largest = {}
+            for piece in list_:
+                m = mass[piece[0]]
+                if len(piece) > len(largest.get(m, [])):
+                    largest[m] = piece
+            biggest = max(list_, key=len)
+            for piece in list_:
+                if piece is largest[mass[piece[0]]] and (
+                        len(shared[mass[piece[0]]]) == 1 or piece is biggest
+                        or len(piece) * MASK_KM ** 2 >= MIN_PIECE_KM2 or any(u in anchors for u in piece)):
+                    continue
+                around_it = {}
+                for u in piece:
+                    for dr, dc in four:
+                        v = (u[0] + dr, u[1] + dc)
+                        if v in land and held[v] != who:
+                            around_it[held[v]] = around_it.get(held[v], 0) + 1
+                if around_it:
+                    to = max(around_it, key=around_it.get)
+                    for u in piece:
+                        held[u] = to
+                    changed = True
+        if not changed:
+            return
 
 
 HARBOUR_BOX_NM = 20  # how far round a port to look for its berths and anchorage
@@ -244,10 +526,10 @@ def islets(mask, partly_land):
                   if sea(r, c) and all(sea(r + dr, c + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1)))
 
 
-def mark_waters(mask, sides, divide, south, west, kx, ky):
-    """Each side's land and territorial sea on the mask. Side a's land becomes 'A' and side b's 'B'. Each sea square within
-    TERRITORIAL_NM of a coast square of one side, measured between the squares' middles, becomes 'a' or 'b', or 'x'
-    within reach of both. Islands count as their side's coast. Land of neither side stays '#'."""
+def mark_waters(mask, land_side):
+    """Each side's land and territorial sea on the mask, from grow_borders. Side a's land becomes 'A' and side b's 'B'.
+    Each sea square within TERRITORIAL_NM of a coast square of one side, measured between the squares' middles, becomes
+    'a' or 'b', or 'x' within reach of both. Islands count as their side's coast. Land of neither side stays '#'."""
     rows = [list(r) for r in mask]
     height, width = len(rows), len(rows[0])
     reach = TERRITORIAL_NM * 1.852 / MASK_KM
@@ -258,7 +540,7 @@ def mark_waters(mask, sides, divide, south, west, kx, ky):
         for c in range(width):
             if rows[r][c] != "#":
                 continue
-            side = owner((south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx), sides, divide)
+            side = land_side.get((r, c))
             if side is None:
                 continue
             if any(0 <= r + dr < height and 0 <= c + dc < width and mask[r + dr][c + dc] != "#"
@@ -349,9 +631,18 @@ def build(place):
             best = group
     keep = sorted(best, key=lambda c: (c[1], c[0]))
 
-    # A cell is a side's coast if that side's land lies in it or in a land cell next to it.
+    raw, partly_land, square_heights = game_mask(south, west, kx, ky, width_km, height_km)
+    land_side = grow_borders(raw, square_heights, sides, divide, south, west, kx, ky, place["name"])
+    mask = mark_waters(raw, land_side)
+
+    # A cell is a side's coast if that side's land lies in it or in a land cell next to it. A point on land takes the
+    # side of its mask square, or by the drawn line where that square is mostly sea.
+    def side_at(p):
+        k = (int((p[0] - south) * ky / MASK_KM), int((p[1] - west) * kx / MASK_KM))
+        return land_side[k] if k in land_side else owner(p, sides, divide)
+
     def land_owners(c):
-        return {owner(p, sides, divide) for p in samples[c] if heights[p] >= 0} - {None}
+        return {side_at(p) for p in samples[c] if heights[p] >= 0} - {None}
 
     out = []
     index = {c: i for i, c in enumerate(keep)}
@@ -394,8 +685,6 @@ def build(place):
         }
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
-    raw, partly_land = game_mask(south, west, kx, ky, width_km, height_km)
-    mask = mark_waters(raw, sides, divide, south, west, kx, ky)
     return {"name": place["name"], "kind": place["kind"],
             "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
