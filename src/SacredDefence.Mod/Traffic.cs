@@ -199,6 +199,29 @@ static class Traffic
 
     internal static double Nm(GeoPosition a, GeoPosition b) => a.HeadingRangeMeters(b).range / 1852.0;
 
+    /// <summary>
+    /// Moves the merchant ships on through a time jump. Each sails on along its waypoints at its speed as ordered, or
+    /// Knots, and leaves if that takes it past the end of its lane. Then the ships that would have set out on each lane
+    /// during the jump are put where they would be: see CivilJump.
+    /// </summary>
+    internal static void Jump(double hours)
+    {
+        int moved = 0, gone = 0, added = 0;
+        foreach (var o in Merchants().ToList())
+        {
+            double knots = o.Speed.GetDemandedSpeedInKnots(o);
+            if (CivilJump.Advance(o, (knots > 1 ? knots : Knots) * hours)) moved++;
+            else gone++;
+        }
+        foreach (var r in routes)
+        {
+            double knots = CivilJump.Knots(r.Game);
+            var m = new CivilJump.Model { Points = r.Points, Nm = r.Nm, Knots = double.IsNaN(knots) ? Knots : knots };
+            added += CivilJump.Arrivals(r.Game, m, hours);
+        }
+        Entry.Log.LogInfo($"Time jump: {moved} merchant ships moved on, {gone} reached the end of their lane, {added} set out.");
+    }
+
     /// <summary>Merchant ships no route sails, as those a save brought back, leave once they reach the end of their lane.</summary>
     static void Sweep()
     {

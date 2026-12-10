@@ -590,17 +590,45 @@ public class Commands
                     case "jump":
                     {
                         // Time jumped from the game: the minutes, then each ship's id:x km:y km, and for a ship with orders
-                        // there, :x km:y km of their end.
+                        // there, :x km:y km of their end, then :its speed ordered in knots, and :x;y km of each waypoint
+                        // before the end, in order, joined by ";".
                         // Then each aircraft in the air there: a, its side (1 the human's, 2 the computer's), then
                         // :type:x km:y km:x km:y km of where it is going, or NaN:NaN, :its share of fuel left, :its
-                        // loadout's name, escaped as in a URL, and :its sensor and weapons settings, as AirJump codes them,
-                        // and :its damage as the game counts it.
+                        // loadout's name, escaped as in a URL, :its sensor and weapons settings, as AirJump codes them,
+                        // :its damage as the game counts it, :the mod's number for it, :1 if ordered home, and :x;y km of
+                        // each waypoint before where it is going, in order. All after the share of fuel may be left out.
                         static double D(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
-                        var ships = w.Skip(3).Where(t => !t.StartsWith("a")).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), D(p[1]), D(p[2]),
-                            p.Length > 4 ? D(p[3]) : double.NaN, p.Length > 4 ? D(p[4]) : double.NaN)).ToList();
-                        var air = w.Skip(3).Where(t => t.StartsWith("a")).Select(t => t.Substring(1).Split(':')).Select(p => (int.Parse(p[0]), p[1],
-                            D(p[2]), D(p[3]), D(p[4]), D(p[5]), D(p[6]), p.Length > 7 && p[7].Length > 0 ? Uri.UnescapeDataString(p[7]) : null,
-                            p.Length > 8 && p[8].Length > 0 ? p[8] : null, p.Length > 9 ? D(p[9]) : 0.0)).ToList();
+                        static List<(double x, double y)> Points(string t)
+                        {
+                            var p = t.Split(';', StringSplitOptions.RemoveEmptyEntries);
+                            return Enumerable.Range(0, p.Length / 2).Select(i => (D(p[2 * i]), D(p[2 * i + 1]))).ToList();
+                        }
+                        var ships = w.Skip(3).Where(t => !t.StartsWith("a")).Select(t => t.Split(':')).Select(p =>
+                        {
+                            var s = new ShipInGame { Id = int.Parse(p[0]), X = D(p[1]), Y = D(p[2]) };
+                            if (p.Length > 4 && !double.IsNaN(D(p[3])))
+                            {
+                                if (p.Length > 6) s.Route.AddRange(Points(p[6]));
+                                s.Route.Add((D(p[3]), D(p[4])));
+                            }
+                            if (p.Length > 5) s.Knots = D(p[5]);
+                            return s;
+                        }).ToList();
+                        var air = w.Skip(3).Where(t => t.StartsWith("a")).Select(t => t.Substring(1).Split(':')).Select(p =>
+                        {
+                            var a = new AircraftInGame
+                            {
+                                Side = int.Parse(p[0]), Type = p[1], X = D(p[2]), Y = D(p[3]), Fuel = D(p[6]),
+                                Loadout = p.Length > 7 && p[7].Length > 0 ? Uri.UnescapeDataString(p[7]) : null,
+                                Settings = p.Length > 8 && p[8].Length > 0 ? p[8] : null,
+                                Damage = p.Length > 9 ? D(p[9]) : 0.0,
+                                Ref = p.Length > 10 ? int.Parse(p[10]) : -1,
+                                Homeward = p.Length > 11 && p[11] == "1",
+                            };
+                            if (p.Length > 12) a.Route.AddRange(Points(p[12]));
+                            if (!double.IsNaN(D(p[4])) && !double.IsNaN(D(p[5]))) a.Route.Add((D(p[4]), D(p[5])));
+                            return a;
+                        }).ToList();
                         Jumped = c.Jump(int.Parse(w[2]), ships, air);
                         Retasked = new List<Unit>();
                         break;

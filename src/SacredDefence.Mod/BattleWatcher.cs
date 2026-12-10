@@ -338,14 +338,18 @@ public class BattleWatcher : MonoBehaviour
     /// Jumps time ahead by some hours, run by the campaign's rules: see Campaign.Jump. It may stop early, at a battle in
     /// war or a change of phase.
     /// <list type="bullet">
-    /// <item>The human's ships sail for the end of their orders in the game: a leading or lone ship for its last waypoint,
-    /// a ship in a formation for its place beside its leader's. The computer's ships follow the campaign's orders.</item>
-    /// <item>Afterwards each ship is put where the rules have it, with the rest of its route as waypoints. Ships at one
+    /// <item>The human's ships sail their orders in the game: a leading or lone ship through its waypoints in order at the
+    /// speed ordered, a ship in a formation beside its leader. The computer's ships follow the campaign's orders.</item>
+    /// <item>Afterwards each ship is put where the rules have it, with the rest of its route as waypoints. The human's
+    /// leading ships take back the waypoints they have left, with each one's own orders, and their speed order: see
+    /// ShipOrders. Ships at one
     /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.
     /// Shore sites stay where they stand.</item>
     /// <item>Ships the rules lost, as to mines, leave the scene. The game's clock and date move on by the time jumped.</item>
     /// <item>The rules fly the aircraft through the jump; afterwards they are in the air where the rules have them: see
     /// AirJump.</item>
+    /// <item>The scene's own clocks move on: fires, leaks, sonobuoys, weapons in flight and civilian traffic. See
+    /// SceneJump.</item>
     /// </list>
     /// </summary>
     internal void Jump(int hours)
@@ -360,6 +364,8 @@ public class BattleWatcher : MonoBehaviour
         Watched LeaderOf(Watched w) =>
             units[w.Placed.UnitId].Group is int g && g > 0
                 ? live.FirstOrDefault(l => l.Placed.Leads && l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == g) : null;
+        // The human's leading ships' orders: kept to give back afterwards, and reported to the rules.
+        var orders = live.Where(w => w.Placed.Side == 1 && w.Placed.Leads).ToDictionary(w => w, w => ShipOrders.Keep(w.Unit, plan));
         var parts = new List<string>();
         foreach (var w in live)
         {
@@ -367,18 +373,16 @@ public class BattleWatcher : MonoBehaviour
             string part = FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
             if (w.Placed.Side == 1)
             {
-                double gx = double.NaN, gy = double.NaN;
-                if (w.Placed.Leads)
-                {
-                    if (!double.IsNaN(w.WaypointLat)) (gx, gy) = plan.KmOf(w.WaypointLat, w.WaypointLon);
-                }
-                else if (LeaderOf(w) is Watched lead && !double.IsNaN(lead.WaypointLat))
+                // A ship in a formation sails its leader's route, beside it, at its speed.
+                var lead = w.Placed.Leads ? w : LeaderOf(w);
+                if (lead != null && orders.TryGetValue(lead, out var o) && o.Points.Count > 0)
                 {
                     var (lx, ly) = plan.KmOf(lead.Lat, lead.Lon);
-                    var (ex, ey) = plan.KmOf(lead.WaypointLat, lead.WaypointLon);
-                    (gx, gy) = (ex + x - lx, ey + y - ly);
+                    var points = o.Stopped ? new List<(double x, double y)> { (lx, ly) } : o.Points;
+                    var (gx, gy) = (points[^1].x + x - lx, points[^1].y + y - ly);
+                    string before = string.Join(";", points.Take(points.Count - 1).Select(p => FormattableString.Invariant($"{p.x + x - lx:0.##};{p.y + y - ly:0.##}")));
+                    part += FormattableString.Invariant($":{gx:0.##}:{gy:0.##}:{(o.Stopped ? 0 : o.Knots):0.#}:{before}");
                 }
-                if (!double.IsNaN(gx)) part += FormattableString.Invariant($":{gx:0.##}:{gy:0.##}");
             }
             parts.Add(part);
         }
@@ -386,12 +390,13 @@ public class BattleWatcher : MonoBehaviour
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        parts.AddRange(AirJump.Report(plan, LastWaypoint));
+        parts.AddRange(AirJump.Report(plan));
         Session.RunStep($"tactical jump {hours * 60} " + string.Join(" ", parts));
         long rulesMs = timer.ElapsedMilliseconds;
         AdvanceClock(Session.Commands.Jumped);
         if (Session.Commands.Jumped > 0)
         {
+            SceneJump.Run(Session.Commands.Jumped);
             AirJump.LandAll();
             AirJump.FlyFlights(c, plan);
         }
@@ -423,6 +428,13 @@ public class BattleWatcher : MonoBehaviour
                 var w = list[i];
                 MoveTo(plan, w, points[i].x, points[i].y);
                 if (!w.Placed.Leads) continue;
+                // The human's ship takes back the waypoints it has left, with their own orders, and its speed.
+                if (orders.TryGetValue(w, out var kept) && kept.Points.Count > 0)
+                {
+                    w.Ordered = true;
+                    kept.Restore(w.Unit, c, units[w.Placed.UnitId], plan);
+                    continue;
+                }
                 foreach (var (px, py) in c.PathOf(units[w.Placed.UnitId])) w.Placed.Path.Add(plan.LatLonOf(px, py));
                 w.Ordered = false;
                 Order(w);

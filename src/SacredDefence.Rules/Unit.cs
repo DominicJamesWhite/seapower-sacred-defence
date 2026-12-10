@@ -85,6 +85,12 @@ public class Unit
     /// <summary>For an aircraft in the air across a time jump: the damage it carries from the tactical view, as the game
     /// counts it, its gun damage taken. The rules carry it but do not read it, and landing clears it, as in the game.</summary>
     public double AirframeDamage;
+    /// <summary>For an aircraft in the air across a time jump: the mod's own number for the aircraft it was in the tactical
+    /// view, or -1. The rules carry it but do not read it, and landing clears it.</summary>
+    public int GameRef = -1;
+    /// <summary>For the human's ship in a time jump: the speed ordered in the tactical view, in knots, which it sails at
+    /// through the jump in place of its cruising speed. NaN for none.</summary>
+    public double OrderedKnots = double.NaN;
     /// <summary>The patrol zone it is assigned to, by number, or 0 for none.</summary>
     public int PatrolZone;
     /// <summary>For the player's aircraft: handed to the Air Staff, which chooses its missions. An aircraft in no patrol zone

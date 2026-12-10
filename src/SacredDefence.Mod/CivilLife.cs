@@ -149,6 +149,91 @@ static class CivilLife
                           + (fresh ? $", {Civilians().Count(o => o._obp._objectIniName.StartsWith("civ_fv_"))} boats placed." : "."));
     }
 
+    /// <summary>
+    /// Moves the boats and airliners on through a time jump: see CivilJump.
+    /// <list type="bullet">
+    /// <item>A boat on its way out reaches its ground and fishes there if the time allows, and sails home after its full
+    /// fishing time. A boat fishing fishes for what is left of its time first. One past the end of its trip has gone home.</item>
+    /// <item>An airliner that would have reached the end of its route has gone. One that would not stays where it is: at
+    /// their speed, none but those on the shortest jumps.</item>
+    /// <item>Boats and airliners that would have set out during the jump are put where they would be.</item>
+    /// </list>
+    /// </summary>
+    internal static void Jump(double hours)
+    {
+        double clock = GameTime.missionElapsedTime;
+        int moved = 0, gone = 0, added = 0;
+        foreach (var r in routes)
+        {
+            double knots = CivilJump.Knots(r.Game);
+            if (double.IsNaN(knots))
+            {
+                if (r.Air) continue;
+                knots = BoatKnots;
+            }
+            var m = new CivilJump.Model
+            {
+                Points = r.Points, Nm = Traffic.LengthNm(r.Points), Knots = knots,
+                StopAt = !r.Air && r.FishingHours > 0 ? 1 : -1, StopHours = r.FishingHours,
+            };
+            foreach (var o in r.Game.ActiveUnits.Where(CivilJump.Alive).ToList())
+            {
+                if (r.Air)
+                {
+                    if (CivilJump.NmLeft(o) <= knots * hours)
+                    {
+                        o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
+                        gone++;
+                    }
+                    continue;
+                }
+                double age = m.StopAt >= 0 && fishing.TryGetValue(o, out double until) && until > 0
+                    ? m.AgeStopped(Math.Max(0, (until - clock) / 3600))
+                    : m.Age(CivilJump.NmLeft(o), afterStop: m.StopAt >= 0 && CivilJump.Tasks(o).Count <= 1);
+                if (Place(o, m, age + hours, clock)) moved++;
+                else gone++;
+            }
+            added += CivilJump.Arrivals(r.Game, m, hours, r.Air ? null : (o, age) => Place(o, m, age, clock, moved: false));
+        }
+        Entry.Log.LogInfo($"Time jump: {moved} boats moved on, {gone} boats and airliners done, {added} set out.");
+    }
+
+    /// <summary>Puts a boat where the model has it some hours after setting out, fishing or sailing, and notes which for
+    /// Fish. One past the end of its trip is removed; returns false then. A boat just set out is in place already.</summary>
+    static bool Place(ObjectBase o, CivilJump.Model m, double age, double clock, bool moved = true)
+    {
+        if (age >= m.Hours)
+        {
+            o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
+            return false;
+        }
+        var (nm, stopLeft) = m.At(age);
+        outbound.Remove(o);
+        if (double.IsNaN(nm))
+        {
+            if (moved) CivilJump.Move(o, m.Points[m.StopAt], m.Points.Count - 1 - m.StopAt);
+            o.setTelegraph(0);
+            fishing[o] = clock + stopLeft * 3600;
+            return true;
+        }
+        if (moved)
+        {
+            var (at, after) = m.Along(nm);
+            CivilJump.Move(o, at, after.Count);
+        }
+        if (m.PastStop(age))
+        {
+            o.setTelegraph(3);
+            fishing[o] = -1;
+        }
+        else
+        {
+            fishing.Remove(o);
+            if (m.StopAt >= 0) outbound.Add(o);
+        }
+        return true;
+    }
+
     /// <summary>Whale places on the map, each with the sea point its whales start from.</summary>
     static List<(SacredDefence.Life life, GeoPosition at)> whales = new();
     static System.Random whaleRnd = new System.Random();

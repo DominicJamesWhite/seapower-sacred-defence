@@ -57,8 +57,47 @@ public class Flight
     /// rules carry but do not read; null for one the air staff launched. A relief carries those of the flight it relieves.</summary>
     public string Settings;
 
+    /// <summary>For a flight from the tactical view: the waypoints it still has to pass on its way out, in order, before its
+    /// aim point, and how many it has passed since the jump began.</summary>
+    public List<(double x, double y)> Route = new List<(double, double)>();
+    public int Passed;
+
     /// <summary>The share of a full load of fuel left in its shortest-legged aircraft, from 0 to 1.</summary>
     public double FuelLeft => Planes.Count == 0 ? 0 : Math.Clamp(1 - KmFlown / (2 * Planes.Min(u => u.Item.RadiusKm)), 0, 1);
+}
+
+/// <summary>An aircraft in the air in the tactical view as a time jump starts, as the mod reports it.</summary>
+public class AircraftInGame
+{
+    /// <summary>1 for the human's side, 2 for the computer's.</summary>
+    public int Side;
+    public string Type;
+    /// <summary>Where it is, in km on the theatre's map.</summary>
+    public double X, Y;
+    /// <summary>Its waypoints, in order: the last is where it is going. Empty for none.</summary>
+    public List<(double x, double y)> Route = new List<(double, double)>();
+    /// <summary>The share of a full load of fuel it has left, from 0 to 1.</summary>
+    public double Fuel;
+    /// <summary>The game's name for its loadout, and its settings as the mod codes them: carried, not read.</summary>
+    public string Loadout, Settings;
+    /// <summary>Its damage, as the game counts it: carried, not read.</summary>
+    public double Damage;
+    /// <summary>Ordered back to its base.</summary>
+    public bool Homeward;
+    /// <summary>The mod's own number for it: carried, not read. -1 for none.</summary>
+    public int Ref = -1;
+}
+
+/// <summary>A ship in the tactical view as a time jump starts, as the mod reports it.</summary>
+public class ShipInGame
+{
+    public int Id;
+    public double X, Y;
+    /// <summary>For the human's ship: its waypoints in the tactical view, in order, the last the end of its orders. Empty for
+    /// none.</summary>
+    public List<(double x, double y)> Route = new List<(double, double)>();
+    /// <summary>For the human's ship: the speed ordered there, in knots, or NaN.</summary>
+    public double Knots = double.NaN;
 }
 
 /// <summary>
@@ -293,7 +332,18 @@ public partial class Campaign
         }
         double km = f.Knots * Tuning.KmPerNauticalMile * Tuning.StepMinutes / 60;
         f.KmFlown += km;
-        if (!f.OnStation && !f.Homeward)
+        // On its way out, a flight from the tactical view first passes its waypoints there, in order.
+        while (!f.OnStation && !f.Homeward && f.Route.Count > 0 && km > 1e-6)
+        {
+            var (rx, ry) = f.Route[0];
+            km = FlyTo(f, rx, ry, km);
+            if (Math.Abs(f.X - rx) + Math.Abs(f.Y - ry) < 0.01)
+            {
+                f.Route.RemoveAt(0);
+                f.Passed++;
+            }
+        }
+        if (!f.OnStation && !f.Homeward && f.Route.Count == 0 && km > 1e-6)
         {
             var (gx, gy) = Goal(f);
             // In a jump in war, a strike, or a patrol that would meet enemy fighters, stops short of its station, and so
@@ -362,6 +412,7 @@ public partial class Campaign
             u.Zone = carrier?.Zone ?? f.Base;
             u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
             u.AirframeDamage = 0;
+            u.GameRef = -1;
             Rearm(f.Side, u);
         }
         Flights.Remove(f);
@@ -383,11 +434,13 @@ public partial class Campaign
         if (!flew) return;
         u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
         u.AirframeDamage = 0;
+        u.GameRef = -1;
         Rearm(side, u);
     }
 
-    /// <summary>Aircraft still in the air as the tactical view closes, waiting to be formed into flights by FlyOn.</summary>
-    readonly List<(Side side, Unit plane, UnitOutcome o)> aloft = new List<(Side, Unit, UnitOutcome)>();
+    /// <summary>Aircraft still in the air as the tactical view closes, waiting to be formed into flights by FlyOn: each with
+    /// what the battle's outcome says of it, and for a time jump what the mod reported of it.</summary>
+    readonly List<(Side side, Unit plane, UnitOutcome o, AircraftInGame g)> aloft = new List<(Side, Unit, UnitOutcome, AircraftInGame)>();
 
     void Aloft(Side side, Unit u, UnitOutcome o)
     {
@@ -396,7 +449,7 @@ public partial class Campaign
             u.Flight.Planes.Remove(u);
             u.Flight = null;
         }
-        aloft.Add((side, u, o));
+        aloft.Add((side, u, o, null));
     }
 
     /// <summary>
@@ -406,17 +459,22 @@ public partial class Campaign
     /// <item>Its mission follows its kind: patrol aircraft patrol, strike aircraft strike, and fighters guard.</item>
     /// <item>It flies to the area it was going to in the tactical view, or stays over the one it is in.</item>
     /// <item>Its fuel left decides how long it can stay there before it must fly home.</item>
+    /// <item>In a time jump, aircraft must also share their waypoints and whether they were ordered home to form one flight.
+    /// The flight passes the waypoints in order, then flies to the last one itself, not to its area's middle, and stays
+    /// where it is if it had none. One ordered home flies home.</item>
     /// </list>
     /// </summary>
     void FlyOn(bool standing = false)
     {
+        static string RouteKey(AircraftInGame g) => g == null ? "" : (g.Homeward ? "h" : "") + string.Join(";", g.Route.Select(p => $"{p.x:0.#},{p.y:0.#}"));
         foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, a.o.Loadout, a.o.Settings, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
-                     Theatre.AreaAt(double.IsNaN(a.o.GoX) ? a.o.X : a.o.GoX, double.IsNaN(a.o.GoY) ? a.o.Y : a.o.GoY))).ToList())
+                     Theatre.AreaAt(double.IsNaN(a.o.GoX) ? a.o.X : a.o.GoX, double.IsNaN(a.o.GoY) ? a.o.Y : a.o.GoY), RouteKey(a.g))).ToList())
         {
-            var (side, _, loadout, settings, _, _, station) = group.Key;
+            var (side, _, loadout, settings, _, _, station, _) = group.Key;
             var planes = group.Select(a => a.plane).ToList();
-            foreach (var a in group) a.plane.AirframeDamage = a.o.AirframeDamage;
+            foreach (var a in group) (a.plane.AirframeDamage, a.plane.GameRef) = (a.o.AirframeDamage, a.g?.Ref ?? -1);
             var first = group.First().o;
+            var game = group.First().g;
             var lead = planes[0];
             var mission = Searcher(lead) ? Mission.Patrol : Striker(lead) ? Mission.Strike : Mission.Guard;
             var (baseArea, carrier) = NearestBase(side, lead, station);
@@ -425,6 +483,12 @@ public partial class Campaign
                 Id = nextFlightId++, Side = side, Mission = mission, Target = station, Station = station, Base = baseArea,
                 CarrierId = carrier?.Id ?? 0, X = first.X, Y = first.Y, Knots = planes.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots),
             };
+            if (game != null)
+            {
+                // From the tactical view: its waypoints there, then the last one, or where it is.
+                (f.AimX, f.AimY) = game.Route.Count > 0 ? game.Route[^1] : (f.X, f.Y);
+                f.Route.AddRange(game.Route.Take(Math.Max(0, game.Route.Count - 1)));
+            }
             f.Zone = Theatre.AreaAt(f.X, f.Y);
             f.Planes.AddRange(planes);
             foreach (var u in planes) u.Flight = f;
@@ -433,11 +497,21 @@ public partial class Campaign
             double rangeKm = fuel * 2 * planes.Min(u => u.Item.RadiusKm);
             f.KmFlown = 2 * planes.Min(u => u.Item.RadiusKm) - rangeKm;
             var (hx, hy) = HomeOf(f);
-            double sx = Theatre.Areas[station].X, sy = Theatre.Areas[station].Y;
-            double spareKm = rangeKm - Math.Sqrt(Math.Pow(sx - f.X, 2) + Math.Pow(sy - f.Y, 2)) - Math.Sqrt(Math.Pow(hx - sx, 2) + Math.Pow(hy - sy, 2));
+            var (sx, sy) = Goal(f);
+            double outKm = 0, px = f.X, py = f.Y;
+            foreach (var (rx, ry) in f.Route.Append((sx, sy)))
+            {
+                outKm += Math.Sqrt((rx - px) * (rx - px) + (ry - py) * (ry - py));
+                (px, py) = (rx, ry);
+            }
+            double spareKm = rangeKm - outKm - Math.Sqrt(Math.Pow(hx - sx, 2) + Math.Pow(hy - sy, 2));
             f.StationMinutes = mission == Mission.Strike ? 0 : Math.Max(0, (int)(spareKm / (f.Knots * Tuning.KmPerNauticalMile) * 60));
-            if (spareKm < 0 || (mission != Mission.Strike && f.StationMinutes < Tuning.StepMinutes)) f.Homeward = true;
-            else if (f.Zone == station && mission != Mission.Strike)
+            if (game is { Homeward: true } || spareKm < 0 || (mission != Mission.Strike && f.StationMinutes < Tuning.StepMinutes))
+            {
+                f.Homeward = true;
+                f.Route.Clear();
+            }
+            else if (game != null ? f.Route.Count == 0 && outKm < 0.01 && mission != Mission.Strike : f.Zone == station && mission != Mission.Strike)
             {
                 (f.X, f.Y) = (sx, sy);
                 f.OnStation = true;
@@ -454,23 +528,26 @@ public partial class Campaign
     /// <summary>
     /// A time jump takes over the aircraft the game was flying. The rules' own flights stood still while the game flew
     /// them, so they are dropped, and each aircraft in the air in the game becomes part of a flight again, as at the end of
-    /// a battle: see FlyOn. Each keeps its task as a standing one. The aircraft are given by side, 1 for the human's and 2
-    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left, its loadout, its settings and its damage.
+    /// a battle: see FlyOn. Each keeps its task as a standing one. Each aircraft reported is matched to an aircraft of its
+    /// side and type, in order of id.
     /// </summary>
-    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings, double damage)> air)
+    void AirFromGame(IEnumerable<AircraftInGame> air)
     {
         foreach (var f in Flights)
             foreach (var u in f.Planes) u.Flight = null;
         Flights.Clear();
         aloft.Clear();
         // An aircraft not in the air in the game is on its deck, where the game keeps no damage.
-        foreach (var u in Player.Units.Concat(Neighbour.Units).Where(u => u.Item.IsAircraft)) u.AirframeDamage = 0;
-        foreach (var g in air.GroupBy(a => (a.side, a.type)))
+        foreach (var u in Player.Units.Concat(Neighbour.Units).Where(u => u.Item.IsAircraft)) (u.AirframeDamage, u.GameRef) = (0, -1);
+        foreach (var g in air.GroupBy(a => (a.Side, a.Type)))
         {
-            var side = g.Key.side == 1 ? Human : Computer;
-            var pool = side.Afloat.Where(u => u.Item.IsAircraft && u.Item.Key == g.Key.type).OrderBy(u => u.Id).ToList();
+            var side = g.Key.Side == 1 ? Human : Computer;
+            var pool = side.Afloat.Where(u => u.Item.IsAircraft && u.Item.Key == g.Key.Type).OrderBy(u => u.Id).ToList();
             foreach (var (a, u) in g.Zip(pool, (a, u) => (a, u)))
-                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout, Settings = a.settings, AirframeDamage = a.damage }));
+            {
+                var (gx, gy) = a.Route.Count > 0 ? a.Route[^1] : (double.NaN, double.NaN);
+                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.X, Y = a.Y, GoX = gx, GoY = gy, Fuel = a.Fuel, Loadout = a.Loadout, Settings = a.Settings, AirframeDamage = a.Damage }, a));
+            }
         }
         FlyOn(standing: true);
     }
@@ -487,7 +564,8 @@ public partial class Campaign
         if (relief.Count == 0) return;
         int before = Flights.Count;
         Launch(f.Side, f.Mission, f.Target, relief);
-        foreach (var g in Flights.Skip(before)) (g.Standing, g.Loadout, g.Settings) = (true, f.Loadout, f.Settings);
+        // The relief flies to where the flight it relieves was, with its loadout and settings.
+        foreach (var g in Flights.Skip(before)) (g.Standing, g.Loadout, g.Settings, g.AimX, g.AimY) = (true, f.Loadout, f.Settings, f.AimX, f.AimY);
     }
 
     /// <summary>A side's aircraft on the ground and ready to fly: not in the air, not rearming, and fit to fly today.</summary>

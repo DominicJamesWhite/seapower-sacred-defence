@@ -303,23 +303,26 @@ public partial class Campaign
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
-    public int Jump(int minutes, IEnumerable<(int id, double x, double y, double goX, double goY)> positions,
-                    IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout, string settings, double damage)> air = null)
+    public int Jump(int minutes, IEnumerable<ShipInGame> positions, IEnumerable<AircraftInGame> air = null)
     {
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();
         if (played == null || Phase == Phase.Over) return 0;
         var byId = played.ToDictionary(u => u.Id);
-        foreach (var (id, x, y, gx, gy) in positions)
+        foreach (var s in positions)
         {
-            if (!byId.TryGetValue(id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
-            (u.X, u.Y) = (x, y);
-            u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
-            if (double.IsNaN(gx) || !Human.Units.Contains(u)) continue;
+            if (!byId.TryGetValue(s.Id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            (u.X, u.Y) = (s.X, s.Y);
+            u.Zone = u.PlacedIn = Theatre.AreaAt(s.X, s.Y);
+            if (s.Route.Count == 0 || !Human.Units.Contains(u)) continue;
+            // The human's ship sails its waypoints in the tactical view in order, at the speed ordered there.
+            var (gx, gy) = s.Route[0];
             u.Destination = u.Station = Theatre.AreaAt(gx, gy);
             (u.GoX, u.GoY) = (gx, gy);
             u.Route.Clear();
+            foreach (var (rx, ry) in s.Route.Skip(1)) u.Route.Add((Theatre.AreaAt(rx, ry), rx, ry));
             u.Joining = false;
+            u.OrderedKnots = s.Knots;
         }
         var startPhase = Phase;
         var sides = new[] { Player, Neighbour };
@@ -426,7 +429,11 @@ public partial class Campaign
                 }
             }
         }
-        finally { jumping = wasJumping; }
+        finally
+        {
+            jumping = wasJumping;
+            foreach (var u in played) u.OrderedKnots = double.NaN;
+        }
         SyncPlayed();
         // Every ship is given its route again after a jump.
         TakeTaskRetasked();
@@ -736,7 +743,7 @@ public partial class Campaign
     public static double CruiseKnots(Unit u) => Knots(u);
 
     /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>
-    static double Knots(Unit u) => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots;
+    static double Knots(Unit u) => u.OrderedKnots > 0.5 ? u.OrderedKnots : u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots;
 
     static double KmPerDay(Unit u) => Knots(u) * Tuning.KmPerNauticalMile * 24;
 

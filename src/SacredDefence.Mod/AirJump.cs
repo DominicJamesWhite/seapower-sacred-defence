@@ -9,11 +9,14 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Aircraft across a time jump. The game cannot run ahead, so the campaign's rules fly the air through the jump:
 /// <list type="bullet">
-/// <item>Before it, each aircraft in the air in the game is reported to the rules, with where it is going, its fuel, its
-/// loadout, its radar, sonar and weapons settings, and its damage. The rules fly it on as part of a flight with a standing task, and relieve it when it turns for home.</item>
+/// <item>Before it, each aircraft in the air in the game is reported to the rules, with its waypoints, whether it is
+/// ordered home, its fuel, its loadout, its radar, sonar and weapons settings, and its damage. The rules fly it on as part
+/// of a flight with a standing task, through its waypoints in order, and relieve it when it turns for home.</item>
+/// <item>The mod keeps the rest of what the game knows of it: see Kept.</item>
 /// <item>After it, every aircraft lands on its base or carrier at once, with the call the game makes at the end of a Task
 /// Force mission. Then each aircraft the rules have in the air is taken off its base's deck and put in the air where the
-/// rules have it, with its fuel, loadout, settings and damage, flying its task.</item>
+/// rules have it, with its fuel, loadout, settings and damage, flying its task. One that was in the air before the jump
+/// takes back all the mod kept of it.</item>
 /// </list>
 /// </summary>
 static class AirJump
@@ -28,6 +31,40 @@ static class AirJump
     /// <summary>Laps of its box a flight on station is given. More than its fuel allows: the game sends it home at bingo
     /// fuel.</summary>
     const int Laps = 8;
+
+    /// <summary>
+    /// What the game knew of an aircraft in the air as a jump began, for the aircraft that takes its place after it:
+    /// <list type="bullet">
+    /// <item>The state of each of its systems, as the game writes it to a save: rounds left on each pylon, gun and chaff
+    /// and flare dispenser, each sensor and jammer on or off, and each system's damage.</item>
+    /// <item>Its waypoints, with each one's own orders, and any loop on the last.</item>
+    /// <item>Its speed order, the height ordered, its current order and that order's target.</item>
+    /// <item>Its name and callsign, and its home base.</item>
+    /// </list>
+    /// </summary>
+    sealed class Kept
+    {
+        public ObjectBase Old, New, Home;
+        public List<WaypointData> Waypoints;
+        /// <summary>For each waypoint, whether it is a fixed point the rules fly through; one relative to a unit or a
+        /// patrol zone is not.</summary>
+        public List<bool> Fixed;
+        public SpeedRequest Speed;
+        public float DesiredAltitude, Height;
+        public global::SeaPower.Order.Type Order;
+        public ObjectBase Target;
+        public string Name, ObjectName, ShortName, Identifier;
+        public bool NameOverride;
+        public int CallsignIndex, CallsignNumber;
+        public Bomb.SonobuoyDeployState Sonobuoys;
+        public int SystemCount;
+    }
+
+    /// <summary>The aircraft kept in the last jump, by the number reported to the rules.</summary>
+    static readonly List<Kept> kept = new List<Kept>();
+    /// <summary>The systems' state of each aircraft kept, in the game's own save format, held in memory.</summary>
+    static IniHandler systems;
+    const string SystemsFile = "SacredDefenceTimeJump";
 
     /// <summary>Whether an object is an aircraft or helicopter in flight.</summary>
     static bool Flying(ObjectBase o) => o is Aircraft { _isInFlight: true } || o is Helicopter { _isInFlight: true };
@@ -44,19 +81,90 @@ static class AirJump
     }
 
     /// <summary>The jump command's words for each side's aircraft in the air: see Commands' "jump".</summary>
-    internal static IEnumerable<string> Report(BattlePlan plan, Func<ObjectBase, GeoPosition?> lastWaypoint)
+    internal static List<string> Report(BattlePlan plan)
     {
+        kept.Clear();
+        systems = new IniHandler(SystemsFile);
+        var parts = new List<string>();
         foreach (var o in Singleton<ObjectsManager>.Instance._listOfAllObjects.ToList())
         {
             if (o == null || o.IsDestroyed || o._obp == null || o._geoPosition == null || !Flying(o)) continue;
             int side = o._taskforce == Globals._playerTaskforce ? 1 : o._taskforce == Globals._enemyTaskforce ? 2 : 0;
             if (side == 0) continue;
+            var k = Keep(o);
             var (x, y) = plan.KmOf(o._geoPosition._latitude, o._geoPosition._longitude);
-            var go = lastWaypoint(o);
-            var (gx, gy) = go.HasValue ? plan.KmOf(go.Value._latitude, go.Value._longitude) : (double.NaN, double.NaN);
+            var points = k.Waypoints.Where((w, i) => k.Fixed[i]).Select(w => plan.KmOf(w._geoposition._latitude, w._geoposition._longitude)).ToList();
+            var (gx, gy) = points.Count > 0 ? points[^1] : (double.NaN, double.NaN);
+            string before = string.Join(";", points.Take(points.Count - 1).Select(p => FormattableString.Invariant($"{p.x:0.##};{p.y:0.##}")));
             string loadout = Uri.EscapeDataString(o._obp._loadoutVariant ?? "");
-            yield return FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}:{Settings(o)}:{o._ciwsDamageTaken:0.###}");
+            int home = k.Order == global::SeaPower.Order.Type.ReturnToBase ? 1 : 0;
+            parts.Add(FormattableString.Invariant($"a{side}:{o._obp._objectIniName}:{x:0.##}:{y:0.##}:{gx:0.##}:{gy:0.##}:{Fuel(o):0.###}:{loadout}:{Settings(o)}:{o._ciwsDamageTaken:0.###}:{kept.Count}:{home}:{before}"));
+            kept.Add(k);
         }
+        return parts;
+    }
+
+    /// <summary>Keeps what the game knows of an aircraft: see Kept.</summary>
+    static Kept Keep(ObjectBase o)
+    {
+        var k = new Kept
+        {
+            Old = o, Home = o._homeBase, Waypoints = new List<WaypointData>(), Fixed = new List<bool>(),
+            Speed = o.Speed.Request, DesiredAltitude = o.DesiredAltitude.Value, Height = (float)o._geoPosition._height,
+            Order = o.CurrentOrder.Value?.OrderType ?? global::SeaPower.Order.Type.None, Target = o.CurrentOrder.Value?.TargetUnit,
+            Name = o.Name.Value, ObjectName = o._obp._objectName, ShortName = o._obp._shortName, Identifier = o._obp._aircraftIdentifier,
+            NameOverride = o._obp._nameOverride, CallsignIndex = o._obp._callsignIndex, CallsignNumber = o._obp._callsignNumber,
+            Sonobuoys = o.SonoDeployState.Value, SystemCount = o._obp._systems.Count,
+        };
+        try
+        {
+            foreach (var w in o.ExportWaypoints())
+            {
+                k.Waypoints.Add(w);
+                k.Fixed.Add(ShipOrders.IsFixed(w));
+            }
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not keep the waypoints of {o.name}: {e.Message}"); }
+        try
+        {
+            var list = o._obp._systems;
+            for (int i = 0; i < list.Count; i++) list[i].SaveStateToFile(systems, $"Aircraft{kept.Count}System{i}");
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not keep the systems of {o.name}: {e.Message}"); }
+        return k;
+    }
+
+    /// <summary>Gives the aircraft that takes the place of a kept one all that was kept of it, but for its waypoints and its
+    /// order, which Fly and Orders give.</summary>
+    static void Restore(Kept k, int index, ObjectBase made)
+    {
+        try
+        {
+            var list = made._obp._systems;
+            if (list.Count == k.SystemCount)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    string section = $"Aircraft{index}System{i}";
+                    if (systems.doesSectionExist(section)) list[i].LoadStateFromFile(systems, section);
+                }
+                made.UpdateAmmoCount();
+                made._currentLoadoutCapabilities = made.GetLoadoutCapabilities();
+            }
+            else Entry.Log.LogWarning($"{made.name} has {list.Count} systems where the one it replaces had {k.SystemCount}: its stores are full.");
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not give {made.name} its systems' state: {e.Message}"); }
+        try
+        {
+            (made._obp._objectName, made._obp._shortName, made._obp._nameOverride) = (k.ObjectName, k.ShortName, k.NameOverride);
+            (made._obp._aircraftIdentifier, made._obp._callsignIndex, made._obp._callsignNumber) = (k.Identifier, k.CallsignIndex, k.CallsignNumber);
+            if (!string.IsNullOrEmpty(k.Name)) made.setName(k.Name);
+            made.SonoDeployState.Value = k.Sonobuoys;
+            made._desiredAltitudeToSet = k.DesiredAltitude;
+            made.DesiredAltitude.Value = k.DesiredAltitude;
+            if (k.Speed.Kind != SpeedKind.None) made.SetSpeedCommand(in k.Speed);
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not give {made.name} its name, height and speed: {e.Message}"); }
     }
 
     /// <summary>An aircraft's settings as the player or the game left them, as four digits: air search radar on (1) or off
@@ -99,6 +207,8 @@ static class AirJump
         var bases = objects._listOfAllUnits.Where(o => o != null && !o.IsDestroyed && o._obp?._flightDeck != null
                                                        && !o._obp._flightDeck.Inoperable.Value && o._geoPosition != null).ToList();
         int flown = 0, grounded = 0;
+        bool Holds(ObjectBase o, Taskforce tf, string type) => o != null && !o.IsDestroyed && o._taskforce == tf && o._obp?._flightDeck is FlightDeck d
+                                                               && !d.Inoperable.Value && d.GetVehicleByName(type) is VehicleTypeOnBoard v && v.Squadrons.Any(s => s.Numbers > 0);
         foreach (var f in c.Flights.ToList())
         {
             var tf = f.Side == c.Human ? Globals._playerTaskforce : Globals._enemyTaskforce;
@@ -111,24 +221,30 @@ static class AirJump
             }
             foreach (var u in f.Planes.Where(u => !u.Sunk))
             {
-                var home = bases.Where(o => o._taskforce == tf && o._obp._flightDeck.GetVehicleByName(u.Item.Key) is VehicleTypeOnBoard v
-                                            && v.Squadrons.Any(s => s.Numbers > 0)).OrderBy(KmFromHome).FirstOrDefault();
-                if (home != null && Fly(c, plan, f, u, home, tf, gx, gy)) flown++;
+                // One that was in the air before the jump goes back to its own base or carrier, if it can.
+                var k = u.GameRef >= 0 && u.GameRef < kept.Count ? kept[u.GameRef] : null;
+                var home = k != null && Holds(k.Home, tf, u.Item.Key) ? k.Home
+                    : bases.Where(o => Holds(o, tf, u.Item.Key)).OrderBy(KmFromHome).FirstOrDefault();
+                if (home != null && Fly(c, plan, f, u, home, tf, gx, gy, k)) flown++;
                 else grounded++;
             }
         }
+        Orders();
+        kept.Clear();
+        systems = null;
         Entry.Log.LogInfo($"Time jump: {flown} aircraft put in the air as the rules fly them" + (grounded > 0 ? $", {grounded} left on the ground with none of their type aboard a base." : "."));
     }
 
     /// <summary>Takes one aircraft off a deck and puts it in the air: where its flight is, at its cruising height, with its
     /// fuel and loadout, heading for its task.</summary>
-    static bool Fly(Campaign c, BattlePlan plan, Flight f, Unit u, ObjectBase home, Taskforce tf, double gx, double gy)
+    static bool Fly(Campaign c, BattlePlan plan, Flight f, Unit u, ObjectBase home, Taskforce tf, double gx, double gy, Kept k)
     {
         var deck = home._obp._flightDeck;
         var type = deck.GetVehicleByName(u.Item.Key);
         var squadron = type.Squadrons.First(s => s.Numbers > 0);
         bool helicopter = type._type == VehicleType.Helicopter;
-        double height = BattleMission.Altitude(u.Item.Kind) * UnityPerFoot;
+        // At the height it flew at before the jump, or its cruising height.
+        double height = k != null && k.Height > 0 ? k.Height : BattleMission.Altitude(u.Item.Kind) * UnityPerFoot;
         var (lat, lon) = plan.LatLonOf(f.X, f.Y);
         var at = new GeoPosition(lat, lon, height);
         float bearing = (float)((Math.Atan2(gx - f.X, gy - f.Y) * 180 / Math.PI + 360) % 360);
@@ -172,14 +288,21 @@ static class AirJump
             made._ciwsDamageTaken = (float)u.AirframeDamage;
             made.UpdateGunDamageState();
         }
+        if (k != null)
+        {
+            Restore(k, kept.IndexOf(k), made);
+            k.New = made;
+        }
 
         if (f.Homeward)
         {
             made.setOrder(global::SeaPower.Order.Type.ReturnToBase, home, displayOrderText: false);
             return true;
         }
+        var (imported, loops) = k != null ? Waypoints(k, f, made) : (false, false);
+        if (loops) return true;
         // On the way out, it flies to its station; patrols and guards then fly round it.
-        if (!f.OnStation) Waypoint(made, plan, gx, gy, height, "Campaign task");
+        if (!f.OnStation && !imported) Waypoint(made, plan, gx, gy, height, "Campaign task");
         if (f.Mission != Mission.Strike)
         {
             double box = helicopter ? HelicopterBoxKm : BoxKm;
@@ -188,6 +311,48 @@ static class AirJump
                     Waypoint(made, plan, gx + dx, gy + dy, height, "Campaign station");
         }
         return true;
+    }
+
+    /// <summary>
+    /// Gives an aircraft the waypoints left of those it had before the jump, each with its own orders: those after the ones
+    /// its flight passed in the rules. One on station that has passed them all flies the loop on its last, if it had one.
+    /// A patrol or guard whose waypoints do not loop then flies round its station, as one the air staff sent. Returns whether it was given any, and whether the last loops.
+    /// </summary>
+    static (bool given, bool loops) Waypoints(Kept k, Flight f, ObjectBase made)
+    {
+        try
+        {
+            int passed = f.OnStation ? k.Fixed.Count(x => x) : f.Passed, start = 0;
+            for (int i = 0, n = 0; i < k.Waypoints.Count && n < passed; i++)
+                if (k.Fixed[i] && ++n == passed) start = i + 1;
+            var left = k.Waypoints.Skip(start).ToList();
+            if (left.Count == 0 && k.Waypoints.Count > 0 && k.Waypoints[^1]._waypointsData is { Count: > 0 } loop) left = loop.ToList();
+            if (left.Count == 0) return (false, false);
+            made.ImportWaypoints(left);
+            return (true, left[^1]._waypointsData is { Count: > 0 });
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not give {made.name} its waypoints back: {e.Message}");
+            return (false, false);
+        }
+    }
+
+    /// <summary>Gives each aircraft back the order it had before the jump, at the same target, if it is still there: an
+    /// aircraft target is the one that took its place. An aircraft ordered home was given that already.</summary>
+    static void Orders()
+    {
+        var now = kept.Where(k => k.New != null).ToDictionary(k => k.Old, k => k.New);
+        foreach (var k in kept)
+        {
+            if (k.New == null || k.New.IsDestroyed || k.Target == null) continue;
+            if (k.Order is global::SeaPower.Order.Type.None or global::SeaPower.Order.Type.ReturnToBase or global::SeaPower.Order.Type.ChangeCourse) continue;
+            if (k.New.CurrentOrder.Value?.OrderType == global::SeaPower.Order.Type.ReturnToBase) continue;
+            var target = now.TryGetValue(k.Target, out var made) ? made : k.Target;
+            if (target == null || target.IsDestroyed) continue;
+            try { k.New.setOrder(k.Order, target, displayOrderText: false); }
+            catch (Exception e) { Entry.Log.LogWarning($"Could not give {k.New.name} its order back: {e.Message}"); }
+        }
     }
 
     static void Waypoint(ObjectBase o, BattlePlan plan, double x, double y, double height, string name)
