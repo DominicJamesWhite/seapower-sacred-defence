@@ -103,8 +103,8 @@ public class MenuButton : MonoBehaviour
         public ICommand ContinueCommand { get; } = new DelegateCommand(_ => Play(Session.Open));
         public bool CanContinue => Session.HasSave;
 
-        /// <summary>NEW CAMPAIGN asks in the game's message box before it ends the saved campaign. If that box will not
-        /// open, the button asks to be pressed again within a few seconds instead.</summary>
+        /// <summary>NEW CAMPAIGN opens the setup screen. It asks in the game's message box first if a campaign is saved, since
+        /// starting one ends it. If that box will not open, the button asks to be pressed again within a few seconds instead.</summary>
         public ICommand NewCommand { get; }
         public string NewText => confirming && Time.realtimeSinceStartup - askedAt < 5f ? "PRESS AGAIN TO START OVER" : "NEW CAMPAIGN";
 
@@ -132,7 +132,12 @@ public class MenuButton : MonoBehaviour
             });
         }
 
-        static void Start() => Play(Session.Fresh);
+        /// <summary>Opens the setup screen, where START begins the new campaign.</summary>
+        static void Start()
+        {
+            try { SetupScreen.Show(); }
+            catch (Exception e) { Entry.Log.LogError($"Setup screen: {e}"); }
+        }
 
         /// <summary>Opens the campaign, saved or new, and loads it as its tactical mission.</summary>
         static void Play(Action open)

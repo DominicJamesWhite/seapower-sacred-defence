@@ -6,7 +6,10 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 Nothing in this section has been run in the game.
 
-- **The whole campaign is one tactical mission.** The main menu's SACRED DEFENCE button and NEW CAMPAIGN load it.
+- **The whole campaign is one tactical mission.** NEW CAMPAIGN opens the setup screen, whose START loads it. CONTINUE loads the saved campaign.
+- **The setup screen has not been seen in the game.** Its view and map textures are built from code; only the maps were checked, by drawing them outside the game.
+- **The opponent is always the neighbour on the facing coast.** A distant power, and host bases for it, are not built yet. The player is always the defender, whichever coast is chosen.
+- **Region lanes and dividing lines are drawn by hand.** Ports, airfields and disputed land have sourced positions in tools/regions.py; the lines between them only tell the coasts apart.
 - **Peace is long.** Across 40 seeds, peace lasts 37 to 96 months before the war, with a median of 68. At x5000 a month takes about 9 real minutes, so the median peace takes about 10 hours.
 - **Time runs up to x5000 in peace and x3000 in war.** The limit applies to the campaign mission and to game saves made from it.
 - **Each game save of the campaign mission has a copy of the campaign beside it.** The copy has the save's name with ".sacred" added. Loading the save puts the campaign back as it was then. A save copied without its ".sacred" file loads as a plain mission.
@@ -29,7 +32,7 @@ Nothing in this section has been run in the game.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
 - **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. In peace no fuel is burned.
 - **The mission's date is a placeholder.** It starts on the 15th of the campaign's month in 1985. The campaign has no calendar of its own yet.
-- **Only the strait can be played in the game.** A saved campaign in another theatre is put aside and a new one starts.
+- **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned. A save in a theatre with no map is put aside.
 
 ## Not yet tested in the game
 

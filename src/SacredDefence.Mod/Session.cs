@@ -50,74 +50,90 @@ static class Session
         Said?.Invoke();
     }
 
-    /// <summary>The theatre new campaigns are fought in: the only one with a map so far.</summary>
-    internal const string MapTheatre = "Strait of Hormuz";
-
-    /// <summary>The campaign saved last, or a new one if there is none or it has no map.</summary>
+    /// <summary>The campaign saved last, if there is one and it can be read.</summary>
     internal static void Open()
     {
         if (Commands != null) return;
         catalogue ??= CatalogueFile.Load(CataloguePath);
-        if (File.Exists(SavePath))
+        if (!File.Exists(SavePath)) throw new FileNotFoundException("There is no saved campaign.");
+        try
         {
-            try
+            var saved = File.ReadAllLines(SavePath);
+            int seed = int.Parse(saved[0].Split(' ')[1]);
+            var chosen = ReadHeader(saved, out int header);
+            if (chosen.Theatre == null || !Theatre.Places.Contains(chosen.Theatre))
+                throw new InvalidDataException($"The saved campaign's theatre ({chosen.Theatre ?? "drawn at random"}) has no map.");
+            Start(seed, chosen);
+            // Played again quietly, then the last few lines of the log are shown.
+            Commands.Out = _ => { };
+            Commands.FightRequested = null;
+            foreach (var line in saved.Skip(header).Where(l => l.Length > 0))
             {
-                var saved = File.ReadAllLines(SavePath);
-                int seed = int.Parse(saved[0].Split(' ')[1]);
-                // Saves from before the map have no theatre line; theirs was drawn at random.
-                string theatre = saved.Length > 1 && saved[1].StartsWith("theatre ") ? saved[1].Substring(8) : null;
-                if (theatre != MapTheatre) throw new InvalidDataException($"The saved campaign's theatre ({theatre ?? "drawn at random"}) has no map yet.");
-                Start(seed, theatre);
-                // Played again quietly, then the last few lines of the log are shown.
-                Commands.Out = _ => { };
-                Commands.FightRequested = null;
-                foreach (var line in saved.Skip(2).Where(l => l.Length > 0))
-                {
-                    lines.Add(line);
-                    Commands.Run(line);
-                }
-                Wire();
-                // A tactical view the game closed without a result, as in a crash, ends where its last step left it.
-                // A game save of the campaign mission carries on the tactical view it was saved in.
-                if (Commands.Campaign.InTactical && !resuming) Run($"result {Commands.Campaign.TacticalBattle}");
-                Say($"Campaign {seed} loaded, {lines.Count} orders played again.");
-                foreach (var entry in Commands.Campaign.Log.Skip(Math.Max(0, Commands.Campaign.Log.Count - 15))) Say(entry);
-                Commands.Run("status");
-                return;
+                lines.Add(line);
+                Commands.Run(line);
             }
-            catch (Exception e)
-            {
-                Entry.Log.LogWarning($"The saved campaign was put aside: {e.Message}");
-                File.Move(SavePath, SavePath + ".unreadable-" + DateTime.Now.ToString("yyyyMMddHHmmss"));
-            }
+            Wire();
+            // A tactical view the game closed without a result, as in a crash, ends where its last step left it.
+            // A game save of the campaign mission carries on the tactical view it was saved in.
+            if (Commands.Campaign.InTactical && !resuming) Run($"result {Commands.Campaign.TacticalBattle}");
+            Say($"Campaign {seed} loaded, {lines.Count} orders played again.");
+            foreach (var entry in Commands.Campaign.Log.Skip(Math.Max(0, Commands.Campaign.Log.Count - 15))) Say(entry);
+            Commands.Run("status");
         }
-        New(Environment.TickCount & 0x7fffffff);
+        catch (Exception e)
+        {
+            Commands = null;
+            Entry.Log.LogWarning($"The saved campaign was put aside: {e.Message}");
+            File.Move(SavePath, SavePath + ".unreadable-" + DateTime.Now.ToString("yyyyMMddHHmmss"));
+            throw;
+        }
     }
 
-    /// <summary>Ends the campaign open now, if any, and starts a new one.</summary>
-    internal static void Fresh()
+    /// <summary>Ends the campaign open now, if any, and starts a new one with the choices made on the setup screen.</summary>
+    internal static void New(Scenario chosen)
     {
         catalogue ??= CatalogueFile.Load(CataloguePath);
-        New(Environment.TickCount & 0x7fffffff);
-    }
-
-    internal static void New(int seed)
-    {
-        Start(seed, MapTheatre);
+        Start(Environment.TickCount & 0x7fffffff, chosen);
         Wire();
         Save();
         Commands.Intro();
     }
 
-    static string theatre;
+    static Scenario scenario;
     static bool resuming;
 
-    static void Start(int seed, string theatreName)
+    static void Start(int seed, Scenario chosen)
     {
         lines.Clear();
         output.Clear();
-        theatre = theatreName;
-        Commands = new Commands(new Campaign(catalogue, seed, new Scenario { Theatre = theatreName }), Say) { StopForBattles = true };
+        scenario = chosen;
+        Commands = new Commands(new Campaign(catalogue, seed, chosen), Say) { StopForBattles = true };
+    }
+
+    /// <summary>The save's first lines: the seed, then the choices made on the setup screen.</summary>
+    static IEnumerable<string> Header(int seed) => new[]
+    {
+        $"seed {seed}", $"theatre {scenario.Theatre}", $"side {(scenario.PlayerIsA ? "a" : "b")}",
+        $"rank {scenario.Difficulty}", $"align {scenario.Alignment}",
+    };
+
+    /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
+    /// have only a theatre line, and their player is on side B at the middle rank.</summary>
+    static Scenario ReadHeader(string[] saved, out int length)
+    {
+        var s = new Scenario();
+        length = 1;
+        for (; length < saved.Length; length++)
+        {
+            var parts = saved[length].Split(new[] { ' ' }, 2);
+            if (parts.Length < 2) break;
+            if (parts[0] == "theatre") s.Theatre = parts[1];
+            else if (parts[0] == "side") s.PlayerIsA = parts[1] == "a";
+            else if (parts[0] == "rank") s.WithDifficulty(int.Parse(parts[1]));
+            else if (parts[0] == "align") s.Alignment = (Alignment)Enum.Parse(typeof(Alignment), parts[1]);
+            else break;
+        }
+        return s;
     }
 
     static void Wire()
@@ -222,6 +238,6 @@ static class Session
         dirty = false;
         savedAt = Time.realtimeSinceStartup;
         Directory.CreateDirectory(Folder);
-        File.WriteAllLines(SavePath, new[] { $"seed {Commands.Campaign.Seed}", $"theatre {theatre}" }.Concat(lines));
+        File.WriteAllLines(SavePath, Header(Commands.Campaign.Seed).Concat(lines));
     }
 }
