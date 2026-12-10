@@ -213,7 +213,7 @@ public sealed class ShipyardModel : Observable
     public string Quantity => quantity.ToString();
     public Visibility QuantityVisibility => selected != null && selected.IsAircraft ? Visibility.Visible : Visibility.Collapsed;
     public string AddText => selected == null ? "ADD" : $"ADD   {Campaign.Money(selected.Price * quantity)}";
-    public bool CanAdd => selected != null && selected.CanOrder && Session.Commands.Campaign.Player.WillSell(selected);
+    public bool CanAdd => selected != null && selected.CanOrder && Session.Commands.Campaign.Human.WillSell(selected);
 
     // SECOND-HAND
     public List<Row> Offers { get; private set; } = new List<Row>();
@@ -245,6 +245,10 @@ public sealed class ShipyardModel : Observable
     public string SupportTip { get; private set; } = "";
     public double SupportValue { get; private set; }
     public Visibility WarVisibility { get; private set; } = Visibility.Collapsed;
+    /// <summary>Shown only to a defender: an attacker's budget is fixed, and it has no coast of its own to fortify.</summary>
+    public Visibility DefenderVisibility { get; private set; } = Visibility.Visible;
+    public string SupportLabel { get; private set; } = "SUPPORT";
+    public string MeasuresHeading { get; private set; } = "WAR MEASURES";
 
     public ICommand More { get; }
     public ICommand Fewer { get; }
@@ -291,20 +295,20 @@ public sealed class ShipyardModel : Observable
         if (number > 0) Say($"buy {number} {quantity}");
     }
 
-    Unit ChosenUnit(Campaign c) => c?.Player.Afloat.FirstOrDefault(u => u.Id == selectedUnit);
+    Unit ChosenUnit(Campaign c) => c?.Human.Afloat.FirstOrDefault(u => u.Id == selectedUnit);
 
     /// <summary>Reads the campaign again.</summary>
     internal void Refresh()
     {
         var c = Session.Commands?.Campaign;
         if (c == null) return;
-        double running = c.Player.Afloat.Sum(u => u.RunningCostPerYear);
+        double running = c.Human.Afloat.Sum(u => u.RunningCostPerYear);
         Money = new List<Fact>
         {
-            new Fact { Label = "FUNDS", Value = Campaign.Money(c.Player.Treasury), Tip = "Prices are in today's US dollars and include the first load of missiles." },
-            new Fact { Label = "BUDGET", Value = $"{Campaign.Money(c.PlayerBudget)}/yr" },
+            new Fact { Label = "FUNDS", Value = Campaign.Money(c.Human.Treasury), Tip = "Prices are in today's US dollars and include the first load of missiles." },
+            new Fact { Label = "BUDGET", Value = $"{Campaign.Money(c.HumanBudget)}/yr" },
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(running)}/yr" },
-            new Fact { Label = "PEOPLE", Value = $"{Math.Max(0, Campaign.Spare(c.Player)):N0}", Tip = $"Trained people not yet in a crew. {c.Player.Intake:N0} are trained a year." },
+            new Fact { Label = "PEOPLE", Value = $"{Math.Max(0, Campaign.Spare(c.Human)):N0}", Tip = $"Trained people not yet in a crew. {c.Human.Intake:N0} are trained a year." },
         };
         RefreshBuilder(c);
         RefreshOffers(c);
@@ -319,7 +323,8 @@ public sealed class ShipyardModel : Observable
                      nameof(Fleet), nameof(UnitDetails), nameof(UnitName), nameof(UnitVisibility), nameof(RefitVisibility),
                      nameof(DeferText), nameof(CanDefer),
                      nameof(BudgetChoices), nameof(IntelChoices), nameof(WarMeasures), nameof(Suppliers), nameof(Debts),
-                     nameof(SupportText), nameof(SupportTip), nameof(SupportValue), nameof(WarVisibility) })
+                     nameof(SupportText), nameof(SupportTip), nameof(SupportValue), nameof(WarVisibility),
+                     nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading) })
             Changed(name);
     }
 
@@ -339,7 +344,7 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "SPEED", Value = selected.CruiseKnots > 0 ? $"{selected.CruiseKnots:0} kn" : "-" },
             new Fact { Label = "SUPPLIER", Value = selected.Supplier },
         };
-        Orders = c.Player.Orders.Select((o, n) => new Fact
+        Orders = c.Human.Orders.Select((o, n) => new Fact
         {
             Label = Names.ShortClass(o.Item) + (o.UsedAgeYears >= 0 ? " (second-hand)" : ""),
             Value = $"{o.MonthsLeft} mo",
@@ -350,7 +355,7 @@ public sealed class ShipyardModel : Observable
 
     List<Row> Rows(Campaign c, IEnumerable<Item> items) => items.OrderBy(i => i.Price).Select(item =>
     {
-        bool sells = c.Player.WillSell(item) && item.CanOrder;
+        bool sells = c.Human.WillSell(item) && item.CanOrder;
         var it = item;
         return new Row
         {
@@ -366,11 +371,11 @@ public sealed class ShipyardModel : Observable
 
     void RefreshOffers(Campaign c)
     {
-        var terms = c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind).Select(o => c.TermsFor(c.Player, o)).ToList();
+        var terms = c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind).Select(o => c.TermsFor(c.Human, o)).ToList();
         if (terms.All(t => t.Id != selectedOffer)) selectedOffer = -1;
         Offers = terms.Select(t =>
         {
-            bool sells = c.Player.WillSell(t.Item);
+            bool sells = c.Human.WillSell(t.Item);
             int id = t.Id;
             return new Row
             {
@@ -399,7 +404,7 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "CREW", Value = chosen.Item.Crew > 0 ? $"{chosen.Item.Crew:N0}" : "-" },
             new Fact { Label = "SUPPLIER", Value = chosen.Item.Supplier },
         };
-        CanBuyUsed = chosen != null && c.Player.WillSell(chosen.Item);
+        CanBuyUsed = chosen != null && c.Human.WillSell(chosen.Item);
         BuyUsedText = chosen == null ? "BUY" : $"BUY   {Campaign.Money(chosen.Credit ? chosen.MonthlyPayment : chosen.Price)}";
     }
 
@@ -409,12 +414,12 @@ public sealed class ShipyardModel : Observable
             .Select(k =>
             {
                 var (cls, name, word) = k;
-                double reload = c.Player.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
-                double coming = c.Player.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                double reload = c.Human.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
+                double coming = c.Human.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
                 return new Store
                 {
                     Name = name,
-                    InStore = Campaign.Money(c.Player.Stock.GetValueOrDefault(cls)),
+                    InStore = Campaign.Money(c.Human.Stock.GetValueOrDefault(cls)),
                     OnOrder = Campaign.Money(coming),
                     Reload = Campaign.Money(reload),
                     Tip = $"One full reload of the fleet's {name.ToLower()} weapons costs {Campaign.Money(reload)}. An order arrives in {Tuning.StockDeliveryMonths} months.",
@@ -425,7 +430,7 @@ public sealed class ShipyardModel : Observable
 
     void RefreshFleet(Campaign c)
     {
-        var units = c.Player.Afloat.Where(u => !u.Item.IsAircraft)
+        var units = c.Human.Afloat.Where(u => !u.Item.IsAircraft)
             .OrderBy(u => u.Item.IsShore).ThenBy(u => u.Item.IsSubmarine).ThenByDescending(u => u.Item.Price).ToList();
         if (units.All(u => u.Id != selectedUnit)) selectedUnit = -1;
         Fleet = units.Select(u =>
@@ -475,21 +480,33 @@ public sealed class ShipyardModel : Observable
             Mark = Shown(Math.Abs(c.BudgetExtra - extra) < 0.001),
             Command = new DelegateCommand(_ => Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "budget {0:0}", extra * 100))),
         }).ToList();
-        SupportValue = c.Support * 100;
-        SupportText = $"{c.Support:P0}";
-        SupportTip = $"Below {Tuning.SupportFloor:P0}, extra money is withdrawn and the budget is cut by {Tuning.BudgetCutWhenSupportFails:P0}.\nShowpiece orders over {Campaign.Money(Tuning.ShowpiecePrice)} raise it.";
+        DefenderVisibility = Shown(!c.PlayAttacker);
+        if (c.PlayAttacker)
+        {
+            SupportLabel = "WILL TO FIGHT";
+            SupportValue = c.Will * 100;
+            SupportText = $"{c.Will:P0}";
+            SupportTip = $"Falls {Tuning.WillLossPerDay:P1} each day of war, and faster as your losses mount.\nAt 0% your government gives up the war.";
+        }
+        else
+        {
+            SupportLabel = "SUPPORT";
+            SupportValue = c.Support * 100;
+            SupportText = $"{c.Support:P0}";
+            SupportTip = $"Below {Tuning.SupportFloor:P0}, extra money is withdrawn and the budget is cut by {Tuning.BudgetCutWhenSupportFails:P0}.\nShowpiece orders over {Campaign.Money(Tuning.ShowpiecePrice)} raise it.";
+        }
         IntelChoices = Enumerable.Range(0, 4).Select(level => new Choice
         {
             Text = level == 0 ? "NONE" : $"{level}",
             Tip = (level == 0 ? "No spending. The enemy's aim and doctrine stay unknown." : $"{Campaign.Money(level * Tuning.IntelCostPerLevel)} a year. Reveals the enemy's aim and doctrine.")
                   + $"\nForce estimates within about ±{Math.Exp(Tuning.IntelError / Math.Pow(2, level)) - 1:P0} of the true count.",
-            Mark = Shown(c.Player.IntelLevel == level),
+            Mark = Shown(c.Human.IntelLevel == level),
             Command = new DelegateCommand(_ => Say($"intel {level}")),
         }).ToList();
         Suppliers = SacredDefence.Suppliers.All.Select(s =>
         {
-            double r = c.Player.RelationWith(s);
-            bool cut = c.Player.SparesCut.Contains(s);
+            double r = c.Human.RelationWith(s);
+            bool cut = c.Human.SparesCut.Contains(s);
             return new Fact
             {
                 Label = $"{Names.Flag(s)}  {s}",
@@ -497,8 +514,19 @@ public sealed class ShipyardModel : Observable
                 Tip = $"{s}: {Commands.Mood(r)}",
             };
         }).ToList();
-        WarVisibility = Shown(c.AtWar);
-        WarMeasures = new List<Choice>
+        WarVisibility = Shown(c.AtWar || c.PlayAttacker && c.Phase == Phase.Peace);
+        MeasuresHeading = c.AtWar ? "WAR MEASURES" : "WAR";
+        if (c.PlayAttacker && !c.AtWar)
+            WarMeasures = new List<Choice>
+            {
+                new Choice
+                {
+                    Text = "DECLARE WAR", Enabled = true,
+                    Tip = $"Start the war against {c.DefenderName}. Your reservists and conscripts are called up at once.",
+                    Command = new DelegateCommand(_ => Say("declare")),
+                },
+            };
+        else WarMeasures = new List<Choice>
         {
             new Choice
             {
@@ -508,18 +536,20 @@ public sealed class ShipyardModel : Observable
             },
             new Choice
             {
-                Text = $"RESERVISTS {Tuning.ReservistDays} d", Mark = Shown(c.Player.ReservistsRecalled), Enabled = !c.Player.ReservistsRecalled,
+                Text = $"RESERVISTS {Tuning.ReservistDays} d", Mark = Shown(c.Human.ReservistsRecalled), Enabled = !c.Human.ReservistsRecalled,
                 Tip = $"Recall reservists, once a war. They report in {Tuning.ReservistDays} days.",
                 Command = new DelegateCommand(_ => Say("reservists")),
             },
             new Choice
             {
-                Text = $"CONSCRIPTS {Tuning.ConscriptTrainingDays} d", Mark = Shown(c.Player.ConscriptionFromDay > 0), Enabled = c.Player.ConscriptionFromDay <= 0,
+                Text = $"CONSCRIPTS {Tuning.ConscriptTrainingDays} d", Mark = Shown(c.Human.ConscriptionFromDay > 0), Enabled = c.Human.ConscriptionFromDay <= 0,
                 Tip = $"Call up conscripts for the rest of the war. The first finish training in {Tuning.ConscriptTrainingDays} days.",
                 Command = new DelegateCommand(_ => Say("conscripts")),
             },
         };
-        Debts = c.Player.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
+        // Only a defender waits for weapons free; an attacker's forces may strike anywhere from the start.
+        if (c.PlayAttacker && c.AtWar) WarMeasures.RemoveAt(0);
+        Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
             Label = $"{Names.Flag(d.Supplier)}  {d.Supplier}",
             Value = $"{Campaign.Money(d.MonthlyPayment)}/mo, {d.PaymentsLeft} mo",

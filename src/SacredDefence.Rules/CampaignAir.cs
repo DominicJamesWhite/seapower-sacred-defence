@@ -127,8 +127,8 @@ public partial class Campaign
         if (grounded.Count == 0) return;
 
         // The player's aircraft fly only when told to: their patrol zones first, then those handed to the Air Staff.
-        if (side == Player) ZoneFlights(grounded);
-        var free = grounded.Where(u => u.Flight == null && (side != Player || u.AirStaff && u.PatrolZone == 0)).ToList();
+        ZoneFlights(side, grounded);
+        var free = grounded.Where(u => u.Flight == null && (side != Human || u.AirStaff && u.PatrolZone == 0)).ToList();
         var escorts = EscortFighters(side);
         var strikers = free.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         int target = strikers.Count == 0 ? -1 : BestTarget(side, strikers);
@@ -147,14 +147,14 @@ public partial class Campaign
             int zone = SearchArea(side, plane);
             if (zone >= 0) Launch(side, Mission.Patrol, zone, new List<Unit> { plane });
         }
-        if (side == Player)
+        if (side == Human)
             foreach (var u in free.Where(u => u.Flight != null)) u.Flight.AirStaff = true;
     }
 
     /// <summary>The fighters a side keeps for escorting strikes, if it has strike aircraft: a share of them, by number.</summary>
     HashSet<Unit> EscortFighters(Side side)
     {
-        var staff = side.Afloat.Where(u => side != Player || u.AirStaff && u.PatrolZone == 0).ToList();
+        var staff = side.Afloat.Where(u => side != Human || u.AirStaff && u.PatrolZone == 0).ToList();
         var fighters = staff.Where(u => u.Item.Kind == "fighter").OrderBy(u => u.Id).ToList();
         bool strikes = staff.Any(Striker);
         return new HashSet<Unit>(fighters.Take(strikes ? (int)Math.Round(fighters.Count * Tuning.EscortShare) : 0));

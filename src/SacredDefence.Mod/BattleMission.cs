@@ -143,15 +143,16 @@ static class BattleMission
     {
         var centre = new GeoPosition(plan.Lat, plan.Lon);
         string place = c.Theatre.Zones[battle.Zone];
-        bool limited = !c.PlayerMayAttack(battle.Zone);
-        var ours = Vessels(c, c.Player);
-        var theirs = Vessels(c, c.Neighbour);
+        // Task force 1 is the human's side, defender or attacker. Only a defender waits for weapons free.
+        bool limited = !c.PlayAttacker && !c.PlayerMayAttack(battle.Zone);
+        var ours = Vessels(c, c.Human);
+        var theirs = Vessels(c, c.Computer);
 
         var sections = new StringBuilder();
         var counts = new Dictionary<string, int>();
         var formations = new Dictionary<int, List<string>>();
-        Forces(c, c.Player, 1, theirs, plan, sections, counts, formations);
-        Forces(c, c.Neighbour, 2, ours, plan, sections, counts, formations);
+        Forces(c, c.Human, 1, theirs, plan, sections, counts, formations);
+        Forces(c, c.Computer, 2, ours, plan, sections, counts, formations);
 
         var ini = new StringBuilder();
         ini.AppendLine(campaign ? "; Written by Sacred Defence for the campaign." : "; Written by Sacred Defence for one battle; rewritten for every battle.");

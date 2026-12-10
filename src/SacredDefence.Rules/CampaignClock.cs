@@ -204,6 +204,7 @@ public partial class Campaign
         {
             if (WarMinute % 60 == 0)
             {
+                Reembark();
                 if (!PlayAttacker)
                 {
                     AttackerOrders();
@@ -267,8 +268,12 @@ public partial class Campaign
         double share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
         if (WarMinute % 60 == 0)
         {
-            AttackerOrders();
-            LandingOrders();
+            Reembark();
+            if (!PlayAttacker)
+            {
+                AttackerOrders();
+                LandingOrders();
+            }
             JoinOrders();
             PatrolOrders();
             MinelayingOrders();
@@ -713,7 +718,7 @@ public partial class Campaign
             {
                 // The player hears in good time that a ship will soon have to turn for home.
                 double perHour = Fuel.ShareAnHour(u.Item, Knots(u));
-                if (side == Player && !u.FuelWarned && perHour > 0 && (u.Fuel - reserve) / perHour <= Tuning.FuelWarningHours)
+                if (side == Human && !u.FuelWarned && perHour > 0 && (u.Fuel - reserve) / perHour <= Tuning.FuelWarningHours)
                 {
                     u.FuelWarned = true;
                     warn.Add(u);

@@ -65,7 +65,7 @@ public partial class Campaign
     /// <summary>The ship a group follows: its lowest-numbered member that is not still joining, or its lowest-numbered member.</summary>
     public Unit Leader(int group)
     {
-        var members = Player.Afloat.Where(u => u.Group == group).OrderBy(u => u.Id).ToList();
+        var members = Human.Afloat.Where(u => u.Group == group).OrderBy(u => u.Id).ToList();
         return members.FirstOrDefault(u => !u.Joining) ?? members.FirstOrDefault();
     }
 
@@ -109,8 +109,8 @@ public partial class Campaign
         id = 0;
         var why = WhyNotTogether(units);
         if (why != null) return why;
-        if (string.IsNullOrWhiteSpace(name)) name = $"{GroupWord(units)} {Player.NextGroup}";
-        id = Player.FormGroup(name, Enumerable.Empty<Unit>());
+        if (string.IsNullOrWhiteSpace(name)) name = $"{GroupWord(units)} {Human.NextGroup}";
+        id = Human.FormGroup(name, Enumerable.Empty<Unit>());
         units[0].Group = id;
         units[0].Joining = false;
         foreach (var u in units.Skip(1)) Enlist(u, id);
@@ -120,8 +120,8 @@ public partial class Campaign
     /// <summary>Adds ships to a group. Ships elsewhere sail to join it.</summary>
     public string JoinGroup(int group, List<Unit> units)
     {
-        if (!Player.GroupNames.ContainsKey(group) || Leader(group) == null) return "No such group.";
-        var why = WhyNotTogether(units.Concat(Player.Afloat.Where(u => u.Group == group)));
+        if (!Human.GroupNames.ContainsKey(group) || Leader(group) == null) return "No such group.";
+        var why = WhyNotTogether(units.Concat(Human.Afloat.Where(u => u.Group == group)));
         if (why != null) return why;
         foreach (var u in units.Where(u => u.Group != group)) Enlist(u, group);
         return null;
@@ -131,7 +131,7 @@ public partial class Campaign
     public string MergeGroups(int from, int into)
     {
         if (from == into) return "A group cannot merge into itself.";
-        var units = Player.Afloat.Where(u => u.Group == from).ToList();
+        var units = Human.Afloat.Where(u => u.Group == from).ToList();
         if (units.Count == 0) return "No such group.";
         return JoinGroup(into, units);
     }
@@ -150,7 +150,7 @@ public partial class Campaign
     /// <summary>Ends a group. Its ships hold where they are, unassigned.</summary>
     public string Disband(int group)
     {
-        var units = Player.Afloat.Where(u => u.Group == group).ToList();
+        var units = Human.Afloat.Where(u => u.Group == group).ToList();
         if (units.Count == 0) return "No such group.";
         foreach (var u in units)
         {
@@ -181,7 +181,7 @@ public partial class Campaign
     public string ReturnToBase(Unit u)
     {
         if (!Groupable(u)) return $"{u.Name} is not a ship.";
-        int port = u.Damage > u.HitPoints * Tuning.LightDamageShare ? HomePort(Player) : NearestPort(Player, u.Zone);
+        int port = u.Damage > u.HitPoints * Tuning.LightDamageShare ? HomePort(SideOf(u)) : NearestPort(SideOf(u), u.Zone);
         u.Route.Clear();
         u.PatrolZone = 0;
         u.Joining = false;
@@ -221,7 +221,7 @@ public partial class Campaign
     /// <summary>Each hour, ships joining a group follow its leader, and take up its orders once in its area.</summary>
     void JoinOrders()
     {
-        foreach (var u in Player.Afloat.Where(u => u.Joining).ToList())
+        foreach (var u in Human.Afloat.Where(u => u.Joining).ToList())
         {
             var lead = Leader(u.Group);
             if (u.Group == 0 || lead == null || lead == u) { u.Joining = false; continue; }
@@ -243,7 +243,8 @@ public partial class Campaign
 
     // ---------- Patrol zones ----------
 
-    public PatrolZone ZoneById(int id) => Player.PatrolZones.FirstOrDefault(z => z.Id == id);
+    /// <summary>A side's patrol zone by its number: the human's, unless another side is named. Each side numbers its own.</summary>
+    public PatrolZone ZoneById(int id, Side side = null) => (side ?? Human).PatrolZones.FirstOrDefault(z => z.Id == id);
 
     /// <summary>The name Sea Power gives a new zone of a type.</summary>
     static string ZoneName(ZoneType type, int n) => type switch
@@ -263,14 +264,17 @@ public partial class Campaign
     }
 
     /// <summary>Makes a patrol zone over some areas. Returns why not, or null, with its number.</summary>
-    public string NewZone(ZoneType type, List<int> sectors, string name, out int id)
+    public string NewZone(ZoneType type, List<int> sectors, string name, out int id, Side side = null)
     {
         id = 0;
+        var owner = side ?? Human;
+        // Only the defender lays mines: the attacker cannot buy them (Buyable).
+        if (type == ZoneType.Minefield && owner != Player) return "Only the defender lays mines.";
         var why = WhyNotSectors(type, sectors);
         if (why != null) return why;
-        var z = new PatrolZone { Id = Player.NextPatrolZone++, Type = type, Sectors = sectors.Distinct().ToList() };
+        var z = new PatrolZone { Id = owner.NextPatrolZone++, Type = type, Sectors = sectors.Distinct().ToList() };
         z.Name = string.IsNullOrWhiteSpace(name) ? ZoneName(type, z.Id) : name;
-        Player.PatrolZones.Add(z);
+        owner.PatrolZones.Add(z);
         id = z.Id;
         return null;
     }
@@ -283,7 +287,7 @@ public partial class Campaign
         var why = WhyNotSectors(z.Type, sectors);
         if (why != null) return why;
         z.Sectors = sectors.Distinct().ToList();
-        foreach (var u in Player.Afloat.Where(u => u.PatrolZone == id)) u.PatrolLeg = 0;
+        foreach (var u in Human.Afloat.Where(u => u.PatrolZone == id)) u.PatrolLeg = 0;
         return null;
     }
 
@@ -303,12 +307,12 @@ public partial class Campaign
     {
         var z = ZoneById(id);
         if (z == null) return "No such patrol zone.";
-        foreach (var u in Player.Afloat.Where(u => u.PatrolZone == id).ToList())
+        foreach (var u in Human.Afloat.Where(u => u.PatrolZone == id).ToList())
         {
             if (u.Item.IsAircraft) u.PatrolZone = 0;
             else Hold(u);
         }
-        Player.PatrolZones.Remove(z);
+        Human.PatrolZones.Remove(z);
         return null;
     }
 
@@ -326,7 +330,7 @@ public partial class Campaign
     /// <summary>Assigns a ship or aircraft to a patrol zone, if its type suits the zone.</summary>
     public string Assign(Unit u, int id)
     {
-        var z = ZoneById(id);
+        var z = ZoneById(id, SideOf(u));
         if (z == null) return "No such patrol zone.";
         if (u.Item.IsAircraft)
         {
@@ -339,7 +343,7 @@ public partial class Campaign
             };
             if (!fits) return $"Can not assign {u.Name} to {z.Name}. Type mismatch.";
             var sectors = SectorsOf(z);
-            if (sectors.Count > 0 && !sectors.Any(s => Reaches(Player, u, s))) return $"{z.Name} is beyond {u.Name}'s reach from its bases.";
+            if (sectors.Count > 0 && !sectors.Any(s => Reaches(SideOf(u), u, s))) return $"{z.Name} is beyond {u.Name}'s reach from its bases.";
             u.PatrolZone = id;
             u.AirStaff = false;
             return null;
@@ -388,9 +392,10 @@ public partial class Campaign
     /// </summary>
     void PatrolOrders()
     {
-        foreach (var z in Player.PatrolZones.Where(z => (z.Type == ZoneType.MaritimePatrol || z.Type == ZoneType.AntiSurface) && z.Sectors.Count > 0))
+        foreach (var side in new[] { Player, Neighbour })
+        foreach (var z in side.PatrolZones.Where(z => (z.Type == ZoneType.MaritimePatrol || z.Type == ZoneType.AntiSurface) && z.Sectors.Count > 0))
         {
-            var ships = Player.Afloat.Where(u => u.PatrolZone == z.Id && Groupable(u) && !u.Refuelling && !u.Joining
+            var ships = side.Afloat.Where(u => u.PatrolZone == z.Id && Groupable(u) && !u.Refuelling && !u.Joining
                                                  && u.Zone != Theatre.Passage && u.Crew != Crew.None && !u.InRefit).ToList();
             foreach (var set in ships.GroupBy(u => u.Group > 0 ? u.Group : -u.Id))
             {
@@ -428,9 +433,9 @@ public partial class Campaign
     /// </list>
     /// Aircraft with nothing to do wait on the ground, in reserve.
     /// </summary>
-    void ZoneFlights(List<Unit> grounded)
+    void ZoneFlights(Side side, List<Unit> grounded)
     {
-        foreach (var z in Player.PatrolZones)
+        foreach (var z in side.PatrolZones)
         {
             var planes = grounded.Where(u => u.PatrolZone == z.Id && u.Flight == null).ToList();
             if (planes.Count == 0) continue;
@@ -440,21 +445,21 @@ public partial class Campaign
             {
                 case ZoneType.CombatAirPatrol:
                 {
-                    var open = sectors.Where(s => !Flights.Any(f => f.Side == Player && f.Mission == Mission.Guard && f.Station == s && !f.Homeward)).ToList();
+                    var open = sectors.Where(s => !Flights.Any(f => f.Side == side && f.Mission == Mission.Guard && f.Station == s && !f.Homeward)).ToList();
                     if (open.Count == 0) break;
                     int each = (planes.Count + open.Count - 1) / open.Count;
                     foreach (int s in open)
                     {
-                        var take = planes.Where(u => u.Flight == null && Reaches(Player, u, s)).Take(each).ToList();
-                        if (take.Count > 0) Launch(Player, Mission.Guard, s, take);
+                        var take = planes.Where(u => u.Flight == null && Reaches(side, u, s)).Take(each).ToList();
+                        if (take.Count > 0) Launch(side, Mission.Guard, s, take);
                     }
                     break;
                 }
                 case ZoneType.MaritimePatrol:
                     foreach (var plane in planes)
                     {
-                        int s = SearchIn(Player, plane, sectors);
-                        if (s >= 0) Launch(Player, Mission.Patrol, s, new List<Unit> { plane });
+                        int s = SearchIn(side, plane, sectors);
+                        if (s >= 0) Launch(side, Mission.Patrol, s, new List<Unit> { plane });
                     }
                     break;
                 case ZoneType.AntiSurface:
@@ -465,12 +470,12 @@ public partial class Campaign
                     double bestValue = 0;
                     foreach (int s in sectors)
                     {
-                        if (!PlayerMayAttack(s) || Flights.Any(f => f.Side == Player && f.Mission == Mission.Strike && f.Target == s && !f.Homeward)) continue;
-                        double value = Worth(Player, s);
-                        if (value > bestValue && strikers.Any(u => Reaches(Player, u, s))) { best = s; bestValue = value; }
+                        if (!MayAttack(side, s) || Flights.Any(f => f.Side == side && f.Mission == Mission.Strike && f.Target == s && !f.Homeward)) continue;
+                        double value = Worth(side, s);
+                        if (value > bestValue && strikers.Any(u => Reaches(side, u, s))) { best = s; bestValue = value; }
                     }
                     if (best < 0) break;
-                    Launch(Player, Mission.Strike, best, planes.Where(u => (strikers.Contains(u) || u.Item.Kind == "fighter") && Reaches(Player, u, best)).ToList());
+                    Launch(side, Mission.Strike, best, planes.Where(u => (strikers.Contains(u) || u.Item.Kind == "fighter") && Reaches(side, u, best)).ToList());
                     break;
                 }
             }
@@ -496,12 +501,12 @@ public partial class Campaign
         sent = 0;
         if (Phase != Phase.War) return "Strikes fly only in war.";
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
-        if (!PlayerMayAttack(zone)) return "Your rules of engagement do not allow attacks there.";
-        var ready = Grounded(Player).Where(planes.Contains).Where(u => Reaches(Player, u, zone)).ToList();
+        if (!MayAttack(Human, zone)) return "Your rules of engagement do not allow attacks there.";
+        var ready = Grounded(Human).Where(planes.Contains).Where(u => Reaches(Human, u, zone)).ToList();
         var strikers = ready.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         if (strikers.Count == 0) return "None of those aircraft is ready, armed against ships and in reach.";
         var go = ready.Where(u => strikers.Contains(u) || u.Item.Kind == "fighter").ToList();
-        Launch(Player, Mission.Strike, zone, go);
+        Launch(Human, Mission.Strike, zone, go);
         sent = go.Count;
         return null;
     }
@@ -510,11 +515,11 @@ public partial class Campaign
     /// nearest base in km, and the hours out at the slowest aircraft's cruising speed. For a preview; it changes nothing.</summary>
     public (int ready, int inReach, double km, double hours) StrikePreview(List<Unit> planes, int zone)
     {
-        var ready = Grounded(Player).Where(planes.Contains).ToList();
-        var reach = ready.Where(u => Reaches(Player, u, zone)).ToList();
+        var ready = Grounded(Human).Where(planes.Contains).ToList();
+        var reach = ready.Where(u => Reaches(Human, u, zone)).ToList();
         var pool = reach.Count > 0 ? reach : planes;
         if (pool.Count == 0) return (0, 0, double.NaN, double.NaN);
-        double km = pool.Max(u => AirBases(Player, u).Select(b => Theatre.DistanceKm(b, zone)).DefaultIfEmpty(double.NaN).Min());
+        double km = pool.Max(u => AirBases(Human, u).Select(b => Theatre.DistanceKm(b, zone)).DefaultIfEmpty(double.NaN).Min());
         double knots = pool.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots);
         return (ready.Count, reach.Count, km, km / (knots * Tuning.KmPerNauticalMile));
     }
@@ -534,7 +539,7 @@ public partial class Campaign
     /// <summary>Turns a flight for home.</summary>
     public string Recall(int flight)
     {
-        var f = Flights.FirstOrDefault(x => x.Id == flight && x.Side == Player);
+        var f = Flights.FirstOrDefault(x => x.Id == flight && x.Side == Human);
         if (f == null) return "No such flight.";
         f.OnStation = false;
         f.Homeward = true;

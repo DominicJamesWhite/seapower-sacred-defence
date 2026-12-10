@@ -209,7 +209,7 @@ public class Commands
             case "move":
             {
                 int zone = Zone(w[2]);
-                var units = w[1] == "all" ? c.Player.Afloat.Where(u => u.Item.IsSurface).ToList() : new List<Unit> { Find(w[1]) };
+                var units = w[1] == "all" ? c.Human.Afloat.Where(u => u.Item.IsSurface).ToList() : new List<Unit> { Find(w[1]) };
                 foreach (var u in units)
                 {
                     var why = c.Station(u, zone);
@@ -235,20 +235,20 @@ public class Commands
             {
                 var units = Many(w[1]);
                 var why = c.FormGroup(units, string.Join(" ", w.Skip(2)), out int id);
-                Out(why ?? $"Group {id}, {c.Player.GroupNames[id]}: {units.Count} ships.");
+                Out(why ?? $"Group {id}, {c.Human.GroupNames[id]}: {units.Count} ships.");
                 break;
             }
             case "join":
             {
                 int id = int.Parse(w[1]);
                 var units = Many(w[2]);
-                Out(c.JoinGroup(id, units) ?? $"{units.Count} joining {c.Player.GroupNames[id]}.");
+                Out(c.JoinGroup(id, units) ?? $"{units.Count} joining {c.Human.GroupNames[id]}.");
                 break;
             }
             case "merge":
             {
                 int from = int.Parse(w[1]), into = int.Parse(w[2]);
-                Out(c.MergeGroups(from, into) ?? $"Merged into {c.Player.GroupNames[into]}.");
+                Out(c.MergeGroups(from, into) ?? $"Merged into {c.Human.GroupNames[into]}.");
                 break;
             }
             case "detach":
@@ -256,7 +256,7 @@ public class Commands
             {
                 var units = Many(w[1]);
                 var why = c.Detach(units, out int id);
-                Out(why ?? $"Group {id}, {c.Player.GroupNames[id]}: {units.Count} ships, holding.");
+                Out(why ?? $"Group {id}, {c.Human.GroupNames[id]}: {units.Count} ships, holding.");
                 break;
             }
             case "disband":
@@ -315,11 +315,11 @@ public class Commands
                 break;
             }
             case "zones":
-                if (c.Player.PatrolZones.Count == 0) { Out("You have no patrol zones."); break; }
-                foreach (var z in c.Player.PatrolZones)
+                if (c.Human.PatrolZones.Count == 0) { Out("You have no patrol zones."); break; }
+                foreach (var z in c.Human.PatrolZones)
                     Out($"  {z.Id,3} {z.Name}: {z.Type}, {string.Join(", ", c.SectorsOf(z).Select(a => c.Theatre.Zones[a]))}"
-                        + (z.Parent > 0 && c.Player.GroupNames.ContainsKey(z.Parent) ? $", following {c.Player.GroupNames[z.Parent]}" : "")
-                        + $". Assigned: {Count(c.Player.Afloat.Where(u => u.PatrolZone == z.Id).ToList())}.");
+                        + (z.Parent > 0 && c.Human.GroupNames.ContainsKey(z.Parent) ? $", following {c.Human.GroupNames[z.Parent]}" : "")
+                        + $". Assigned: {Count(c.Human.Afloat.Where(u => u.PatrolZone == z.Id).ToList())}.");
                 break;
             case "assign":
             {
@@ -362,15 +362,15 @@ public class Commands
             {
                 int id = int.Parse(w[1]);
                 string name = string.Join(" ", w.Skip(2));
-                if (!c.Player.GroupNames.ContainsKey(id) || name.Length == 0) { Out("No such group."); break; }
-                c.Player.GroupNames[id] = name;
+                if (!c.Human.GroupNames.ContainsKey(id) || name.Length == 0) { Out("No such group."); break; }
+                c.Human.GroupNames[id] = name;
                 Out($"Group {id} is now {name}.");
                 break;
             }
             case "send":
             {
                 int id = int.Parse(w[1]), zone = Zone(w[2]);
-                var units = c.Player.Afloat.Where(u => u.Group == id && !u.Joining).ToList();
+                var units = c.Human.Afloat.Where(u => u.Group == id && !u.Joining).ToList();
                 if (units.Count == 0) { Out("No such group."); break; }
                 string refused = null;
                 int sent = 0;
@@ -380,11 +380,11 @@ public class Commands
                     if (why == null) sent++;
                     else refused ??= why;
                 }
-                Out(sent > 0 ? $"{c.Player.GroupNames[id]}: {sent} of {units.Count} ordered to {c.Theatre.Zones[zone]}." + (refused != null ? " " + refused : "") : refused ?? "No orders given.");
+                Out(sent > 0 ? $"{c.Human.GroupNames[id]}: {sent} of {units.Count} ordered to {c.Theatre.Zones[zone]}." + (refused != null ? " " + refused : "") : refused ?? "No orders given.");
                 break;
             }
             case "groups":
-                foreach (var (id, name, units) in c.Player.Groups)
+                foreach (var (id, name, units) in c.Human.Groups)
                     Out($"  {id,3} {name}: {Count(units)}");
                 break;
             case "defer":
@@ -466,8 +466,8 @@ public class Commands
                 break;
             }
             case "flights":
-                if (c.Flights.Count(f => f.Side == c.Player) == 0) { Out("None of your aircraft are in the air."); break; }
-                foreach (var f in c.Flights.Where(f => f.Side == c.Player))
+                if (c.Flights.Count(f => f.Side == c.Human) == 0) { Out("None of your aircraft are in the air."); break; }
+                foreach (var f in c.Flights.Where(f => f.Side == c.Human))
                     Out($"  {Count(f.Planes)}: {Doing(f)}, now over {c.Theatre.Zones[f.Zone]}.");
                 break;
             case "auto":
@@ -593,7 +593,7 @@ public class Commands
             int ours = c.Human.Afloat.Count(u => u.Zone == z), theirs = c.Computer.Afloat.Count(u => u.Zone == z && !u.Item.IsSubmarine);
             int mines = c.Mines.TryGetValue(z, out var m) ? m : 0;
             Out($"  {z + 1}. {c.Theatre.Zones[z],-13} yours {ours,3}   enemy seen {theirs,3}" + (mines > 0 ? $"   mines {mines}" : "")
-                              + (z == c.Theatre.Objective ? "   <- the enemy's objective" : "")
+                              + (z == c.Theatre.Objective ? (c.PlayAttacker ? "   <- your objective" : "   <- the enemy's objective") : "")
                               + (c.Phase != Phase.Peace && c.Controls.TryGetValue(z, out var ctl) ? $"   control: {ctl.ToString().ToLower()}" : ""));
         }
     }
@@ -772,11 +772,13 @@ public class Commands
     /// <summary>One waiting battle, in a sentence.</summary>
     public string Describe(Engagement e)
     {
-        var ours = e.Units.Where(u => c.Player.Units.Contains(u)).ToList();
-        var theirs = e.Units.Where(u => c.Neighbour.Units.Contains(u)).ToList();
+        var ours = e.Units.Where(u => c.Human.Units.Contains(u)).ToList();
+        var theirs = e.Units.Where(u => c.Computer.Units.Contains(u)).ToList();
+        // PlayerFound and EnemyFound are the defender's view.
+        bool found = c.PlayAttacker ? e.EnemyFound : e.PlayerFound, seen = c.PlayAttacker ? e.PlayerFound : e.EnemyFound;
         return $"Battle {e.Id} near {c.Theatre.Zones[e.Zone]}: your {Count(ours)} against {Count(theirs)}."
-               + (e.PlayerFound && e.EnemyFound ? " Each side has found the other." : e.PlayerFound ? " You have found them; they have not found you."
-                  : e.EnemyFound ? " They have found you; you have not found them." : " Neither side has found the other.");
+               + (found && seen ? " Each side has found the other." : found ? " You have found them; they have not found you."
+                  : seen ? " They have found you; you have not found them." : " Neither side has found the other.");
     }
 
     public static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :

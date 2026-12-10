@@ -61,8 +61,8 @@ public class DefenderAI
             c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : c.Theatre.DefenderWaters);
         var field = side.PatrolZones.FirstOrDefault(z => z.Type == ZoneType.Minefield);
         var area = Enumerable.Range(0, c.Theatre.Areas.Count).Where(c.CanMine).OrderBy(a => c.Theatre.Steps(a, c.Theatre.Objective)).DefaultIfEmpty(-1).First();
-        if (field == null && area >= 0 && c.NewZone(ZoneType.Minefield, new List<int> { area }, null, out int id) == null)
-            field = c.ZoneById(id);
+        if (field == null && area >= 0 && c.NewZone(ZoneType.Minefield, new List<int> { area }, null, out int id, side) == null)
+            field = c.ZoneById(id, side);
         if (field != null)
             foreach (var u in side.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft)) c.Assign(u, field.Id);
         Air(c);

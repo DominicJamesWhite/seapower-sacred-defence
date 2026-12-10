@@ -114,7 +114,7 @@
                         <TabItem Header="AIRCRAFT"><ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Aircraft}" ItemTemplate="{StaticResource UnitRow}" />
                 </ScrollViewer></TabItem>
-                        <TabItem Header="GROUND"><ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <TabItem Header="GROUND" Visibility="{Binding DefenderVisibility}"><ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Ground}" ItemTemplate="{StaticResource UnitRow}" />
                 </ScrollViewer></TabItem>
                     </TabControl>
@@ -289,9 +289,9 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="BUDGET" Style="{StaticResource Label}" />
-                        <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding BudgetChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" Margin="0,0,0,6" />
-                        <TextBlock Grid.Row="1" Text="SUPPORT" Style="{StaticResource Label}" />
+                        <TextBlock Grid.Row="0" Text="BUDGET" Style="{StaticResource Label}" Visibility="{Binding DefenderVisibility}" />
+                        <ItemsControl Grid.Row="0" Grid.Column="1" Visibility="{Binding DefenderVisibility}" ItemsSource="{Binding BudgetChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="1" Text="{Binding SupportLabel}" Style="{StaticResource Label}" />
                         <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8" Background="Transparent" ToolTip="{Binding SupportTip}">
                             <ProgressBar Width="200" Height="8" Minimum="0" Maximum="100" Value="{Binding SupportValue, Mode=OneWay}" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding SupportText}" Style="{StaticResource Value}" Margin="10,0,0,0" />
@@ -300,7 +300,7 @@
                         <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding IntelChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" Margin="0,0,0,6" />
                     </Grid>
                     <StackPanel Visibility="{Binding WarVisibility}" Margin="0,8,0,0">
-                        <TextBlock Text="WAR MEASURES" Style="{StaticResource Heading}" />
+                        <TextBlock Text="{Binding MeasuresHeading}" Style="{StaticResource Heading}" />
                         <ItemsControl ItemsSource="{Binding WarMeasures}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
                     </StackPanel>
                     <TextBlock Text="{Binding Answer}" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,8,0,0" />

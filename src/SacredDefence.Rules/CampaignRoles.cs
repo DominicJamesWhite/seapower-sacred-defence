@@ -16,6 +16,12 @@ public partial class Campaign
 
     readonly DefenderAI defender;
 
+    /// <summary>The side a unit belongs to.</summary>
+    public Side SideOf(Unit u) => Player.Units.Contains(u) ? Player : Neighbour;
+
+    /// <summary>Whether a side may attack an area. Only the defender waits for weapons free.</summary>
+    public bool MayAttack(Side side, int zone) => side != Player || PlayerMayAttack(zone);
+
     /// <summary>The strategy the computer's defender plays, when the human attacks.</summary>
     public string DefenderDoctrine => defender.Name;
 

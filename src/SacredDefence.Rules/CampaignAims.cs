@@ -99,6 +99,9 @@ public partial class Campaign
         && Neighbour.Afloat.Concat(Neighbour.Orders.Select(o => new Unit(0, o.Item, 0, 0))).Where(u => u.Item.IsLanding).Sum(u => u.Item.Troops)
            < TroopsNeeded * Tuning.LandingLiftMargin;
 
+    /// <summary>Landing ships back in the attacker's port take on troops again, whoever gives their orders.</summary>
+    void Reembark() => unloaded.RemoveWhere(s => s.Zone == Theatre.AttackerPort);
+
     /// <summary>Moves the attacker's landing ships: into the objective once the player no longer controls it, home to embark more troops after they unload.</summary>
     void LandingOrders()
     {
@@ -106,7 +109,6 @@ public partial class Campaign
                     && Neighbour.Afloat.Any(u => u.Zone == Theatre.Objective && u.Item.IsSurface && !u.Item.IsLanding);
         foreach (var ship in Neighbour.Afloat.Where(u => u.Item.IsLanding))
         {
-            if (ship.Zone == Theatre.AttackerPort) unloaded.Remove(ship);
             bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
             ship.Destination = unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : Theatre.Objective;
         }

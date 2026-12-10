@@ -295,7 +295,7 @@ public class BattleWatcher : MonoBehaviour
     {
         var known = new HashSet<int>(plan.Aircraft.Select(a => a.UnitId));
         List<FlightDeck> decks = null;
-        foreach (var (side, tf) in new[] { (c.Player, 1), (c.Neighbour, 2) })
+        foreach (var (side, tf) in new[] { (c.Human, 1), (c.Computer, 2) })
             foreach (var u in c.Grounded(side).Where(u => u.CarrierId == 0 && !known.Contains(u.Id)))
             {
                 decks ??= Singleton<ObjectsManager>.Instance._listOfAllObjects
@@ -395,7 +395,7 @@ public class BattleWatcher : MonoBehaviour
     {
         try
         {
-            int side = c.Player.Units.Contains(u) ? 1 : 2;
+            int side = c.Human.Units.Contains(u) ? 1 : 2;
             var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
             var (lat, lon) = plan.LatLonOf(u.X, u.Y);
             var at = new GeoPosition(lat, lon);
