@@ -347,9 +347,9 @@ public partial class Campaign
         Pressure += 1.0 / Tuning.DaysToCeasefire;
 
         if (met) End(false, $"{how} You have lost the war.");
-        else if (Will <= 0) End(true, "The neighbour gives up. You have won the war.");
+        else if (Will <= 0) End(true, $"{Foe(true)} gives up. You have won the war.");
         else if (!Neighbour.Afloat.Any(u => u.Item.IsWarship) && Neighbour.Orders.Count == 0)
-            End(true, "The neighbour has no warships left. You have won the war.");
+            End(true, $"{Foe(true)} has no warships left. You have won the war.");
         else if (Pressure >= 1)
         {
             Phase = Phase.Ceasefire;

@@ -56,6 +56,10 @@ public partial class Campaign
     /// <summary>The distant power's invented name, or null for a neighbour.</summary>
     public string DistantName => DistantBloc == null ? null : PlaceData.Powers.First(p => p.Bloc == DistantBloc).Name;
 
+    /// <summary>The opponent's name inside a message: the distant power's or the facing nation's invented name, or "the
+    /// neighbour" on a map with no real place. Start is true at the start of a sentence.</summary>
+    public string Foe(bool start) => DistantName ?? Theatre.Place?.OpponentNation ?? (start ? "The neighbour" : "the neighbour");
+
     /// <summary>Sends a distant power's ship home, or keeps it there: it leaves the theatre and arrives where the passage
     /// ends after the passage and the extra days. It then makes for the host port.</summary>
     void SendHome(Unit u, int extraDays)

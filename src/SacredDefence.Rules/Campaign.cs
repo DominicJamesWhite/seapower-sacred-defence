@@ -363,14 +363,14 @@ public partial class Campaign
             if (rng.NextDouble() < 0.6)
             {
                 Tension *= 1.2;
-                Say(Pick("A fishing boat is fired on near the border.", "The neighbour's new leader makes a speech about lost islands.",
+                Say(Pick("A fishing boat is fired on near the border.", $"{Foe(true)}'s new leader makes a speech about lost islands.",
                     "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."), LogKind.Warning);
             }
             else
             {
                 Tension *= 0.85;
-                Say(Pick("The neighbour's moderates win an election.", "Talks on fishing rights make progress.",
-                    "The neighbour's economy is in trouble; its papers talk of cuts."), LogKind.Warning);
+                Say(Pick($"{Foe(true)}'s moderates win an election.", "Talks on fishing rights make progress.",
+                    $"{Foe(true)}'s economy is in trouble; its papers talk of cuts."), LogKind.Warning);
             }
         }
         if (rng.NextDouble() < Tuning.LeakChance)
@@ -380,13 +380,13 @@ public partial class Campaign
             {
                 int yearsLeft = Math.Max(0, (EarliestWarMonth - Month) / 12) + (lie ? rng.Next(-2, 3) : 0);
                 Say(yearsLeft <= 1
-            ? "The neighbour's foreign minister says its navy will be \"ready to defend our rights\" within a year."
-            : $"The neighbour's foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.", LogKind.Warning);
+            ? $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within a year."
+            : $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.", LogKind.Warning);
             }
             else if (Neighbour.Orders.Count > 0 && !lie)
-                Say($"A defence magazine reports the neighbour has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.", LogKind.Warning);
+                Say($"A defence magazine reports {Foe(false)} has ordered a {Neighbour.Orders[rng.Next(Neighbour.Orders.Count)].Item.Name}.", LogKind.Warning);
             else
-                Say($"A defence magazine reports the neighbour has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.", LogKind.Warning);
+                Say($"A defence magazine reports {Foe(false)} has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.", LogKind.Warning);
         }
     }
 
@@ -456,8 +456,8 @@ public partial class Campaign
             return;
         }
         if (cost <= resolve * 1.5 && rng.NextDouble() < 0.3)
-            Say(Pick("The neighbour calls up its naval reserves for \"exercises\".", "Satellite photos show the neighbour's fleet fuelling in port.",
-                "The neighbour's embassy sends its families home.", "Neighbour warships exercise off your coast."), LogKind.Warning);
+            Say(Pick($"{Foe(true)} calls up its naval reserves for \"exercises\".", $"Satellite photos show {Foe(false)}'s fleet fuelling in port.",
+                $"{Foe(true)}'s embassy sends its families home.", $"{Foe(true)}'s warships exercise off your coast."), LogKind.Warning);
     }
 
     void UpdateEstimate()
@@ -487,7 +487,7 @@ public partial class Campaign
         WarMinute = lastMidnight = 0;
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         StartOfDay();
-        Say($"War. The neighbour attacks. It wants {AimDescription}.", LogKind.War);
+        Say($"War. {Foe(true)} attacks. It wants {AimDescription}.", LogKind.War);
     }
 
     /// <summary>Settles a waiting battle with the auto-resolve.</summary>

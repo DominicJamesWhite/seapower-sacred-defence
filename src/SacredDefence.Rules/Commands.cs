@@ -570,7 +570,7 @@ public class Commands
 
     void Enemy()
     {
-        Out($"Your intelligence (level {c.Player.IntelLevel}) says the neighbour has:");
+        Out($"Your intelligence (level {c.Player.IntelLevel}) says {c.Foe(false)} has:");
         foreach (var (kind, (low, high)) in c.EnemyEstimate.OrderBy(e => e.Key))
             Out(low == high ? $"  {low} {kind}s" : $"  {low} to {high} {kind}s");
     }
@@ -602,7 +602,7 @@ public class Commands
 
     void Summary()
     {
-        Out($"\nThe neighbour's doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");
+        Out($"\n{c.Foe(true)}'s doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");
         Out($"It was ready in year {c.EarliestWarMonth / 12 + 1}. You delayed the war by {c.DelayYears:0.0} years.");
         Out($"The war lasted {c.WarDay} days with {c.Ceasefires} ceasefires.");
         Out($"Value sunk: enemy {Campaign.Money(c.Neighbour.ValueLost)}, yours {Campaign.Money(c.Player.ValueLost)}.");

@@ -12,7 +12,6 @@ Nothing in this section has been run in the game.
 - **A distant power's hosts never withdraw.** The facing coast lends it every port and airfield for the whole campaign. The host has no forces of its own.
 - **A distant power's new aircraft reach the host airfield at once.** Its ships sail from home: the passage is the shortest sea path over the game's own terrain on a 20 km grid, which runs up to 8% long, at 15 knots.
 - **In peace, ships sailing from home arrive at the start of a month.** The campaign counts days in peace by whole months, so a 4-day passage can take up to 30.
-- **Messages still call a distant power "the neighbour".**
 - **Region lanes and dividing lines are drawn by hand.** Ports, airfields and disputed land have sourced positions in tools/regions.py; the lines between them only tell the coasts apart.
 - **Peace is long.** Across 40 seeds, peace lasts 37 to 96 months before the war, with a median of 68. At x5000 a month takes about 9 real minutes, so the median peace takes about 10 hours.
 - **Time runs up to x5000 in peace and x3000 in war.** The limit applies to the campaign mission and to game saves made from it.
