@@ -188,13 +188,13 @@ public partial class Campaign
             double km = Math.Sqrt((x - u.X) * (x - u.X) + (y - u.Y) * (y - u.Y));
             (u.X, u.Y) = (x, y);
             u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
-            if (AtWar) Burn(Player.Units.Contains(u) ? Player : Neighbour, u, km, stepHours);
+            Burn(Player.Units.Contains(u) ? Player : Neighbour, u, km, stepHours);
             reported.Add(u);
         }
         // Ships in the tactical view that sent no position, as in a catch-up, are taken to have stayed where they were.
-        if (AtWar)
-            foreach (var u in played.Where(u => !reported.Contains(u) && u.Item.IsSurface))
-                Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
+        foreach (var u in played.Where(u => !reported.Contains(u) && u.Item.IsSurface))
+            Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
+        if (Phase == Phase.Peace) PeaceUpkeep(Tuning.StepMinutes);
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -274,9 +274,9 @@ public partial class Campaign
     /// <list type="bullet">
     /// <item>Each ship in the tactical view starts at the point given. A human's ship given a goal, the end of its orders
     /// there, sails for it; the computer's ships follow the campaign's orders.</item>
-    /// <item>In war, ships sail, search, lay and meet mines, and refuel in the war's ten-minute steps. In peace they sail a
-    /// day at a time and burn no fuel, as in the tactical view. No aircraft fly: in the tactical view the game flies
-    /// them.</item>
+    /// <item>In war, ships sail, search, lay and meet mines, and refuel in the war's ten-minute steps. In peace they sail
+    /// in steps of Tuning.PeaceJumpMinutes, burn fuel and use stores, and head home when either runs low. No aircraft fly:
+    /// in the tactical view the game flies them.</item>
     /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
     /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. A jump in
     /// war stops at the first battle the rules find with a unit not already in contact as the jump started: the battle is
@@ -372,6 +372,7 @@ public partial class Campaign
                 else
                 {
                     foreach (var side in sides) Move(side, step / 60.0);
+                    PeaceUpkeep(step);
                     if ((PeaceMinute += step) >= Tuning.DaysPerMonth * Tuning.MinutesPerDay)
                     {
                         PeaceMinute -= Tuning.DaysPerMonth * Tuning.MinutesPerDay;
@@ -383,6 +384,23 @@ public partial class Campaign
         finally { jumping = wasJumping; }
         SyncPlayed();
         return Math.Min(done, minutes);
+    }
+
+    /// <summary>
+    /// Fuel and stores in peace, as in war: after each step of some minutes, ships low on fuel head for port (FuelOrders),
+    /// and once a day each ship away from port uses a day of its stores and refills in port or from a supply ship
+    /// alongside (SupplyOrders). Called before PeaceMinute moves on by the step.
+    /// </summary>
+    void PeaceUpkeep(int minutes)
+    {
+        FuelOrders(Player);
+        FuelOrders(Neighbour);
+        int day = Tuning.MinutesPerDay;
+        for (int days = (PeaceMinute + minutes) / day - PeaceMinute / day; days > 0; days--)
+        {
+            SupplyOrders(Player);
+            SupplyOrders(Neighbour);
+        }
     }
 
     /// <summary>Whether a jump is running: ships in the tactical view are moved by the rules, not by the game.</summary>
@@ -691,7 +709,7 @@ public partial class Campaign
             if (u.Item.IsShore) continue;
             var (x, y) = (u.X, u.Y);
             double sailed = MoveOne(side, u, hours);
-            if (AtWar) Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
+            Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
         }
     }
 

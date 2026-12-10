@@ -48,7 +48,7 @@ Nothing in this section has been run in the game.
 
 - **Your ships keep their orders in the game.** The campaign may give one of your ships an order, such as going home for fuel at midnight. The message log shows it, but the ship is not steered. Only the computer's ships get new routes while the mission runs.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
-- **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. In peace no fuel is burned.
+- **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. This holds in peace and war alike, and so do stores: a ship away from port uses a day of them each day, and heads home with a day left.
 - **The mission's date is a placeholder.** It starts on the 15th of the campaign's month in 1985. The campaign has no calendar of its own yet.
 - **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned, as the defender. A save in a theatre with no map is put aside.
 
