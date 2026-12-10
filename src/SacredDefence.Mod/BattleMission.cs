@@ -361,7 +361,7 @@ static class BattleMission
     }
 
     /// <summary>Cruising height by kind of aircraft, in feet. A modelling choice.</summary>
-    static int Altitude(string kind) => kind switch
+    internal static int Altitude(string kind) => kind switch
     {
         "fighter" => 25000,
         "aew" => 30000,

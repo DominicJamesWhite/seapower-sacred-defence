@@ -141,11 +141,6 @@ public static class Tuning
     /// ships burn fuel: a short step keeps a fast boat from burning past its reserve within one step. A design choice.</summary>
     public const int PeaceJumpMinutes = 120;
 
-    /// <summary>A time jump this long or longer, in minutes, lands every aircraft in the tactical view on its base or
-    /// carrier, refuelled and with its stores back, as the game does at the end of a Task Force mission. A shorter jump
-    /// leaves them flying. A design choice: an hour is shorter than a typical sortie, a day far longer.</summary>
-    public const int AirRecoveryJumpMinutes = 60;
-
     /// <summary>The radius of a home port's anchorage, drawn on the map, as tools/places.py lays its slots out: every
     /// slot lies within it. A design choice.</summary>
     public const double AnchorageRadiusNm = 1;

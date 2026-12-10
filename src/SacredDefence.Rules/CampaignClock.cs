@@ -290,17 +290,21 @@ public partial class Campaign
     /// <item>Each ship in the tactical view starts at the point given. A human's ship given a goal, the end of its orders
     /// there, sails for it; the computer's ships follow the campaign's orders.</item>
     /// <item>In war, ships sail, search, lay and meet mines, and refuel in the war's ten-minute steps. In peace they sail
-    /// in steps of Tuning.PeaceJumpMinutes, burn fuel, and head home when it runs low. No aircraft fly:
-    /// in the tactical view the game flies them.</item>
+    /// in steps of Tuning.PeaceJumpMinutes, burn fuel, and head home when it runs low.</item>
+    /// <item>The aircraft in the air in the game become the rules' flights, each keeping its task as a standing one, and
+    /// the air staff flies them through the jump in ten-minute steps: see AirFromGame. A flight turning for home is relieved
+    /// by ready aircraft. Out of war nobody strikes or fights, and the computer's aircraft only search.</item>
     /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
     /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. In war it
     /// also stops when one of the human's ships is hit, when the human first tracks an enemy ship it did not track as the
-    /// jump began, or at a battle with a unit not already in contact then. The human's ships listen for submarines by
+    /// jump began, at a battle with a unit not already in contact then, or when a strike nears its target or a patrol
+    /// nears enemy fighters. The human's ships listen for submarines by
     /// sonar, as SearchSubmarines does. Whatever follows is the game's to fight.</item>
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
-    public int Jump(int minutes, IEnumerable<(int id, double x, double y, double goX, double goY)> positions)
+    public int Jump(int minutes, IEnumerable<(int id, double x, double y, double goX, double goY)> positions,
+                    IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout)> air = null)
     {
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();
@@ -334,6 +338,8 @@ public partial class Campaign
         string Jumped(int m) => $"Time jumped {(m + 30) / 60} h.";
         var wasJumping = jumping;
         jumping = true;
+        airStop = null;
+        if (air != null) AirFromGame(air);
         int done = 0;
         try
         {
@@ -382,6 +388,7 @@ public partial class Campaign
                         SearchSubmarines(Human, Computer);
                         FindBattles();
                     }
+                    AirStep();
                     WarMinute += Tuning.StepMinutes;
                     // The jump stops, in this order, when one of the human's ships is hit, as by a mine; when the human
                     // first tracks an enemy ship; or at a battle with a unit not in contact as the jump began, as when an
@@ -390,21 +397,24 @@ public partial class Campaign
                     var seen = war ? Computer.Afloat.FirstOrDefault(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
                     var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
                     PendingBattles.Clear();
-                    if (hit != null || seen != null || fresh != null)
+                    if (hit != null || seen != null || fresh != null || airStop != null)
                     {
                         done += Tuning.StepMinutes;
                         if (hit != null)
                             Say($"{hit.Name} {(hit.Sunk ? "lost" : "hit")} near {Theatre.Zones[Theatre.AreaAt(hit.X, hit.Y)]}. {Jumped(done)}", LogKind.War, hit.Zone);
                         else if (seen != null)
                             Say($"Contact: enemy {(seen.Item.IsSubmarine ? "submarine" : "ship")} near {Theatre.Zones[seen.Zone]}. {Jumped(done)}", LogKind.War, seen.Zone);
-                        else
+                        else if (fresh != null)
                             Say($"Contact near {Theatre.Zones[fresh.Zone]}. {Jumped(done)}", LogKind.War, fresh.Zone);
+                        else
+                            Say($"{airStop} {Jumped(done)}", LogKind.Battle);
                         break;
                     }
                 }
                 else
                 {
                     foreach (var side in sides) Move(side, step / 60.0);
+                    for (int m = 0; m < step; m += Tuning.StepMinutes) AirStep();
                     PeaceStep(step);
                     // A distress call, a probe setting out or one reaching the defender's waters stops the jump.
                     if (Phase == startPhase && (PeaceTasks(step) ?? ProbeArrived()) is string why)

@@ -152,7 +152,7 @@ public class BattleWatcher : MonoBehaviour
     {
         var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
         if (objects == null) return;
-        var flying = objects.Where(o => o != null && !o.IsDestroyed && o._obp != null && o._obp._maxFuel > 0
+        var flying = objects.Where(o => o != null && !o.IsDestroyed && o._obp != null && o._obp._maxRangeInKm > 0
             && (o is Aircraft { _isInFlight: true } || o is Helicopter { _isInFlight: true })).ToList();
         int expected = Plan.Aircraft.Count(p => p.Airborne);
         if (expected == 0) { fuelled = true; return; }
@@ -163,7 +163,7 @@ public class BattleWatcher : MonoBehaviour
             var shares = g.Select(p => p.Fuel).ToList();
             var planes = flying.Where(o => o._taskforce == taskforce && o._obp._objectIniName == g.Key.Type).Take(shares.Count).ToList();
             for (int i = 0; i < planes.Count; i++)
-                planes[i]._obp._currentFuelMass = (float)(Math.Clamp(shares[i], 0.05, 1) * planes[i]._obp._maxFuel);
+                AirJump.SetFuel(planes[i], shares[i]);
         }
         fuelled = true;
     }
@@ -344,8 +344,8 @@ public class BattleWatcher : MonoBehaviour
     /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.
     /// Shore sites stay where they stand.</item>
     /// <item>Ships the rules lost, as to mines, leave the scene. The game's clock and date move on by the time jumped.</item>
-    /// <item>A jump of Tuning.AirRecoveryJumpMinutes or more lands every aircraft on its base or carrier. A shorter one
-    /// leaves them as they are.</item>
+    /// <item>The rules fly the aircraft through the jump; afterwards they are in the air where the rules have them: see
+    /// AirJump.</item>
     /// </list>
     /// </summary>
     internal void Jump(int hours)
@@ -386,10 +386,15 @@ public class BattleWatcher : MonoBehaviour
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
         var timer = System.Diagnostics.Stopwatch.StartNew();
+        parts.AddRange(AirJump.Report(plan, LastWaypoint));
         Session.RunStep($"tactical jump {hours * 60} " + string.Join(" ", parts));
         long rulesMs = timer.ElapsedMilliseconds;
         AdvanceClock(Session.Commands.Jumped);
-        if (Session.Commands.Jumped >= Tuning.AirRecoveryJumpMinutes) LandAllAircraft();
+        if (Session.Commands.Jumped > 0)
+        {
+            AirJump.LandAll();
+            AirJump.FlyFlights(c, plan);
+        }
 
         // Ships the rules lost leave the scene; the rest go where the rules have them.
         foreach (var w in live.Where(w => units[w.Placed.UnitId].Sunk).ToList())
@@ -426,22 +431,6 @@ public class BattleWatcher : MonoBehaviour
         AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
         Session.SaveIfDirty();
         Entry.Log.LogInfo($"Time jump: +{hours}h asked, {Session.Commands.Jumped / 60.0:0.#} h jumped, {c.Phase}; rules {rulesMs} ms, game {timer.ElapsedMilliseconds - rulesMs} ms");
-    }
-
-    /// <summary>Lands every aircraft on its base or carrier at once, on both sides, with the game's own call: refuelled, its
-    /// stores back in the magazine and ready to fly again, as at the end of a Task Force mission. Bases and carriers then
-    /// launch again as they would. Airliners, which belong to no base, keep flying.</summary>
-    static void LandAllAircraft()
-    {
-        int decks = 0;
-        foreach (var unit in Singleton<ObjectsManager>.Instance._listOfAllUnits.ToList())
-        {
-            var deck = unit == null || unit.IsDestroyed ? null : unit._obp?._flightDeck;
-            if (deck == null || deck.Inoperable.Value) continue;
-            try { deck.RecoverAll(instant: true, abortAllTasks: true); decks++; }
-            catch (Exception e) { Entry.Log.LogWarning($"Could not land the aircraft of {unit.name}: {e.Message}"); }
-        }
-        Entry.Log.LogInfo($"Time jump: aircraft landed on {decks} bases and carriers.");
     }
 
     /// <summary>Moves the game's clock and date on by some minutes, and its sky with them.</summary>
@@ -790,7 +779,7 @@ public class BattleWatcher : MonoBehaviour
                 if (o._geoPosition != null)
                 {
                     var go = LastWaypoint(o);
-                    double fuel = o._obp._maxFuel > 0 ? o._obp._currentFuelMass / o._obp._maxFuel : 0.5;
+                    double fuel = AirJump.Fuel(o);
                     if (!inAir.TryGetValue(key, out var list)) inAir[key] = list = new List<(double, double, double, double, double)>();
                     list.Add((o._geoPosition._latitude, o._geoPosition._longitude, go?._latitude ?? double.NaN, go?._longitude ?? double.NaN, fuel));
                 }

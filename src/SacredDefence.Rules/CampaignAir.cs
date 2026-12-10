@@ -45,6 +45,14 @@ public class Flight
     /// <summary>Launched by the player's Air Staff, not by a patrol zone or a strike order.</summary>
     public bool AirStaff;
 
+    /// <summary>A standing task, flown on from the tactical view or relieving one that was: when it turns for home, ready
+    /// aircraft of the same types from its base take its place, if any. Strikes are never relieved.</summary>
+    public bool Standing;
+
+    /// <summary>The game's name for the loadout its aircraft carry, as they flew in the tactical view, or null for one the
+    /// air staff launched, which the game fits for its mission. A relief carries the loadout of the flight it relieves.</summary>
+    public string Loadout;
+
     /// <summary>The share of a full load of fuel left in its shortest-legged aircraft, from 0 to 1.</summary>
     public double FuelLeft => Planes.Count == 0 ? 0 : Math.Clamp(1 - KmFlown / (2 * Planes.Min(u => u.Item.RadiusKm)), 0, 1);
 }
@@ -65,6 +73,17 @@ public partial class Campaign
     /// <summary>Flights in the air now.</summary>
     public readonly List<Flight> Flights = new List<Flight>();
     int nextFlightId = 1;
+
+    /// <summary>The air's own clock, in minutes: it runs on with each air step, in peace and war, so flights keep time in
+    /// both. Aircraft turnarounds and time on station count in it.</summary>
+    public int AirMinute;
+
+    /// <summary>Whether aircraft fight: only in war, not in peace or a ceasefire.</summary>
+    bool AirFights => Phase == Phase.War;
+
+    /// <summary>Why a jump stops for the air, or null: a strike nearing its target, or a patrol nearing enemy fighters.
+    /// The game fights what follows.</summary>
+    string airStop;
 
     /// <summary>Enemy shore sites either side has seen lately: both sides' finds, since a battle only shoots at the enemy's.</summary>
     IEnumerable<Unit> ShoreFound => ContactsOf(Player).Concat(ContactsOf(Neighbour)).Select(c => c.Unit).Where(u => u.Item.IsShore);
@@ -110,21 +129,35 @@ public partial class Campaign
     {
         KnowAirBases();
         // The air staffs plan every half hour.
-        if (WarMinute % 30 == 0)
+        if (AirMinute % 30 == 0)
         {
             AirStaff(Player);
             AirStaff(Neighbour);
         }
         foreach (var f in Flights.ToList()) Fly(f);
         airBases = null;
+        AirMinute += Tuning.StepMinutes;
     }
 
     /// <summary>Sends out the aircraft that are on the ground and ready: first those the player has given orders, then strikes,
     /// guards and patrols.</summary>
     void AirStaff(Side side)
     {
-        var grounded = Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute).ToList();
+        var grounded = Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= AirMinute).ToList();
         if (grounded.Count == 0) return;
+
+        // Out of war, the player's aircraft fly only the standing tasks they flew in the tactical view, and the computer's
+        // only search. Nobody strikes or guards.
+        if (!AirFights)
+        {
+            if (side == Human) return;
+            foreach (var plane in grounded.Where(Searcher))
+            {
+                int zone = SearchArea(side, plane);
+                if (zone >= 0) Launch(side, Mission.Patrol, zone, new List<Unit> { plane });
+            }
+            return;
+        }
 
         // The player's aircraft fly only when told to: their patrol zones first, then those handed to the Air Staff.
         ZoneFlights(side, grounded);
@@ -259,13 +292,29 @@ public partial class Campaign
         if (!f.OnStation && !f.Homeward)
         {
             var (gx, gy) = Goal(f);
+            // In a jump in war, a strike, or a patrol that would meet enemy fighters, stops short of its station, and so
+            // does the jump: the game fights it.
+            if (jumping && AirFights && Math.Sqrt((gx - f.X) * (gx - f.X) + (gy - f.Y) * (gy - f.Y)) <= km
+                && (f.Mission == Mission.Strike || f.Mission == Mission.Patrol && GuardsOver(Enemy(f.Side), f.Station).Count > 0))
+            {
+                f.KmFlown -= km;
+                string where = Theatre.Zones[f.Station];
+                airStop ??= f.Mission == Mission.Strike
+                    ? (f.Side == Human ? $"Your air strike nears {where}." : $"Enemy air strike nears {where}.")
+                    : (f.Side == Human ? $"Your patrol nears enemy fighters over {where}." : $"Enemy patrol nears your fighters over {where}.");
+                return;
+            }
             km = FlyTo(f, gx, gy, km);
             if (Math.Abs(f.X - gx) + Math.Abs(f.Y - gy) < 0.01) Arrive(f);
         }
         else if (f.OnStation)
         {
             if (f.Mission == Mission.Patrol) Search(f);
-            if (WarMinute >= f.StationUntil) (f.OnStation, f.Homeward) = (false, true);
+            if (AirMinute >= f.StationUntil)
+            {
+                (f.OnStation, f.Homeward) = (false, true);
+                if (f.Standing) Relieve(f);
+            }
         }
         if (f.Homeward && f.Planes.Count > 0)
         {
@@ -286,7 +335,7 @@ public partial class Campaign
     }
 
     /// <summary>Where a flight lands: its carrier, if still afloat; its base, if still the side's; otherwise its home port.</summary>
-    (double x, double y) HomeOf(Flight f)
+    public (double x, double y) HomeOf(Flight f)
     {
         if (f.CarrierId > 0)
         {
@@ -307,7 +356,7 @@ public partial class Campaign
         {
             u.Flight = null;
             u.Zone = carrier?.Zone ?? f.Base;
-            u.ReadyMinute = WarMinute + Tuning.TurnaroundMinutes;
+            u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
             Rearm(f.Side, u);
         }
         Flights.Remove(f);
@@ -327,7 +376,7 @@ public partial class Campaign
             flew = true;
         }
         if (!flew) return;
-        u.ReadyMinute = WarMinute + Tuning.TurnaroundMinutes;
+        u.ReadyMinute = AirMinute + Tuning.TurnaroundMinutes;
         Rearm(side, u);
     }
 
@@ -353,12 +402,12 @@ public partial class Campaign
     /// <item>Its fuel left decides how long it can stay there before it must fly home.</item>
     /// </list>
     /// </summary>
-    void FlyOn()
+    void FlyOn(bool standing = false)
     {
-        foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
+        foreach (var group in aloft.GroupBy(a => (a.side, a.plane.Item.Key, a.o.Loadout, Math.Round(a.o.X / 10), Math.Round(a.o.Y / 10),
                      Theatre.AreaAt(double.IsNaN(a.o.GoX) ? a.o.X : a.o.GoX, double.IsNaN(a.o.GoY) ? a.o.Y : a.o.GoY))).ToList())
         {
-            var (side, _, _, _, station) = group.Key;
+            var (side, _, loadout, _, _, station) = group.Key;
             var planes = group.Select(a => a.plane).ToList();
             var first = group.First().o;
             var lead = planes[0];
@@ -385,15 +434,54 @@ public partial class Campaign
             {
                 (f.X, f.Y) = (sx, sy);
                 f.OnStation = true;
-                f.StationUntil = WarMinute + f.StationMinutes;
+                f.StationUntil = AirMinute + f.StationMinutes;
             }
+            f.Standing = standing;
+            f.Loadout = loadout;
             Flights.Add(f);
         }
         aloft.Clear();
     }
 
+    /// <summary>
+    /// A time jump takes over the aircraft the game was flying. The rules' own flights stood still while the game flew
+    /// them, so they are dropped, and each aircraft in the air in the game becomes part of a flight again, as at the end of
+    /// a battle: see FlyOn. Each keeps its task as a standing one. The aircraft are given by side, 1 for the human's and 2
+    /// for the computer's, and type, with where each is, where it is going, the share of its fuel left and its loadout.
+    /// </summary>
+    void AirFromGame(IEnumerable<(int side, string type, double x, double y, double goX, double goY, double fuel, string loadout)> air)
+    {
+        foreach (var f in Flights)
+            foreach (var u in f.Planes) u.Flight = null;
+        Flights.Clear();
+        aloft.Clear();
+        foreach (var g in air.GroupBy(a => (a.side, a.type)))
+        {
+            var side = g.Key.side == 1 ? Human : Computer;
+            var pool = side.Afloat.Where(u => u.Item.IsAircraft && u.Item.Key == g.Key.type).OrderBy(u => u.Id).ToList();
+            foreach (var (a, u) in g.Zip(pool, (a, u) => (a, u)))
+                aloft.Add((side, u, new UnitOutcome { UnitId = u.Id, X = a.x, Y = a.y, GoX = a.goX, GoY = a.goY, Fuel = a.fuel, Loadout = a.loadout }));
+        }
+        FlyOn(standing: true);
+    }
+
+    /// <summary>Ready aircraft of the same types, from the bases that reach the station, take over a standing task from a
+    /// flight turning for home: as many as it had, or as many as are ready.</summary>
+    void Relieve(Flight f)
+    {
+        if (f.Mission == Mission.Strike) return;
+        var ready = Ready(f.Side).Where(u => u.Flight == null && u.ReadyMinute <= AirMinute).ToList();
+        var relief = new List<Unit>();
+        foreach (var key in f.Planes.Select(u => u.Item.Key))
+            if (ready.FirstOrDefault(u => u.Item.Key == key && !relief.Contains(u) && Reaches(f.Side, u, f.Target)) is Unit u) relief.Add(u);
+        if (relief.Count == 0) return;
+        int before = Flights.Count;
+        Launch(f.Side, f.Mission, f.Target, relief);
+        foreach (var g in Flights.Skip(before)) (g.Standing, g.Loadout) = (true, f.Loadout);
+    }
+
     /// <summary>A side's aircraft on the ground and ready to fly: not in the air, not rearming, and fit to fly today.</summary>
-    public IEnumerable<Unit> Grounded(Side side) => Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= WarMinute);
+    public IEnumerable<Unit> Grounded(Side side) => Ready(side).Where(u => u.Flight == null && u.ReadyMinute <= AirMinute);
 
     /// <summary>Where a flight is going: its station, or home once it has turned for home.</summary>
     public (double x, double y) Heading(Flight f) => f.Homeward ? HomeOf(f) : Goal(f);
@@ -419,11 +507,11 @@ public partial class Campaign
     {
         if (f.Mission == Mission.Strike)
         {
-            Strike(f);
+            if (AirFights) Strike(f);
             f.Homeward = true;
             return;
         }
-        if (f.Mission == Mission.Patrol)
+        if (f.Mission == Mission.Patrol && AirFights)
         {
             var enemy = Enemy(f.Side);
             var guards = GuardsOver(enemy, f.Station);
@@ -437,7 +525,7 @@ public partial class Campaign
             }
         }
         f.OnStation = true;
-        f.StationUntil = WarMinute + f.StationMinutes;
+        f.StationUntil = AirMinute + f.StationMinutes;
     }
 
     /// <summary>
@@ -457,7 +545,8 @@ public partial class Campaign
             foreach (var site in enemy.Afloat.Where(u => u.Zone == zone && u.Item.IsShore).ToList())
                 if (rng.NextDouble() < 1 - Math.Pow(1 - Tuning.AirBatteryFindChance * plane.Readiness, share))
                     Spot(side, new[] { site });
-            HuntSubmarines(plane, side, enemy, zone, report, share);
+            // In a jump the game would fight any attack, so patrols there only look.
+            if (!jumping) HuntSubmarines(plane, side, enemy, zone, report, share);
         }
         Record(report);
     }
