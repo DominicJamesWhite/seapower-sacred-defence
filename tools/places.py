@@ -172,11 +172,16 @@ ROUGHNESS_KM = (60, 20, 8)
 # BEND_WAVES_KM. See grow_borders. Design choices.
 BEND_KM = 30
 BEND_WAVES_KM = (60, 25, 10)
-# Unnamed neighbour countries, which take no part in a campaign, grow from land within 4 km of the map's edge at least
-# NEIGHBOUR_FROM_KM from the two sides' coasts, ports and airfields. Their middles are at least NEIGHBOUR_SPACING_KM
-# apart, farthest first, and each holds the stretch of the edge nearest its middle. Their land is no side's, so each side's land ends inland at a border too. Design choices.
-NEIGHBOUR_FROM_KM = 100
+# Unnamed neighbour countries, which take no part in a campaign, grow from all the land within 4 km of the map's edge
+# but ports and airfields, a side's coast there included. Their middles are at least NEIGHBOUR_SPACING_KM apart,
+# farthest from the two sides' coasts, ports and airfields first, and each holds the stretch of the edge nearest its
+# middle. Their land is no side's, so each side's land ends at a border, never at the edge of the map. Design choices.
 NEIGHBOUR_SPACING_KM = 200
+# A side's coast within EDGE_COAST_KM of where a coastline leaves the map is not held for it, so a neighbour's border
+# can reach the coast there, and the side's land ends at a border well before the edge. A coast that runs along the
+# edge stays its side's. Neighbours may also take land in the band between the two sides within EDGE_COAST_KM of the
+# edge. A design choice.
+EDGE_COAST_KM = 60
 # The smallest piece of a country kept on a land mass it shares with other countries, when the piece holds no port or
 # airfield: see no_pieces. A design choice.
 MIN_PIECE_KM2 = 500
@@ -211,8 +216,9 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
     Every country grows over the land from where it starts, as the territories in Martin O'Leary's map generator do:
     - The two sides start from their coasts, ports and airfields, which always stay their own, so borders move only
       inland.
-    - Unnamed neighbours, which take no part in a campaign, start from stretches of the map's edge far inland. Their land
-      is no side's, so each side's land ends inland at a border, not at the edge of the map.
+    - Unnamed neighbours, which take no part in a campaign, start from all the land along the map's edge, a side's
+      coast there included. Their land is no side's, so each side's land ends at a border, never at the edge of the
+      map.
     A step costs its length times 1 + SLOPE_COST * slope squared, with a slope uphill counted at a tenth, so a country
     climbs a range easily but finds the far side, where the land falls away, costly: a border settles on the ridge.
     Leaving a square that drains much of the land costs more, so a border settles on a river. Smooth random roughness in
@@ -297,16 +303,26 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
                 starts[side].add(k)
     anchors = {k: s for s in ("a", "b") for k in starts[s]}
     fixed = dict(anchors)
-    # A side holds its own coast: each of its land squares beside the sea.
+    # Land along the map's edge, which the neighbours hold, ports and airfields aside.
+    at_edge = {k for k in land if min(k[0], k[1], height - 1 - k[0], width - 1 - k[1]) <= 1 and k not in anchors}
+    # A side holds its own coast: each of its land squares beside the sea, away from where a coastline leaves the map.
+    beside_sea = lambda k: any((k[0] + dr, k[1] + dc) not in land and 0 <= k[0] + dr < height and 0 <= k[1] + dc < width
+                               for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    exits = [k for k in at_edge if beside_sea(k)]
+    reach = EDGE_COAST_KM / MASK_KM
+    def near_exit(k, side):
+        """Within reach of where a coastline leaves the map, and nearer that than any port or airfield of the side, so
+        a port near the edge keeps the coast that joins it to the rest of its country."""
+        exit_d = min((math.hypot(k[0] - e[0], k[1] - e[1]) for e in exits), default=math.inf)
+        own_d = min((math.hypot(k[0] - a[0], k[1] - a[1]) for a, s in anchors.items() if s == side), default=math.inf)
+        return exit_d < reach and exit_d <= own_d
     for k, side in drawn.items():
-        if side is not None and any((k[0] + dr, k[1] + dc) not in land and 0 <= k[0] + dr < height and 0 <= k[1] + dc < width
-                                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+        if side is not None and k not in at_edge and beside_sea(k) and not near_exit(k, side):
             starts[side].add(k)
             fixed[k] = side
             sites.append(k)
     from_sites = lambda k: min((math.hypot(k[0] - r0, k[1] - c0) * MASK_KM for r0, c0 in sites), default=math.inf)
-    edge = sorted((k for k in land if min(k[0], k[1], height - 1 - k[0], width - 1 - k[1]) <= 1
-                   and from_sites(k) >= NEIGHBOUR_FROM_KM), key=from_sites, reverse=True)
+    edge = sorted(at_edge, key=from_sites, reverse=True)
     middles = []
     for k in edge:
         if all(math.hypot(k[0] - o[0], k[1] - o[1]) * MASK_KM >= NEIGHBOUR_SPACING_KM for o in middles):
@@ -315,16 +331,19 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
     for k in edge:
         i = min(range(len(middles)), key=lambda i: (k[0] - middles[i][0]) ** 2 + (k[1] - middles[i][1]) ** 2)
         starts.setdefault(f"n{i}", set()).add(k)
+        fixed[k] = f"n{i}"
 
     def allowed(k, who):
-        """Whether a country may hold a square: neither side may take the other's land beyond the band."""
+        """Whether a country may hold a square: neither side may take the other's land beyond the band, and no neighbour
+        may take land in the band, but within EDGE_COAST_KM of the map's edge, where the band would run the two sides
+        off the map."""
         mine = drawn[k]
         if mine not in ("a", "b"):
             return True
         band = near[mine].get(k, math.inf) <= BORDER_BAND_KM
         if who in ("a", "b"):
             return who == mine or band
-        return not band
+        return not band or min(k[0], k[1], height - 1 - k[0], width - 1 - k[1]) * MASK_KM <= EDGE_COAST_KM
 
     def grow(who):
         cost = {k: 0.0 for k in starts[who]}
@@ -353,9 +372,12 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
 
     held = {}
     for k in land:
-        score = {who: c[k] + BEND_KM * per_km * swing[who][k[0]][k[1]] for who, c in costs.items() if k in c}
+        # The swing fades out towards the map's edge, so it cannot carry a side along the edge.
+        fade = min(1, min(k[0], k[1], height - 1 - k[0], width - 1 - k[1]) * MASK_KM / EDGE_COAST_KM)
+        score = {who: c[k] + fade * BEND_KM * per_km * swing[who][k[0]][k[1]] for who, c in costs.items() if k in c}
         held[k] = fixed.get(k) or (min(score, key=score.get) if score else drawn[k] or "none")
-    no_pieces(held, land, around, set(anchors))
+    # The map's edge stays the neighbours': no piece there is given away.
+    no_pieces(held, land, around, set(anchors), keep=at_edge)
     lost = [k for k, s in anchors.items() if held[k] != s]
     if lost:
         print(f"  {seed}: {len(lost)} port or airfield squares fell in another country's land; kept as their own")
@@ -364,11 +386,12 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
     return {k: s if s in ("a", "b") else None for k, s in held.items()}
 
 
-def no_pieces(held, land, around, anchors):
+def no_pieces(held, land, around, anchors, keep=frozenset()):
     """No exclaves or enclaves, which confuse the eye. On each land mass a country keeps only its largest piece. On a
     land mass it shares, even that piece goes unless it holds a port or airfield (anchors), is the country's largest
     anywhere, or is at least MIN_PIECE_KM2. A piece that goes is given to the country it borders most, until none is
-    left. An island of one country is a land mass of its own, so it keeps its side."""
+    left. An island of one country is a land mass of its own, so it keeps its side. A piece with a square in keep, the
+    neighbours' land along the map's edge, always stays."""
     four = ((1, 0), (-1, 0), (0, 1), (0, -1))
     for _ in range(20):
         changed = False
@@ -412,6 +435,8 @@ def no_pieces(held, land, around, anchors):
                     largest[m] = piece
             biggest = max(list_, key=len)
             for piece in list_:
+                if any(u in keep for u in piece):
+                    continue
                 if piece is largest[mass[piece[0]]] and (
                         len(shared[mass[piece[0]]]) == 1 or piece is biggest
                         or len(piece) * MASK_KM ** 2 >= MIN_PIECE_KM2 or any(u in anchors for u in piece)):
@@ -529,34 +554,40 @@ def islets(mask, partly_land):
 def mark_waters(mask, land_side):
     """Each side's land and territorial sea on the mask, from grow_borders. Side a's land becomes 'A' and side b's 'B'.
     Each sea square within TERRITORIAL_NM of a coast square of one side, measured between the squares' middles, becomes
-    'a' or 'b', or 'x' within reach of both. Islands count as their side's coast. Land of neither side stays '#'."""
+    'a' or 'b', or 'x' within reach of both. Islands count as their side's coast. Land of neither side stays '#'. Sea
+    nearer a neighbour's coast than either side's stays '.', so a side's waters end off the coast at the median line
+    with a neighbour, as between the two sides (UN Convention on the Law of the Sea, Article 15)."""
     rows = [list(r) for r in mask]
     height, width = len(rows), len(rows[0])
     reach = TERRITORIAL_NM * 1.852 / MASK_KM
     n = math.ceil(reach)
-    around = [(dr, dc) for dr in range(-n, n + 1) for dc in range(-n, n + 1) if math.hypot(dr, dc) <= reach]
-    coasts = {"a": [], "b": []}
+    around = [(dr, dc, math.hypot(dr, dc)) for dr in range(-n, n + 1) for dc in range(-n, n + 1) if math.hypot(dr, dc) <= reach]
+    coasts = {"a": [], "b": [], "n": []}
     for r in range(height):
         for c in range(width):
             if rows[r][c] != "#":
                 continue
-            side = land_side.get((r, c))
-            if side is None:
-                continue
+            side = land_side.get((r, c)) or "n"
             if any(0 <= r + dr < height and 0 <= c + dc < width and mask[r + dr][c + dc] != "#"
                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 coasts[side].append((r, c))
-            rows[r][c] = side.upper()
+            if side != "n":
+                rows[r][c] = side.upper()
+    # The nearest coast of each kind to each sea square in reach.
+    nearest = {}
     for side, squares in coasts.items():
-        other = "b" if side == "a" else "a"
         for r, c in squares:
-            for dr, dc in around:
+            for dr, dc, d in around:
                 rr, cc = r + dr, c + dc
-                if 0 <= rr < height and 0 <= cc < width:
-                    if rows[rr][cc] == ".":
-                        rows[rr][cc] = side
-                    elif rows[rr][cc] == other:
-                        rows[rr][cc] = "x"
+                if 0 <= rr < height and 0 <= cc < width and rows[rr][cc] == ".":
+                    best = nearest.setdefault((rr, cc), {})
+                    if d < best.get(side, math.inf):
+                        best[side] = d
+    for (r, c), best in nearest.items():
+        sides = [k for k in ("a", "b") if k in best]
+        if not sides or best.get("n", math.inf) < min(best[k] for k in sides):
+            continue
+        rows[r][c] = "x" if len(sides) == 2 else sides[0]
     return ["".join(r) for r in rows]
 
 
