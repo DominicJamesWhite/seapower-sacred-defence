@@ -144,6 +144,7 @@ public partial class Campaign
         Intrusions[u.Id] = new Intrusion { Unit = u, Sent = true, SentMinute = NowMinutes };
         taskRetasked.Add(u);
         Say($"{Foe(true)}'s {u.Item.Name} is heading for your waters near {Theatre.Zones[area]}.", LogKind.Sea, area);
+        if (!PlayAttacker) Sign(+1, $"{Foe(true)}'s {u.Item.Name} probes your waters near {Theatre.Zones[area]}.");
         return "Rival warship heading for your waters.";
     }
 
@@ -291,6 +292,7 @@ public partial class Campaign
         incidentDay[(humanId, computerId)] = Today;
         Tension *= Tuning.IncidentTension;
         Say($"Incident at sea: {a.Name} and {Foe(false)}'s {b.Item.Name} pass within 500 yards. {Foe(true)} protests.", LogKind.Sea, a.Zone);
+        if (!PlayAttacker) Sign(+1, $"Incident at sea: {a.Name} and {Foe(false)}'s {b.Item.Name}.");
     }
 
     /// <summary>Minutes the human's forces held a live track on rival warships, by unit id. A human defender learns about

@@ -37,7 +37,7 @@ static class Shipyard
         new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 1280, Height = 760 },
         new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 820, Height = 560 },
         new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 1080, Height = 720 },
-        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 980, Height = 640 },
+        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 1220, Height = 680 },
     };
 
     static MainGameView attachedTo;
@@ -302,6 +302,25 @@ public sealed class ShipyardModel : Observable
         public ICommand Command { get; set; }
     }
 
+    /// <summary>A step of the warning level: reached, and whether it is the level now.</summary>
+    public sealed class Step
+    {
+        public string Text { get; set; }
+        public string Tip { get; set; }
+        public Visibility Reached { get; set; } = Visibility.Collapsed;
+        public Visibility Now { get; set; } = Visibility.Collapsed;
+    }
+
+    /// <summary>A sign seen: its date, an arrow up towards war or down away from it, and what it was.</summary>
+    public sealed class SignRow
+    {
+        public string Date { get; set; }
+        public string Text { get; set; }
+        public Visibility Up { get; set; } = Visibility.Collapsed;
+        public Visibility Down { get; set; } = Visibility.Collapsed;
+        public Visibility Level { get; set; } = Visibility.Collapsed;
+    }
+
     Item selected;
     int selectedOffer = -1;
     /// <summary>Whether Unit Details shows the second-hand hull chosen, not the new type.</summary>
@@ -367,6 +386,26 @@ public sealed class ShipyardModel : Observable
     public Visibility DefenderVisibility { get; private set; } = Visibility.Visible;
     public string SupportLabel { get; private set; } = "SUPPORT";
     public string MeasuresHeading { get; private set; } = "WAR MEASURES";
+    // GOVERNMENT: the build-up to war, as the human's intelligence sees it
+    public Visibility OutlookVisibility { get; private set; } = Visibility.Collapsed;
+    public Visibility CaseVisibility { get; private set; } = Visibility.Collapsed;
+    public Visibility WarFactsVisibility { get; private set; } = Visibility.Collapsed;
+    public string WarningText { get; private set; } = "";
+    public string WarningTip { get; private set; } = "";
+    public List<Step> WarningSteps { get; private set; } = new List<Step>();
+    /// <summary>The case for war bar, 0 to 150%, as pixels of a bar CaseBarWidth wide: the range seen, the best guess,
+    /// and the 100% line.</summary>
+    public const double CaseBarWidth = 300, CaseBarTop = 1.5;
+    public double CaseLeft { get; private set; }
+    public double CaseWidth { get; private set; }
+    public double CaseGuess { get; private set; }
+    public double CaseLine => CaseBarWidth / CaseBarTop;
+    public string CaseText { get; private set; } = "";
+    public string CaseTip { get; private set; } = "";
+    public List<Fact> Balance { get; private set; } = new List<Fact>();
+    public List<Fact> WarFacts { get; private set; } = new List<Fact>();
+    public List<SignRow> SignRows { get; private set; } = new List<SignRow>();
+    public string SignsEmpty { get; private set; } = "";
 
     public ICommand More { get; }
     public ICommand Fewer { get; }
@@ -452,7 +491,10 @@ public sealed class ShipyardModel : Observable
                      nameof(FleetShips), nameof(FleetSubmarines), nameof(FleetShore), nameof(FleetShoreVisibility), nameof(FleetSummary),
                      nameof(BudgetChoices), nameof(IntelChoices), nameof(WarMeasures), nameof(Suppliers), nameof(Debts),
                      nameof(SupportText), nameof(SupportTip), nameof(SupportValue), nameof(WarVisibility),
-                     nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading) })
+                     nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading),
+                     nameof(OutlookVisibility), nameof(CaseVisibility), nameof(WarFactsVisibility), nameof(WarningText), nameof(WarningTip),
+                     nameof(WarningSteps), nameof(CaseLeft), nameof(CaseWidth), nameof(CaseGuess), nameof(CaseLine), nameof(CaseText),
+                     nameof(CaseTip), nameof(Balance), nameof(WarFacts), nameof(SignRows), nameof(SignsEmpty) })
             Changed(name);
     }
 
@@ -703,6 +745,98 @@ public sealed class ShipyardModel : Observable
     }
 
 
+    /// <summary>The build-up to war in GOVERNMENT: the warning level, the case for war, the balance of forces, the war's
+    /// course and the signs seen. All but your own fleet and the war's open facts are estimates, with your intelligence's
+    /// error: see Campaign.DangerSeen.</summary>
+    void RefreshOutlook(Campaign c)
+    {
+        static Visibility Shown(bool b) => b ? Visibility.Visible : Visibility.Collapsed;
+        static string Pct(double x) => $"{x * 100:0}%";
+        static string Range(double lo, double hi, Func<double, string> f) => f(lo) == f(hi) ? f(lo) : $"{f(lo)}–{f(hi)}";
+        bool defender = !c.PlayAttacker;
+        OutlookVisibility = Shown(defender);
+        CaseVisibility = Shown(defender && c.Phase == Phase.Peace);
+        WarFactsVisibility = Shown(c.AtWar);
+
+        // The warning level, as a ladder of five steps.
+        var level = c.Warning;
+        string[] tips =
+        {
+            "An attack would cost them more than they will accept, or their navy is far from ready.",
+            "An attack would cost them at most 1.5 times what they will accept, and their navy could be ready.",
+            "An attack is close to worth it to them, and their navy is within 2 years of ready.",
+            "An attack is worth it to them, and their navy is within 6 months of ready.",
+            "At war, or in a ceasefire.",
+        };
+        WarningSteps = Enum.GetValues(typeof(WarningLevel)).Cast<WarningLevel>().Select(w => new Step
+        {
+            Text = w.ToString().ToUpperInvariant(), Tip = tips[(int)w],
+            Reached = Shown(w <= level), Now = Shown(w == level),
+        }).ToList();
+        WarningText = level.ToString().ToUpperInvariant();
+        WarningTip = $"How near war is, as your intelligence staff judge it.\n{tips[(int)level]}";
+
+        // The case for war: losses they accept over what an attack would cost them, and their fleet over what they need.
+        var (lo, guess, hi) = c.DangerSeen();
+        double Px(double x) => Math.Clamp(x, 0, CaseBarTop) / CaseBarTop * CaseBarWidth;
+        CaseLeft = Px(lo);
+        CaseWidth = Math.Max(2, Px(hi) - Px(lo));
+        CaseGuess = Px(guess);
+        CaseText = Range(lo, hi, Pct);
+        CaseTip = "How near an attack is to being worth it to them, as your intelligence estimates it.\n"
+                  + "The lesser of: the losses they will accept over what an attack would cost them, and their fleet's worth over the worth they need.\n"
+                  + "At 100%, an attack is worth it to them once their navy is ready. More ships and shore sites at the objective push it down.\n"
+                  + $"The band is your estimate's range: spend on intelligence to narrow it.";
+
+        var enemy = c.EnemyFleetSeen();
+        var ready = c.ReadySeen();
+        string Months(double m) => m < 1 ? "now" : m < 24 ? $"{m:0} mo" : $"{m / 12:0.#} yr";
+        Balance = new List<Fact>
+        {
+            new Fact { Label = "Your fleet", Value = Campaign.Money(c.Human.FleetValue), Tip = "What your ships, submarines, aircraft and shore sites are worth." },
+            new Fact { Label = "Their fleet (estimate)", Value = Range(enemy.low, enemy.high, Campaign.Money), Tip = "What their fleet is worth, as your intelligence estimates it." },
+        };
+        if (defender && c.Phase == Phase.Peace)
+        {
+            Balance.Add(new Fact { Label = "They need", Value = $"×{c.NeededFleetRatio:0.00} yours", Tip = "How many times your fleet's worth theirs must be before they attack. It falls the longer their navy has been ready." });
+            Balance.Add(new Fact { Label = "Their navy ready (estimate)", Value = ready.high < 1 ? "READY" : Range(ready.low, ready.high, Months), Tip = "When their navy will be ready to attack, as your intelligence estimates it. They do not attack before." });
+        }
+
+        // The war's course.
+        WarFacts = new List<Fact>();
+        if (c.AtWar)
+        {
+            if (c.Phase == Phase.Ceasefire)
+                WarFacts.Add(new Fact { Label = "Ceasefire", Value = $"{c.CeasefireDaysLeft} d left", Tip = "Both sides repair and rearm. The war resumes when it ends." });
+            else
+            {
+                double perDay = c.PressurePerDay;
+                WarFacts.Add(new Fact
+                {
+                    Label = "Ceasefire pressure", Value = perDay > 0 ? $"{Pct(c.Pressure)}  +{perDay * 100:0.0}%/d" : Pct(c.Pressure),
+                    Tip = $"Outside powers press for a ceasefire. At 100% one starts, for {Tuning.CeasefireDays} days.\n"
+                          + $"It grows with the share of merchant sailings that do not sail ({Pct(1 - c.SailingShare)} now)"
+                          + (c.WeaponsFree ? ", and with weapons free." : ". Weapons free adds to it."),
+                });
+            }
+            if (c.GoalDaysHeld > 0)
+                WarFacts.Add(new Fact { Label = "Objective held", Value = $"{c.GoalDaysHeld} of {Tuning.DaysToHoldGoal} d", Tip = $"Days the attacker has held the objective. At {Tuning.DaysToHoldGoal} it has won." });
+            if (defender)
+            {
+                var will = c.WillSeen();
+                WarFacts.Add(new Fact { Label = "Their will to fight (estimate)", Value = Range(will.low, will.high, Pct), Tip = "At 0% they give up the war. It falls each day, and faster as their losses mount." });
+            }
+        }
+
+        // The signs seen, newest first.
+        SignRows = c.Signs.AsEnumerable().Reverse().Take(40).Select(x => new SignRow
+        {
+            Date = x.When.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture),
+            Text = x.Text, Up = Shown(x.Trend > 0), Down = Shown(x.Trend < 0), Level = Shown(x.Trend == 0),
+        }).ToList();
+        SignsEmpty = SignRows.Count == 0 ? "No signs yet." : "";
+    }
+
     void RefreshGovernment(Campaign c)
     {
         static Visibility Shown(bool b) => b ? Visibility.Visible : Visibility.Collapsed;
@@ -791,6 +925,7 @@ public sealed class ShipyardModel : Observable
                     : $"Declare the shipping lanes closed. {Tuning.ClosureStops:P0} of merchant ships stay away.\nOutside pressure for a ceasefire grows fast, and suppliers cool.",
                 Command = new DelegateCommand(_ => Say("closelanes")),
             });
+        RefreshOutlook(c);
         Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
             Label = d.Supplier,

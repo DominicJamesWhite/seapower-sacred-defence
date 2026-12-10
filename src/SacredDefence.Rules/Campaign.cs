@@ -300,6 +300,7 @@ public partial class Campaign
         Month++;
         if (PlayAttacker) defender.Deploy(this);
         else ConsiderAttack();
+        NoteWarning();
     }
 
     void PayRunning(Side side, double years)
@@ -435,14 +436,14 @@ public partial class Campaign
             if (rng.NextDouble() < 0.6)
             {
                 Tension *= 1.2;
-                if (!PlayAttacker) Say(Pick("A fishing boat is fired on near the border.", $"{Foe(true)}'s new leader makes a speech about lost islands.",
-                    "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."), LogKind.Warning);
+                if (!PlayAttacker) Signal(+1, Pick("A fishing boat is fired on near the border.", $"{Foe(true)}'s new leader makes a speech about lost islands.",
+                    "Your ambassador is expelled.", "A neighbour patrol boat shadows your frigate for two days."));
             }
             else
             {
                 Tension *= 0.85;
-                if (!PlayAttacker) Say(Pick($"{Foe(true)}'s moderates win an election.", "Talks on fishing rights make progress.",
-                    $"{Foe(true)}'s economy is in trouble; its papers talk of cuts."), LogKind.Warning);
+                if (!PlayAttacker) Signal(-1, Pick($"{Foe(true)}'s moderates win an election.", "Talks on fishing rights make progress.",
+                    $"{Foe(true)}'s economy is in trouble; its papers talk of cuts."));
             }
         }
         if (rng.NextDouble() < Tuning.LeakChance)
@@ -452,14 +453,14 @@ public partial class Campaign
             {
                 if (PlayAttacker) return;
                 int yearsLeft = Math.Max(0, (EarliestWarMonth - Month) / 12) + (lie ? rng.Next(-2, 3) : 0);
-                Say(yearsLeft <= 1
+                Signal(0, yearsLeft <= 1
             ? $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within a year."
-            : $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.", LogKind.Warning);
+            : $"{Foe(true)}'s foreign minister says its navy will be \"ready to defend our rights\" within {yearsLeft} years.");
             }
             else if (Computer.Orders.Count > 0 && !lie)
-                Say($"A defence magazine reports {Foe(false)} has ordered a {Computer.Orders[rng.Next(Computer.Orders.Count)].Item.Name}.", LogKind.Warning);
+                Signal(+1, $"A defence magazine reports {Foe(false)} has ordered a {Computer.Orders[rng.Next(Computer.Orders.Count)].Item.Name}.");
             else
-                Say($"A defence magazine reports {Foe(false)} has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.", LogKind.Warning);
+                Signal(+1, $"A defence magazine reports {Foe(false)} has ordered a {Catalogue[rng.Next(Catalogue.Count)].Name}.");
         }
     }
 
@@ -478,7 +479,7 @@ public partial class Campaign
     /// ships, batteries and submarines there would last against its own strikes. The player's aircraft fly from home, so
     /// they keep striking for the whole campaign. The loss is never more than the fleet is worth.
     /// </summary>
-    public double EstimatedAttackCost()
+    public double EstimatedAttackCost(double? knownError = null)
     {
         int area = PlanArea;
         var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
@@ -487,7 +488,8 @@ public partial class Campaign
         foreach (var u in fleet) u.Zone = area;
         // Mines the player could lay there during the campaign count as if already laid.
         (imaginedArea, imaginedLaneMines) = (area, MinesLayable(area, CampaignDays) * Math.Min(1, Tuning.SweptLaneWidthKm / Math.Max(0.1, Theatre.Areas[area].WidthKm)));
-        double error = Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
+        // The neighbour's own staff err; a caller that gives the error draws no chance.
+        double error = knownError ?? Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
         double theirs = Threat(Player, Neighbour, area) * error;
         // Aircraft fly from home and submarines cannot be struck from the air: both last the whole campaign.
         double lasting = (Threat(Player, Neighbour, area, onlyAircraft: true) + Threat(Player, Neighbour, area, onlySubmarines: true)) * error;
@@ -528,8 +530,8 @@ public partial class Campaign
             return;
         }
         if (cost <= resolve * 1.5 && rng.NextDouble() < 0.3)
-            Say(Pick($"{Foe(true)} calls up its naval reserves for \"exercises\".", $"Satellite photos show {Foe(false)}'s fleet fuelling in port.",
-                $"{Foe(true)}'s embassy sends its families home.", $"{Foe(true)}'s warships exercise off your coast."), LogKind.Warning);
+            Signal(+1, Pick($"{Foe(true)} calls up its naval reserves for \"exercises\".", $"Satellite photos show {Foe(false)}'s fleet fuelling in port.",
+                $"{Foe(true)}'s embassy sends its families home.", $"{Foe(true)}'s warships exercise off your coast."));
     }
 
     void UpdateEstimate()
