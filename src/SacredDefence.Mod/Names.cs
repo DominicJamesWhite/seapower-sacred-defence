@@ -12,6 +12,22 @@ static class Names
         ["China"] = "CN", ["Japan"] = "JP", ["Local"] = "--",
     };
 
+    /// <summary>Each kind of unit: its heading in a list, in the order lists show them, and its name for one unit.</summary>
+    static readonly (string kind, string heading, string one)[] Kinds =
+    {
+        ("carrier", "Carriers", "carrier"), ("cruiser", "Cruisers", "cruiser"), ("destroyer", "Destroyers", "destroyer"),
+        ("frigate", "Frigates", "frigate"), ("boat", "Missile and patrol boats", "fast attack craft"), ("sweeper", "Minesweepers", "minesweeper"),
+        ("landing", "Landing ships", "landing ship"), ("supply", "Supply ships", "supply ship"), ("submarine", "Submarines", "submarine"),
+        ("fighter", "Fighters", "fighter"), ("strike", "Strike aircraft", "strike aircraft"), ("patrol", "Patrol aircraft", "patrol aircraft"),
+        ("aew", "Airborne early warning", "early warning aircraft"), ("helicopter", "Helicopters", "helicopter"),
+        ("battery", "Shore missile batteries", "shore missile battery"), ("samsite", "Surface-to-air missile sites", "surface-to-air missile site"),
+        ("radar", "Radars", "radar"), ("airbase", "Airbases", "airbase"),
+    };
+
+    internal static int KindOrder(string kind) { int i = Array.FindIndex(Kinds, k => k.kind == kind); return i < 0 ? 99 : i; }
+    internal static string KindHeading(string kind) => Array.Find(Kinds, k => k.kind == kind).heading ?? kind;
+    internal static string KindName(string kind) => Array.Find(Kinds, k => k.kind == kind).one ?? kind;
+
     internal static string Flag(string supplier) => Flags.TryGetValue(supplier ?? "", out var f) ? f : "--";
 
     /// <summary>A class name without the kind word: "Oliver Hazard Perry frigate" becomes "Oliver Hazard Perry".</summary>

@@ -55,15 +55,6 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         ("SHORE", i => i.IsShore),
     };
 
-    static readonly Dictionary<string, string> KindNames = new()
-    {
-        ["carrier"] = "Carriers", ["cruiser"] = "Cruisers", ["destroyer"] = "Destroyers", ["frigate"] = "Frigates",
-        ["boat"] = "Missile and patrol boats", ["sweeper"] = "Minesweepers", ["landing"] = "Landing ships", ["supply"] = "Supply ships",
-        ["submarine"] = "Submarines", ["fighter"] = "Fighters", ["strike"] = "Strike aircraft", ["patrol"] = "Patrol aircraft",
-        ["aew"] = "Airborne early warning", ["helicopter"] = "Helicopters", ["battery"] = "Shore missile batteries",
-        ["samsite"] = "Surface-to-air missile sites", ["radar"] = "Radars", ["airbase"] = "Airbases",
-    };
-
     readonly Campaign campaign;
     readonly Dictionary<Item, int> counts = new();
     readonly object setup;
@@ -212,8 +203,8 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         var sale = c.Catalogue.Where(c.Commissionable).ToList();
         Tabs = TabKinds.Select((t, n) => new CommissionTab(t.name, n == tab, sale.Any(t.fits), () => { tab = n; Refresh(); })).ToList();
         double left = c.CommissionMoney - Cost;
-        Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => KindNames.Keys.ToList().IndexOf(g.Key) is int k && k >= 0 ? k : 99)
-            .Select(g => new CommissionGroup(KindNames.GetValueOrDefault(g.Key, g.Key), g.OrderByDescending(i => i.Price)
+        Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
+            .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.Price)
                 .Select(i => Row(i, Step(i) * i.Price <= left + 1e-6)).ToList()))
             .ToList();
         Chosen = counts.OrderByDescending(kv => kv.Key.Price * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.Price <= left + 1e-6)).ToList();
