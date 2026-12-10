@@ -344,7 +344,8 @@ public class BattleWatcher : MonoBehaviour
     /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.
     /// Shore sites stay where they stand.</item>
     /// <item>Ships the rules lost, as to mines, leave the scene. The game's clock and date move on by the time jumped.</item>
-    /// <item>Aircraft are left as they are.</item>
+    /// <item>A jump of Tuning.AirRecoveryJumpMinutes or more lands every aircraft on its base or carrier. A shorter one
+    /// leaves them as they are.</item>
     /// </list>
     /// </summary>
     internal void Jump(int hours)
@@ -388,6 +389,7 @@ public class BattleWatcher : MonoBehaviour
         Session.RunStep($"tactical jump {hours * 60} " + string.Join(" ", parts));
         long rulesMs = timer.ElapsedMilliseconds;
         AdvanceClock(Session.Commands.Jumped);
+        if (Session.Commands.Jumped >= Tuning.AirRecoveryJumpMinutes) LandAllAircraft();
 
         // Ships the rules lost leave the scene; the rest go where the rules have them.
         foreach (var w in live.Where(w => units[w.Placed.UnitId].Sunk).ToList())
@@ -424,6 +426,22 @@ public class BattleWatcher : MonoBehaviour
         AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
         Session.SaveIfDirty();
         Entry.Log.LogInfo($"Time jump: +{hours}h asked, {Session.Commands.Jumped / 60.0:0.#} h jumped, {c.Phase}; rules {rulesMs} ms, game {timer.ElapsedMilliseconds - rulesMs} ms");
+    }
+
+    /// <summary>Lands every aircraft on its base or carrier at once, on both sides, with the game's own call: refuelled, its
+    /// stores back in the magazine and ready to fly again, as at the end of a Task Force mission. Bases and carriers then
+    /// launch again as they would. Airliners, which belong to no base, keep flying.</summary>
+    static void LandAllAircraft()
+    {
+        int decks = 0;
+        foreach (var unit in Singleton<ObjectsManager>.Instance._listOfAllUnits.ToList())
+        {
+            var deck = unit == null || unit.IsDestroyed ? null : unit._obp?._flightDeck;
+            if (deck == null || deck.Inoperable.Value) continue;
+            try { deck.RecoverAll(instant: true, abortAllTasks: true); decks++; }
+            catch (Exception e) { Entry.Log.LogWarning($"Could not land the aircraft of {unit.name}: {e.Message}"); }
+        }
+        Entry.Log.LogInfo($"Time jump: aircraft landed on {decks} bases and carriers.");
     }
 
     /// <summary>Moves the game's clock and date on by some minutes, and its sky with them.</summary>
