@@ -42,11 +42,13 @@ public sealed class NavyDoctrine
     static NavyRole CarrierAir(double s) => new("Carrier air wing", s, i => i.CarrierCapable && i.IsAircraft, airWing: true);
     static NavyRole MissileShips(double s) => new("Missile cruisers and destroyers", s,
         i => i.Kind is "cruiser" or "destroyer" && Get(i.RangeKm, WeaponClass.AntiShip) >= 100, i => Get(i.RangeKm, WeaponClass.AntiShip));
+    // Escorts and boats are chosen by kind. The catalogue's weapon load only orders them, because some ships, such as the
+    // Jianghu and Luda, carry no load the catalogue counts and would otherwise never be bought.
     static NavyRole AirDefence(double s) => new("Air-defence escorts", s,
-        i => i.Kind is "cruiser" or "destroyer" or "frigate" && Get(i.Load, WeaponClass.AntiAir) > 0, i => i.AirRadarKm);
+        i => i.Kind is "cruiser" or "destroyer" or "frigate", i => (Get(i.Load, WeaponClass.AntiAir) > 0 ? 1000 : 0) + i.AirRadarKm);
     static NavyRole AswEscorts(double s) => new("Anti-submarine escorts", s,
-        i => i.Kind is "destroyer" or "frigate" && Get(i.Load, WeaponClass.AntiSub) > 0, i => i.SonarKm);
-    static NavyRole MissileBoats(double s) => new("Missile boats", s, i => i.Kind == "boat" && Get(i.Load, WeaponClass.AntiShip) > 0);
+        i => i.Kind is "destroyer" or "frigate", i => (Get(i.Load, WeaponClass.AntiSub) > 0 ? 1000 : 0) + i.SonarKm);
+    static NavyRole MissileBoats(double s) => new("Missile boats", s, i => i.Kind == "boat", i => Get(i.Load, WeaponClass.AntiShip) > 0 ? 1 : 0);
     static NavyRole Submarines(double s) => new("Submarines", s, i => i.IsSubmarine);
     static NavyRole LongRangeStrike(double s) => new("Long-range strike aircraft", s, i => i.Kind == "strike", i => i.CruiseRangeKm);
     static NavyRole Strike(double s) => new("Strike aircraft", s, i => i.Kind == "strike");
@@ -63,9 +65,11 @@ public sealed class NavyDoctrine
     /// if it can afford one unit of that role with that role's share.</summary>
     public static readonly NavyDoctrine[] Attacker =
     {
-        new("Blue-water carrier navy", Carriers(0.30), CarrierAir(0.20), AirDefence(0.20), AswEscorts(0.15), Submarines(0.10), Supply(0.05)),
+        // Carrier navy: CBO 1977 buying costs, carrier 24%, air wing 43%, escorts 33% (tools/research/navy-doctrines.md).
+        new("Blue-water carrier navy", Carriers(0.24), CarrierAir(0.40), AirDefence(0.18), AswEscorts(0.12), Supply(0.06)),
         new("Blue-water missile navy", MissileShips(0.40), Submarines(0.20), AswEscorts(0.15), Patrol(0.10), Supply(0.10), Sweepers(0.05)),
-        new("Long-range air power", LongRangeStrike(0.45), Fighters(0.20), Patrol(0.10), EarlyWarning(0.05), MissileBoats(0.10), Sweepers(0.10)),
+        // Long-range air: 70-80 of about 100 aircraft in a Soviet strike carried missiles (tools/research/navy-doctrines.md).
+        new("Long-range air power", LongRangeStrike(0.65), Fighters(0.20), Patrol(0.10), EarlyWarning(0.05)),
         new("Missile-boat navy", MissileBoats(0.45), AswEscorts(0.15), Submarines(0.15), Fighters(0.15), Sweepers(0.10)),
         new("Submarine navy", Submarines(0.55), AswEscorts(0.15), Patrol(0.15), MissileBoats(0.10), Sweepers(0.05)),
         new("Balanced fleet", AirDefence(0.20), AswEscorts(0.20), MissileBoats(0.15), Submarines(0.15), Fighters(0.15), Strike(0.10), Sweepers(0.05)),
@@ -76,7 +80,7 @@ public sealed class NavyDoctrine
     {
         new("denial", MissileBoats(0.35), Batteries(0.30), Submarines(0.25), Sweepers(0.10)),
         new("balanced", AswEscorts(0.25), MissileBoats(0.25), Submarines(0.20), Batteries(0.15), Sweepers(0.10), Supply(0.05)),
-        new("air", Fighters(0.35), Strike(0.30), SamSites(0.15), Patrol(0.10), MissileBoats(0.10)),
+        new("air", Fighters(0.30), Strike(0.25), SamSites(0.15), EarlyWarning(0.10), Patrol(0.10), MissileBoats(0.10)),
     };
 
     /// <summary>The doctrine's weight for each kind of unit, for the monthly buying that follows: the shares of the roles
