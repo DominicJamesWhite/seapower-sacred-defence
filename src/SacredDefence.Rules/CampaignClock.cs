@@ -194,7 +194,7 @@ public partial class Campaign
         // Ships in the tactical view that sent no position, as in a catch-up, are taken to have stayed where they were.
         foreach (var u in played.Where(u => !reported.Contains(u) && u.Item.IsSurface))
             Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
-        if (Phase == Phase.Peace) PeaceUpkeep(Tuning.StepMinutes);
+
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -224,11 +224,7 @@ public partial class Campaign
             FuelOrders(Neighbour);
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
-        else if (Phase == Phase.Peace && (PeaceMinute += Tuning.StepMinutes) >= Tuning.DaysPerMonth * Tuning.MinutesPerDay)
-        {
-            PeaceMinute = 0;
-            AdvanceMonth();
-        }
+        else if (Phase == Phase.Peace) PeaceStep(Tuning.StepMinutes);
         SyncPlayed();
         foreach (var u in enemy)
         {
@@ -386,12 +382,7 @@ public partial class Campaign
                 else
                 {
                     foreach (var side in sides) Move(side, step / 60.0);
-                    PeaceUpkeep(step);
-                    if ((PeaceMinute += step) >= Tuning.DaysPerMonth * Tuning.MinutesPerDay)
-                    {
-                        PeaceMinute -= Tuning.DaysPerMonth * Tuning.MinutesPerDay;
-                        AdvanceMonth();
-                    }
+                    PeaceStep(step);
                 }
             }
         }
@@ -401,20 +392,30 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// Fuel and stores in peace, as in war: after each step of some minutes, ships low on fuel head for port (FuelOrders),
-    /// and once a day each ship away from port uses a day of its stores and refills in port or from a supply ship
-    /// alongside (SupplyOrders). Called before PeaceMinute moves on by the step.
+    /// Moves the peace clock on by some minutes, with the business of peace, as in war:
+    /// <list type="bullet">
+    /// <item>Ships low on fuel head for port (FuelOrders).</item>
+    /// <item>On each new day, each ship away from port uses a day of its stores and refills in port or from a supply ship
+    /// alongside (SupplyOrders), and refits due to end that day end.</item>
+    /// <item>At the end of a month, the month's accounts (AdvanceMonth), which may start the war.</item>
+    /// </list>
     /// </summary>
-    void PeaceUpkeep(int minutes)
+    void PeaceStep(int minutes)
     {
         FuelOrders(Player);
         FuelOrders(Neighbour);
-        int day = Tuning.MinutesPerDay;
-        for (int days = (PeaceMinute + minutes) / day - PeaceMinute / day; days > 0; days--)
+        int day = Tuning.MinutesPerDay, before = PeaceMinute;
+        PeaceMinute += minutes;
+        for (int days = PeaceMinute / day - before / day; days > 0; days--)
         {
             SupplyOrders(Player);
             SupplyOrders(Neighbour);
+            foreach (var side in new[] { Player, Neighbour })
+                foreach (var u in side.Afloat.Where(u => u.InRefit).ToList()) EndRefit(side, u);
         }
+        if (PeaceMinute < Tuning.DaysPerMonth * day) return;
+        PeaceMinute -= Tuning.DaysPerMonth * day;
+        AdvanceMonth();
     }
 
     /// <summary>Whether a jump is running: ships in the tactical view are moved by the rules, not by the game.</summary>

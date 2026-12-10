@@ -21,7 +21,9 @@ namespace SacredDefence;
 public partial class Campaign
 {
     /// <summary>Days since the campaign began: months of peace, then days of war.</summary>
-    public int Today => Month * 30 + WarDay;
+    /// <summary>The campaign's day: 30 for each month of peace, the days of peace since the last month's accounts, and
+    /// the days of war. The peace clock stops when war starts, so the count runs on from there.</summary>
+    public int Today => Month * Tuning.DaysPerMonth + PeaceMinute / Tuning.MinutesPerDay + WarDay;
 
     static bool HasRefits(Item item) => item.IsSurface || item.IsSubmarine;
 
@@ -50,6 +52,17 @@ public partial class Campaign
         u.AgeYears = age / 360.0;
     }
 
+    /// <summary>A ship whose refit is over leaves it, on the day it ends.</summary>
+    void EndRefit(Side side, Unit u)
+    {
+        if (!u.InRefit || Today < u.RefitUntilDay) return;
+        u.RefitUntilDay = 0;
+        u.RefitDueDay = Today + Tuning.RefitIntervalDays;
+        if (side == Neighbour && Distant) SendHome(u, 0);
+        u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
+        if (side == Human) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
+    }
+
     /// <summary>Ages units, runs refits and retires units at the end of their lives.</summary>
     void Upkeep(Side side)
     {
@@ -65,12 +78,7 @@ public partial class Campaign
             if (!HasRefits(u.Item)) continue;
             if (u.InRefit)
             {
-                if (Today < u.RefitUntilDay) continue;
-                u.RefitUntilDay = 0;
-                u.RefitDueDay = Today + Tuning.RefitIntervalDays;
-                if (side == Neighbour && Distant) SendHome(u, 0);
-                u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
-                if (side == Human) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
+                EndRefit(side, u);
                 continue;
             }
             u.OverdueYears = Math.Max(0, (Today - u.RefitDueDay) / 360.0);
