@@ -106,6 +106,31 @@ public partial class Campaign
     {
         played = TacticalForces();
         TacticalBattle = battle;
+        tacticalBase = played.ToDictionary(u => u, u => new Dictionary<WeaponClass, int>(u.Rounds));
+    }
+
+    /// <summary>Each unit's rounds when it entered the tactical view. The tactical view reports rounds as a share of these.</summary>
+    Dictionary<Unit, Dictionary<WeaponClass, int>> tacticalBase;
+
+    /// <summary>A unit's rounds of a kind when it entered the tactical view, or now if it is not in it.</summary>
+    public int BaseRoundsOf(Unit u, WeaponClass c) =>
+        tacticalBase != null && tacticalBase.TryGetValue(u, out var r) ? r.GetValueOrDefault(c) : u.RoundsOf(c);
+
+    /// <summary>
+    /// Damage and rounds left, as the tactical view reports them while it runs. The tactical view is right for the units
+    /// in it: its damage and rounds replace the campaign's.
+    /// </summary>
+    public void TacticalState(IEnumerable<(int id, double damage, double roundsLeft)> states)
+    {
+        if (played == null) return;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, damage, left) in states)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk) continue;
+            u.Damage = Math.Clamp(damage, 0, 1) * u.HitPoints;
+            foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
+                if (u.Item.LoadOf(cls) > 0) u.Rounds[cls] = (int)Math.Round(BaseRoundsOf(u, cls) * Math.Clamp(left, 0, 1));
+        }
     }
 
     /// <summary>Minutes of the tactical view's time since the last month of peace ended.</summary>
@@ -122,12 +147,16 @@ public partial class Campaign
             u.Sunk = true;
             side.ValueLost += u.BookValue;
             played?.Remove(u);
-            Say(side == Player ? $"{u.Name} lost." : $"Enemy {u.Item.Name} sunk.", LogKind.Battle, u.Zone);
+            Say(side == Player ? $"{u.Name} lost." : u.Item.IsAircraft ? $"Enemy {u.Item.Name} shot down." : $"Enemy {u.Item.Name} sunk.", LogKind.Battle, u.Zone);
         }
     }
 
     /// <summary>Closes the tactical view, as when it fails to open.</summary>
-    public void EndTactical() => played = null;
+    public void EndTactical()
+    {
+        played = null;
+        tacticalBase = null;
+    }
 
     /// <summary>
     /// Ten minutes of the tactical view's time, in the campaign. First its ships and submarines are moved to where the
@@ -204,6 +233,7 @@ public partial class Campaign
             {
                 Place(u);
                 played.Add(u);
+                if (tacticalBase != null) tacticalBase[u] = new Dictionary<WeaponClass, int>(u.Rounds);
                 TacticalArrivals.Add(u);
             }
         foreach (var u in enemy)

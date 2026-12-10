@@ -30,7 +30,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 5. **War starting and ending.** Built, untested: the sides turn hostile when the war starts, and hold fire in a ceasefire. The rules decide when. At war, the two sides become hostile and weapons are freed. At a ceasefire, they hold fire.
 6. **The neighbour's commander.** Built for ships, untested: every hour of war, the neighbour's ships that the rules give new orders are sent on their new routes. The rules' plans for the attacker become game orders for its groups: waypoints, patrol zones, attacks and returns to port.
 7. **Merchant traffic.** Each side's merchant ships, added by the mod at one end of a sea lane and removed at the other. Losses feed the economy and politics. Figures for trade need sources.
-8. **Results.** Built, untested: ships and shore sites lost are reported as they go. Each unit lost is reported to the rules, for the accounts, support and the end of the war.
+8. **Results.** Built, untested: ships, shore sites and aircraft lost are reported as they go, and so are damage and rounds left. Each loss counts in the accounts, support and the end of the war.
 
 ## What goes
 

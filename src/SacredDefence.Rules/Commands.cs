@@ -494,8 +494,14 @@ public class Commands
                         for (int i = int.Parse(w[2]); i > 0; i--) Retasked = c.TacticalStep(Array.Empty<(int, double, double)>());
                         break;
                     case "lost":
-                        // Ships, submarines and shore sites sunk or destroyed in the tactical view, by id, with commas.
+                        // Units sunk, destroyed or shot down in the tactical view, by id, with commas.
                         c.TacticalLost(w[2].Split(',').Select(int.Parse));
+                        break;
+                    case "state":
+                        // Damage and rounds left of units in the tactical view, as id:damage share:rounds left share.
+                        c.TacticalState(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
+                            double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
                         break;
                     case "step":
                         var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
@@ -654,7 +660,7 @@ public class Commands
         var u = OutcomeUnit(id);
         if (u != null)
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
-                o.Rounds[cls] = (int)Math.Round(u.RoundsOf(cls) * Math.Min(1, left));
+                o.Rounds[cls] = (int)Math.Round(c.BaseRoundsOf(u, cls) * Math.Min(1, left));
         return o;
     }
 

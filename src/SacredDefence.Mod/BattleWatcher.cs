@@ -42,6 +42,8 @@ public class BattleWatcher : MonoBehaviour
         w.aircraftLeft.Clear();
         w.flown.Clear();
         w.airborne.Clear();
+        w.missing.Clear();
+        w.airLost.Clear();
         Shipyard.Drop();
     }
 
@@ -59,12 +61,17 @@ public class BattleWatcher : MonoBehaviour
         public bool Ordered;
         /// <summary>Its loss has been reported to the campaign.</summary>
         public bool Reported;
+        /// <summary>The damage and share of rounds left last reported to the campaign. Below zero: none yet.</summary>
+        public double ReportedDamage = -1, ReportedLeft = -1;
+        public double Left => StartRounds > 0 ? (double)Rounds / StartRounds : 1;
     }
 
     List<Watched> watched;
     /// <summary>By side and aircraft type: how many are left, and every aircraft seen in the air.</summary>
     readonly Dictionary<(int, string), int> aircraftLeft = new Dictionary<(int, string), int>();
     readonly Dictionary<(int, string), HashSet<ObjectBase>> flown = new Dictionary<(int, string), HashSet<ObjectBase>>();
+    /// <summary>By side and aircraft type: how many were missing at the last step, and how many have been reported lost.</summary>
+    readonly Dictionary<(int, string), int> missing = new Dictionary<(int, string), int>(), airLost = new Dictionary<(int, string), int>();
     /// <summary>By side and aircraft type, those in the air at the last count: where each is, the last waypoint it has, and
     /// its share of fuel left.</summary>
     readonly Dictionary<(int, string), List<(double lat, double lon, double goLat, double goLon, double fuel)>> airborne =
@@ -242,8 +249,18 @@ public class BattleWatcher : MonoBehaviour
         // Units lost since the last step are counted against their side at once, so the campaign's accounts and the
         // war's end can follow them.
         var lost = watched.Where(w => w.Sunk && !w.Reported).ToList();
-        if (lost.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lost.Select(w => w.Placed.UnitId)));
         foreach (var w in lost) w.Reported = true;
+        var lostIds = lost.Select(w => w.Placed.UnitId).Concat(AircraftLost(plan)).ToList();
+        if (lostIds.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lostIds));
+        // Damage and rounds of units whose state changed since the last report. The first report sends every unit.
+        var changed = watched.Where(w => !w.Sunk && w.Unit != null
+                                         && (Math.Abs(w.Damage - w.ReportedDamage) >= 0.01 || Math.Abs(w.Left - w.ReportedLeft) >= 0.001)).ToList();
+        if (changed.Count > 0)
+        {
+            Session.RunStep("tactical state " + string.Join(" ", changed.Select(w =>
+                FormattableString.Invariant($"{w.Placed.UnitId}:{Math.Min(1, w.Damage):0.###}:{w.Left:0.###}"))));
+            foreach (var w in changed) (w.ReportedDamage, w.ReportedLeft) = (w.Damage, w.Left);
+        }
         // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
         bool report = c.Phase != Phase.Peace || ++quietSteps >= StepsPerDay;
         if (report) quietSteps = 0;
@@ -266,6 +283,29 @@ public class BattleWatcher : MonoBehaviour
             w.Ordered = false;
             Order(w);
         }
+    }
+
+    /// <summary>
+    /// Aircraft lost since the last step, by campaign id. An aircraft type with fewer left than the mission began with has
+    /// lost the difference, once it has been short at two steps running: a count taken as an aircraft moves between a deck
+    /// and the air may miss it. The ids are taken in the order the end of the mission takes them, airborne ones first.
+    /// </summary>
+    List<int> AircraftLost(BattlePlan plan)
+    {
+        var ids = new List<int>();
+        if (aircraftLeft.Count == 0) return ids;
+        foreach (var type in plan.Aircraft.GroupBy(a => (a.Side, a.Type)))
+        {
+            var planes = type.OrderByDescending(a => a.Airborne).ToList();
+            int short_ = Math.Max(0, planes.Count - aircraftLeft.GetValueOrDefault(type.Key));
+            int sure = Math.Min(short_, missing.GetValueOrDefault(type.Key));
+            missing[type.Key] = short_;
+            int done = airLost.GetValueOrDefault(type.Key);
+            if (sure <= done) continue;
+            ids.AddRange(planes.Skip(done).Take(sure - done).Select(a => a.UnitId));
+            airLost[type.Key] = sure;
+        }
+        return ids;
     }
 
     /// <summary>The war starts: the two sides become hostile, as the mission editor's relations set them.</summary>
@@ -570,6 +610,8 @@ public class BattleWatcher : MonoBehaviour
         aircraftLeft.Clear();
         flown.Clear();
         airborne.Clear();
+        missing.Clear();
+        airLost.Clear();
         Entry.Log.LogInfo($"Battle {plan.Battle} near {plan.Zone + 1} over: {list.Count(w => w.Sunk)} sunk, {list.Count(w => w.Unit == null)} never found in the scene.");
         // The last part of a step counts as a whole one if it is at least half.
         if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }
