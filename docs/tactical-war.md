@@ -45,11 +45,12 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
    - **Hits:** the rules roll a hit for each ship as its path enters a field, in real time and in jumps. In real time the mod sets off one game `sea_mine` at the ship, so the game does the damage. In a jump the rules do the damage.
    - **Laying:** on the shipyard window's FLEET page, a minelayer is given one of the player's fields, or MARK FIELD hands over the map's polygon tool to draw a new one. Minelayers load mines at their home port, sail into the field and lay, as in Command: Modern Operations' mining missions. Mines are bought 50 at a time on the STORES page.
    - **Both sides:** the attacker lays mines too, anywhere at sea, including off the defender's ports and lanes, as Iran did in 1987–88. Neutral ships lost in a field count against the side that laid it.
-10. **Signs of life.** Not built. Fishing boats, airliners and whales on the game's civilian routes. The design:
-   - **Numbers:** sourced counts for each place: fishing boats at sea, daily flights and whales seen. A place with no source has none of that kind.
-   - **Fishing boats:** the region's own kinds, such as dhows in the Gulf and trawlers in the north, sail from the coasts' fishing ports to fishing grounds and back.
-   - **Airliners:** cross the map along real air routes, edge to edge, and fly to and from each coast's main civil airport, and neutral neighbours' airports on the map.
-   - **In war:** traffic falls, by sourced figures where found. Those that remain can be hit by mistake. A fishing boat or airliner hit counts against the side that fired, as a merchant ship does. In 1988 USS Vincennes shot down Iran Air 655 over the Gulf, killing 290 people.
+10. **Signs of life.** Built, untested in the game. Fishing boats, airliners and whales, from tools/life.csv, which takes its figures from tools/research/signs-of-life.md. The game's civilian routes run the boats and airliners, as they run the merchant ships:
+   - **Numbers:** a place or kind with no sourced row has none. Every scale is a design choice: one boat on the map for 20 at sea, at most 10 from one port, one airliner for 5 movements, 2 whales. Where a source counts a whole fleet rather than boats out, half are taken to be at sea.
+   - **Fishing boats:** the region's own kinds, such as dhows in the Arabian seas, sampans in East Asia and stern trawlers off the Falklands. They sail from a named fishing port to two grounds within 40 km and home. Boats with no named port, such as the Chinese boats at the Northern Limit Line, come and go at the outer sea areas.
+   - **Airliners:** fly to and from each civil airport on the map with a sourced count of movements, on three fixed bearings from 250 km out.
+   - **Whales:** humpback and fin whales, the kinds the game has, where a source records them. The game moves them itself.
+   - **In war:** airliners fall to 1.8% of normal, as at Dubai on 2 March 2026. Fishing falls with the share of merchant sailings, a design choice, as no source gives the fall in fishing. A boat or airliner hit counts against the side that fired, as a merchant ship does. In 1988 USS Vincennes shot down Iran Air 655 over the Gulf, killing 290 people.
 
 ## What goes
 

@@ -323,6 +323,22 @@ public static class Tuning
     /// <summary>Real merchant sailings each merchant ship on the map stands for. A choice, so the busiest lanes do not fill
     /// the game with hundreds of ships: Hormuz, at 92 a day, shows about 18 at sea at once.</summary>
     public const double MerchantSailingsPerShip = 5;
+    /// <summary>Share of a fishing fleet at sea on a day, where a source counts only the fleet. A design choice: no source
+    /// gives it.</summary>
+    public const double FleetAtSeaShare = 0.5;
+    /// <summary>Real fishing boats at sea each one on the map stands for. A design choice, as for merchant ships.</summary>
+    public const double BoatsPerMapBoat = 20;
+    /// <summary>Most fishing boats on the map from one port or ground at once. A design choice, to keep the game quick:
+    /// Palk Bay alone has over 9,500 boats.</summary>
+    public const int MapBoatsPerPort = 10;
+    /// <summary>Real aircraft movements each airliner on the map stands for. A design choice, as for merchant ships.</summary>
+    public const double MovementsPerMapFlight = 5;
+    /// <summary>Share of civil flights that still fly in war. Dubai International, which normally handles about 1,200 flights
+    /// a day, handled 22 on 2 March 2026 during the Gulf war (Airnav Radar, 2026).</summary>
+    public const double WarFlightShare = 22.0 / 1200;
+    /// <summary>Whales on the map at a place where a source records them. A design choice: no source counts whales seen at
+    /// once.</summary>
+    public const int WhalesPerPlace = 2;
     /// <summary>Days the attacker must keep its landed troops supplied to win.</summary>
     public const int DaysToHoldGoal = 14;
     /// <summary>Attacking troops needed for each defender: the old rule of thumb that an attack needs three to one.</summary>

@@ -9,6 +9,7 @@ How to read the figures:
 - Airport coordinates are latitude, longitude in decimal degrees, from Wikidata, which takes them from Wikipedia [1].
 - Airport passenger and movement counts come from the airport's Wikipedia infobox or Wikidata [1], unless another source is named. An aircraft movement is one take-off or one landing.
 - "A day" figures marked "yearly figure ÷ 365" are plain division of a sourced yearly figure.
+- Fishing ports are listed only where a cited source names them.
 - Fleet counts are boats registered or licensed in a port, district or country. Few sources count boats at sea on a given day. Where one does, it says so.
 - Counts from 2020–2021 are low because of COVID-19 travel limits.
 
@@ -18,86 +19,85 @@ How to read the figures:
   - Western Hormozgan, Iran: on average 306 vessels active each month (122 boats, 153 launches, 31 sardine boats), 1993 survey [2].
   - Hormozgan: "450 fishing boats once operated there" (article undated) [3]. Hormozgan landed about 386,600 tonnes in the fishing year before 2026 [4].
   - Musandam, Oman: Khasab fishing port serves 2,100 fishermen, 1,100 boats and 41 fishing vessels, 2021 [5].
-  - Kinds: small open boats ("launches") and wooden dhows (lenj in Iran) [2][4].
-  - Main fishing ports: Bandar Abbas {P:Bandar Abbas}; Qeshm {P:Qeshm (city)}; Khasab {P:Khasab}; Dibba {P:Dibba Al-Baya}.
+  - Kinds: small boats, launches and sardine boats [2].
+  - Fishing ports named in the sources: Bandar Abbas (27.186, 56.281) [4][6]; Khasab (26.183, 56.25) [5].
 - **Airports:**
-  - Iran coast: Bandar Abbas International {A:Bandar Abbas International Airport}. 1,289,063 passengers and 11,406 movements in 2017, about 31 movements a day (yearly figure ÷ 365).
-  - Iran, inside the strait: Qeshm International {A:Qeshm International Airport}. 435,193 passengers in 2019.
-  - Oman coast: Khasab {A:Khasab Airport}. Traffic not found.
-  - UAE coast: Ras Al Khaimah International {A:Ras Al Khaimah International Airport}; Fujairah International {A:Fujairah International Airport}. Traffic not found.
+  - Iran coast: Bandar Abbas International (27.218, 56.378). 1,289,063 passengers and 11,406 movements in 2017, about 31 movements a day (yearly figure ÷ 365).
+  - Iran, inside the strait: Qeshm International (26.755, 55.902). 517,097 passengers and 5,521 movements in 2017.
+  - Oman coast: Khasab (26.171, 56.241). Traffic not found.
+  - UAE coast: Ras Al Khaimah International (25.614, 55.939); Fujairah International (25.112, 56.324). Traffic not found.
 - **Overflights:**
   - Airway Amber 59, a 20-mile-wide lane from Bandar Abbas to Dubai, crossed the strait in 1988. Iran Air 655 was flying it [7].
   - Daily count of flights crossing the strait: not found. For scale: about 2,838 flights a day used UAE airspace in 2025 [8].
-- **Whales:** Arabian Sea humpback whale, an endangered population that stays all year in the northern Arabian Sea and Gulf of Oman [11][12]. Records in the Gulf itself include a 1984 sighting near Khor Musa, Iran [11]. Bryde's whale is "fairly common" in the northern Indian Ocean including the Gulf [12]. Sighting count in the strait: not found.
+- **Whales:** Arabian Sea humpback whale, an endangered population that stays all year in the northern Arabian Sea and Gulf of Oman [10][11]. Records in the Gulf itself include a 1984 sighting near Khor Musa, Iran [10]. Sighting count in the strait: not found.
 
 ## Strait of Gibraltar
 
 - **Fishing boats:**
-  - Barbate, Spain: "more than 200 boats" once, "about twenty" in 2026 [13].
+  - Barbate, Spain: "more than 200 boats" once, "about twenty" in 2026 [12].
   - Count for the whole strait: not found.
-  - Kinds: small longliners for blackspot seabream, mainly from Tarifa and Algeciras; Moroccan longliners from Tangier [14].
-  - Main fishing ports: Algeciras {P:Algeciras}; Tarifa {P:Tarifa}; Barbate {P:Barbate}; Tangier {P:Tangier}.
+  - Kinds: not found.
+  - Fishing ports named in the sources: Barbate (36.19, -5.92) [12].
 - **Airports:**
-  - Gibraltar (UK): Gibraltar International {A:Gibraltar International Airport}. 437,172 passengers in 2025.
-  - Morocco: Tangier Ibn Battouta {A:Tangier Ibn Battouta Airport}. 1,432,175 passengers in 2022. Tétouan Sania Ramel {A:Sania Ramel Airport}. 253,552 passengers and 2,147 movements in 2023.
+  - Gibraltar (UK): Gibraltar International (36.151, -5.35). 437,172 passengers in 2025; 3,868 movements in 2022.
+  - Morocco: Tangier Ibn Battouta (35.727, -5.917). 1,432,175 passengers in 2022. Tétouan Sania Ramel (35.594, -5.32). 253,552 passengers and 2,147 movements in 2023.
 - **Overflights:** Not found.
-- **Whales:** A 2001–2004 summer ship survey made 616 sightings of 7 cetacean species. Sperm whales and pilot whales kept to the deep central strait. Killer whales kept to the south-west, near the bluefin tuna fishery [14]. From 2016 to 2025, 347 sightings of 692 fin whales were logged, most moving west in June–August [15].
+- **Whales:** A 2001–2004 summer ship survey made 616 sightings of 7 cetacean species. Sperm whales and pilot whales kept to the deep central strait. Killer whales kept to the south-west, near the bluefin tuna fishery [13]. From 2016 to 2025, 347 sightings of 692 fin whales were logged, most moving west in June–August [14].
 
 ## Strait of Sicily
 
 - **Fishing boats:**
-  - Italy: about 476 bottom trawlers, 9 pelagic trawlers, 26 purse seiners, 45 longliners and 669 small-scale boats from Sicilian ports work the channel (GFCM data, about 2010) [16].
-  - Mazara del Vallo alone: 278 vessels in 2008, about half of them demersal trawlers of 24–40 m [16].
-  - Tunisia (whole country): 11,082 vessels in 2010, of which 10,388 small-scale boats, 321 purse seiners and 373 trawlers [16].
-  - Malta: 1,111 vessels in 2011 [16].
-  - Main fishing ports: Mazara del Vallo {P:Mazara del Vallo}; Lampedusa {P:Lampedusa}; Sfax, Tunisia {P:Sfax}.
+  - Italy: about 476 bottom trawlers, 9 pelagic trawlers, 26 purse seiners, 45 longliners and 669 small-scale boats from Sicilian ports work the channel (GFCM data, about 2010) [15].
+  - Mazara del Vallo alone: 278 vessels in 2008, about half of them demersal trawlers of 24–40 m [15].
+  - Tunisia (whole country): 11,082 vessels in 2010, of which 10,388 small-scale boats, 321 purse seiners and 373 trawlers [15].
+  - Malta: 1,111 vessels in 2011 [15].
+  - Fishing ports named in the sources: Mazara del Vallo (37.652, 12.588) [15].
 - **Airports:**
-  - Sicily: Trapani–Birgi {A:Trapani–Birgi Airport}. 1,007,409 passengers in 2025.
-  - Italian islands in the strait: Pantelleria {A:Pantelleria Airport}, 169,015 passengers in 2021. Lampedusa {A:Lampedusa Airport}, 349,449 passengers and 7,699 movements in 2024.
-  - Tunisia: Tunis–Carthage {A:Tunis–Carthage International Airport}, 7,249,701 passengers in 2024. Enfidha–Hammamet {A:Enfidha–Hammamet International Airport}, 1,290,699 passengers in 2024.
-  - Malta, a neutral third country inside the area: Malta International {A:Malta International Airport}. 8,957,451 passengers and 58,773 movements in 2024, about 161 movements a day (yearly figure ÷ 365).
-- **Overflights:** The Malta flight information region (FIR, the airspace one control centre manages) covers the strait. It handled about 148,000 flights in 2024 [17]. In 2021 it handled 39,960 overflights out of about 71,900 flights [17]. The busiest day for overflights was 28 July 2024, with 315 [17].
-- **Whales:** Fin whales gather near Lampedusa in late February and early March to feed. Tagged whales then crossed the strait north to the Ligurian Sea [18]. A 2004 boat survey saw 20 fin whale groups around the island [18].
+  - Sicily: Trapani–Birgi (37.912, 12.493). 1,007,409 passengers in 2025.
+  - Italian islands in the strait: Pantelleria (36.814, 11.966), 169,015 passengers in 2021. Lampedusa (35.498, 12.618), 349,449 passengers and 7,699 movements in 2024.
+  - Tunisia: Tunis–Carthage (36.851, 10.227), 7,249,701 passengers in 2024. Enfidha–Hammamet (36.076, 10.439), 1,290,699 passengers in 2024.
+  - Malta, a neutral third country inside the area: Malta International (35.858, 14.477). 8,957,451 passengers and 58,773 movements in 2024, about 161 movements a day (yearly figure ÷ 365).
+- **Overflights:** The Malta flight information region (FIR, the airspace one control centre manages) covers the strait. It handled about 148,000 flights in 2024 [16]. In 2021 it handled 39,960 overflights, 15,923 arrivals and 15,972 departures [16]. The busiest day for overflights was 28 July 2024, with 315 [16].
+- **Whales:** Fin whales gather near Lampedusa in late February and early March to feed. Tagged whales then crossed the strait north to the Ligurian Sea [17]. A 2004 boat survey saw 20 fin whale groups around the island [17].
 
 ## Strait of Otranto
 
 - **Fishing boats:**
-  - Albania: 833 licensed fishing vessels in 2024. 30.7% are based in Vlorë and 36.5% in Durrës. 72.6% are gill netters and 23.9% trawlers [19].
+  - Albania: 833 licensed fishing vessels in 2024. 30.7% are based in Vlorë and 36.5% in Durrës. 72.6% are gill netters and 23.9% trawlers [18].
   - Italy (Puglia): not found.
-  - Main fishing ports: Vlorë {P:Vlorë}; Durrës {P:Durrës}; Otranto {P:Otranto}; Brindisi {P:Brindisi}.
+  - Fishing ports named in the sources: Vlorë (40.45, 19.483); Durrës (41.313, 19.446) [18].
 - **Airports:**
-  - Italy: Brindisi {A:Brindisi Airport}. 3,385,610 passengers and 25,212 movements in 2024.
-  - Albania: Tirana International {A:Tirana International Airport Nënë Tereza}. 11,640,044 passengers and 69,896 movements in 2025. Vlorë International {A:Vlorë International Airport}. Traffic not found.
-  - Greece, at the south end: Corfu International {A:Corfu International Airport}. 3,749,106 passengers in 2022.
+  - Italy: Brindisi (40.657, 17.947). 3,385,610 passengers and 25,212 movements in 2024.
+  - Albania: Tirana International (41.415, 19.721). 11,640,044 passengers and 69,896 movements in 2025. Vlorë International (40.607, 19.428). Traffic not found.
+  - Greece, at the south end: Corfu International (39.602, 19.912). 4,343,748 passengers and 31,474 movements in 2024.
 - **Overflights:** Not found.
-- **Whales:** Not found for the strait itself. Cuvier's beaked whales and sperm whales live in the deep Hellenic Trench to the south-east [24].
+- **Whales:** Not found for the strait itself. Cuvier's beaked whales and sperm whales live in the deep Hellenic Trench to the south-east [21].
 
 ## Aegean Sea
 
 - **Fishing boats:**
-  - Greece (whole country): 13,950 active fishing vessels at the end of 2020. 13,148 of them are under 12 m [21].
-  - Aegean only: 12,552 small-scale vessels in 2009, down from about 21,500 in 1991 [22].
+  - Greece (whole country): 13,950 active fishing vessels at the end of 2020. 13,148 of them are under 12 m [19].
+  - Aegean only: 12,552 small-scale vessels in 2009, down from about 21,500 in 1991 [20].
   - Turkey's Aegean coast: not found.
-  - Kinds: small boats with nets and hooks (about 96% of the Greek fleet), plus trawlers and purse seiners [21].
-  - Main fishing ports: Not found as a sourced list.
+  - Kinds: small boats with nets and hooks (about 96% of the Greek fleet), plus trawlers and purse seiners [19][20].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Greece: Athens International {A:Athens International Airport}, 22,728,750 passengers in 2022. Thessaloniki {A:Thessaloniki Airport}, 5,923,175 passengers in 2022.
-  - Greek islands near Turkey: Rhodes {A:Rhodes International Airport}, 5,857,036 passengers in 2022. Mytilene {A:Mytilene International Airport}, 439,185 in 2022. Chios {A:Chios Island National Airport}, 244,694 in 2022.
-  - Turkey: İzmir Adnan Menderes {A:İzmir Adnan Menderes Airport}. 12,665,660 passengers in 2025.
+  - Greece: Athens International (37.936, 23.944), 33,993,746 passengers and 283,589 movements in 2025. Thessaloniki (40.52, 22.971), 7,982,798 passengers and 61,141 movements in 2025.
+  - Greek islands near Turkey: Rhodes (36.405, 28.086), 6,921,748 passengers and 46,714 movements in 2024. Mytilene (39.057, 26.598), 497,499 passengers and 6,412 movements in 2023. Chios (38.343, 26.141), 229,749 passengers and 5,492 movements in 2018.
+  - Turkey: İzmir Adnan Menderes (38.289, 27.155). 12,665,660 passengers and 84,848 movements in 2025.
 - **Overflights:** Not found.
-- **Whales:** Sperm whales and Cuvier's beaked whales live all year in the Hellenic Trench, south of the Aegean, found by 2021–22 summer and winter surveys. The Cuvier's beaked whale population there is estimated at 478 (range 361–704) [24]. Fin whales: not found.
+- **Whales:** Sperm whales and Cuvier's beaked whales live all year in the Hellenic Trench, south of the Aegean, found by 2021–22 summer and winter surveys. The Cuvier's beaked whale population there is estimated at 478 (range 361–704) [21]. Fin whales: not found.
 
 ## Strait of Dover
 
 - **Fishing boats:**
-  - Boulogne-sur-Mer, France's largest fishing port: about 100 vessels in its fleet (port authority, undated) [25].
-  - Whole Channel: 4,228 vessels in 2011, 2,109 French and 2,048 English [26].
+  - Boulogne-sur-Mer, France's largest fishing port: about 100 vessels in its fleet (port authority, undated) [22].
+  - Whole Channel: 4,228 vessels in 2011, 2,109 French and 2,048 English [23].
   - Dover and Folkestone: not found.
-  - Main fishing ports: Boulogne-sur-Mer {P:Boulogne-sur-Mer}; Dover {P:Dover}.
+  - Fishing ports named in the sources: Boulogne-sur-Mer (50.726, 1.614) [22].
 - **Airports:**
-  - France: Calais–Dunkerque {A:Calais–Dunkerque Airport}. 3,572 passengers in 2022.
-  - England: Lydd (London Ashford) {A:Lydd Airport}. 285 passengers in 2017.
-  - Both are small. The main airports for the area are in London, Lille and Brussels, outside it.
+  - France: Calais–Dunkerque (50.961, 1.951). 3,572 passengers in 2022.
+  - England: Lydd (London Ashford) (50.956, 0.939). 285 passengers in 2017.
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -105,152 +105,153 @@ How to read the figures:
 
 - **Fishing boats:**
   - Count for the straits: not found.
-  - Øresund: most fish are caught from small vessels with gillnets. Trawling is banned in most of the Øresund [27].
-  - Gilleleje boats fish mainly in the Kattegat, then the western Baltic and the Øresund [27].
-  - Main fishing port: Gilleleje {P:Gilleleje}.
+  - Øresund: most fish are caught from small vessels with gillnets. Trawling is banned in most of the Øresund [24].
+  - Gilleleje boats fish mainly in the Kattegat, then the western Baltic and the Øresund [24].
+  - Fishing ports named in the sources: Gilleleje (56.123, 12.308) [24].
 - **Airports:**
-  - Denmark: Copenhagen {A:Copenhagen Airport}. 32,433,694 passengers in 2025.
-  - Sweden: Malmö {A:Malmö Airport}. 1,975,479 passengers and 18,676 movements in 2019; just over 905,000 passengers in 2024.
+  - Denmark: Copenhagen (55.618, 12.656). 32,433,694 passengers in 2025.
+  - Sweden: Malmö (55.53, 13.371). 1,975,479 passengers and 18,676 movements in 2019; just over 905,000 passengers in 2024.
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
 ## Bab el-Mandeb
 
 - **Fishing boats:**
-  - Yemen, Gulf of Aden coast (seven governorates): 17,917 fishing boats in a recent census, of which 12,758 (77%) work. They carry about 63,049 fishers. A 2018 survey counted 10,403 boats [28].
-  - Kinds: houri (small open boats, 98.8% of all boats) and sanbuq (8–26 m boats that mostly carry catch from distant boats) [28].
-  - Yemen's Red Sea coast (Mokha, al-Khawkhah): more than 30,000 fishermen affected by the war, 2026 [30]. Boat count not found.
+  - Yemen, Gulf of Aden coast (seven governorates): 17,917 fishing boats in a recent census, of which 12,758 (77%) work. They carry about 63,049 fishers. A 2018 survey counted 10,403 boats [25].
+  - Kinds: houri (small open boats, 98.8% of all boats) and sanbuq (8–26 m boats that mostly carry catch from distant boats) [25].
+  - Yemen's Red Sea coast (Mokha, al-Khawkhah): more than 30,000 fishermen affected by the war, 2026 [26]. Boat count not found.
   - Djibouti and Eritrea: not found.
-  - Main fishing ports: Mokha {P:Mokha}; Mukalla {P:Mukalla} (further east).
+  - Fishing ports named in the sources: Mokha (13.317, 43.25) [26]; Mukalla (14.533, 49.133), further east [25].
 - **Airports:**
-  - Djibouti, a neutral third country at the strait: Djibouti–Ambouli {A:Djibouti–Ambouli International Airport}. 426,854 passengers in 2019.
-  - Yemen: Aden International {A:Aden International Airport}. Traffic not found.
-  - Eritrea: Assab International {A:Assab International Airport}. Traffic not found.
+  - Djibouti, a neutral third country at the strait: Djibouti–Ambouli (11.547, 43.159). 426,854 passengers in 2019.
+  - Yemen: Aden International (12.83, 45.029). Traffic not found.
+  - Eritrea: Assab International (13.072, 42.645). Traffic not found.
 - **Overflights:**
-  - ICAO paper by Yemen: the Red Sea route N303 from Aden to Jeddah is 720 nautical miles. The eastern fallback route G652 is 1,072 nautical miles [33].
-  - The EU aviation safety agency (EASA) advises against flying in Yemen's Sana'a FIR [32].
+  - ICAO paper by Yemen: the Red Sea route N303 from Aden to Jeddah is 720 nautical miles. The eastern fallback route G652 is 1,072 nautical miles [29].
+  - The EU aviation safety agency (EASA) advises against flying in Yemen's Sana'a FIR [28].
   - Daily count: not found.
-- **Whales:** A review of 34 years of Red Sea records lists 16 cetacean species, including Bryde's, Omura's and humpback whales. The shallow sill at Bab el-Mandeb may keep sperm whales out of the Red Sea [31].
+- **Whales:** A review of 34 years of Red Sea records lists 16 cetacean species, including Bryde's, Omura's and humpback whales. The shallow sill at Bab el-Mandeb may keep sperm whales out of the Red Sea [27].
 
 ## Gulf of Suez and Strait of Tiran
 
 - **Fishing boats:**
-  - Gulf of Suez: 78 trawlers and 83 purse seiners in 2001 [34].
-  - Egyptian Red Sea coast: 711 small boats with longlines and hooks, 2001 [34].
+  - Gulf of Suez: 78 trawlers and 83 purse seiners in 2001 [30].
+  - Egyptian Red Sea coast: 711 small boats with longlines and hooks, 2001 [30].
   - Strait of Tiran and Gulf of Aqaba: not found.
-  - Main fishing ports: Suez {P:Suez}; Hurghada {P:Hurghada} [34].
+  - Fishing ports named in the sources: Suez (29.967, 32.533); Hurghada (27.258, 33.812) [30].
 - **Airports:**
-  - Egypt, at the strait: Sharm El Sheikh International {A:Sharm El Sheikh International Airport}. 9,046,690 passengers in 2025.
-  - Egypt, Gulf of Suez mouth: Hurghada International {A:Hurghada International Airport}. 11,425,529 passengers in 2025.
-  - Jordan, head of the Gulf of Aqaba: King Hussein International, Aqaba {A:King Hussein International Airport}. 309,000 passengers in 2023.
-  - Israel: Ramon, Eilat {A:Ramon Airport}. 79,650 passengers in 2023.
+  - Egypt, at the strait: Sharm El Sheikh International (27.977, 34.395). 9,046,690 passengers in 2025.
+  - Egypt, Gulf of Suez mouth: Hurghada International (27.178, 33.799). 11,425,529 passengers in 2025.
+  - Jordan, head of the Gulf of Aqaba: King Hussein International, Aqaba (29.612, 35.018). 309,000 passengers in 2023.
+  - Israel: Ramon, Eilat (29.727, 34.998). 79,650 passengers in 2023.
 - **Overflights:** Not found.
-- **Whales:** Bryde's whale is recorded in the Red Sea. The first record is a skeleton from Sinai in 1893 [31]. Sightings in the Gulf of Suez or at Tiran: not found.
+- **Whales:** Bryde's whale is recorded in the Red Sea. The first record is a skeleton from Sinai in 1893 [27]. Sightings in the Gulf of Suez or at Tiran: not found.
 
 ## Shatt al-Arab
 
 - **Fishing boats:**
-  - Iraq's marine fishery: 320 registered fishing boats, 2017–2019. 246 are steel-hulled dhows, 67 fibreglass and 7 wooden. Engines are 65–950 hp [36].
-  - Fishing grounds: the Shatt al-Arab estuary, Khor Abdullah and Khor Al-Amaya. Al-Fao is the main landing site [36].
+  - Iraq's marine fishery: 320 registered fishing boats, 2017–2019. 246 are steel-hulled dhows, 67 fibreglass and 7 wooden. Engines are 65–950 hp [31].
+  - Fishing grounds: the Shatt al-Arab estuary, Khor Abdullah and Khor Al-Amaya. Al-Fao is the main landing site [31].
   - Iran's Khuzestan coast: not found.
-  - Main fishing port: Al-Fao {P:Al-Faw}.
+  - Fishing ports named in the sources: Al-Fao (29.98, 48.47) [31].
 - **Airports:**
-  - Iraq: Basra International {A:Basra International Airport}. 984,985 passengers in 2019.
-  - Iran: Abadan {A:Abadan Ayatollah Jami International Airport}. 898,889 passengers in 2019.
-  - Kuwait: Kuwait International {A:Kuwait International Airport}. 15,448,909 passengers in 2019.
-- **Overflights:** Not found for the area. Before the 2025 war, more than 500 aircraft a day crossed Iraqi airspace, said a member of Iraq's parliamentary transport committee (reported, not checked against flight data).
+  - Iraq: Basra International (30.549, 47.662). 984,985 passengers in 2019; 535,082 passengers and 6,871 aircraft operations in 2022.
+  - Iran: Abadan (30.371, 48.228). 898,889 passengers in 2019; 6,425 movements in 2017.
+  - Kuwait: Kuwait International (29.227, 47.98). 15,616,800 passengers and 210,010 movements in 2023, about 575 movements a day (yearly figure ÷ 365).
+- **Overflights:** Not found for the area.
 - **Whales:** Not found.
 
 ## Palk Strait
 
 - **Fishing boats:**
-  - Palk Bay, Indian side: over 2,500 mechanised trawlers, 6,000 motorised craft and 1,000 non-motorised craft, 2025 [37].
-  - Sri Lanka's Navy arrested 530 Indian fishermen in Sri Lankan waters in 2024 [38].
+  - Palk Bay, Indian side: over 2,500 mechanised trawlers, 6,000 motorised craft and 1,000 non-motorised craft, 2025 [32].
+  - Sri Lanka's Navy arrested 530 Indian fishermen in Sri Lankan waters in 2024 [33].
   - Sri Lankan side (Jaffna): not found.
-  - Main fishing ports: Rameswaram {P:Rameswaram}; Jaffna {P:Jaffna}.
+  - Kinds: mostly shrimp trawlers, plus gillnet boats [32].
+  - Fishing ports named in the sources: Rameswaram (9.28, 79.3), Mandapam and Jagathapattinam (trawler landing centres) [32].
 - **Airports:**
-  - Sri Lanka: Jaffna International {A:Jaffna International Airport}. Traffic not found for a normal year.
-  - India: Madurai {A:Madurai International Airport}; Thoothukudi (Tuticorin) {A:Thoothukudi Airport}. Traffic not found for a normal year.
+  - Sri Lanka: Jaffna International (9.792, 80.07). Traffic not found for a normal year.
+  - India: Madurai (9.834, 78.089), 1,388,062 passengers and 13,105 movements from April 2025 to March 2026. Thoothukudi (Tuticorin) (8.724, 78.026), 290,398 passengers and 4,366 movements from April 2025 to March 2026.
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
 ## Gulf of Tonkin
 
 - **Fishing boats:**
-  - Vietnam: 36,965 fishing boats in the ten provinces on the gulf, with 1,240,383 hp in all, about 33.6 hp a boat (published about 2013) [39].
-  - Quang Ninh province: 6,193 registered fishing vessels in June 2024 [41].
-  - A Chinese monitoring group counted at least 569 Vietnamese fishing boats in Chinese waters of the gulf in March 2020, from AIS tracks [40].
+  - Vietnam: 36,965 fishing boats in the ten provinces on the gulf, with 1,240,383 hp in all, about 33.6 hp a boat (published about 2013) [34].
+  - Quang Ninh province: 6,193 registered fishing vessels in June 2024 [36].
+  - A Chinese monitoring group counted at least 569 Vietnamese fishing boats in Chinese waters of the gulf in March 2020, from AIS tracks [35].
   - China (Guangxi, Hainan): fleet count not found.
-  - Kinds: mostly small boats; bottom trawlers in the north; squid longliners since 2012 [39].
-  - Main fishing ports: Haiphong {P:Haiphong}; Beihai {P:Beihai}.
+  - Kinds: mostly small boats; bottom trawlers in the north; squid longliners from 2012 [34].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Vietnam: Cat Bi, Haiphong {A:Cat Bi International Airport}. 2,373,700 passengers in 2018.
-  - China: Haikou Meilan {A:Haikou Meilan International Airport}, 26,851,102 passengers in 2025. Beihai Fucheng {A:Beihai Fucheng Airport}, 2,955,931 passengers and 20,536 movements in 2025. Zhanjiang Wuchuan {A:Zhanjiang Wuchuan International Airport}, 3,122,262 passengers and 29,068 movements in 2025.
+  - Vietnam: Cat Bi, Haiphong (20.819, 106.725). 2,737,700 passengers and 14,374 movements in 2018 (Wikidata gives 2,373,700 passengers for the same year).
+  - China: Haikou Meilan (19.935, 110.459), 26,851,102 passengers in 2025. Beihai Fucheng (21.539, 109.294), 2,955,931 passengers and 20,536 movements in 2025. Zhanjiang Wuchuan (21.48, 110.588), 3,122,262 passengers and 29,068 movements in 2025.
 - **Overflights:** Not found.
-- **Whales:** Bryde's whales live near Weizhou Island, off Beihai. Over 70 have been identified by their fins, 2025–2026 [42]. Between 26 and 58 are seen each year [42].
+- **Whales:** Bryde's whales live near Weizhou Island, off Beihai. Over 70 have been identified by their fins, 2025–2026 [37]. Between 26 and 58 are seen each year [37].
 
 ## Strait of Malacca
 
 - **Fishing boats:**
-  - Malaysia: nearly 70% of Peninsular Malaysia's fishermen are based on the strait, with twice as many boats as on the east coast. The strait gave 48% of Malaysia's sea landings in 2013 [43].
-  - Indonesia: 3,752 Danish seines (a kind of trawl-like net boat) in the Indonesian part of the strait, 2003–2011 data [44].
+  - Malaysia: nearly 70% of Peninsular Malaysia's fishermen are based on the strait, with twice as many boats as on the east coast. The strait gave 48% of Malaysia's sea landings in 2013 [38].
+  - Indonesia: 3,752 Danish seine boats (boats that haul a net in with long ropes) in the Indonesian part of the strait, 2003–2011 data [39].
   - Total count: not found.
-  - Main fishing ports: not found as a sourced list.
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Malaysia: Kuala Lumpur International {A:Kuala Lumpur International Airport}, 63,121,653 passengers and 408,154 movements (2025). Penang International {A:Penang International Airport}, 8,269,978 passengers and 64,507 movements in 2025.
-  - Indonesia: Kualanamu, Medan {A:Kualanamu International Airport}. 7,000,127 passengers and 53,224 movements in 2024.
-  - Singapore, at the south end: Changi {A:Changi Airport}. 69,980,000 passengers and 374,000 movements in 2025.
-- **Overflights:** The Singapore FIR, which covers the south end of the strait, handles about 676,000 aircraft movements a year [45]. Count for the strait itself: not found.
+  - Malaysia: Kuala Lumpur International (2.746, 101.71), 63,121,653 passengers and 408,154 movements in 2025. Penang International (5.297, 100.277), 8,269,978 passengers and 64,507 movements in 2025.
+  - Indonesia: Kualanamu, Medan (3.642, 98.878). 7,000,127 passengers and 53,224 movements in 2024.
+  - Singapore, at the south end: Changi (1.359, 103.989). 69,980,000 passengers and 374,000 movements in 2025.
+- **Overflights:** The Singapore FIR, which covers the south end of the strait, handles about 676,000 aircraft movements a year [40]. Count for the strait itself: not found.
 - **Whales:** Not found.
 
 ## Sulu and Celebes Seas
 
 - **Fishing boats:**
-  - Zamboanga City, Philippines: 3,622 small fishing boats (bancas) and 465 commercial fishing vessels and support boats, 2008 [46].
+  - Zamboanga City, Philippines: 3,622 small fishing boats (bancas) and 465 commercial fishing vessels and support boats, 2008 [41].
   - Sabah (Malaysia) and North Sulawesi (Indonesia): not found.
-  - Kinds: bancas (outrigger canoes); ring-net and purse-seine boats [46].
-  - Main fishing port: Zamboanga City {P:Zamboanga City}.
+  - Kinds: bancas (small outrigger boats) and commercial vessels [41].
+  - Fishing ports named in the sources: Zamboanga City (6.904, 122.076) [41].
 - **Airports:**
-  - Philippines: Zamboanga International {A:Zamboanga International Airport}, 929,985 passengers in 2022. Sanga-Sanga, Tawi-Tawi {A:Sanga-Sanga Airport}, 106,711 passengers in 2022.
-  - Malaysia: Tawau {A:Tawau Airport}; Sandakan {A:Sandakan Airport}. Traffic for a normal year not found.
-  - Indonesia: Sam Ratulangi, Manado {A:Sam Ratulangi International Airport}. 2,819,640 passengers in 2018.
+  - Philippines: Zamboanga International (6.922, 122.06), 1,079,347 passengers and 6,833 movements in 2023. Sanga-Sanga, Tawi-Tawi (5.047, 119.743), 106,711 passengers and 868 movements in 2022.
+  - Malaysia: Tawau (4.313, 118.122), 572,365 passengers and 7,022 movements in 2020. Sandakan (5.901, 118.059), 362,692 passengers and 6,034 movements in 2020.
+  - Indonesia: Sam Ratulangi, Manado (1.549, 124.926). 1,761,765 passengers and 17,260 movements in 2024.
 - **Overflights:** Not found.
-- **Whales:** Surveys in the eastern Sulu Sea list Bryde's whale and sperm whale [49]. Fin whales and a sperm whale were seen west of the Balabac Strait in 1999, which may be a route between the South China Sea and the Sulu Sea [80].
+- **Whales:** Surveys in the eastern Sulu Sea list Bryde's whale and sperm whale [42]. Fin whales and a sperm whale were seen west of the Balabac Strait in 1999, which may be a route between the South China Sea and the Sulu Sea [70].
 
 ## Florida Straits
 
 - **Fishing boats:**
-  - Key West: nearly 500 shrimp trawlers used Key West Bight in the 1950s and 1960s. The shrimp dealers had left by 1989 [50].
+  - Key West: nearly 500 shrimp trawlers used Key West Bight in the 1950s and 1960s. The shrimp dealers had left by 1989 [43].
   - Monroe County (Florida Keys) and Cuba: current count not found.
-  - Main fishing port: Key West {P:Key West}.
+  - Fishing ports named in the sources: Key West (24.56, -81.784) [43].
 - **Airports:**
-  - United States: Key West International {A:Key West International Airport}, 1,477,226 passengers in 2025. Miami International {A:Miami International Airport}, 55,314,661 passengers in 2025.
-  - Cuba: José Martí, Havana {A:José Martí International Airport}, 5,713,859 passengers in 2017. Juan Gualberto Gómez, Varadero {A:Juan Gualberto Gómez Airport}. Traffic not found.
-  - The Bahamas, a neutral third country at the east edge: South Bimini {A:South Bimini Airport}. Traffic not found.
+  - United States: Key West International (24.556, -81.759), 1,477,226 passengers in 2025. Miami International (25.793, -80.291), 55,314,661 passengers and 502,771 aircraft operations in 2025.
+  - Cuba: José Martí, Havana (22.989, -82.409), 9,649,624 passengers in 2022 (Wikidata gives 5,713,859 for 2017). Juan Gualberto Gómez, Varadero (23.034, -81.435), 2,515,308 passengers in 2018.
+  - The Bahamas, a neutral third country at the east edge: South Bimini (25.7, -79.265). Traffic not found.
 - **Overflights:** Not found.
-- **Whales:** A 1991 ship survey made 6 sperm whale sightings, the only large whales seen. Sightings were concentrated over steep sea floor, including the Straits of Florida [53].
+- **Whales:** A 1991 ship survey made 6 sperm whale sightings, the only large whales seen. Sightings were concentrated over steep sea floor, including the Straits of Florida [44].
 
 ## Panama Canal
 
 - **Fishing boats:**
-  - Shrimp trawlers (Pacific side): the fleet grew from 50 in the 1950s to 307 in the 1980s. 249 had shrimp licences in 2004 and 170 in 2005. It is now below 150 (date of that page not clear) [55].
-  - On one day after a closed season, 135 industrial boats and 329 licensed small boats were set to sail from Vacamonte (article undated) [54].
-  - Main fishing port: Vacamonte {P:Vacamonte}.
+  - Shrimp trawlers (Pacific side): the fleet grew from 50 in the 1950s to 307 in the 1980s. 249 had shrimp licences in 2004 and 170 in 2005. It is now below 150 (date of that page not clear) [46].
+  - On one day after a closed season, 135 industrial boats and 329 licensed small boats were set to sail from Vacamonte (article undated) [45].
+  - Fishing ports named in the sources: Vacamonte (8.867, -79.667) [45].
 - **Airports:**
-  - Pacific side: Tocumen International {A:Tocumen International Airport}, 15,779,103 passengers in 2022. Panamá Pacífico {A:Panamá Pacífico International Airport}, 131,930 passengers in 2016. Albrook "Marcos A. Gelabert" {A:Albrook "Marcos A. Gelabert" International Airport}, 230,000 passengers in 2016.
-  - Caribbean side: Enrique Adolfo Jiménez, Colón {A:Enrique Adolfo Jiménez Airport}. Traffic not found.
+  - Pacific side: Tocumen International (9.071, -79.384), 19,250,384 passengers and 152,813 movements in 2024, about 419 movements a day (yearly figure ÷ 365). Panamá Pacífico (8.915, -79.599), 259,491 passengers in 2018. Albrook "Marcos A. Gelabert" (8.973, -79.556), 230,000 passengers in 2016.
+  - Caribbean side: Enrique Adolfo Jiménez, Colón (9.357, -79.868). Traffic not found.
 - **Overflights:** Not found.
-- **Whales:** Humpback whales winter in the Gulf of Panama. More than 300 are identified at the Las Perlas Islands each year. 13 whales died in the gulf from 2009 to 2012, many likely from ship strikes. Since 2014 a shipping lane scheme and a 10-knot limit (August–November) keep ships away from them [56].
+- **Whales:** Humpback whales winter in the Gulf of Panama. More than 300 are identified at the Las Perlas Islands each year. 13 whales died in the gulf from 2009 to 2012, many likely from ship strikes. Since 2014 a shipping lane scheme and a 10-knot limit (August–November) keep ships away from them [47].
 
 ## San Andrés (western Caribbean)
 
 - **Fishing boats:**
   - Count: not found.
-  - Kinds: small-scale boats with hand lines and lobster divers. Industrial longliners and lobster-pot boats also work the area. Boats from the Dominican Republic, Jamaica, Nicaragua and Venezuela have been detained for illegal fishing [57].
-  - Main fishing ports: San Andrés {P:San Andrés, San Andrés y Providencia}.
+  - Kinds: small-scale boats with hand lines and lobster divers. Industrial longliners and lobster-pot boats also work the area. Boats from the Dominican Republic, Jamaica, Nicaragua and Venezuela have been detained for illegal fishing [48].
+  - Fishing ports named in the sources: San Andrés (12.585, -81.701) [48].
 - **Airports:**
-  - Colombia: Gustavo Rojas Pinilla, San Andrés {A:Gustavo Rojas Pinilla International Airport}, 3,001,923 passengers in 2022. El Embrujo, Providencia {A:El Embrujo Airport}, 53,636 passengers in 2022.
-  - Nicaragua: Corn Island {A:Corn Island Airport}, 62,200 passengers in 2015. Bluefields {A:Bluefields Airport}, 63,200 passengers in 2015.
+  - Colombia: Gustavo Rojas Pinilla, San Andrés (12.584, -81.711), 3,001,923 passengers in 2022; 14,993 aircraft operations in 2018. El Embrujo, Providencia (13.357, -81.358), 53,636 passengers in 2022.
+  - Nicaragua: Corn Island (12.173, -83.059), 62,200 passengers in 2015. Bluefields (11.991, -83.774), 63,200 passengers in 2015.
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -258,128 +259,127 @@ How to read the figures:
 
 - **Fishing boats:**
   - Count: not found.
-  - Puerto Almanza, Argentina: about thirty families fish the channel for southern king crab (centolla) [59].
-  - Main fishing ports: Ushuaia {P:Ushuaia}; Puerto Williams {P:Puerto Williams}; Puerto Almanza {P:Puerto Almanza}.
+  - Puerto Almanza, Argentina: about thirty families fish the channel for southern king crab (centolla) [50].
+  - Fishing ports named in the sources: Puerto Almanza (-54.87, -67.564) [50].
 - **Airports:**
-  - Argentina: Ushuaia Malvinas Argentinas {A:Ushuaia – Malvinas Argentinas International Airport}. A normal-year count not found.
-  - Chile: Guardiamarina Zañartu, Puerto Williams {A:Guardia Marina Zañartu Airport}. 12,828 passengers in 2022.
+  - Argentina: Ushuaia Malvinas Argentinas (-54.84, -68.312). 512,000 passengers in 2021.
+  - Chile: Guardiamarina Zañartu, Puerto Williams (-54.931, -67.626). 12,828 passengers in 2022.
 - **Overflights:** Not found.
-- **Whales:** 22 humpback whales were identified in the channel in 2025, 17 of them new to the area. More than 155 humpbacks were recorded from December to June over the last decade. Sei whales are also seen near Ushuaia [58].
+- **Whales:** 22 humpback whales were identified in the channel in 2025, 17 of them new to the area. More than 155 humpbacks were recorded from December to June over the last decade. Sei whales are also seen near Ushuaia [49].
 
 ## Falkland Islands
 
 - **Fishing boats:**
-  - 1985–86: a daily average of 57 fishing vessels (trawlers, squid jiggers and reefers) were inside the protection zone around the islands, May 1985 to April 1986 [60]. This is a count of boats at sea on a typical day.
-  - 1987: 243 licences were granted for the first licensed season; 78 went to Japanese boats and 3 to British ones [61].
-  - 2020: about 105 licensed squid jiggers for the Illex squid season [62].
-  - Kinds: squid jiggers (mostly Taiwanese and Korean) and trawlers (Spanish and others) [61][62].
-  - Main fishing port: Stanley {P:Stanley, Falkland Islands}.
+  - 1985–86: a daily average of 57 fishing vessels (trawlers, squid jiggers and reefers) were inside the protection zone around the islands, May 1985 to April 1986 [51]. This is a count of boats at sea on a typical day.
+  - 1987: 243 licences were granted for the first licensed season; 78 went to Japanese boats and 3 to British ones [52].
+  - 2020: about 105 licensed squid jiggers for the Illex squid season [53].
+  - Kinds: squid jiggers and trawlers [52][53].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Falklands: Mount Pleasant {A:RAF Mount Pleasant} (military, with civil flights); Port Stanley {A:Port Stanley Airport}. Traffic not found.
-  - Argentina: Río Gallegos {A:Piloto Civil Norberto Fernández International Airport}; Río Grande {A:Hermes Quijada International Airport}. Normal-year counts not found.
-  - Chile: Punta Arenas {A:Presidente Carlos Ibáñez del Campo International Airport}. Normal-year count not found.
+  - Falklands: Mount Pleasant (-51.823, -58.447) (military, with civil flights); Port Stanley (-51.686, -57.778). Traffic not found.
+  - Argentina: Río Gallegos (-51.609, -69.312), 236,792 passengers and 3,395 movements in 2010. Río Grande (-53.778, -67.75), 150,849 passengers in 2019.
+  - Chile: Punta Arenas (-53.002, -70.854). 1,323,156 passengers in 2019.
 - **Overflights:** Not found.
-- **Whales:** About 716 sei whales (range 448–1,144) use the inner waters off West Falkland in summer and autumn [63]. The area is the world's first Key Biodiversity Area for sei whales [63].
+- **Whales:** About 716 sei whales (range 448–1,144) use the inner waters off West Falkland in summer and autumn [54]. The area is the world's first Key Biodiversity Area for sei whales [54].
 
 ## Gulf of Finland
 
 - **Fishing boats:**
-  - Estonia (whole country): 2,069 coastal boats, 24 Baltic trawlers and 6 high-seas vessels (year not given). The Gulf of Finland is one of the coastal fleet's areas [65].
-  - Finland: ten trawlers caught two thirds of the country's sea catch in 2023, mostly herring and sprat [66].
+  - Estonia (whole country): 2,069 coastal boats, 24 Baltic trawlers and 6 high-seas vessels (year not given). The Gulf of Finland is one of the coastal fleet's areas [56].
+  - Finland: ten trawlers caught two thirds of the country's sea catch in 2023, mostly herring and sprat [57].
   - Russia: not found.
-  - Kinds: small boats with trap nets and gill nets; Baltic herring and sprat trawlers [65][66].
-  - Main fishing ports: Kotka {P:Kotka}; Hamina {P:Hamina}; Paldiski {P:Paldiski} (sourced list not found; these are named as examples only, without a source).
+  - Kinds: small boats with trap nets and gill nets; Baltic herring and sprat trawlers [56][57].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Finland: Helsinki-Vantaa {A:Helsinki Airport}. 16,308,814 passengers in 2024.
-  - Estonia: Tallinn {A:Tallinn Airport}. 2,748,255 passengers in 2022.
-  - Russia: Pulkovo, St Petersburg {A:Pulkovo Airport}. 20,700,000 passengers in 2025.
-- **Overflights:** The Helsinki FIR covers the Finnish half of the gulf. It handled 240,597 flights in 2025, of which about 55,600 were overflights, about 152 a day (yearly figure ÷ 365) [67].
+  - Finland: Helsinki-Vantaa (60.317, 24.963). 16,980,287 passengers and 152,837 movements in 2025.
+  - Estonia: Tallinn (59.416, 24.799). 3,491,799 passengers in 2024.
+  - Russia: Pulkovo, St Petersburg (59.8, 30.262). 20,700,000 passengers in 2025; 144,867 movements in 2022.
+- **Overflights:** The Helsinki FIR covers the Finnish half of the gulf. It handled 240,597 flights in 2025, of which about 55,600 were overflights, about 152 a day (yearly figure ÷ 365) [58].
 - **Whales:** Not found.
 
 ## Korea Strait
 
 - **Fishing boats:**
   - Count: not found.
-  - In Korean waters of the strait, trawlers caused 67.3% of recorded whale and porpoise bycatch in 2011 and 73.0% in 2012, then gill nets, set nets and pots [68]. This shows trawlers, gill-netters and pot boats are the main kinds.
-  - Main fishing ports: Busan {P:Busan}; Izuhara, Tsushima {P:Izuhara, Nagasaki}.
+  - In Korean waters of the strait, trawlers caused 67.3% of recorded whale and porpoise bycatch in 2011 and 73.0% in 2012, then gill nets, set nets and pots [59].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - South Korea: Gimhae, Busan {A:Gimhae International Airport}. 10,027,097 passengers in 2022.
-  - Japan: Fukuoka {A:Fukuoka Airport}, 26,755,262 passengers in 2024. Tsushima {A:Tsushima Airport}, 249,925 passengers in 2024. Iki {A:Iki Airport}, 33,809 passengers in 2024.
+  - South Korea: Gimhae, Busan (35.181, 128.938). 15,752,458 passengers and 94,870 movements in 2024.
+  - Japan: Fukuoka (33.584, 130.452), 26,765,836 passengers and 186,000 movements in 2024. Tsushima (34.285, 129.331), 249,925 passengers in 2024; 6,075 movements in 2015. Iki (33.749, 129.786), 33,809 passengers in 2024.
 - **Overflights:** Not found.
-- **Whales:** Common minke whale is the most common whale in Korean bycatch. Bryde's whales were recorded in the Korea Strait in 2011–2012 [68].
+- **Whales:** Common minke whale is the most common whale in Korean bycatch. Bryde's whales were recorded in the Korea Strait in 2011–2012 [59].
 
 ## Northern Limit Line (Yellow Sea)
 
 - **Fishing boats:**
-  - About 200 Chinese boats a day fished illegally near the line in the April–June crab season, 2008 (Korean Joint Chiefs of Staff) [70].
+  - About 200 Chinese boats a day fished illegally near the line in the April–June crab season, 2008 (Korean Joint Chiefs of Staff) [61].
   - Korean boats from Yeonpyeong and Baengnyeong: count not found.
-  - Kinds: crab boats with pots and gill nets [70].
-  - Main fishing port: Yeonpyeong Island {P:Yeonpyeong Island}.
+  - Kinds: crab boats [61].
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - South Korea: Incheon International {A:Incheon International Airport}, 74,071,475 passengers and 425,760 flights in 2025, about 1,166 a day (yearly figure ÷ 365) [69]. Gimpo {A:Gimpo International Airport}, 24,524,065 passengers in 2022.
-  - North Korea: Pyongyang Sunan {A:Pyongyang International Airport}. Traffic not found.
+  - South Korea: Incheon International (37.462, 126.439), 74,071,475 passengers and 425,760 flights in 2025, about 1,166 a day (yearly figure ÷ 365) [60]. Gimpo (37.557, 126.797), 25,448,416 passengers and 140,422 movements in 2019.
+  - North Korea: Pyongyang Sunan (39.224, 125.67). Traffic not found.
 - **Overflights:** Not found.
-- **Whales:** Korea has run minke whale sighting surveys in the Yellow Sea since 2000 under the International Whaling Commission [68]. Sighting count for the line: not found.
+- **Whales:** Korea has run minke whale sighting surveys in the Yellow Sea since 2000 under the International Whaling Commission [59]. Sighting count for the line: not found.
 
 ## Taiwan Strait
 
 - **Fishing boats:**
-  - Chinese fishing boats in Taiwan's restricted waters fell from 277 in 2014 to 79 in 2015 after higher fines [72].
-  - Taiwan's coast guard expelled 652 Chinese fishing boats and detained 20 from January to September 2023 [73].
+  - Chinese fishing boats in Taiwan's restricted waters fell from 277 in 2014 to 79 in 2015 after higher fines [62].
+  - Taiwan's coast guard expelled 652 Chinese fishing boats and detained 20 from January to September 2023 [63].
   - Fujian and Taiwan fleet sizes: not found.
-  - Main fishing ports: Kinmen {P:Kinmen}; Magong, Penghu {P:Magong}.
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Taiwan: Taoyuan International {A:Taoyuan International Airport}, 47,795,969 passengers in 2025. Kinmen {A:Kinmen Airport}. Magong, Penghu {A:Penghu Airport}. Island traffic for a normal year not found.
-  - China: Xiamen Gaoqi {A:Xiamen Gaoqi International Airport}, 10,125,604 passengers in 2022. Fuzhou Changle {A:Fuzhou Changle International Airport}, 16,118,000 passengers in 2025.
+  - Taiwan: Taoyuan International (25.076, 121.224), 47,795,969 passengers and 262,217 movements in 2025. Kinmen (24.428, 118.359). Magong, Penghu (23.567, 119.63). Island traffic for a normal year not found.
+  - China: Xiamen Gaoqi (24.544, 118.128), 29,193,712 passengers and 198,582 movements in 2025. Fuzhou Changle (25.935, 119.663), 16,117,180 passengers and 112,326 movements in 2025.
 - **Overflights:**
-  - Route M503 runs north–south through the strait, on the Chinese side of the median line. Taiwan's Civil Aeronautics Administration counted about 60–70 flights a day on its southbound lane, 2018 [74].
-  - The Taipei FIR handled about 1.75 million flights in 2018 [75].
-- **Whales:** Bryde's whale is recorded at Penghu and Kinmen [76].
+  - Route M503 runs north–south through the strait, on the Chinese side of the median line. Taiwan's Civil Aeronautics Administration counted about 60–70 flights a day on its southbound lane, 2018 [64].
+  - The Taipei FIR handled about 1.75 million flights in 2018 [65].
+- **Whales:** Bryde's whale is recorded at Penghu and Kinmen [66].
 
 ## La Pérouse Strait
 
 - **Fishing boats:** Not found.
-  - Main fishing ports: Wakkanai {P:Wakkanai}; Korsakov {P:Korsakov}; Nevelsk {P:Nevelsk}.
 - **Airports:**
-  - Japan: Wakkanai {A:Wakkanai Airport}. 183,403 passengers in 2024.
-  - Russia: Yuzhno-Sakhalinsk {A:Yuzhno-Sakhalinsk Airport}. 1,460,000 passengers in 2025.
+  - Japan: Wakkanai (45.404, 141.802). 183,403 passengers in 2024; 1,342 movements in 2022.
+  - Russia: Yuzhno-Sakhalinsk (46.887, 142.724). 1,460,000 passengers in 2025.
 - **Overflights:** Not found.
-- **Whales:** Western gray whales feeding off Sakhalin probably migrate through the strait [77]. Fewer than 20 gray whale sightings or strandings were recorded in Japan from 1990 to 2015 [77]. Minke and fin whales are surveyed in the Sea of Okhotsk, but no count for the strait was found.
+- **Whales:** Western gray whales feeding off Sakhalin probably migrate through the strait [67]. Fewer than 20 gray whale sightings or strandings were recorded in Japan from 1990 to 2015 [67]. Count for the strait: not found.
 
 ## Spratly Islands
 
 - **Fishing boats:**
-  - Chinese maritime militia boats (fishing-type boats of 45–65 m, counted by satellite): 241 a day on average at the reefs tracked in 2025, up from 232 in 2024. Mischief Reef and Whitsun Reef hold nearly half. Mischief Reef passed 200 boats four times [78].
-  - The Spratlys show almost no AIS ship-tracking signals, but satellite radar shows a lot of fishing there [79].
+  - Chinese maritime militia boats (fishing-type boats of 45–65 m, counted by satellite): 241 a day on average at the reefs tracked in 2025, up from 232 in 2024. Mischief Reef and Whitsun Reef hold nearly half. Mischief Reef passed 200 boats four times [68].
+  - The Spratlys show almost no AIS ship-tracking signals, but satellite radar shows a lot of fishing there [69].
   - Vietnamese and Philippine fishing boats: count not found.
-  - Main fishing port: Pag-asa (Thitu) {P:Thitu Island}; Puerto Princesa {P:Puerto Princesa}.
+  - Fishing ports: not found in a fleet source.
 - **Airports:**
-  - Philippines: Puerto Princesa International {A:Puerto Princesa International Airport}, 1,121,373 passengers in 2022. Rancudo airfield on Pag-asa (Thitu) {P:Thitu Island}. Traffic not found.
-  - Malaysia: Layang-Layang (Swallow Reef) {A:Layang-Layang Airport}. Traffic not found.
-  - Brunei, a neutral third country at the edge: Brunei International {A:Brunei International Airport}. Traffic not found.
-  - Vietnam: Cam Ranh {A:Cam Ranh International Airport}. 10,000,000 passengers in 2019.
+  - Philippines: Puerto Princesa International (9.742, 118.759), 1,121,373 passengers and 8,931 movements in 2022. Rancudo airfield on Pag-asa (Thitu); island at (11.052, 114.283). Traffic not found.
+  - Malaysia: Layang-Layang (Swallow Reef) (7.372, 113.842). Traffic not found.
+  - Brunei, a neutral third country at the edge: Brunei International (4.945, 114.934). Traffic not found.
+  - Vietnam: Cam Ranh (11.998, 109.219). 9,747,172 passengers in 2019.
 - **Overflights:** Not found.
-- **Whales:** Fin whales and a sperm whale were seen west of the Balabac Strait, at the south-east edge of the area, in 1999 [80]. Sightings in the Spratlys: not found.
+- **Whales:** Fin whales and a sperm whale were seen west of the Balabac Strait, at the south-east edge of the area, in 1999 [70]. Sightings in the Spratlys: not found.
 
 ## War effects on civil air and fishing traffic
 
 ### Gulf, 1980–1988
 
-- Iraq bombed Tehran's Mehrabad airport on 22 September 1980. Abadan airport closed when fighting came near [81].
+- Iraq bombed Tehran's Mehrabad airport on 22 September 1980. Abadan airport closed when fighting came near [71].
 - On 3 July 1988 USS Vincennes shot down Iran Air 655 over the Strait of Hormuz. All 290 people on board died. The airliner was on airway Amber 59 from Bandar Abbas to Dubai [7].
 - In September 1987 the US asked civil aircraft over the Gulf to monitor distress frequencies and identify themselves to US Navy ships [7].
 - A figure for the fall in civil flights or fishing during the war: not found.
 
 ### Falklands, 1982
 
-- Argentina's state airline LADE flew a scheduled Comodoro Rivadavia–Stanley service from 1972. It ended in 1982 [64].
-- Britain declared a 200-mile maritime exclusion zone on 12 April 1982. It became a Total Exclusion Zone for all ships and aircraft of any country on 30 April [82].
-- After the war, foreign fishing around the islands grew. By 1985–86, 57 foreign fishing vessels were inside the zone on an average day [60].
+- Argentina's state airline LADE flew a scheduled Comodoro Rivadavia–Stanley service from 1972. It ended in 1982 [55].
+- Britain declared a 200-mile maritime exclusion zone on 12 April 1982. It became a Total Exclusion Zone for all ships and aircraft of any country on 30 April [72].
+- After the war, fishing around the islands grew. Argentine sources said in 1986 that boats from Japan, Taiwan, the Soviet Union, Spain and Poland had multiplied ten times since 1982 [73]. In 1985–86, 57 fishing vessels were inside the zone on an average day [51].
 
 ### Red Sea, 2023–2025
 
-- Yemeni Red Sea fishing: more than 30,000 fishermen affected; sea mines killed 264 fishermen and maimed 215; 113 fishermen missing since 2023 (Fouad Doubla, head of the al-Khawkhah fishermen's association, 2026) [30].
-- EASA advises airlines not to fly in Yemen's Sana'a FIR. An Italian notice told operators to avoid the Sana'a FIR and the southern Red Sea until 29 November 2026 [32].
+- Yemeni Red Sea fishing: more than 30,000 fishermen affected; sea mines killed 264 fishermen and maimed 215; 113 fishermen missing since 2023 (Fouad Doubla, head of the al-Khawkhah fishermen's association, 2026) [26].
+- EASA advises airlines not to fly in Yemen's Sana'a FIR. An Italian notice told operators to avoid the Sana'a FIR and the southern Red Sea until 29 November 2026 [28].
 - A daily count of flights lost over the Red Sea: not found.
 
 ### Iran, June 2025 and Hormuz, 2026
@@ -390,7 +390,7 @@ How to read the figures:
 
 ### Airspace closures in general
 
-- An airspace closure moves flights to the next open airspace. The Saudi figure above shows the size of the shift: overflights doubled in days [8].
+- An airspace closure moves flights to the next open airspace. The Saudi figure above shows the size of the shift: overflights doubled within nine days [8].
 
 ## Sources
 
@@ -403,74 +403,67 @@ How to read the figures:
 7. Wikipedia, "Iran Air Flight 655". https://en.wikipedia.org/wiki/Iran_Air_Flight_655
 8. Khaleej Times, "Iran-Israel war: UAE overflights stable, Saudi doubles after conflict" (Flightradar24 data), 22 June 2025. https://www.khaleejtimes.com/business/aviation/overflights-stable-saudi-doubles-iran-israel-war
 9. Airnav Radar, "Regional tensions severely disrupt flight activity across the Gulf", 2026. https://www.airnavradar.com/blog/regional-tensions-severely-disrupt-flight-activity-across-the-gulf
-10. (not used)
-11. "Humpback whales of the Persian Gulf", bioRxiv preprint, 2017. https://www.biorxiv.org/content/10.1101/185033v1.full.pdf
-12. US Marine Mammal Commission, "Arabian Sea humpback whale", 2015. https://www.mmc.gov/wp-content/uploads/Arabian_SeaHumpback_whale_0115.pdf
-13. Ara, "Barbate, a 'diamond in the rough' with military and without fishermen", 5 April 2026. https://en.ara.cat/society/barbate-diamond-in-the-rough-with-military-and-without-fishermen_130_5698986.html
-14. de Stephanis et al., "Summer spatial distribution of cetaceans in the Strait of Gibraltar", Marine Ecology Progress Series 353: 275–288, Inter-Research, 2008. https://int-res.com/abstracts/meps/v353/p275-288
-15. Espada et al., "Fin whale (Balaenoptera physalus) migration in the Strait of Gibraltar", Journal of Marine Science and Engineering 13(11): 2156, MDPI, 2025. https://www.mdpi.com/2077-1312/13/11/2156
-16. UNEP-MAP RAC/SPA, "Status and conservation of fisheries in the Sicily Channel / Tunisian Plateau", draft report, February 2014. https://www.cbd.int/doc/meetings/mar/ebsaws-2014-03/other/ebsaws-2014-03-submission-rac-spa-sr-15-en.pdf
-17. Malta Air Traffic Services, annual reports 2021 and 2024; Malta Independent, "Malta Air Traffic Services announce new record for number of overflights in a day", 31 August 2024. https://maltats.com/wp-content/uploads/2022/11/MATS-ANNUAL-REPORT-2021_compressed.pdf ; https://maltats.com/wp-content/uploads/2026/08/MATS-ANNUAL-REPORT-2024.pdf ; https://www.independent.com.mt/articles/2024-08-31/local-news/Malta-Air-Traffic-Services-announce-new-record-for-number-of-overflights-in-a-day-6736263858
-18. IUCN Marine Mammal Protected Areas Task Force, "Lampedusa IMMA" factsheet. https://www.marinemammalhabitat.org/factsheets/lampedusa/ ; IWC, "Research confirms a perilous fin whale migration". https://iwc.int/research-confirms-a-perilous-fin-whale-migration-a
-19. INSTAT (Albania), "Fishery statistics 2024", 2025. https://instat.gov.al/media/mwydmym1/fishery-statistics-2024.pdf
-20. (not used)
-21. European Commission, "2020 fleet capacity report: Greece", 2021. https://oceans-and-fisheries.ec.europa.eu/system/files/2021-09/2020-fleet-capacity-report-greece_en.pdf
-22. European Environment Agency WISE Marine, Greece, MSFD Article 8 report data, descriptor 3, 2012. https://water.europa.eu/marine/assessment-module/national-descriptors-assessments/el/mic/d3/art8/@@view-report-data-2012
-23. (not used)
-24. Greenpeace Research Laboratories, University of Exeter and Pelagos, "Summer and winter surveys of deep waters of the Hellenic Trench", Endangered Species Research 52: 163, 2023. https://www.int-res.com/articles/esr2023/52/n052p163.pdf
-25. Port Boulogne Calais, "Fisheries sector". https://portboulognecalais.fr/media/3309-port-boulogne-calais-fisheries-sector.pdf
-26. Atlas Transmanche, "Fishing in the English Channel (2011)", University of Caen. https://atlas-transmanche-pp.certic.unicaen.fr/en/page-439.html
-27. Øresundsvandsamarbejdet, "Fiskeri i Øresund", 2017. https://oresundsvand.kk.dk/sites/default/files/2025-12/Fiskeriiresund2017_DK_opt-a.pdf ; Museum Nordsjælland, "Fiskeriet og havnen i Gilleleje". https://museumns.dk/wp-content/uploads/Fiskeriet-og-havnen-i-Gilleleje.pdf
-28. Belton et al., "The state of fisheries in Hadramawt: insights from a scoping review", MENA Project Note 29, IFPRI/CGIAR, January 2026. https://cgspace.cgiar.org/server/api/core/bitstreams/bdb117fb-cc14-4feb-9b94-4b7f64de4451/content
-29. World Bank, "Sustainable fisheries for Yemen's resilience", 20 November 2025. https://www.worldbank.org/en/news/feature/2025/11/20/sustainable-fisheries-for-yemen-s-resilience
-30. Al Jazeera, "Fishermen face deadly dangers as Yemen's Red Sea becomes a warzone", 11 August 2026. https://www.aljazeera.com/features/2026/8/11/yemen-red-sea-fishermen
-31. Convention on Migratory Species, "Cetaceans of the Red Sea", CMS Technical Series 33. https://www.cms.int/sites/default/files/publication/red_sea_cetaceans_report_web_final.pdf ; CBD submission on Bryde's whale records, 2015. https://www.cbd.int/doc/meetings/mar/ebsaws-2015-02/other/ebsaws-2015-02-gobi-submission4-en.pdf
-32. EASA, "Airspace of Yemen – Sana'a Flight Information Region", conflict zone bulletin CZIB-2017-07. https://www.easa.europa.eu/en/domains/air-operations/czibs/czib-2017-07r20 ; Safe Airspace, "Yemen". https://safeairspace.net/yemen/
-33. ICAO MIDANPIRG/RASG, information paper 5 by Yemen. https://www2023.icao.int/Meetings/MIDANPIRG-RASG/Documents/IP%205%20-%20Yemen.pdf
-34. Gary Morgan, "Country review: Egypt (Red Sea coast)", in Review of the state of world marine capture fisheries management: Indian Ocean, FAO, 2004 (figures for 2001). https://www.fao.org/4/a0477e/a0477e0i.htm
-35. (not used)
-36. Mohamed and Abood, "Current status of Iraqi artisanal marine fisheries in northwest of the Arabian Gulf of Iraq", Archives of Agriculture and Environmental Science 5(4): 457–464, 2020. https://faculty.uobasrah.edu.iq/uploads/publications/1693768004.pdf
-37. Rajkumar et al., Indian Journal of Fisheries, CMFRI, 2025. https://eprints.cmfri.org.in/18912/1/Indian%20Journal%20of%20Fisheries_2025_Rajkumar%20M.pdf
-38. Deccan Herald, "530 Indian fishermen arrested by Sri Lankan navy in 2024", 2025. https://www.deccanherald.com/india/tamil-nadu/530-indian-fishermen-arrested-by-sri-lankan-navy-in-2024-3331003
-39. Nguyen Quoc Khanh et al., "Appropriate fishing depths for squid longline fishery in the Gulf of Tonkin, Vietnam", SEAFDEC, about 2013. https://repository.seafdec.org/bitstream/handle/20.500.12066/925/SP11-3%20squid%20longline.pdf
-40. South China Sea Strategic Situation Probing Initiative (Peking University), "Vietnamese fishing vessels skyrocket in March, with 569 near Hainan Island", 2020. https://www.scspi.org/en/node/150
-41. VTV, "Quang Ninh requests registration of nearly 1,500 fishing vessels", 13 August 2024. https://english.vtv.vn/news/quang-ninh-requests-registration-of-nearly-1500-fishing-vessels-20240813005120216.htm
-42. China Daily, 2 April 2026. https://global.chinadaily.com.cn/a/202604/02/WS69cdaa5da310d6866eb4144a.html ; Caixin Global, "The precarious fate of China's only nearshore whales", 9 May 2025. https://www.caixinglobal.com/2025-05-09/in-depth-the-precarious-fate-of-chinas-only-nearshore-whales-102318103.html
-43. Jagerroos, "Assessment of living resources in the Straits of Malacca: Malaysia case study", Journal of Aquaculture and Marine Biology, MedCrave, 2016. https://medcraveonline.com/JAMB/assessment-of-living-resources-in-the-straits-of-malacca-malaysia-case-study.html
-44. Indonesian Fisheries Research Journal, study of demersal fisheries in the Indonesian Malacca Strait. https://ejournal-balitbang.kkp.go.id/index.php/ifrj/article/download/46/42
-45. Civil Aviation Authority of Singapore, "Ensuring safe and efficient air traffic flows". https://caas.gov.sg/who-we-are/areas-of-responsibility/ensuring-safe-efficient-air-traffic-flows
-46. GEF IW:LEARN, "Zamboanga City, Philippines" demonstration site (2008 data). https://iwlearn.net/iw-projects/3524/demosites/2
-47.–48. (not used)
-49. Dolar et al., "Abundance and distributional ecology of cetaceans in the central Philippines", Journal of Cetacean Research and Management 8(1), IWC, 2006. https://journal.iwc.int/index.php/jcrm/article/view/706
-50. Keys Weekly, "Working shrimp boat returns to Key West harbor after 30-year absence". https://keysweekly.com/42/working-shrimp-boat-returns-to-key-west-harbor-after-30-year-absence/
-51.–52. (not used)
-53. Jefferson and Lynn, survey of marine mammals in the Gulf of Mexico and Caribbean from the ship Clipper (1991 cruise), 1994. https://web.northeastern.edu/spencerlynn/wp-content/uploads/2012/04/Jefferson-Lynn-1994-Clipper-survey.pdf
-54. Panamá América, "Vuelve el camarón tras fin de la veda: más de mil tripulantes salen a altamar". https://www.panamaamerica.com.pa/economia/vuelve-el-camaron-tras-fin-de-la-veda-mas-de-mil-tripulantes-salen-altamar-en-busca-del
-55. FisheryProgress, Panama Pacific shrimp fishery profile. https://fisheryprogress.org/node/12718
-56. Smithsonian Tropical Research Institute, "Panama saves whales and protects world trade", 2014; "Ships must slow down for humpback whales in Gulf of Panama", 2012. https://insider.si.edu/2014/05/panama-saves-whales-protects-world-trade/ ; https://insider.si.edu/2012/09/ships-must-slow-down-for-humpback-whales-in-gulf-of-panama-scientists-say
-57. InSight Crime, "Colombia's San Andrés losing battle against illegal fishing". https://insightcrime.org/news/colombias-san-andres-losing-battle-against-illegal-fishing/
-58. Noticias Ambientales, "Whale presence increasing in the Beagle Channel", 2025 (survey by CADIC-CONICET, WCS Argentina and Fundación Compromiso Onashaga). https://noticiasambientales.com/animals/whale-presence-increasing-in-the-beagle-channel-scientists-celebrate-a-long-awaited-return/
-59. Interpatagonia, "Puerto Almanza king crab route". https://www.interpatagonia.com/ushuaia/puerto-almanza-king-crab-route.html
-60. UK Parliament, Hansard, written answer "Falkland Islands", HC Deb 7 July 1986 vol 101 c62W. https://api.parliament.uk/historic-hansard/written_answers/1986/jul/07/falkland-islands
-61. The Press (Christchurch), 9 March 1987, via Papers Past. https://paperspast.natlib.govt.nz/newspapers/CHP19870309.2.40
-62. MercoPress, "Falklands Illex season has assembled some 105 licensed jiggers", 1 March 2020. https://en.mercopress.com/2020/03/01/falklands-illex-season-has-assembled-some-105-licensed-jiggers
-63. Weir et al., "Distribution and abundance of sei whales off the west coast of the Falkland Islands", Marine Mammal Science, 2021. https://research-portal.st-andrews.ac.uk/en/publications/distribution-and-abundance-of-sei-whales-off-the-west-coast-of-th/ ; BirdLife, "Pioneering research into mysterious sei whale uncovers Falklands hotspot", 2021. https://birdlife.org/news/2021/11/17/pioneering-research-into-mysterious-sei-whale-uncovers-falklands-hotspot
-64. Wikipedia, "LADE". https://en.wikipedia.org/wiki/LADE ; MercoPress, "Fifty years since the air link between Falkland Islands and Comodoro Rivadavia", 13 January 2022. https://en.mercopress.com/2022/01/13/fifty-years-since-the-air-link-between-falkland-islands-and-comodoro-rivadavia
-65. Eurofish, "Estonia". https://eurofish.dk/member-countries/estonia/
-66. Natural Resources Institute Finland (Luke), "A quarter of the commercial marine fishery catch was landed abroad in 2023", 2024. https://www.luke.fi/en/news/a-quarter-of-the-commercial-marine-fishery-catch-was-landed-abroad-in-2023
-67. Fintraffic, "ANS annual report 2025", 2026. https://www.fintraffic.fi/sites/default/files/2026-06/ANS%20Annual%20Report%202025.pdf
-68. Korean Society of Oceanography and fisheries journals: "Status of cetacean bycatch in Korean coastal waters", 2013. https://koreascience.or.kr/article/JAKO201303840308417.page ; "Bycatch characteristics of cetaceans in Korean coastal waters, 2011–2017", 2018. https://koreascience.kr/article/JAKO201811459666480.page
-69. Moodie Davitt Report, "Incheon Airport posts record traffic numbers in 2025", 2026. https://moodiedavittreport.com/?p=465064
-70. Korea Times, "Tension lingers on western sea border", 24 June 2008. https://www.koreatimes.co.kr/amp/southkorea/defense/20080624/tension-lingers-on-western-sea-border
-71. (not used)
-72. Taipei Times, 27 November 2016. https://www.taipeitimes.com/News/front/archives/2016/11/27/2003660074
-73. Liberty Times / Taipei Times, "Coast guard expels 652 Chinese boats", 2023. https://news.ltn.com.tw/news/focus/breakingnews/4471262
-74. Taipei Times, 5 January 2018. https://www.taipeitimes.com/News/front/archives/2018/01/05/2003685206 ; Wikipedia, "M503". https://en.wikipedia.org/wiki/M503
-75. Taiwan Today, Taiwan Review article on the Taipei FIR. https://taiwantoday.tw/AMP/politics/taiwan-review/160987/
-76. Frontiers in Marine Science, review of cetaceans of Taiwan, 2023. https://frontiersin.org/articles/10.3389/fmars.2023.1215905/full
-77. Weller et al., western gray whale records in Japan, NOAA Southwest Fisheries Science Center, 2015. https://swfsc-publications.fisheries.noaa.gov/publications/CR/2015/2015Weller2.pdf ; Environmental Monitoring and Assessment, Springer, 2007. https://link.springer.com/doi/10.1007/s10661-007-9811-2
-78. CSIS Asia Maritime Transparency Initiative, "All together now: China's militia in 2025", 23 February 2026. https://amti.csis.org/all-together-now-chinas-militia-in-2025/
-79. CSIS, "Illuminating the South China Sea's dark fishing fleets". https://ocean.csis.org/spotlights/illuminating-the-south-china-seas-dark-fishing-fleets/
-80. GBIF, "Cetacean observations in the Indian Ocean Sanctuary and the South China Sea, Mauritius to the Philippines, April 1999". https://gbif.org/dataset/d48234f0-5b23-4718-a462-f22a81f40b7c
-81. The Press (Christchurch), 23–24 September 1980, via Papers Past. https://paperspast.natlib.govt.nz/newspapers/CHP19800923.2.77.1 ; Encyclopaedia Iranica. https://www.iranicaonline.org/?p=3893
-82. Wikipedia, "Total Exclusion Zone". https://wikiwand.com/en/Total_Exclusion_Zone
+10. "Humpback whales of the Persian Gulf", bioRxiv preprint, 2017. https://www.biorxiv.org/content/10.1101/185033v1.full.pdf
+11. US Marine Mammal Commission, "Arabian Sea humpback whale", 2015. https://www.mmc.gov/wp-content/uploads/Arabian_SeaHumpback_whale_0115.pdf
+12. Ara, "Barbate, a 'diamond in the rough' with military and without fishermen", 5 April 2026. https://en.ara.cat/society/barbate-diamond-in-the-rough-with-military-and-without-fishermen_130_5698986.html
+13. de Stephanis et al., "Summer spatial distribution of cetaceans in the Strait of Gibraltar", Marine Ecology Progress Series 353: 275–288, Inter-Research, 2008. https://int-res.com/abstracts/meps/v353/p275-288
+14. Espada et al., "Fin whale (Balaenoptera physalus) migration in the Strait of Gibraltar", Journal of Marine Science and Engineering 13(11): 2156, MDPI, 2025. https://www.mdpi.com/2077-1312/13/11/2156
+15. UNEP-MAP RAC/SPA, "Status and conservation of fisheries in the Sicily Channel / Tunisian Plateau", draft report, February 2014. https://www.cbd.int/doc/meetings/mar/ebsaws-2014-03/other/ebsaws-2014-03-submission-rac-spa-sr-15-en.pdf
+16. Malta Air Traffic Services, annual reports 2021 and 2024; Malta Independent, "Malta Air Traffic Services announce new record for number of overflights in a day", 31 August 2024. https://maltats.com/wp-content/uploads/2022/11/MATS-ANNUAL-REPORT-2021_compressed.pdf ; https://maltats.com/wp-content/uploads/2026/08/MATS-ANNUAL-REPORT-2024.pdf ; https://www.independent.com.mt/articles/2024-08-31/local-news/Malta-Air-Traffic-Services-announce-new-record-for-number-of-overflights-in-a-day-6736263858
+17. IUCN Marine Mammal Protected Areas Task Force, "Lampedusa IMMA" factsheet. https://www.marinemammalhabitat.org/factsheets/lampedusa/ ; IWC, "Research confirms a perilous fin whale migration". https://iwc.int/research-confirms-a-perilous-fin-whale-migration-a
+18. INSTAT (Albania), "Fishery statistics 2024", 2025. https://instat.gov.al/media/mwydmym1/fishery-statistics-2024.pdf
+19. European Commission, "2020 fleet capacity report: Greece", 2021. https://oceans-and-fisheries.ec.europa.eu/system/files/2021-09/2020-fleet-capacity-report-greece_en.pdf
+20. European Environment Agency WISE Marine, Greece, MSFD Article 8 report data, descriptor 3, 2012. https://water.europa.eu/marine/assessment-module/national-descriptors-assessments/el/mic/d3/art8/@@view-report-data-2012
+21. Greenpeace Research Laboratories, University of Exeter and Pelagos, "Summer and winter surveys of deep waters of the Hellenic Trench", Endangered Species Research 52: 163, 2023. https://www.int-res.com/articles/esr2023/52/n052p163.pdf
+22. Port Boulogne Calais, "Fisheries sector". https://portboulognecalais.fr/media/3309-port-boulogne-calais-fisheries-sector.pdf
+23. Atlas Transmanche, "Fishing in the English Channel (2011)", University of Caen. https://atlas-transmanche-pp.certic.unicaen.fr/en/page-439.html
+24. Øresundsvandsamarbejdet, "Fiskeri i Øresund", 2017. https://oresundsvand.kk.dk/sites/default/files/2025-12/Fiskeriiresund2017_DK_opt-a.pdf ; Museum Nordsjælland, "Fiskeriet og havnen i Gilleleje". https://museumns.dk/wp-content/uploads/Fiskeriet-og-havnen-i-Gilleleje.pdf
+25. Belton et al., "The state of fisheries in Hadramawt: insights from a scoping review", MENA Project Note 29, IFPRI/CGIAR, January 2026. https://cgspace.cgiar.org/server/api/core/bitstreams/bdb117fb-cc14-4feb-9b94-4b7f64de4451/content
+26. Al Jazeera, "Fishermen face deadly dangers as Yemen's Red Sea becomes a warzone", 11 August 2026. https://www.aljazeera.com/features/2026/8/11/yemen-red-sea-fishermen
+27. Convention on Migratory Species, "Cetaceans of the Red Sea", CMS Technical Series 33. https://www.cms.int/sites/default/files/publication/red_sea_cetaceans_report_web_final.pdf ; CBD submission on Bryde's whale records, 2015. https://www.cbd.int/doc/meetings/mar/ebsaws-2015-02/other/ebsaws-2015-02-gobi-submission4-en.pdf
+28. EASA, "Airspace of Yemen – Sana'a Flight Information Region", conflict zone bulletin CZIB-2017-07. https://www.easa.europa.eu/en/domains/air-operations/czibs/czib-2017-07r20 ; Safe Airspace, "Yemen". https://safeairspace.net/yemen/
+29. ICAO MIDANPIRG/RASG, information paper 5 by Yemen. https://www2023.icao.int/Meetings/MIDANPIRG-RASG/Documents/IP%205%20-%20Yemen.pdf
+30. Gary Morgan, "Country review: Egypt (Red Sea coast)", in Review of the state of world marine capture fisheries management: Indian Ocean, FAO, 2004 (figures for 2001). https://www.fao.org/4/a0477e/a0477e0i.htm
+31. Mohamed and Abood, "Current status of Iraqi artisanal marine fisheries in northwest of the Arabian Gulf of Iraq", Archives of Agriculture and Environmental Science 5(4): 457–464, 2020. https://faculty.uobasrah.edu.iq/uploads/publications/1693768004.pdf
+32. Rajkumar et al., "Diversity of flora and fauna in low-value bycatch from bottom trawls in Palk Bay, south-east coast of India", Indian Journal of Fisheries 72(2): 45–59, ICAR-CMFRI, 2025. https://eprints.cmfri.org.in/18912/1/Indian%20Journal%20of%20Fisheries_2025_Rajkumar%20M.pdf
+33. Deccan Herald, "530 Indian fishermen arrested by Sri Lankan navy in 2024", 2025. https://www.deccanherald.com/india/tamil-nadu/530-indian-fishermen-arrested-by-sri-lankan-navy-in-2024-3331003
+34. Nguyen Quoc Khanh et al., "Appropriate fishing depths for squid longline fishery in the Gulf of Tonkin, Vietnam", SEAFDEC, about 2013. https://repository.seafdec.org/bitstream/handle/20.500.12066/925/SP11-3%20squid%20longline.pdf
+35. South China Sea Strategic Situation Probing Initiative (Peking University), "Vietnamese fishing vessels skyrocket in March, with 569 near Hainan Island", 2020. https://www.scspi.org/en/node/150
+36. VTV, "Quang Ninh requests registration of nearly 1,500 fishing vessels", 13 August 2024. https://english.vtv.vn/news/quang-ninh-requests-registration-of-nearly-1500-fishing-vessels-20240813005120216.htm
+37. China Daily, 2 April 2026. https://global.chinadaily.com.cn/a/202604/02/WS69cdaa5da310d6866eb4144a.html ; Caixin Global, "The precarious fate of China's only nearshore whales", 9 May 2025. https://www.caixinglobal.com/2025-05-09/in-depth-the-precarious-fate-of-chinas-only-nearshore-whales-102318103.html
+38. Jagerroos, "Assessment of living resources in the Straits of Malacca: Malaysia case study", Journal of Aquaculture and Marine Biology, MedCrave, 2016. https://medcraveonline.com/JAMB/assessment-of-living-resources-in-the-straits-of-malacca-malaysia-case-study.html
+39. Indonesian Fisheries Research Journal, study of demersal fisheries in the Indonesian Malacca Strait. https://ejournal-balitbang.kkp.go.id/index.php/ifrj/article/download/46/42
+40. Civil Aviation Authority of Singapore, "Ensuring safe and efficient air traffic flows". https://caas.gov.sg/who-we-are/areas-of-responsibility/ensuring-safe-efficient-air-traffic-flows
+41. GEF IW:LEARN, "Zamboanga City, Philippines" demonstration site (2008 data). https://iwlearn.net/iw-projects/3524/demosites/2
+42. Dolar et al., "Abundance and distributional ecology of cetaceans in the central Philippines", Journal of Cetacean Research and Management 8(1), IWC, 2006. https://journal.iwc.int/index.php/jcrm/article/view/706
+43. Keys Weekly, "Working shrimp boat returns to Key West harbor after 30-year absence". https://keysweekly.com/42/working-shrimp-boat-returns-to-key-west-harbor-after-30-year-absence/
+44. Jefferson and Lynn, survey of marine mammals in the Gulf of Mexico and Caribbean from the ship Clipper (1991 cruise), 1994. https://web.northeastern.edu/spencerlynn/wp-content/uploads/2012/04/Jefferson-Lynn-1994-Clipper-survey.pdf
+45. Panamá América, "Vuelve el camarón tras fin de la veda: más de mil tripulantes salen a altamar". https://www.panamaamerica.com.pa/economia/vuelve-el-camaron-tras-fin-de-la-veda-mas-de-mil-tripulantes-salen-altamar-en-busca-del
+46. FisheryProgress, Panama Pacific shrimp fishery profile. https://fisheryprogress.org/node/12718
+47. Smithsonian Tropical Research Institute, "Panama saves whales and protects world trade", 2014; "Ships must slow down for humpback whales in Gulf of Panama", 2012. https://insider.si.edu/2014/05/panama-saves-whales-protects-world-trade/ ; https://insider.si.edu/2012/09/ships-must-slow-down-for-humpback-whales-in-gulf-of-panama-scientists-say
+48. InSight Crime, "Colombia's San Andrés losing battle against illegal fishing". https://insightcrime.org/news/colombias-san-andres-losing-battle-against-illegal-fishing/
+49. Noticias Ambientales, "Whale presence increasing in the Beagle Channel", 2025 (survey by CADIC-CONICET, WCS Argentina and Fundación Compromiso Onashaga). https://noticiasambientales.com/animals/whale-presence-increasing-in-the-beagle-channel-scientists-celebrate-a-long-awaited-return/
+50. Interpatagonia, "Puerto Almanza king crab route". https://www.interpatagonia.com/ushuaia/puerto-almanza-king-crab-route.html
+51. UK Parliament, Hansard, written answer "Falkland Islands", HC Deb 7 July 1986 vol 101 c62W. https://api.parliament.uk/historic-hansard/written_answers/1986/jul/07/falkland-islands
+52. The Press (Christchurch), 9 March 1987, via Papers Past. https://paperspast.natlib.govt.nz/newspapers/CHP19870309.2.40
+53. MercoPress, "Falklands Illex season has assembled some 105 licensed jiggers", 1 March 2020. https://en.mercopress.com/2020/03/01/falklands-illex-season-has-assembled-some-105-licensed-jiggers
+54. Weir et al., "Distribution and abundance of sei whales off the west coast of the Falkland Islands", Marine Mammal Science, 2021. https://research-portal.st-andrews.ac.uk/en/publications/distribution-and-abundance-of-sei-whales-off-the-west-coast-of-th/ ; BirdLife, "Pioneering research into mysterious sei whale uncovers Falklands hotspot", 2021. https://birdlife.org/news/2021/11/17/pioneering-research-into-mysterious-sei-whale-uncovers-falklands-hotspot
+55. Wikipedia, "LADE". https://en.wikipedia.org/wiki/LADE ; MercoPress, "Fifty years since the air link between Falkland Islands and Comodoro Rivadavia", 13 January 2022. https://en.mercopress.com/2022/01/13/fifty-years-since-the-air-link-between-falkland-islands-and-comodoro-rivadavia
+56. Eurofish, "Estonia". https://eurofish.dk/member-countries/estonia/
+57. Natural Resources Institute Finland (Luke), "A quarter of the commercial marine fishery catch was landed abroad in 2023", 2024. https://www.luke.fi/en/news/a-quarter-of-the-commercial-marine-fishery-catch-was-landed-abroad-in-2023
+58. Fintraffic, "ANS annual report 2025", 2026. https://www.fintraffic.fi/sites/default/files/2026-06/ANS%20Annual%20Report%202025.pdf
+59. Korean Society of Oceanography and fisheries journals: "Status of cetacean bycatch in Korean coastal waters", 2013. https://koreascience.or.kr/article/JAKO201303840308417.page ; "Bycatch characteristics of cetaceans in Korean coastal waters, 2011–2017", 2018. https://koreascience.kr/article/JAKO201811459666480.page
+60. Moodie Davitt Report, "Incheon Airport posts record traffic numbers in 2025", 2026. https://moodiedavittreport.com/?p=465064
+61. Korea Times, "Tension lingers on western sea border", 24 June 2008. https://www.koreatimes.co.kr/amp/southkorea/defense/20080624/tension-lingers-on-western-sea-border
+62. Taipei Times, 27 November 2016. https://www.taipeitimes.com/News/front/archives/2016/11/27/2003660074
+63. Liberty Times / Taipei Times, "Coast guard expels 652 Chinese boats", 2023. https://news.ltn.com.tw/news/focus/breakingnews/4471262
+64. Taipei Times, 5 January 2018. https://www.taipeitimes.com/News/front/archives/2018/01/05/2003685206 ; Wikipedia, "M503". https://en.wikipedia.org/wiki/M503
+65. Taiwan Today, Taiwan Review article on the Taipei FIR. https://taiwantoday.tw/AMP/politics/taiwan-review/160987/
+66. Frontiers in Marine Science, review of cetaceans of Taiwan, 2023. https://frontiersin.org/articles/10.3389/fmars.2023.1215905/full
+67. Weller et al., western gray whale records in Japan, NOAA Southwest Fisheries Science Center, 2015. https://swfsc-publications.fisheries.noaa.gov/publications/CR/2015/2015Weller2.pdf ; Environmental Monitoring and Assessment, Springer, 2007. https://link.springer.com/doi/10.1007/s10661-007-9811-2
+68. CSIS Asia Maritime Transparency Initiative, "All together now: China's militia in 2025", 23 February 2026. https://amti.csis.org/all-together-now-chinas-militia-in-2025/
+69. CSIS, "Illuminating the South China Sea's dark fishing fleets". https://ocean.csis.org/spotlights/illuminating-the-south-china-seas-dark-fishing-fleets/
+70. GBIF, "Cetacean observations in the Indian Ocean Sanctuary and the South China Sea, Mauritius to the Philippines, April 1999". https://gbif.org/dataset/d48234f0-5b23-4718-a462-f22a81f40b7c
+71. The Press (Christchurch), 23–24 September 1980, via Papers Past. https://paperspast.natlib.govt.nz/newspapers/CHP19800923.2.77.1 ; Encyclopaedia Iranica. https://www.iranicaonline.org/?p=3893
+72. Wikipedia, "Total Exclusion Zone". https://wikiwand.com/en/Total_Exclusion_Zone
+73. Christian Science Monitor, "Falkland sovereignty at heart of Argentine fishing dispute", 6 June 1986. https://csmonitor.com/1986/0606/ofish.html

@@ -43,7 +43,11 @@ Nothing in this section has been run in the game.
 - **The shipyard window updates only while open,** once for each batch of campaign steps.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
-- **No fishing boats, airliners or whales yet.** The design is set in docs/tactical-war.md, item 10. The counts need sources first.
+- **Fishing boats, airliners and whales are untested in the game.** They are built from tools/life.csv (docs/tactical-war.md, item 10). None has been seen in the game yet.
+- **Most civil counts are from 2008–2025, not 1985.** Only the Falklands fishing count (1985–86) and Panama's shrimp fleet (1980s) are from the campaign's years. Airport traffic is today's.
+- **No overflights.** Only one sourced daily count of flights across a place was found: about 65 a day southbound on route M503 in the Taiwan Strait. Its path is not in the data yet. Airliners fly only to and from airports on the map.
+- **Whales are humpback or fin.** The game has no sei, Bryde's, sperm or minke whale, so places where only those are recorded, such as the Falklands, have none.
+- **Busy fishing ports show 10 boats, the cap.** Palk Bay, with over 9,500 boats, shows the same 10 as Bandar Abbas.
 - **Merchant ships sail the lanes of 17 of the 25 places.** Sailings a day come from tools/sailings.csv. That is a 1980s count of all trading ships where one was found, and a recent one otherwise. Sicily, Otranto, Palk, the Florida Straits, San Andrés, the Falklands, La Pérouse and the Spratlys have no count, so no traffic. Each ship on the map stands for 5 real sailings, a design choice. The game's mission loader reads only aircraft routes, so the mod adds ship routes in code at each load. Not yet seen in the game.
 - **Two lanes share one count at Haiphong and Panama.** Each gets half, a design choice.
 - **Merchant ships do not move during a time jump.** They carry on from where they were.

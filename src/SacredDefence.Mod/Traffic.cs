@@ -68,6 +68,7 @@ static class Traffic
         {
             nextSweep = Time.realtimeSinceStartup + 10f;
             Sweep();
+            CivilLife.Sweep();
         }
     }
 
@@ -140,7 +141,7 @@ static class Traffic
             r.Game._currentSpawnInterval = UnityEngine.Random.Range(r.Game._spawnInterval.x, r.Game._spawnInterval.y);
     }
 
-    static void SetPath(CivilianRoute game, GeoPosition start, List<GeoPosition> rest)
+    internal static void SetPath(CivilianRoute game, GeoPosition start, List<GeoPosition> rest)
     {
         game._spawnGeoPosition = start;
         game._waypoints = rest;
@@ -167,7 +168,7 @@ static class Traffic
     }
 
     /// <summary>The point a share of the way along a line of points, by distance, and the points after it.</summary>
-    static (GeoPosition at, List<GeoPosition> after) PointAlong(List<GeoPosition> pts, double share)
+    internal static (GeoPosition at, List<GeoPosition> after) PointAlong(List<GeoPosition> pts, double share)
     {
         double total = LengthNm(pts), goal = share * total, run = 0;
         for (int i = 1; i < pts.Count; i++)
@@ -185,14 +186,14 @@ static class Traffic
         return (pts[0], pts.Skip(1).ToList());
     }
 
-    static double LengthNm(List<GeoPosition> pts)
+    internal static double LengthNm(List<GeoPosition> pts)
     {
         double nm = 0;
         for (int i = 1; i < pts.Count; i++) nm += Nm(pts[i - 1], pts[i]);
         return nm;
     }
 
-    static double Nm(GeoPosition a, GeoPosition b) => a.HeadingRangeMeters(b).range / 1852.0;
+    internal static double Nm(GeoPosition a, GeoPosition b) => a.HeadingRangeMeters(b).range / 1852.0;
 
     /// <summary>Merchant ships no route sails, as those a save brought back, leave once they reach the end of their lane.</summary>
     static void Sweep()

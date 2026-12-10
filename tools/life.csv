@@ -1,0 +1,80 @@
+place,kind,name,lat,lon,count,basis,year,source
+# Signs of life for each place, from tools/research/signs-of-life.md. A place or kind with no row has none.
+# fishing: boats from a named port (lat, lon) or, with no port, boats already at sea. count is boats, and basis says what
+#   the source counts: at_sea (boats at sea on a day), active (boats active in a month) or fleet (boats registered).
+# airport: count is aircraft movements a year (one take-off or one landing each).
+# whale: name is the game's whale unit; lat, lon is the place the source names; count is not used.
+Strait of Hormuz,fishing,Bandar Abbas,27.186,56.281,306,active,1993,"Iranian Scientific Fisheries Journal, 1993: vessels active each month in western Hormozgan"
+Strait of Hormuz,fishing,Khasab,26.183,56.25,1141,fleet,2021,"Oman Observer, 22 August 2021: 1100 boats and 41 fishing vessels"
+Strait of Gibraltar,fishing,Barbate,36.19,-5.92,20,fleet,2026,"Ara, 5 April 2026"
+Strait of Sicily,fishing,Mazara del Vallo,37.652,12.588,278,fleet,2008,"UNEP-MAP RAC/SPA, 2014"
+Strait of Otranto,fishing,Vlorë,40.45,19.483,256,fleet,2024,"INSTAT Albania, 2025: 30.7% of 833 licensed vessels"
+Strait of Otranto,fishing,Durrës,41.313,19.446,304,fleet,2024,"INSTAT Albania, 2025: 36.5% of 833 licensed vessels"
+Aegean Sea,fishing,,,,21500,fleet,1991,"EEA WISE Marine, Greece, 2012: small-scale vessels in the Aegean"
+Strait of Dover,fishing,Boulogne-sur-Mer,50.726,1.614,100,fleet,0,"Port Boulogne Calais, undated"
+Gulf of Suez and Strait of Tiran,fishing,Suez,29.967,32.533,161,fleet,2001,"FAO, 2004: 78 trawlers and 83 purse seiners in the Gulf of Suez"
+Gulf of Suez and Strait of Tiran,fishing,Hurghada,27.258,33.812,711,fleet,2001,"FAO, 2004: small boats on Egypt's Red Sea coast"
+Shatt al-Arab,fishing,Al-Fao,29.98,48.47,320,fleet,2019,"Mohamed and Abood, 2020: Iraq's registered marine fishing boats"
+Palk Strait,fishing,Rameswaram,9.28,79.3,9500,fleet,2025,"Rajkumar et al., ICAR-CMFRI, 2025: Palk Bay, Indian side"
+Gulf of Tonkin,fishing,,,,569,at_sea,2020,"SCSPI, 2020: Vietnamese boats in Chinese waters of the gulf in March, from AIS"
+Strait of Malacca,fishing,,,,3752,fleet,2011,"Indonesian Fisheries Research Journal: Danish seine boats, Indonesian part, 2003-2011"
+Sulu and Celebes Seas,fishing,Zamboanga City,6.904,122.076,4087,fleet,2008,"GEF IW:LEARN: 3622 bancas and 465 commercial vessels"
+Panama Canal,fishing,Vacamonte,8.867,-79.667,307,fleet,1985,"FisheryProgress: Pacific shrimp trawlers in the 1980s"
+Falkland Islands,fishing,,,,57,at_sea,1985,"Hansard, 7 July 1986: daily average inside the protection zone, 1985-86"
+Northern Limit Line,fishing,,,,200,at_sea,2008,"Korea Times, 24 June 2008: Chinese boats a day near the line in crab season"
+Spratly Islands,fishing,,,,241,at_sea,2025,"CSIS AMTI, 2026: militia fishing boats a day at the reefs tracked"
+Strait of Hormuz,airport,Bandar Abbas International,27.218,56.378,11406,movements_year,2017,Wikipedia
+Strait of Hormuz,airport,Qeshm International,26.755,55.902,5521,movements_year,2017,Wikipedia
+Strait of Gibraltar,airport,Gibraltar International,36.151,-5.35,3868,movements_year,2022,Wikipedia
+Strait of Gibraltar,airport,Tétouan Sania Ramel,35.594,-5.32,2147,movements_year,2023,Wikipedia
+Strait of Sicily,airport,Lampedusa,35.498,12.618,7699,movements_year,2024,Wikipedia
+Strait of Sicily,airport,Malta International,35.858,14.477,58773,movements_year,2024,Wikipedia
+Strait of Otranto,airport,Brindisi,40.657,17.947,25212,movements_year,2024,Wikipedia
+Strait of Otranto,airport,Tirana International,41.415,19.721,69896,movements_year,2025,Wikipedia
+Strait of Otranto,airport,Corfu International,39.602,19.912,31474,movements_year,2024,Wikipedia
+Aegean Sea,airport,Athens International,37.936,23.944,283589,movements_year,2025,Wikipedia
+Aegean Sea,airport,Thessaloniki,40.52,22.971,61141,movements_year,2025,Wikipedia
+Aegean Sea,airport,Rhodes,36.405,28.086,46714,movements_year,2024,Wikipedia
+Aegean Sea,airport,Mytilene,39.057,26.598,6412,movements_year,2023,Wikipedia
+Aegean Sea,airport,Chios,38.343,26.141,5492,movements_year,2018,Wikipedia
+Aegean Sea,airport,İzmir Adnan Menderes,38.289,27.155,84848,movements_year,2025,Wikipedia
+Danish Straits,airport,Malmö,55.53,13.371,18676,movements_year,2019,Wikipedia
+Shatt al-Arab,airport,Basra International,30.549,47.662,6871,movements_year,2022,Wikipedia
+Shatt al-Arab,airport,Abadan,30.371,48.228,6425,movements_year,2017,Wikipedia
+Shatt al-Arab,airport,Kuwait International,29.227,47.98,210010,movements_year,2023,Wikipedia
+Palk Strait,airport,Madurai,9.834,78.089,13105,movements_year,2025,"Wikipedia, April 2025 to March 2026"
+Palk Strait,airport,Thoothukudi,8.724,78.026,4366,movements_year,2025,"Wikipedia, April 2025 to March 2026"
+Gulf of Tonkin,airport,"Cat Bi, Haiphong",20.819,106.725,14374,movements_year,2018,Wikipedia
+Gulf of Tonkin,airport,Beihai Fucheng,21.539,109.294,20536,movements_year,2025,Wikipedia
+Gulf of Tonkin,airport,Zhanjiang Wuchuan,21.48,110.588,29068,movements_year,2025,Wikipedia
+Strait of Malacca,airport,Kuala Lumpur International,2.746,101.71,408154,movements_year,2025,Wikipedia
+Strait of Malacca,airport,Penang International,5.297,100.277,64507,movements_year,2025,Wikipedia
+Strait of Malacca,airport,"Kualanamu, Medan",3.642,98.878,53224,movements_year,2024,Wikipedia
+Strait of Malacca,airport,Singapore Changi,1.359,103.989,374000,movements_year,2025,Wikipedia
+Sulu and Celebes Seas,airport,Zamboanga International,6.922,122.06,6833,movements_year,2023,Wikipedia
+Sulu and Celebes Seas,airport,"Sanga-Sanga, Tawi-Tawi",5.047,119.743,868,movements_year,2022,Wikipedia
+Sulu and Celebes Seas,airport,Tawau,4.313,118.122,7022,movements_year,2020,Wikipedia
+Sulu and Celebes Seas,airport,Sandakan,5.901,118.059,6034,movements_year,2020,Wikipedia
+Sulu and Celebes Seas,airport,"Sam Ratulangi, Manado",1.549,124.926,17260,movements_year,2024,Wikipedia
+Florida Straits,airport,Miami International,25.793,-80.291,502771,movements_year,2025,Wikipedia
+Panama Canal,airport,Tocumen International,9.071,-79.384,152813,movements_year,2024,Wikipedia
+San Andrés,airport,"Gustavo Rojas Pinilla, San Andrés",12.584,-81.711,14993,movements_year,2018,Wikipedia
+Falkland Islands,airport,Río Gallegos,-51.609,-69.312,3395,movements_year,2010,Wikipedia
+Gulf of Finland,airport,Helsinki-Vantaa,60.317,24.963,152837,movements_year,2025,Wikipedia
+Gulf of Finland,airport,"Pulkovo, St Petersburg",59.8,30.262,144867,movements_year,2022,Wikipedia
+Korea Strait,airport,"Gimhae, Busan",35.181,128.938,94870,movements_year,2024,Wikipedia
+Korea Strait,airport,Fukuoka,33.584,130.452,186000,movements_year,2024,Wikipedia
+Korea Strait,airport,Tsushima,34.285,129.331,6075,movements_year,2015,Wikipedia
+Northern Limit Line,airport,Incheon International,37.462,126.439,425760,movements_year,2025,Moodie Davitt Report
+Northern Limit Line,airport,Gimpo,37.557,126.797,140422,movements_year,2019,Wikipedia
+Taiwan Strait,airport,Taoyuan International,25.076,121.224,262217,movements_year,2025,Wikipedia
+Taiwan Strait,airport,Xiamen Gaoqi,24.544,118.128,198582,movements_year,2025,Wikipedia
+Taiwan Strait,airport,Fuzhou Changle,25.935,119.663,112326,movements_year,2025,Wikipedia
+La Pérouse Strait,airport,Wakkanai,45.404,141.802,1342,movements_year,2022,Wikipedia
+Spratly Islands,airport,Puerto Princesa International,9.742,118.759,8931,movements_year,2022,Wikipedia
+Strait of Hormuz,whale,bio_humpback_whale,25.5,57.2,0,seen,1984,"US Marine Mammal Commission, 2015: Arabian Sea humpbacks stay all year in the Gulf of Oman (point in the Gulf of Oman is a design choice)"
+Strait of Gibraltar,whale,bio_fin_whale,35.95,-5.6,0,seen,2025,"Espada et al., 2025: 692 fin whales seen in the strait, 2016-2025 (point in the strait is a design choice)"
+Strait of Sicily,whale,bio_fin_whale,35.5,12.6,0,seen,2004,"IUCN Lampedusa IMMA factsheet: fin whales feed off Lampedusa"
+Bab el-Mandeb,whale,bio_humpback_whale,12.6,43.4,0,seen,0,"CMS Technical Series 33: humpback whales recorded in the Red Sea (point in the strait is a design choice)"
+Panama Canal,whale,bio_humpback_whale,8.45,-79.0,0,seen,2014,"Smithsonian, 2014: more than 300 humpbacks at the Las Perlas Islands each year"
+Beagle Channel,whale,bio_humpback_whale,-54.88,-67.8,0,seen,2025,"Noticias Ambientales, 2025: 22 humpbacks identified in the channel (point in the channel is a design choice)"
