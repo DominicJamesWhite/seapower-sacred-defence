@@ -6,111 +6,148 @@ using Noesis;
 using SeaPower;
 using SeapowerUI;
 using UnityEngine;
+using Panel_ = Noesis.Panel;
 
 namespace SacredDefence.Mod;
 
 /// <summary>
-/// The shipyard in the Tactical View: a window laid out as the game's Task Force Builder, opened from a button on the
-/// Tactical View's bar of window buttons, beside the Formation Manager's. Only in the campaign mission.
+/// The campaign's windows in the Tactical View: SHIPYARD, STORES, FLEET and GOVERNMENT, each opened from its own button.
+/// Only in the campaign mission.
 /// <list type="bullet">
-/// <item>The button is added to the game's own bar, in a column of its own, with the bar's own button style. Its icon is
-/// drawn in the style of the bar's icons.</item>
-/// <item>The window is the game's own Window control with the game's window template, opened and closed through the
-/// game's window host, as the bar's other buttons do.</item>
+/// <item>The buttons sit in a row at the top of the screen, centred under the game's compass, where Survivors shows its
+/// readout. They take the style of the game's window buttons, and their icons are drawn in the style of that bar's icons.</item>
+/// <item>Each window is the game's own Window control with the game's window template, opened and closed through the
+/// game's window host, as the bar's buttons do. All four show the one ShipyardModel.</item>
 /// </list>
 /// </summary>
 static class Shipyard
 {
-    static ToggleButton button;
-    static SeapowerUI.Window window;
-    static Image icon;
-    static ImageSource normal, lit;
+    sealed class Panel
+    {
+        public string Header, View, Icon, Tip;
+        public float Width, Height;
+        public ToggleButton Button;
+        public SeapowerUI.Window Window;
+        public Image Image;
+        public ImageSource Normal, Lit;
+    }
+
+    static readonly Panel[] panels =
+    {
+        new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 760, Height = 560 },
+        new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 640, Height = 300 },
+        new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 700, Height = 520 },
+        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 700, Height = 520 },
+    };
+
     static MainGameView attachedTo;
+    static bool listening;
     internal static readonly ShipyardModel Model = new ShipyardModel();
 
-    /// <summary>Called once a second while the campaign mission runs: adds the button to each new Tactical View.</summary>
+    /// <summary>How far below the top of the screen the row sits, in the game's 1080p units: Survivors' readout height.</summary>
+    const float RowTop = 40;
+
+    /// <summary>Called once a second while the campaign mission runs: adds the buttons to each new Tactical View.</summary>
     internal static void Tick()
     {
         var view = MainGameView.Instance;
         if (view == null || view == attachedTo) return;
-        if (!(view.FindName("UnitStatusWindow") is ToggleButton anchor) || !(anchor.Parent is Grid bar)) return;
+        if (!(view.FindName("UnitStatusWindow") is ToggleButton anchor)) return;
+        var compass = Compass(view);
+        if (!(compass?.Parent is Panel_ host)) return;
         attachedTo = view;
-        try { Attach(view, anchor, bar); }
-        catch (Exception e) { Entry.Log.LogError($"Shipyard button: {e}"); }
+        try { Attach(anchor, compass, host); }
+        catch (Exception e) { Entry.Log.LogError($"Campaign buttons: {e}"); }
     }
 
-    static void Attach(MainGameView view, ToggleButton anchor, Grid bar)
+    /// <summary>The game's compass tape: the 480 by 64 canvas at the top of the Tactical View.</summary>
+    static Canvas Compass(Visual root)
     {
-        // A column of its own at the right end of the bar. Elements that spanned every column span the new one too.
-        int columns = bar.ColumnDefinitions.Count;
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        foreach (var child in bar.Children.OfType<UIElement>().ToList())
-        {
-            int span = Grid.GetColumnSpan(child);
-            if (span > 1 && Grid.GetColumn(child) + span == columns) Grid.SetColumnSpan(child, span + 1);
-        }
-
-        normal ??= Texture("button_shipyard.png");
-        lit ??= Texture("button_shipyard_lit.png");
-        icon = new Image { Width = 30, Height = 31, Stretch = Stretch.None, Source = normal };
-        button = new ToggleButton
-        {
-            Focusable = false, Width = 32, Height = 32, Style = anchor.Style, Content = icon,
-            ToolTip = "Toggle Shipyard",
-        };
-        Grid.SetRow(button, Grid.GetRow(anchor));
-        Grid.SetColumn(button, columns);
-        button.Checked += (s, e) => Open();
-        button.Unchecked += (s, e) => Close();
-        bar.Children.Add(button);
-        WindowHostCommands.CloseWindowCommand.CanExecuteChanged += Sync;
-        window = null;
+        if (root is Canvas c && Math.Abs(c.Width - 480) < 0.5 && Math.Abs(c.Height - 64) < 0.5 && c.VerticalAlignment == VerticalAlignment.Top) return c;
+        int n = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+            if (VisualTreeHelper.GetChild(root, i) is Visual child && Compass(child) is Canvas found) return found;
+        return null;
     }
 
-    /// <summary>The button follows the window: closed from its own close button, it unlights.</summary>
+    static void Attach(ToggleButton anchor, Canvas compass, Panel_ host)
+    {
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, RowTop, 0, 0),
+        };
+        Grid.SetRow(row, Grid.GetRow(compass));
+        Grid.SetColumn(row, Grid.GetColumn(compass));
+        Grid.SetColumnSpan(row, Grid.GetColumnSpan(compass));
+        Panel_.SetZIndex(row, Panel_.GetZIndex(compass));
+        foreach (var p in panels)
+        {
+            p.Normal ??= Texture($"button_{p.Icon}.png");
+            p.Lit ??= Texture($"button_{p.Icon}_lit.png");
+            p.Image = new Image { Width = 30, Height = 31, Stretch = Stretch.None, Source = p.Normal };
+            p.Button = new ToggleButton { Focusable = false, Width = 32, Height = 32, Style = anchor.Style, Content = p.Image, ToolTip = p.Tip };
+            var panel = p;
+            p.Button.Checked += (s, e) => Open(panel);
+            p.Button.Unchecked += (s, e) => Close(panel);
+            p.Window = null;
+            row.Children.Add(p.Button);
+        }
+        host.Children.Add(row);
+        if (!listening) WindowHostCommands.CloseWindowCommand.CanExecuteChanged += Sync;
+        listening = true;
+    }
+
+    /// <summary>Each button follows its window: closed from its own close button, it unlights.</summary>
     static void Sync(object sender, System.EventArgs e)
     {
-        if (button == null || window == null) return;
-        bool open = WindowHostCommands.CloseWindowCommand.CanExecute(window, button);
-        if (button.IsChecked != open) button.IsChecked = open;
-        icon.Source = open ? lit : normal;
+        foreach (var p in panels)
+        {
+            if (p.Button == null || p.Window == null) continue;
+            bool open = WindowHostCommands.CloseWindowCommand.CanExecute(p.Window, p.Button);
+            if (p.Button.IsChecked != open) p.Button.IsChecked = open;
+            p.Image.Source = open ? p.Lit : p.Normal;
+        }
     }
 
-    static void Open()
+    static void Open(Panel p)
     {
         try
         {
-            window ??= Build();
+            p.Window ??= Build(p);
             Model.Refresh();
-            icon.Source = lit;
-            WindowHostCommands.OpenWindowCommand.Execute(window, button);
+            p.Image.Source = p.Lit;
+            WindowHostCommands.OpenWindowCommand.Execute(p.Window, p.Button);
         }
-        catch (Exception e) { Entry.Log.LogError($"Shipyard window: {e}"); }
+        catch (Exception e) { Entry.Log.LogError($"{p.Header} window: {e}"); }
     }
 
-    /// <summary>Closes the window, as when the player marks a minefield on the map.</summary>
+    /// <summary>Closes every window, as when the player marks a minefield on the map.</summary>
     internal static void Hide()
     {
-        if (button != null) button.IsChecked = false;
+        foreach (var p in panels)
+            if (p.Button != null) p.Button.IsChecked = false;
     }
 
-    /// <summary>Shows a line under the window's actions.</summary>
+    /// <summary>Shows a line under the windows' actions.</summary>
     internal static void Say(string line) => Model.Show(line);
 
-    static void Close()
+    static void Close(Panel p)
     {
-        icon.Source = normal;
-        if (window != null && WindowHostCommands.CloseWindowCommand.CanExecute(window, button))
-            WindowHostCommands.CloseWindowCommand.Execute(window, button);
+        p.Image.Source = p.Normal;
+        if (p.Window != null && WindowHostCommands.CloseWindowCommand.CanExecute(p.Window, p.Button))
+            WindowHostCommands.CloseWindowCommand.Execute(p.Window, p.Button);
     }
 
-    /// <summary>The game's Window with the template the Formation Manager's window uses.</summary>
-    static SeapowerUI.Window Build()
+    /// <summary>The game's Window with the template the Formation Manager's window uses. Each opens a little below and to
+    /// the right of the one before, so they do not hide each other.</summary>
+    static SeapowerUI.Window Build(Panel p)
     {
+        int i = Array.IndexOf(panels, p);
         var w = new SeapowerUI.Window
         {
-            Header = "SHIPYARD", CanResize = true, Width = 760, Height = 560, MinWidth = 600, MinHeight = 360, X = 200, Y = 120,
-            Content = Views.Load("Shipyard.xaml"), DataContext = Model,
+            Header = p.Header, CanResize = true, Width = p.Width, Height = p.Height, MinWidth = 480, MinHeight = 240,
+            X = 200 + 30 * i, Y = 120 + 30 * i, Content = Views.Load(p.View), DataContext = Model,
         };
         if (MainGameView.Instance.TryFindResource(typeof(SeapowerUI.ViewModels.FormationManagerViewModel)) is DataTemplate t
             && t.Resources != null)
@@ -118,7 +155,7 @@ static class Shipyard
             w.Resources.MergedDictionaries.Add(t.Resources);
             if (t.Resources["WindowLayout"] is ControlTemplate layout) w.Template = layout;
         }
-        if (w.Template == null) Entry.Log.LogWarning("Shipyard: the game's window template was not found; the window has the default look.");
+        if (w.Template == null) Entry.Log.LogWarning($"{p.Header}: the game's window template was not found; the window has the default look.");
         return w;
     }
 
@@ -129,31 +166,31 @@ static class Shipyard
         return ImageConversion.LoadImage(texture, System.IO.File.ReadAllBytes(path), markNonReadable: true) ? new TextureSource(texture) : null;
     }
 
-    /// <summary>Reads the campaign again, while the window is open.</summary>
+    /// <summary>Reads the campaign again, while any window is open.</summary>
     internal static void Refresh()
     {
-        if (button?.IsChecked == true) Model.Refresh();
+        if (panels.Any(p => p.Button?.IsChecked == true)) Model.Refresh();
     }
 
-    /// <summary>Forgets the button and window when the mission closes.</summary>
+    /// <summary>Forgets the buttons and windows when the mission closes.</summary>
     internal static void Drop()
     {
-        if (button != null) WindowHostCommands.CloseWindowCommand.CanExecuteChanged -= Sync;
-        button = null;
-        window = null;
-        icon = null;
+        if (listening) WindowHostCommands.CloseWindowCommand.CanExecuteChanged -= Sync;
+        listening = false;
+        foreach (var p in panels) (p.Button, p.Window, p.Image) = (null, null, null);
         attachedTo = null;
     }
 }
 
 /// <summary>
-/// What the shipyard window shows. Its pages follow the game's Task Force Builder: a list on the left, the chosen
+/// What the campaign's windows show. They follow the game's Task Force Builder: a list on the left, the chosen
 /// entry's details and action on the right, and the money at the top.
 /// <list type="bullet">
-/// <item>BUILDER: new units by kind, and what is on order.</item>
-/// <item>SECOND-HAND: the hulls suppliers offer from their own navies.</item>
-/// <item>STORES: the war stock of missiles and torpedoes, by use.</item>
-/// <item>FLEET: each ship, submarine and shore site, with its crew level and refit.</item>
+/// <item>SHIPYARD: new units by kind and what is on order (BUILDER), and the hulls suppliers offer from their own navies
+/// (SECOND-HAND).</item>
+/// <item>STORES: the war stock of missiles and torpedoes, by use, and mines.</item>
+/// <item>FLEET: each ship, submarine and shore site, with its crew level, refit and minefield.</item>
+/// <item>GOVERNMENT: budget, intelligence, suppliers, debts and the war measures.</item>
 /// </list>
 /// </summary>
 public sealed class ShipyardModel : Observable
@@ -208,7 +245,6 @@ public sealed class ShipyardModel : Observable
     int quantity = 1;
 
     public List<Fact> Money { get; private set; } = new List<Fact>();
-    public int Page { get; set; }
     public string Answer { get; private set; } = "";
 
     // BUILDER

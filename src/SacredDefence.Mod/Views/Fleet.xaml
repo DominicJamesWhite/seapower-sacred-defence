@@ -1,0 +1,121 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Margin="8">
+    <!-- Each ship, submarine and shore site: a list on the left, the chosen unit on the right. -->
+    <Grid.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Foreground.Normal}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Foreground.Emphasis}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Foreground.Highlight}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <DataTemplate x:Key="UnitRow">
+            <Button Command="{Binding Select}" HorizontalContentAlignment="Stretch" Padding="6,3" Margin="0,0,0,1"
+                    BorderThickness="1" BorderBrush="{Binding Border}" Background="Transparent" ToolTip="{Binding Tip}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="72" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding Flag}" Style="{StaticResource Label}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Label}" Opacity="{Binding Opacity}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Price}" Style="{StaticResource Value}" Opacity="{Binding Opacity}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+        <DataTemplate x:Key="FactRow">
+            <Grid Margin="0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource Label}" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Value}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="OrderRow">
+            <DockPanel Margin="0,1" ToolTip="{Binding Tip}">
+                <Button DockPanel.Dock="Right" Content="X" Width="24" Margin="6,0,0,0" Focusable="False" Opacity="0.8"
+                        Command="{Binding Act}" Visibility="{Binding ActVisibility}" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Style="{StaticResource Value}" />
+                <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="ChoiceView">
+            <Grid Margin="0,0,4,4">
+                <Button Content="{Binding Text}" Command="{Binding Command}" ToolTip="{Binding Tip}" IsEnabled="{Binding Enabled}"
+                        Focusable="False" Padding="10,3" FontSize="12" />
+                <Rectangle Height="2" VerticalAlignment="Bottom" Fill="{DynamicResource Brush.Foreground.Highlight}" IsHitTestVisible="False"
+                           Visibility="{Binding Mark}" />
+            </Grid>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="Across">
+            <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="TipFactRow">
+            <Grid Margin="0,1" ToolTip="{Binding Tip}" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource Label}" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Value}" />
+            </Grid>
+        </DataTemplate>
+    </Grid.Resources>
+            <Grid Margin="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Grid.Column="0">
+                    <TextBlock DockPanel.Dock="Top" Text="YOUR UNITS" Style="{StaticResource Heading}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Fleet}" ItemTemplate="{StaticResource UnitRow}" />
+                </ScrollViewer>
+                </DockPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="UNIT DETAILS" Style="{StaticResource Heading}" />
+                    <TextBlock Text="{Binding UnitName}" FontSize="15" Foreground="{DynamicResource Brush.Foreground.Emphasis}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding UnitDetails}" Margin="0,0,0,8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1" ToolTip="{Binding Tip}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource Label}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Value}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="CREW" Style="{StaticResource Label}" Margin="0,0,0,4" Visibility="{Binding UnitVisibility}" />
+                    <UniformGrid Columns="3" Margin="0,0,0,6" Visibility="{Binding UnitVisibility}">
+                        <Button Content="FULL" Command="{Binding FullCrew}" Height="26" Margin="0,0,2,0" />
+                        <Button Content="REDUCED" Command="{Binding ReducedCrew}" Height="26" Margin="2,0" />
+                        <Button Content="RESERVE" Command="{Binding ReserveCrew}" Height="26" Margin="2,0,0,0" />
+                    </UniformGrid>
+                    <Button Content="{Binding DeferText}" Command="{Binding Defer}" IsEnabled="{Binding CanDefer}" Height="26" Margin="0,0,0,6"
+                            Visibility="{Binding RefitVisibility}" />
+                    <StackPanel Visibility="{Binding MineVisibility}" Margin="0,0,0,6">
+                        <TextBlock Text="MINEFIELD" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding MineChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Answer}" Style="{StaticResource Label}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+</Grid>

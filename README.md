@@ -50,11 +50,10 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
 
    Press START. The campaign opens as one Sea Power mission, with both navies at their ports and airfields.
 5. Play it with the game's own controls. Waypoints, formations, patrols, weapons and the time panel all work as in any mission. Time runs at the game's own speeds. The buttons under the speed buttons jump 24 hours, a week or a month.
-6. Press the shipyard button, at the right end of the bar of window buttons at the bottom right. The SHIPYARD window has five pages:
-   - BUILDER buys ships, submarines, aircraft and shore sites, and lists what is on order.
-   - SECOND-HAND buys hulls that suppliers offer each January. Western sellers price them by age, from 50% of the new price at 10 years old to 5% at 25. The USSR and China charge their new price less a discount, paid monthly over 10 years. A used hull arrives due for a refit.
-   - STORES orders war stock of missiles and torpedoes.
-   - FLEET sets each unit's crew and puts off or allows its refit.
+6. Use the four buttons at the top of the screen, under the compass. Each opens a window:
+   - SHIPYARD has two tabs. BUILDER buys ships, submarines, aircraft and shore sites, and lists what is on order. SECOND-HAND buys hulls that suppliers offer each January. Western sellers price them by age, from 50% of the new price at 10 years old to 5% at 25. The USSR and China charge their new price less a discount, paid monthly over 10 years. A used hull arrives due for a refit.
+   - STORES orders war stock of missiles and torpedoes, and mines.
+   - FLEET sets each unit's crew, puts off or allows its refit, and gives a minelayer its field.
    - GOVERNMENT sets the budget and intelligence spending, and holds the war measures.
 7. Let time run. Each 30 days the campaign keeps its accounts, and new ships appear at the home port. A defender's war starts when the opponent decides. An attacker starts it with DECLARE WAR on the GOVERNMENT page. The two sides then turn hostile.
 8. Save with the game's own save. Each save keeps a copy of the campaign beside it, and loading the save puts the campaign back as it was.
