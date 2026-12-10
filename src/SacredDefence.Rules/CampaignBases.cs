@@ -127,6 +127,16 @@ public partial class Campaign
         return h.Berths.Any(b => InSlot(u, b)) || h.AnchorageSlots.Any(b => InSlot(u, b));
     }
 
+    /// <summary>Whether a point is inside a berth or anchorage slot of either side's home port.</summary>
+    public bool IsHarbourSlot(double x, double y)
+    {
+        foreach (var side in new[] { Player, Neighbour })
+            if (Theatre.HarbourOf(HomePort(side)) is Theatre.Harbour h
+                && h.Berths.Concat(h.AnchorageSlots).Any(b => Math.Abs(x - b.x) <= SlotHalfKm && Math.Abs(y - b.y) <= SlotHalfKm))
+                return true;
+        return false;
+    }
+
     /// <summary>The first of some slots that no other ship of the side is in, or the last slot if all are taken. Ships
     /// far from the harbour are not checked.</summary>
     (double x, double y) FreeSlot(Side side, Unit u, IList<(double x, double y)> slots)

@@ -229,6 +229,19 @@ public partial class Campaign
             PeaceMinute = 0;
             AdvanceMonth();
         }
+        SyncPlayed();
+        foreach (var u in enemy)
+        {
+            var (d, x, y) = before[u];
+            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y)) changed.Add(u);
+        }
+        return changed;
+    }
+
+    /// <summary>Ships and submarines that left service since the tactical view last stepped leave it, and those that
+    /// entered service join it, in TacticalDepartures and TacticalArrivals.</summary>
+    void SyncPlayed()
+    {
         var serving = new HashSet<Unit>(Fighters(Player).Concat(Fighters(Neighbour)));
         foreach (var u in played.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !u.Sunk && !serving.Contains(u)).ToList())
         {
@@ -243,6 +256,52 @@ public partial class Campaign
                 if (tacticalBase != null) tacticalBase[u] = new Dictionary<WeaponClass, int>(u.Rounds);
                 TacticalArrivals.Add(u);
             }
+    }
+
+    /// <summary>
+    /// Skips the rest of a month of peace in the tactical view, to the month's accounts, which may start the war.
+    /// <list type="bullet">
+    /// <item>Ships in the tactical view take the points given: the end of their orders there, as the mod finds them.</item>
+    /// <item>Ships outside it that are on their way, or that arrive from a passage within the month, reach the end of
+    /// their orders: a berth if they are bound for their home port.</item>
+    /// <item>The clock keeps its time of day, so it stays with the game's sun: it skips whole days, to the same time of
+    /// day early in the next month.</item>
+    /// </list>
+    /// Returns the enemy's ships in the tactical view whose orders changed, as TacticalStep does.
+    /// </summary>
+    public List<Unit> SkipMonth(IEnumerable<(int id, double x, double y)> positions)
+    {
+        var changed = new List<Unit>();
+        TacticalArrivals = new List<Unit>();
+        TacticalDepartures = new List<Unit>();
+        if (played == null || Phase != Phase.Peace) return changed;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, x, y) in positions)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            (u.X, u.Y) = (x, y);
+            u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
+            u.Route.Clear();
+        }
+        int monthEnd = Today + Tuning.DaysPerMonth;
+        foreach (var side in new[] { Player, Neighbour })
+            foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u) && !u.InRefit
+                                                     && u.ArrivesDay <= monthEnd).OrderBy(u => u.Id).ToList())
+            {
+                // Arrived during the month: from here it counts as in the theatre, so ships after it take other berths.
+                u.ArrivesDay = Math.Min(u.ArrivesDay, Today);
+                u.PassageDaysLeft = 0;
+                var (gx, gy) = Goal(u);
+                (u.X, u.Y) = (gx, gy);
+                bool known = u.Destination >= 0 && u.Destination < Theatre.Areas.Count && Theatre.IsSea(u.Destination);
+                u.Zone = u.PlacedIn = known ? u.Destination : Theatre.AreaAt(gx, gy);
+                u.Route.Clear();
+            }
+        var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
+        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
+        PeaceMinute %= Tuning.MinutesPerDay;
+        AdvanceMonth();
+        SyncPlayed();
         foreach (var u in enemy)
         {
             var (d, x, y) = before[u];

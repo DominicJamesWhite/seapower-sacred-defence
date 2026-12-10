@@ -45,6 +45,7 @@ public class BattleWatcher : MonoBehaviour
         w.missing.Clear();
         w.airLost.Clear();
         Shipyard.Drop();
+        SkipButton.Drop();
     }
 
     sealed class Watched
@@ -119,7 +120,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) Shipyard.Tick();
+            if (Plan.Campaign) { Shipyard.Tick(); SkipButton.Tick(); }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -272,6 +273,13 @@ public class BattleWatcher : MonoBehaviour
         bool report = c.Phase != Phase.Peace || ++quietSteps >= StepsPerDay;
         if (report) quietSteps = 0;
         Session.RunStep(report ? ("tactical step " + string.Join(" ", at)).TrimEnd() : "tactical step");
+        AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+    }
+
+    /// <summary>What follows a step of the campaign's clock in the tactical view: news, war, sea state, ships that leave
+    /// or join, new aircraft, and new routes for the enemy's ships whose orders changed.</summary>
+    void AfterStep(Campaign c, BattlePlan plan, int logBefore, Phase phaseBefore, int seaBefore)
+    {
         News(c, logBefore, phaseBefore);
         if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
         if (phaseBefore == Phase.Peace && c.Phase != Phase.Peace) TimeLimit.Apply(peace: false);
@@ -290,6 +298,101 @@ public class BattleWatcher : MonoBehaviour
             ClearWaypoints(w.Unit);
             w.Ordered = false;
             Order(w);
+        }
+    }
+
+    /// <summary>Whether the rest of the month can be skipped now: in the campaign mission, in peace, once its units are found.</summary>
+    internal static bool CanSkip => Plan is { Campaign: true } && Instance is { inMission: true, watched: not null }
+                                    && Session.Commands?.Campaign?.Phase == Phase.Peace;
+
+    /// <summary>
+    /// Skips the rest of a month of peace, to the month's accounts: see Campaign.SkipMonth. A month is long enough for any
+    /// ship to finish its orders, so each one moves at once to where they end.
+    /// <list type="bullet">
+    /// <item>A ship that leads, or sails alone, goes to its last waypoint in the game, or stays where it is if it has none.</item>
+    /// <item>A ship in a formation keeps its place beside its leader.</item>
+    /// <item>Ships whose orders end at one point, or on land, each take a clear sea square near it: Theatre.Berths.</item>
+    /// </list>
+    /// Each moved ship is stopped with its waypoints cleared. Aircraft are left as they are.
+    /// </summary>
+    internal void SkipMonth()
+    {
+        var c = Session.Commands?.Campaign;
+        var plan = Plan;
+        if (c == null || plan == null || watched == null || c.Phase != Phase.Peace) return;
+        Note();
+        var units = c.Player.Units.Concat(c.Neighbour.Units).ToDictionary(u => u.Id);
+        var live = watched.Where(w => !w.Sunk && w.Unit != null && !w.Unit.IsDestroyed && !double.IsNaN(w.Lat)
+                                      && units.ContainsKey(w.Placed.UnitId)).ToList();
+        var nav = c.Theatre.Nav();
+        bool Sea(double x, double y) => nav == null || nav.IsSea(x, y);
+        var taken = new HashSet<(double x, double y)>();
+        var ends = new Dictionary<Watched, (double x, double y)>();
+        var leaders = live.Where(w => w.Placed.Leads).ToList();
+        foreach (var spot in leaders.GroupBy(w =>
+                 {
+                     var (x, y) = double.IsNaN(w.WaypointLat) ? plan.KmOf(w.Lat, w.Lon) : plan.KmOf(w.WaypointLat, w.WaypointLon);
+                     return (Math.Round(x * 2) / 2, Math.Round(y * 2) / 2);
+                 }))
+        {
+            var list = spot.OrderBy(w => w.Placed.UnitId).ToList();
+            var (x, y) = spot.Key;
+            if (list.Count == 1)
+            {
+                var (ex, ey) = double.IsNaN(list[0].WaypointLat) ? plan.KmOf(list[0].Lat, list[0].Lon) : plan.KmOf(list[0].WaypointLat, list[0].WaypointLon);
+                if (c.IsHarbourSlot(ex, ey) || Sea(ex, ey)) { ends[list[0]] = (ex, ey); continue; }
+            }
+            var berths = c.Theatre.Berths(x, y, list.Count, taken);
+            for (int i = 0; i < list.Count; i++) ends[list[i]] = berths[i];
+        }
+        foreach (var w in live.Where(w => !w.Placed.Leads))
+        {
+            var u = units[w.Placed.UnitId];
+            var lead = leaders.FirstOrDefault(l => l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == u.Group && u.Group > 0);
+            var (mx, my) = plan.KmOf(w.Lat, w.Lon);
+            if (lead != null && ends.TryGetValue(lead, out var le))
+            {
+                var (lx, ly) = plan.KmOf(lead.Lat, lead.Lon);
+                (mx, my) = (le.x + mx - lx, le.y + my - ly);
+            }
+            ends[w] = Sea(mx, my) ? (mx, my) : c.Theatre.Berths(mx, my, 1, taken)[0];
+        }
+        int logBefore = c.Entries.Count;
+        var phaseBefore = c.Phase;
+        int seaBefore = c.SeaState;
+        Session.RunStep(("tactical skip " + string.Join(" ", ends.Select(kv =>
+            FormattableString.Invariant($"{kv.Key.Placed.UnitId}:{kv.Value.x:0.##}:{kv.Value.y:0.##}")))).TrimEnd());
+        foreach (var kv in ends) MoveTo(plan, kv.Key, kv.Value.x, kv.Value.y);
+        AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+        Session.SaveIfDirty();
+    }
+
+    /// <summary>Puts a unit at a point at once, stopped, with its waypoints cleared. A submarine keeps its depth.</summary>
+    static void MoveTo(BattlePlan plan, Watched w, double x, double y)
+    {
+        try
+        {
+            var (lat, lon) = plan.LatLonOf(x, y);
+            var at = new GeoPosition(lat, lon);
+            ClearWaypoints(w.Unit);
+            float depth = w.Unit.transform.position.y;
+            var to = Utils.longLatToLocalV3(at, Globals._currentCenterTile);
+            if (w.Unit is Submarine) to.y = depth;
+            w.Unit.transform.position = to;
+            Physics.SyncTransforms();
+            w.Unit._geoPosition = at;
+            (w.Lat, w.Lon) = (lat, lon);
+            (w.WaypointLat, w.WaypointLon) = (double.NaN, double.NaN);
+            w.Placed.Path.Clear();
+            if (w.Unit is Vessel vessel)
+            {
+                var stop = new ConstantSpeed(0f, vessel);
+                vessel.SetSpeedCommand(in stop);
+            }
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not move unit {w.Placed.UnitId} for the skipped month: {e.Message}");
         }
     }
 

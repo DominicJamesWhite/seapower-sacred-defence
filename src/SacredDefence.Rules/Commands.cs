@@ -514,6 +514,12 @@ public class Commands
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
                         break;
+                    case "skip":
+                        // The rest of a month of peace skipped from the game: each ship's id:x km:y km at the end of its orders.
+                        Retasked = c.SkipMonth(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
+                            double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
+                        break;
                     case "step":
                         var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
