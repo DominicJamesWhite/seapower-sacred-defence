@@ -35,9 +35,9 @@ static class Shipyard
     static readonly Panel[] panels =
     {
         new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 1280, Height = 760 },
-        new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 640, Height = 300 },
+        new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 820, Height = 560 },
         new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 1080, Height = 720 },
-        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 700, Height = 520 },
+        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 980, Height = 640 },
     };
 
     static MainGameView attachedTo;
@@ -224,6 +224,8 @@ public sealed class ShipyardModel : Observable
         public string Tip { get; set; }
         public ICommand Act { get; set; }
         public Visibility ActVisibility => Act == null ? Visibility.Collapsed : Visibility.Visible;
+        /// <summary>A supplier's flag, for rows about a supplier.</summary>
+        public TextureSource Flag { get; set; }
     }
 
     /// <summary>A unit in a list, as the Task Force builder's roster shows one: flag, class name, silhouette and price.</summary>
@@ -284,6 +286,9 @@ public sealed class ShipyardModel : Observable
         public string Tip { get; set; }
         public string OrderText { get; set; } = "ORDER ONE RELOAD";
         public ICommand Order { get; set; }
+        /// <summary>How much of one full reload is in store, 0 to 1, for the bar, and the words on the bar.</summary>
+        public double Share { get; set; }
+        public string BarText { get; set; }
     }
 
     /// <summary>One of a few choices, with the chosen one underlined, as on the game's option buttons.</summary>
@@ -310,6 +315,9 @@ public sealed class ShipyardModel : Observable
     public string FundsTip { get; private set; } = "";
     public string BudgetLine { get; private set; } = "";
     public string Situation { get; private set; } = "";
+    public string StoresSituation { get; private set; } = "";
+    public string GovernmentSituation { get; private set; } = "";
+    public string DebtsEmpty { get; private set; } = "";
     public List<UnitGroup> ShipGroups { get; private set; } = new List<UnitGroup>();
     public List<UnitGroup> SubmarineGroups { get; private set; } = new List<UnitGroup>();
     public List<UnitGroup> AircraftGroups { get; private set; } = new List<UnitGroup>();
@@ -428,7 +436,12 @@ public sealed class ShipyardModel : Observable
         RefreshStores(c);
         RefreshFleet(c);
         RefreshGovernment(c);
-        foreach (var name in new[] { nameof(Money), nameof(Answer), nameof(Funds), nameof(FundsTip), nameof(BudgetLine), nameof(Situation),
+        StoresSituation = $"Missiles, torpedoes and mines in store, by use. An order of missiles or torpedoes arrives in {Tuning.StockDeliveryMonths} months.";
+        GovernmentSituation = c.PlayAttacker
+            ? $"Your budget is {Campaign.Money(c.HumanBudget)} a year. Your government's will to fight falls as the war goes on."
+            : $"Your budget is {Campaign.Money(c.HumanBudget)} a year. Support for the navy decides whether extra money lasts.";
+        DebtsEmpty = Debts.Count == 0 ? "No debts." : "";
+        foreach (var name in new[] { nameof(Money), nameof(Answer), nameof(StoresSituation), nameof(GovernmentSituation), nameof(DebtsEmpty), nameof(Funds), nameof(FundsTip), nameof(BudgetLine), nameof(Situation),
                      nameof(ShipGroups), nameof(SubmarineGroups), nameof(AircraftGroups), nameof(ShoreGroups), nameof(Offers), nameof(OfferEmpty),
                      nameof(Orders), nameof(OrdersEmpty),
                      nameof(DetailVisibility), nameof(NoDetailVisibility), nameof(DetailProfile), nameof(DetailFlag), nameof(DetailCost),
@@ -563,8 +576,11 @@ public sealed class ShipyardModel : Observable
                 var (cls, name, word) = k;
                 double reload = c.Human.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
                 double coming = c.Human.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
+                double held = c.Human.Stock.GetValueOrDefault(cls);
                 return new Store
                 {
+                    Share = reload > 0 ? Math.Min(1, held / reload) : 0,
+                    BarText = reload > 0 ? $"{Campaign.Money(held)} in store: {held / reload:P0} of one reload" : $"{Campaign.Money(held)} in store",
                     Name = name,
                     InStore = Campaign.Money(c.Human.Stock.GetValueOrDefault(cls)),
                     OnOrder = Campaign.Money(coming),
@@ -582,6 +598,8 @@ public sealed class ShipyardModel : Observable
         Stores.Add(new Store
         {
             Name = "MINES",
+            Share = Math.Min(1, c.Human.MinesInStock / (double)Tuning.MinesPerField),
+            BarText = $"{c.Human.MinesInStock} mines in store",
             InStore = $"{c.Human.MinesInStock}",
             OnOrder = $"{coming}",
             Reload = Campaign.Money(mines.Price),
@@ -723,7 +741,8 @@ public sealed class ShipyardModel : Observable
             bool cut = c.Human.SparesCut.Contains(s);
             return new Fact
             {
-                Label = $"{Names.Flag(s)}  {s}",
+                Label = s,
+                Flag = Art.Flag(s),
                 Value = cut ? "SPARES STOPPED" : r >= 0.7 ? "FRIENDLY" : r >= 0.3 ? "NEUTRAL" : r >= 0 ? "COOL" : "HOSTILE",
                 Tip = $"{s}: {Commands.Mood(r)}",
             };
@@ -773,7 +792,8 @@ public sealed class ShipyardModel : Observable
             });
         Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
-            Label = $"{Names.Flag(d.Supplier)}  {d.Supplier}",
+            Label = d.Supplier,
+            Flag = Art.Flag(d.Supplier),
             Value = $"{Campaign.Money(d.MonthlyPayment)}/mo, {d.PaymentsLeft} mo",
             Tip = $"{Campaign.Money(d.MonthlyPayment * d.PaymentsLeft)} still owed.",
         }).ToList();
