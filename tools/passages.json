@@ -1,0 +1,1852 @@
+{
+ "Strait of Hormuz": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8152,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 11231,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7640,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 6935,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3802,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6305,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 5727,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 5344,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 4596,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  }
+ },
+ "Strait of Gibraltar": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 3345,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 7424,
+   "entry": [
+    35.1,
+    -6.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 2834,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 2128,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 1970,
+   "entry": [
+    36.7,
+    -3.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 7492,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8346,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8340,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 8456,
+   "entry": [
+    36.7,
+    -3.5
+   ]
+  }
+ },
+ "Strait of Sicily": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 4179,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 8236,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 3667,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 2962,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 1025,
+   "entry": [
+    38.3,
+    15.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8326,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8609,
+   "entry": [
+    35.1,
+    15.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8227,
+   "entry": [
+    35.1,
+    15.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7479,
+   "entry": [
+    35.1,
+    15.5
+   ]
+  }
+ },
+ "Strait of Otranto": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 4614,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 8671,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4102,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 3397,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 837,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8761,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8502,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8119,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7371,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  }
+ },
+ "Aegean Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 4840,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 8897,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4328,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 3623,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 338,
+   "entry": [
+    40.3,
+    29.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8549,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7971,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7588,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 6840,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  }
+ },
+ "Strait of Dover": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 3342,
+   "entry": [
+    50.3,
+    -2.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6780,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 1667,
+   "entry": [
+    51.5,
+    2.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 910,
+   "entry": [
+    51.5,
+    2.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3116,
+   "entry": [
+    48.9,
+    -2.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6516,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7370,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7364,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 8255,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  }
+ },
+ "Danish Straits": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 3646,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6503,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 1366,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 241,
+   "entry": [
+    55.1,
+    13.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3816,
+   "entry": [
+    57.1,
+    9.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6239,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7092,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7086,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7977,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  }
+ },
+ "Bab el-Mandeb": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 6578,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 10635,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 6066,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 5361,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 2228,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6868,
+   "entry": [
+    11.9,
+    44.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 6290,
+   "entry": [
+    11.9,
+    44.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 5907,
+   "entry": [
+    11.9,
+    44.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 5159,
+   "entry": [
+    11.9,
+    44.1
+   ]
+  }
+ },
+ "Gulf of Suez and Strait of Tiran": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 5501,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 9558,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4989,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 4284,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 1152,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 7851,
+   "entry": [
+    25.9,
+    36.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7273,
+   "entry": [
+    25.9,
+    36.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 6890,
+   "entry": [
+    25.9,
+    36.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 6142,
+   "entry": [
+    25.9,
+    36.7
+   ]
+  }
+ },
+ "Shatt al-Arab": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8679,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 11775,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 8167,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 7462,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 4330,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6850,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 6272,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 5889,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 5141,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  }
+ },
+ "Palk Strait": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8921,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 9502,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 8409,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 7704,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 4571,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 4576,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 3998,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 3615,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 2868,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  }
+ },
+ "Gulf of Tonkin": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 9238,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6926,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7180,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8417,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 7346,
+   "entry": [
+    17.1,
+    109.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 1875,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 1292,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 909,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 0,
+   "entry": [
+    21.3,
+    110.3
+   ]
+  }
+ },
+ "Strait of Malacca": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 10235,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 7884,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 8176,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 9145,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 6012,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 2933,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 2355,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 1972,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 1225,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  }
+ },
+ "Sulu and Celebes Seas": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 9428,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6884,
+   "entry": [
+    7.5,
+    122.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7370,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8607,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 7231,
+   "entry": [
+    6.7,
+    117.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 2302,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 1756,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 1351,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 989,
+   "entry": [
+    7.5,
+    117.5
+   ]
+  }
+ },
+ "Florida Straits": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 710,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 3822,
+   "entry": [
+    22.7,
+    -81.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4698,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 4691,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 5973,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8108,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8962,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8956,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 9847,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  }
+ },
+ "Panama Canal": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 1584,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 2879,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5453,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 5294,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 6276,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8017,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8870,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8865,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 9756,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  }
+ },
+ "San Andrés": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 1469,
+   "entry": [
+    14.7,
+    -82.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 3114,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5368,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 5272,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 6392,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8251,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 9105,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 9099,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 9990,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  }
+ },
+ "Beagle Channel": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 5852,
+   "entry": [
+    -54.5,
+    -68.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6093,
+   "entry": [
+    -54.5,
+    -68.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 9071,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8470,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8626,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 10001,
+   "entry": [
+    -55.5,
+    -68.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 10034,
+   "entry": [
+    -55.5,
+    -68.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 9691,
+   "entry": [
+    -55.5,
+    -68.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 9470,
+   "entry": [
+    -55.5,
+    -66.3
+   ]
+  }
+ },
+ "Falkland Islands": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 5777,
+   "entry": [
+    -52.7,
+    -69.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6018,
+   "entry": [
+    -52.7,
+    -69.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 8696,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8090,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8238,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 9978,
+   "entry": [
+    -55.1,
+    -69.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 10020,
+   "entry": [
+    -55.1,
+    -69.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 9679,
+   "entry": [
+    -55.1,
+    -69.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 9293,
+   "entry": [
+    -55.1,
+    -57.3
+   ]
+  }
+ },
+ "Gulf of Finland": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 4279,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 7136,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 2000,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 270,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 4463,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6872,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7726,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7720,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 8611,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  }
+ },
+ "Korea Strait": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 7787,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5471,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5728,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 6966,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8687,
+   "entry": [
+    32.9,
+    127.9
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 453,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 416,
+   "entry": [
+    34.5,
+    127.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 367,
+   "entry": [
+    32.9,
+    127.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 1256,
+   "entry": [
+    32.9,
+    127.9
+   ]
+  }
+ },
+ "Northern Limit Line": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8160,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5847,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 6101,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 7339,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8846,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 796,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 215,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 453,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 1383,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  }
+ },
+ "Taiwan Strait": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8519,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6204,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 6461,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 7698,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 7860,
+   "entry": [
+    22.5,
+    117.7
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 1182,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 610,
+   "entry": [
+    26.3,
+    121.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 223,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 443,
+   "entry": [
+    22.5,
+    117.7
+   ]
+  }
+ },
+ "La Pérouse Strait": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 6705,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 4375,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4647,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 5884,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8839,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 424,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 1270,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 1264,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 2155,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  }
+ },
+ "Spratly Islands": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 9275,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6893,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7217,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8454,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 6824,
+   "entry": [
+    8.5,
+    108.9
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 2068,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 1491,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 1108,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 539,
+   "entry": [
+    12.5,
+    110.9
+   ]
+  }
+ }
+}

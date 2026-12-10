@@ -102,7 +102,7 @@
 
         <StackPanel Margin="0,0,0,15">
             <TextBlock Text="SACRED DEFENCE" FontSize="36" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="0,17.5,0,0"/>
-            <TextBlock Text="Choose a region, your nation, a rank and an alignment." FontSize="12" Margin="0,2,0,0"/>
+            <TextBlock Text="Choose a region, your nation, your opponent, a rank and an alignment." FontSize="12" Margin="0,2,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -199,6 +199,44 @@
                                                 <TextBlock Text="{Binding Airfields}" Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None"/>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{Binding State}" Style="{StaticResource RowNote}" FontSize="12" VerticalAlignment="Top"/>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Opponent" Style="{StaticResource Heading}"/>
+                        <Border Style="{StaticResource Rule}" Margin="0,0,0,6"/>
+                        <!-- The neighbour, or a distant power; where a distant power sails from is the tooltip -->
+                        <ItemsControl ItemsSource="{Binding Opponents}" Margin="0,0,0,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SelectableRow}" Command="{Binding Command}" Margin="0,0,0,4" MinHeight="44"
+                                            ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="60000">
+                                        <Button.ToolTip>
+                                            <ToolTip>
+                                                <ItemsControl ItemsSource="{Binding Effects}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="0,2,0,0"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ToolTip>
+                                        </Button.ToolTip>
+                                        <Grid Margin="10,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="36" Height="24" Margin="0,0,10,0" BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1"
+                                                    Visibility="{Binding FlagVisibility}" VerticalAlignment="Center">
+                                                <Image Source="{Binding Flag}" Stretch="Fill"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Name}"/>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource RowNote}"/>
+                                            </StackPanel>
                                         </Grid>
                                     </Button>
                                 </DataTemplate>

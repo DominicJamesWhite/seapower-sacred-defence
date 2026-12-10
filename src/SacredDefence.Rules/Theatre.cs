@@ -43,6 +43,10 @@ public class Theatre
     /// <summary>The area that stands for ships on a long passage between two areas, or -1 if the map has none. It is linked to
     /// nothing, and no one fights, searches or strikes there.</summary>
     public int Passage = -1;
+    /// <summary>For a distant power: its home base, the days its ships take to sail from there, and the area their passage
+    /// ends in. The home is off the map. EntryArea is -1 when the opponent is a neighbour.</summary>
+    public string DistantHome;
+    public int PassageDays, EntryArea = -1;
     /// <summary>A friendly foreign port, or -1 if the map has none.</summary>
     public int ForeignBase = -1;
     /// <summary>Days of sailing on links longer than one day.</summary>

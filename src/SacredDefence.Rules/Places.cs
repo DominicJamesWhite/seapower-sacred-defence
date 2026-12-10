@@ -21,6 +21,22 @@ public class PlaceCell
 }
 
 /// <summary>A named place on land: a port, an airfield or disputed land, and the sea cell nearest it.</summary>
+/// <summary>A bloc's distant power's home base nearest a region, how far it is by sea, and the cell its passage ends in.
+/// From tools/passages.py.</summary>
+public class PlaceHome
+{
+    public string Bloc, Name;
+    public int Nm, Cell;
+
+    public PlaceHome(string bloc, string name, int nm, int cell)
+    {
+        Bloc = bloc;
+        Name = name;
+        Nm = nm;
+        Cell = cell;
+    }
+}
+
 public class PlaceSite
 {
     public string Name;
@@ -62,6 +78,8 @@ public class PlaceCells
     /// <summary>Cells on shipping lanes.</summary>
     public int[] Lanes;
     public PlaceSite[] Disputed;
+    /// <summary>Where each bloc's distant power would sail from. A bloc whose own country holds a coast here has none.</summary>
+    public PlaceHome[] Homes;
     /// <summary>
     /// Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km. Mask[0] is the
     /// southmost row, and each row runs west to east. As tools/places.py writes it: '.' is sea; 'a', 'b' and 'x' are sea

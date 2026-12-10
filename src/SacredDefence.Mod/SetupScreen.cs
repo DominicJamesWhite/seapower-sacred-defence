@@ -27,6 +27,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     public ImageSource Map { get; private set; }
     public List<SetupFact> Facts { get; private set; }
     public List<NationCard> Nations { get; private set; }
+    public List<OpponentRow> Opponents { get; private set; }
     public List<RankTab> Ranks { get; private set; }
     public List<AlignmentRow> Alignments { get; private set; }
     public string Message { get; private set; } = "";
@@ -40,6 +41,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     static bool playerIsA;
     static int rank = 2;
     static Alignment alignment = Alignment.NonAligned;
+    static Opponent opponent = Opponent.Neighbour;
     static readonly Dictionary<string, ImageSource> maps = new Dictionary<string, ImageSource>();
 
     object fallback;
@@ -80,7 +82,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             starting = true;
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
-            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment }.WithDifficulty(rank));
+            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent }.WithDifficulty(rank));
             BattleMission.LaunchCampaign(Session.Commands.Campaign);
         }
         catch (Exception e)
@@ -114,11 +116,29 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             new SetupFact("Disputed", place.Disputed.Length > 0 ? string.Join(", ", place.Disputed.Select(d => d.Name)) : "None"),
             new SetupFact("Sea areas", place.Cells.Length.ToString(CultureInfo.InvariantCulture)),
         };
+        var powers = Campaign.DistantChoices(place, alignment);
+        if (powers.Count == 0) opponent = Opponent.Neighbour;
+        string other = opponent == Opponent.DistantPower ? "Host" : "Opponent";
         Nations = new List<NationCard>
         {
-            new NationCard(place.ANation, place.AFlag, place.APorts, place.AAirfields, playerIsA, () => Choose(() => playerIsA = true)),
-            new NationCard(place.BNation, place.BFlag, place.BPorts, place.BAirfields, !playerIsA, () => Choose(() => playerIsA = false)),
+            new NationCard(place.ANation, place.AFlag, place.APorts, place.AAirfields, playerIsA, other, () => Choose(() => playerIsA = true)),
+            new NationCard(place.BNation, place.BFlag, place.BPorts, place.BAirfields, !playerIsA, other, () => Choose(() => playerIsA = false)),
         };
+        string facing = playerIsA ? place.BNation : place.ANation;
+        Opponents = new List<OpponentRow>
+        {
+            new OpponentRow(facing, "Neighbour", playerIsA ? place.BFlag : place.AFlag, new List<string> { $"{facing} fights from its own ports and airfields." },
+                opponent == Opponent.Neighbour, () => Choose(() => opponent = Opponent.Neighbour)),
+        };
+        if (powers.Count > 0)
+        {
+            var named = powers.Select(h => PlaceData.Powers.First(p => p.Bloc == h.Bloc)).ToList();
+            Opponents.Add(new OpponentRow(string.Join(" or ", named.Select(p => p.Name)), $"Distant power, hosted by {facing}",
+                powers.Count == 1 ? named[0].Flag : null,
+                powers.Select((h, i) => FormattableString.Invariant(
+                    $"{named[i].Name}: from {h.Name}, {h.Nm:N0} nm, {Campaign.PassageDaysFor(h.Nm)} days")).ToList(),
+                opponent == Opponent.DistantPower, () => Choose(() => opponent = Opponent.DistantPower)));
+        }
         var basis = new Scenario();
         Ranks = Enumerable.Range(0, Scenario.OpponentMultiples.Length).Select(r =>
         {
@@ -134,7 +154,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             .Select(a => new AlignmentRow(a, a == alignment, () => Choose(() => alignment = a))).ToList();
         Message = "";
         foreach (var name in new[] { nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
-                     nameof(Nations), nameof(Ranks), nameof(Alignments), nameof(Message) })
+                     nameof(Nations), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Message) })
             Changed(name);
     }
 
@@ -276,13 +296,36 @@ public sealed class NationCard
     public bool Selected { get; }
     public ICommand Command { get; }
 
-    internal NationCard(string name, string flag, PlaceSite[] ports, PlaceSite[] airfields, bool selected, Action choose)
+    internal NationCard(string name, string flag, PlaceSite[] ports, PlaceSite[] airfields, bool selected, string other, Action choose)
     {
         Name = name;
         Flag = SetupScreen.FlagOf(flag);
         Ports = "Ports: " + string.Join(", ", ports.Select(p => p.Name));
         Airfields = "Airfields: " + string.Join(", ", airfields.Select(a => a.Name));
-        State = selected ? "You" : "Opponent";
+        State = selected ? "You" : other;
+        Selected = selected;
+        Command = new DelegateCommand(_ => choose());
+    }
+}
+
+/// <summary>Who to fight: the neighbour on the facing coast, or a distant power that uses that coast as its host. The
+/// tooltip gives where a distant power sails from and how long it takes.</summary>
+public sealed class OpponentRow
+{
+    public string Name { get; }
+    public string Detail { get; }
+    public ImageSource Flag { get; }
+    public Visibility FlagVisibility => Flag != null ? Visibility.Visible : Visibility.Collapsed;
+    public List<string> Effects { get; }
+    public bool Selected { get; }
+    public ICommand Command { get; }
+
+    internal OpponentRow(string name, string detail, string flag, List<string> effects, bool selected, Action choose)
+    {
+        Name = name;
+        Detail = detail;
+        Flag = flag != null ? SetupScreen.FlagOf(flag) : null;
+        Effects = effects;
         Selected = selected;
         Command = new DelegateCommand(_ => choose());
     }

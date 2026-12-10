@@ -6,7 +6,7 @@ NEW CAMPAIGN opens a setup screen before the campaign mission loads. It follows 
 
 1. **Region.** A real stretch of sea, picked from a list grouped by kind: chokepoints, trade routes, archipelagos and historic flashpoints. The map shows its coasts, ports, airfields, lanes and disputed land.
 2. **Your nation.** One of the nations the region holds. Every nation has an invented name and flag, from tools/nations.py. A real country has the same invented name in every region. Its coast, ports and airfields are real.
-3. **Opponent.** One of two kinds:
+3. **Opponent.** One of two kinds, whose tooltip gives a distant power's home and passage:
    - **a neighbour**: the nation on the facing coast;
    - **a distant power**: a great power with no territory in the region. It fights from bases that allied host nations lend it, and from carriers and ships that sail in from outside the map.
 4. **Difficulty.** Ranks like Survivors' insignia. The five ranks give the opponent 2, 3, 4, 6 or 8 times your budget and starting fleet. The middle rank is the default. These multiples are a design choice.
@@ -32,9 +32,11 @@ Each region in tools/places.py gives:
 
 ## A distant power
 
-- Its home is outside the map. Its ships reach the region after a passage of some days, as the distant islands theatre already models.
-- It can use a host base only while that host's relations with it stay good. The rules already model one such base for the player. That becomes a list of host bases, usable by either side.
-- Its aircraft refuel at host airfields. Without host airfields, its land-based aircraft cannot reach the region, and only carriers can bring air power.
+- It stands for a bloc's great power: Atlantica for the West, Varangia for the East, Cathay for China. A bloc whose own country holds one of the region's coasts sends none there.
+- A Western player meets Varangia and an Eastern one Atlantica, where they can come. A non-aligned player meets any that can, drawn at random.
+- Its home is its bloc's fleet base nearest the region by sea: Norfolk or San Diego; Severomorsk, Baltiysk, Sevastopol or Vladivostok; Qingdao, Zhoushan or Zhanjiang. tools/passages.py finds the shortest sea path over the game's own terrain, with the Suez and Panama canals and the Turkish Straits open. Its ships sail it at 15 knots.
+- Its hosts are the facing coast. Its starting fleet is already at their ports and airfields. Host ports refuel, rearm and mend light damage.
+- New ships, refits and dock repairs are at home, so each costs the passage there, back, or both.
 
 ## Playing either side
 

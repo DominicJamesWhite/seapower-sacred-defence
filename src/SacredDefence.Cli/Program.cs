@@ -9,7 +9,7 @@ static class Program
     const string Usage = @"Sacred Defence campaign model.
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
-    sacred play [seed [place [a|b [rank [west|east|none]]]]]   play one campaign by hand
+    sacred play [seed [place [a|b [rank [west|east|none [neighbour|distant]]]]]]   play one campaign by hand
     sacred watch strategy [seed [place [a|b]]]   print the log of one campaign played by a scripted strategy
 ";
 
@@ -27,7 +27,11 @@ static class Program
                 var watched = RunScripted(catalogue, strategy, args.Length > 2 ? int.Parse(args[2]) : 1,
                     ScenarioFrom(args, 3));
                 foreach (var line in watched.Log) Console.WriteLine(line);
-                Console.WriteLine($"\nNeighbour: {watched.Doctrine}. Your forces at the end:");
+                Console.WriteLine($"\nNeighbour: {watched.Doctrine}.");
+                if (watched.Distant)
+                    Console.WriteLine($"Distant power: {watched.DistantName} from {watched.Theatre.DistantHome}, {watched.Theatre.PassageDays} days away; " +
+                                      $"{watched.Neighbour.Units.Count(u => u.ArrivesDay > 0)} of its ships sailed in from home.");
+                Console.WriteLine("Your forces at the end:");
                 foreach (var g in watched.Player.Units.GroupBy(u => u.Item.Name))
                     Console.WriteLine($"  {g.Count(u => !u.Sunk)} of {g.Count()} {g.Key}");
                 return 0;
@@ -50,6 +54,7 @@ static class Program
         var s = new Scenario { Theatre = args[at], PlayerIsA = args.ElementAtOrDefault(at + 1) == "a" };
         if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithDifficulty(rank);
         s.Alignment = args.ElementAtOrDefault(at + 3) switch { "west" => Alignment.West, "east" => Alignment.East, _ => Alignment.NonAligned };
+        if (args.ElementAtOrDefault(at + 4) == "distant") s.Opponent = Opponent.DistantPower;
         return s;
     }
 

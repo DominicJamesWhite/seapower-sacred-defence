@@ -504,7 +504,7 @@ public partial class Campaign
     double MoveOne(Side side, Unit u, double hours)
     {
         {
-            if (u.Crew == Crew.None || u.InRefit) return 0;
+            if (u.Crew == Crew.None || u.InRefit || u.ArrivesDay > Today) return 0;
             if (Fuel.Burns(u.Item) && u.Fuel <= 0) return 0;
             bool passage = Theatre.Passage >= 0 && u.Zone == Theatre.Passage;
             var (goX, goY) = Goal(u);
@@ -817,7 +817,7 @@ public partial class Campaign
 
     /// <summary>Units that can take part in a battle: ships, submarines and shore sites at sea, not on passage.</summary>
     public IEnumerable<Unit> Fighters(Side side) =>
-        side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit);
+        side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.ArrivesDay <= Today);
 
     /// <summary>
     /// A battle starts when a unit that can fire on ships has a current track on an enemy ship within its weapons' range.

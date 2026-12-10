@@ -68,6 +68,7 @@ public partial class Campaign
                 if (Today < u.RefitUntilDay) continue;
                 u.RefitUntilDay = 0;
                 u.RefitDueDay = Today + Tuning.RefitIntervalDays;
+                if (side == Neighbour && Distant) SendHome(u, 0);
                 u.Readiness = Math.Min(u.Readiness, Tuning.NewShipReadiness);
                 if (side == Player) Say($"{u.Name} leaves refit. Its crew must work up again.", LogKind.Fleet);
                 continue;
@@ -78,6 +79,12 @@ public partial class Campaign
             u.OverdueYears = 0;
             u.Zone = u.Destination = HomePort(side);
             u.PassageDaysLeft = 0;
+            // A distant power's ships refit at home: the passage there and back adds to the refit.
+            if (side == Neighbour && Distant)
+            {
+                u.RefitUntilDay += Theatre.PassageDays;
+                u.Zone = u.Destination = Theatre.EntryArea;
+            }
             if (side == Player) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.", LogKind.Fleet);
         }
     }
@@ -98,6 +105,7 @@ public partial class Campaign
         var inPort = side.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsAircraft && u.Damage > 0
                                             && (anywhere || InPort(side, u))).ToList();
         int docks = side == Player ? Scenario.PlayerDocks : Scenario.NeighbourDocks;
+        if (side == Neighbour && Distant) inPort = SendDamagedHome(inPort);
         // Docks are at home. A foreign base mends only light damage.
         var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();
         var docked = heavy.Where(u => anywhere || u.Zone == HomePort(side)).Take(docks).ToList();

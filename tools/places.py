@@ -61,6 +61,9 @@ PLACES = [
 from regions import REGIONS  # noqa: E402
 from nations import NATIONS  # noqa: E402
 
+# The great power each bloc's distant power stands for, by its real country in nations.py.
+POWERS = {"West": "United States", "East": "Soviet Union", "China": "China"}
+
 PLACES += REGIONS
 
 R_EARTH_KM = 6371.0
@@ -302,6 +305,28 @@ def cs_string(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def homes_of(b, place):
+    """The home base of each bloc's distant power nearest the region by sea, from tools/passages.json, with the cell its
+    passage ends in. A bloc whose own country holds one of the region's coasts sends no distant power there."""
+    import json
+    path = REPO / "tools" / "passages.json"
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8")).get(place["name"], {})
+    coasts = {place["a"]["real"], place["b"]["real"]}
+    out = []
+    for bloc, country in POWERS.items():
+        if country in coasts:
+            continue
+        mine = [(v["nm"], name, v["entry"]) for name, v in rows.items() if v["bloc"] == bloc]
+        if not mine:
+            continue
+        nm, name, (lat, lon) = min(mine)
+        cell = min(range(len(b["cells"])), key=lambda i: (b["cells"][i]["lat"] - lat) ** 2 + (b["cells"][i]["lon"] - lon) ** 2)
+        out.append((bloc, name, nm, cell))
+    return out
+
+
 def write(built):
     f = lambda v: f"{v:.5f}"
     lines = [
@@ -336,6 +361,8 @@ def write(built):
         lines.append(f"            Lanes = new[] {{ {', '.join(map(str, b['lanes']))} }},")
         items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["disputed"])
         lines.append(f"            Disputed = new PlaceSite[] {{ {items} }},")
+        homes = ", ".join(f"new PlaceHome({cs_string(bloc)}, {cs_string(name)}, {nm}, {cell})" for bloc, name, nm, cell in b["homes"])
+        lines.append(f"            Homes = new PlaceHome[] {{ {homes} }},")
         lines.append(f"            MaskKm = {MASK_KM},")
         lines.append("            Mask = new[]")
         lines.append("            {")
@@ -343,6 +370,13 @@ def write(built):
             lines.append(f'                "{row}",')
         lines.append("            },")
         lines.append("        },")
+    lines += ["    };", ""]
+    lines.append("    /// <summary>Each bloc's distant power: its invented name and flag, from tools/nations.py.</summary>")
+    lines.append("    public static readonly (string Bloc, string Name, string Flag)[] Powers =")
+    lines.append("    {")
+    for bloc, country in POWERS.items():
+        name, flag = NATIONS[country]
+        lines.append(f"        ({cs_string(bloc)}, {cs_string(name)}, {cs_string(flag)}),")
     lines += ["    };", "}", ""]
     OUT.write_text("\n".join(lines), encoding="utf-8")
 
@@ -351,7 +385,9 @@ if __name__ == "__main__":
     import sys
     built = []
     for p in PLACES:
-        built.append(build(p))
+        b = build(p)
+        b["homes"] = homes_of(b, p)
+        built.append(b)
         print("built", p["name"], file=sys.stderr, flush=True)
     for b in built:
         print(f"{b['name']}: {len(b['cells'])} sea cells, {len(b['lanes'])} on lanes, "

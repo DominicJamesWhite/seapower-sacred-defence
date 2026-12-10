@@ -114,7 +114,7 @@ static class Session
     static IEnumerable<string> Header(int seed) => new[]
     {
         $"seed {seed}", $"theatre {scenario.Theatre}", $"side {(scenario.PlayerIsA ? "a" : "b")}",
-        $"rank {scenario.Difficulty}", $"align {scenario.Alignment}",
+        $"rank {scenario.Difficulty}", $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
     };
 
     /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
@@ -131,6 +131,7 @@ static class Session
             else if (parts[0] == "side") s.PlayerIsA = parts[1] == "a";
             else if (parts[0] == "rank") s.WithDifficulty(int.Parse(parts[1]));
             else if (parts[0] == "align") s.Alignment = (Alignment)Enum.Parse(typeof(Alignment), parts[1]);
+            else if (parts[0] == "opponent") s.Opponent = (Opponent)Enum.Parse(typeof(Opponent), parts[1]);
             else break;
         }
         return s;

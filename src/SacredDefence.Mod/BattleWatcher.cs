@@ -410,7 +410,16 @@ public class BattleWatcher : MonoBehaviour
             made._geoPosition = at;
             var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, Leads = true, Knots = Campaign.CruiseKnots(u), GoalLat = lat, GoalLon = lon };
             plan.Units.Add(placed);
-            watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) });
+            var w = new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) };
+            watched.Add(w);
+            // A ship that enters from the map's edge, as a distant power's does after its passage, sails on for its
+            // destination, such as its host port.
+            if (u.Destination != u.Zone)
+            {
+                foreach (var (px, py) in c.PathOf(u)) placed.Path.Add(plan.LatLonOf(px, py));
+                if (placed.Path.Count > 0) (placed.GoalLat, placed.GoalLon) = placed.Path[placed.Path.Count - 1];
+                Order(w);
+            }
         }
         catch (Exception e)
         {

@@ -24,6 +24,9 @@ public class Scenario
     public string Theatre;
     /// <summary>For a real place: whether the player's coast is its side A. Side B by default.</summary>
     public bool PlayerIsA;
+    /// <summary>Who the player fights: the nation on the facing coast, or a distant power that uses that coast's ports and
+    /// airfields as its hosts. Only a real place can have a distant power.</summary>
+    public Opponent Opponent = Opponent.Neighbour;
     /// <summary>Whose suppliers start friendly to the player.</summary>
     public Alignment Alignment = Alignment.NonAligned;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
@@ -41,6 +44,9 @@ public class Scenario
         return this;
     }
 }
+
+/// <summary>Who the player fights.</summary>
+public enum Opponent { Neighbour, DistantPower }
 
 /// <summary>Which bloc's suppliers start friendly to the player.</summary>
 public enum Alignment { NonAligned, West, East }
@@ -78,7 +84,7 @@ public partial class Campaign
 
     // The neighbour's plans.
     public readonly string Doctrine;
-    public readonly string[] NeighbourBloc;
+    public string[] NeighbourBloc { get; private set; }
     Dictionary<string, double> doctrineWeights;
     bool retreating;
     double resolveAtWarStart;
@@ -125,6 +131,7 @@ public partial class Campaign
         Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
         doctrineWeights = Doctrines[Doctrine];
         NeighbourBloc = Suppliers.Blocs[rng.Next(Suppliers.Blocs.Length)];
+        ChooseDistantPower(seed);
         EarliestWarMonth = rng.Next(Tuning.EarliestWarMonthMin, Tuning.EarliestWarMonthMax + 1);
         ChooseAim();
         // A neighbour that plans to land buys landing ships.
@@ -299,8 +306,12 @@ public partial class Campaign
             int zone = side == Player
                 ? order.Item.IsShore ? Theatre.ShoreSiteArea : Theatre.DefenderPort
                 : Theatre.AttackerPort;
+            // A distant power's new ships sail from home and enter the region where the passage ends.
+            bool sails = side == Neighbour && Distant && (order.Item.IsSurface || order.Item.IsSubmarine);
+            if (sails) zone = Theatre.EntryArea;
             var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
+            if (sails) SendHome(unit, 0);
             unit.Crew = crew;
             StartLife(unit, starting: false);
             if (order.UsedAgeYears >= 0)
@@ -592,7 +603,7 @@ public partial class Campaign
     /// <summary>The neighbour's fleet advances on the goal, retreats to repair when hurt, and sends submarines ahead.</summary>
     void AttackerOrders()
     {
-        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding).ToList();
+        var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding && u.ArrivesDay <= Today).ToList();
         double hp = fleet.Sum(u => u.HitPoints), left = fleet.Sum(u => u.HitPoints - u.Damage);
         double share = hp == 0 ? 0 : left / hp;
         bool armed = fleet.All(u => u.RearmCost() == 0);
@@ -614,7 +625,7 @@ public partial class Campaign
         // Held back by mines: the sweepers go ahead and clear the lane.
         if (!retreating && mined >= 0)
             foreach (var s in fleet.Where(u => u.Item.IsSweeper)) s.Destination = mined;
-        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine)) sub.Destination = Theatre.DefenderWaters;
+        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine && u.ArrivesDay <= Today)) sub.Destination = Theatre.DefenderWaters;
     }
 
     // ---------- Results ----------

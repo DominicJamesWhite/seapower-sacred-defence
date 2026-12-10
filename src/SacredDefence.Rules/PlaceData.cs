@@ -104,6 +104,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Fujairah airfield", 25.11000, 56.32000, 35) },
             Lanes = new[] { 12, 21, 22, 28, 29, 38, 49, 60, 61, 62, 63, 64, 67, 68, 72, 73, 74, 75, 76, 80 },
             Disputed = new PlaceSite[] {  },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8152, 5), new PlaceHome("East", "Sevastopol", 3802, 5), new PlaceHome("China", "Zhanjiang", 4596, 5) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -432,6 +433,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Tangier", 35.73170, -5.92150, 48) },
             Lanes = new[] { 45, 59, 60, 61, 62, 63, 64, 65, 66, 81, 82, 83, 84, 85, 86, 87, 88 },
             Disputed = new PlaceSite[] { new PlaceSite("Perejil Island", 35.91390, -5.41890, 65), new PlaceSite("Ceuta", 35.88830, -5.31560, 66) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3345, 130), new PlaceHome("East", "Sevastopol", 1970, 128), new PlaceHome("China", "Zhoushan", 8340, 130) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -795,6 +797,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Bizerte Sidi Ahmed", 37.24240, 9.78700, 145), new PlaceSite("Tunis-Carthage", 36.85100, 10.22720, 118) },
             Lanes = new[] { 71, 81, 82, 83, 84, 85, 86, 94, 95, 96, 97, 107, 108, 121, 122, 123, 134, 135, 136, 145, 146, 147, 148, 158, 159 },
             Disputed = new PlaceSite[] { new PlaceSite("Pantelleria", 36.78750, 11.99250, 106), new PlaceSite("Lampedusa", 35.51500, 12.58000, 32) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4179, 144), new PlaceHome("East", "Sevastopol", 1025, 214), new PlaceHome("China", "Zhanjiang", 7479, 26) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -1187,6 +1190,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Kuçovë", 40.77190, 19.90190, 89), new PlaceSite("Tirana Rinas", 41.41470, 19.72060, 136) },
             Lanes = new[] { 9, 23, 36, 48, 59, 66, 71, 77, 84, 85, 94, 105, 117, 129, 141, 154, 166 },
             Disputed = new PlaceSite[] { new PlaceSite("Sazan Island", 40.49360, 19.28060, 73) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4614, 1), new PlaceHome("East", "Sevastopol", 837, 13), new PlaceHome("China", "Zhanjiang", 7371, 13) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -1595,6 +1599,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Çiğli", 38.51300, 27.01010, 181), new PlaceSite("Dalaman", 36.71310, 28.79250, 119) },
             Lanes = new[] { 52, 72, 90, 91, 107, 108, 123, 124, 137, 149, 157, 158, 159, 160, 169, 170, 177, 178, 179, 180, 181, 185, 188, 194, 205, 213, 214, 224, 233 },
             Disputed = new PlaceSite[] { new PlaceSite("Imia", 37.05080, 27.15110, 131), new PlaceSite("Kastellorizo", 36.14500, 29.58500, 86) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4840, 104), new PlaceHome("East", "Sevastopol", 338, 256), new PlaceHome("China", "Zhanjiang", 6840, 30) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -2067,6 +2072,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Cherbourg-Maupertus", 49.65010, -1.47030, 34), new PlaceSite("Le Touquet", 50.51830, 1.62170, 123) },
             Lanes = new[] { 41, 42, 43, 44, 53, 54, 55, 56, 57, 58, 59, 68, 69, 70, 71, 72, 73, 74, 75, 76, 88, 89, 90, 91, 92, 106, 107, 108, 109, 119, 120, 121, 122, 129, 130, 131, 133, 134, 136, 137, 141, 142, 143, 149, 150, 151, 156, 157, 158 },
             Disputed = new PlaceSite[] { new PlaceSite("Minquiers", 48.97060, -2.06190, 7) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3342, 67), new PlaceHome("East", "Baltiysk", 910, 152), new PlaceHome("China", "Zhoushan", 7364, 149) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -2366,6 +2372,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Ängelholm", 56.29610, 12.84710, 45), new PlaceSite("Landvetter", 57.66280, 12.27980, 94) },
             Lanes = new[] { 0, 3, 4, 8, 10, 14, 18, 20, 23, 28, 32, 35, 39, 41, 48, 49, 57, 65, 71, 78, 79, 84, 85, 92, 99, 106, 112 },
             Disputed = new PlaceSite[] { new PlaceSite("Ven", 55.90580, 12.69500, 32) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3646, 102), new PlaceHome("East", "Baltiysk", 241, 32), new PlaceHome("China", "Zhoushan", 7086, 102) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -2682,6 +2689,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Assab", 13.07180, 42.64500, 50), new PlaceSite("Djibouti-Ambouli", 11.54730, 43.15950, 10) },
             Lanes = new[] { 25, 26, 28, 29, 30, 33, 34, 38, 44, 47, 51, 55, 59, 64, 70, 77, 84, 92, 101, 110, 119, 127 },
             Disputed = new PlaceSite[] { new PlaceSite("Zuqar", 14.02400, 42.76500, 71), new PlaceSite("Greater Hanish", 13.71000, 42.73000, 64) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 6578, 124), new PlaceHome("East", "Sevastopol", 2228, 124), new PlaceHome("China", "Zhanjiang", 5159, 26) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -3028,6 +3036,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Tabuk", 28.37110, 36.62490, 77) },
             Lanes = new[] { 20, 28, 29, 36, 37, 44, 52, 53, 59, 60, 66, 67, 68, 72, 74, 78, 79, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100 },
             Disputed = new PlaceSite[] { new PlaceSite("Tiran", 27.95670, 34.56190, 79), new PlaceSite("Sanafir", 27.93000, 34.71000, 80) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5501, 100), new PlaceHome("East", "Sevastopol", 1152, 100), new PlaceHome("China", "Zhanjiang", 6142, 8) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -3416,6 +3425,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Basra", 30.54910, 47.66210, 101), new PlaceSite("Ali Al Salem", 29.34690, 47.52010, 63) },
             Lanes = new[] { 55, 68, 69, 80, 81, 82, 83, 91, 92, 93, 94, 101, 102, 105, 112, 117 },
             Disputed = new PlaceSite[] { new PlaceSite("Bubiyan", 29.78330, 48.18330, 90), new PlaceSite("Warbah", 30.00000, 48.06670, 101) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8679, 10), new PlaceHome("East", "Sevastopol", 4330, 10), new PlaceHome("China", "Zhanjiang", 5141, 10) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -3767,6 +3777,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Jaffna", 9.79230, 80.07010, 151), new PlaceSite("China Bay", 8.53920, 81.18130, 96) },
             Lanes = new[] { 17, 26, 34, 43, 50, 51, 58, 59, 66, 73, 74, 80, 81, 88, 97 },
             Disputed = new PlaceSite[] { new PlaceSite("Katchatheevu", 9.38330, 79.51670, 128) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8921, 62), new PlaceHome("East", "Sevastopol", 4571, 62), new PlaceHome("China", "Zhanjiang", 2868, 87) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -4258,6 +4269,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Haikou Dayingshan", 20.01890, 110.34700, 191), new PlaceSite("Suixi", 21.39580, 110.20000, 239) },
             Lanes = new[] { 2, 15, 31, 46, 61, 77, 95, 108, 121, 133, 144, 155, 167, 180, 184, 185, 186, 187, 188, 189, 190, 191, 192, 195, 196, 197, 198, 199, 200, 201, 202, 208, 209 },
             Disputed = new PlaceSite[] { new PlaceSite("Bach Long Vi", 20.13330, 107.72920, 182) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6926, 248), new PlaceHome("East", "Vladivostok", 1875, 248) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -4688,6 +4700,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Tanjungpinang", 0.92400, 104.53340, 16), new PlaceSite("Pekanbaru", 0.45860, 101.44430, 39) },
             Lanes = new[] { 26, 27, 28, 29, 30, 34, 35, 37, 42, 43, 46, 47, 48, 55, 65, 66, 75, 76, 85, 86, 95, 96 },
             Disputed = new PlaceSite[] { new PlaceSite("Pedra Branca", 1.33030, 104.40580, 30) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 7884, 124), new PlaceHome("East", "Vladivostok", 2933, 124), new PlaceHome("China", "Zhanjiang", 1225, 124) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -5193,6 +5206,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Sandakan", 5.90170, 118.04860, 160), new PlaceSite("Tawau", 4.31330, 118.12190, 37) },
             Lanes = new[] { 8, 25, 43, 58, 59, 74, 90, 104, 116, 131, 142, 143, 144, 145, 146, 147, 148, 161, 162, 163, 164, 165, 166, 167, 184, 185, 203, 204, 205, 206, 207, 208, 220, 226, 227, 240, 247, 259, 277, 278, 295 },
             Disputed = new PlaceSite[] { new PlaceSite("Sipadan", 4.11470, 118.62880, 39), new PlaceSite("Ligitan", 4.15000, 118.88330, 40), new PlaceSite("Lahad Datu", 5.03000, 118.34000, 86) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6884, 285), new PlaceHome("East", "Vladivostok", 2302, 284), new PlaceHome("China", "Zhanjiang", 989, 268) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -5743,6 +5757,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Havana", 22.98920, -82.40920, 13), new PlaceSite("San Antonio de los Baños", 22.87170, -82.50940, 12) },
             Lanes = new[] { 120, 121, 122, 123, 124, 125, 126, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 165, 184, 185, 203, 222, 237, 251, 264, 277, 286, 298, 307 },
             Disputed = new PlaceSite[] {  },
+            Homes = new PlaceHome[] { new PlaceHome("East", "Baltiysk", 4691, 299), new PlaceHome("China", "Zhoushan", 8956, 299) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -6147,6 +6162,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Cartagena", 10.44250, -75.51310, 104) },
             Lanes = new[] { 23, 39, 40, 41, 42, 43, 44, 45, 46, 56, 60, 61, 62, 63, 64, 65, 66, 67, 68, 74, 85, 86, 87, 91, 104, 109, 128, 148 },
             Disputed = new PlaceSite[] {  },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 1584, 161), new PlaceHome("East", "Baltiysk", 5294, 161), new PlaceHome("China", "Zhoushan", 8865, 13) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -6669,6 +6685,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("San Andrés", 12.58330, -81.71110, 111), new PlaceSite("Providencia", 13.35690, -81.35830, 179) },
             Lanes = new[] { 12, 28, 45, 62, 80, 96, 114, 130, 147, 164, 180, 197, 214, 229, 245, 260, 275, 289 },
             Disputed = new PlaceSite[] { new PlaceSite("San Andrés", 12.54780, -81.71890, 111), new PlaceSite("Providencia", 13.34890, -81.37470, 179), new PlaceSite("Quitasueño Bank", 14.31700, -81.16700, 258), new PlaceSite("Serrana Bank", 14.33300, -80.33300, 262) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 1469, 282), new PlaceHome("East", "Baltiysk", 5272, 293), new PlaceHome("China", "Zhoushan", 9099, 32) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -6994,6 +7011,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Puerto Williams", -54.93110, -67.62640, 115) },
             Lanes = new[] { 97, 99, 100, 104, 105, 106, 111, 112, 115, 116, 117, 118 },
             Disputed = new PlaceSite[] { new PlaceSite("Picton", -55.07530, -66.88790, 102), new PlaceSite("Lennox", -55.23580, -66.95000, 74), new PlaceSite("Nueva", -55.23250, -66.57860, 84) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5852, 99), new PlaceHome("East", "Baltiysk", 8470, 113), new PlaceHome("China", "Zhanjiang", 9470, 14) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -7280,6 +7298,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Stanley", -51.68560, -57.77750, 158) },
             Lanes = new[] { 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 128, 141, 142, 145, 146, 158, 162, 178, 196 },
             Disputed = new PlaceSite[] { new PlaceSite("Falkland Islands", -51.73000, -59.22000, 174) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5777, 108), new PlaceHome("East", "Baltiysk", 8090, 211), new PlaceHome("China", "Zhanjiang", 9293, 14) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -7614,6 +7633,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Tallinn", 59.41330, 24.83250, 14), new PlaceSite("Ämari", 59.26220, 24.21860, 13) },
             Lanes = new[] { 9, 10, 11, 21, 22, 23, 24, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 52, 53, 57, 58, 59 },
             Disputed = new PlaceSite[] { new PlaceSite("Gogland", 60.05000, 26.98330, 53) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4279, 0), new PlaceHome("China", "Zhoushan", 7720, 0) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -7967,6 +7987,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Fukuoka", 33.58440, 130.45170, 56), new PlaceSite("Tsuiki", 33.68500, 131.04030, 57) },
             Lanes = new[] { 25, 26, 35, 36, 47, 61, 75, 91, 106, 121, 137, 153, 166, 167, 178, 179, 189, 190, 198, 199, 208, 209 },
             Disputed = new PlaceSite[] {  },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 5471, 220), new PlaceHome("East", "Vladivostok", 453, 220), new PlaceHome("China", "Zhoushan", 367, 0) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -8237,6 +8258,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Gimpo", 37.55810, 126.79060, 41), new PlaceSite("Osan", 37.09060, 127.02970, 19) },
             Lanes = new[] { 4, 5, 13, 14, 15, 27, 28, 31, 39, 40, 41, 43, 52, 62, 68, 72, 75, 78, 79, 83 },
             Disputed = new PlaceSite[] { new PlaceSite("Yeonpyeong", 37.66670, 125.69640, 58), new PlaceSite("Baengnyeong", 37.96670, 124.65000, 69) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 5847, 18), new PlaceHome("East", "Vladivostok", 796, 18), new PlaceHome("China", "Qingdao", 215, 0) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -8645,6 +8667,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Ching Chuan Kang", 24.26000, 120.62000, 169), new PlaceSite("Tainan", 22.95030, 120.20560, 60) },
             Lanes = new[] { 22, 39, 54, 70, 84, 99, 113, 127, 128, 140, 153, 165, 176, 186, 197, 206, 219, 230, 231, 241, 242, 253, 264, 274 },
             Disputed = new PlaceSite[] { new PlaceSite("Kinmen", 24.44000, 118.33000, 159), new PlaceSite("Penghu", 23.56750, 119.57750, 101) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6204, 277), new PlaceHome("East", "Vladivostok", 1182, 277) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -9195,6 +9218,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Yuzhno-Sakhalinsk", 46.88690, 142.72190, 256), new PlaceSite("Burevestnik", 44.92000, 147.62170, 124) },
             Lanes = new[] { 133, 134, 135, 136, 137, 138, 139, 140, 148, 149, 150, 157, 158, 159, 160, 161, 164, 165, 166, 167, 182, 183 },
             Disputed = new PlaceSite[] { new PlaceSite("Kunashir", 44.11670, 145.85000, 71), new PlaceSite("Iturup", 45.03330, 147.61670, 124), new PlaceSite("Shikotan", 43.80000, 146.75000, 58), new PlaceSite("Habomai Islands", 43.48330, 146.01670, 35) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 4375, 286), new PlaceHome("China", "Zhoushan", 1264, 32) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -9760,6 +9784,7 @@ public static partial class PlaceData
             BAirfields = new[] { new PlaceSite("Puerto Princesa", 9.74220, 118.75900, 117) },
             Lanes = new[] { 2, 17, 26, 41, 50, 51, 66, 73, 89, 90, 98, 114, 115, 122, 139, 145, 146, 163, 169, 187, 193, 211, 215, 234, 238, 261 },
             Disputed = new PlaceSite[] { new PlaceSite("Spratly Island", 8.64470, 111.92000, 31), new PlaceSite("Itu Aba", 10.37690, 114.36580, 131), new PlaceSite("Thitu", 11.05220, 114.28330, 178), new PlaceSite("Southwest Cay", 11.42940, 114.33140, 201), new PlaceSite("Namyit", 10.18170, 114.36000, 131) },
+            Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6893, 279), new PlaceHome("East", "Vladivostok", 2068, 279), new PlaceHome("China", "Zhanjiang", 539, 261) },
             MaskKm = 2.0,
             Mask = new[]
             {
@@ -9998,5 +10023,13 @@ public static partial class PlaceData
                 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaa.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
             },
         },
+    };
+
+    /// <summary>Each bloc's distant power: its invented name and flag, from tools/nations.py.</summary>
+    public static readonly (string Bloc, string Name, string Flag)[] Powers =
+    {
+        ("West", "Atlantica", "h #1f3f8c #f4f1e8 #c8102e #f4f1e8 #c8102e"),
+        ("East", "Varangia", "h #f4f1e8 #c8102e #c8102e"),
+        ("China", "Cathay", "h #c8102e #e8b923"),
     };
 }
