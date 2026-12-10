@@ -15,7 +15,7 @@ namespace SacredDefence.Mod;
 /// Only in the campaign mission.
 /// <list type="bullet">
 /// <item>The buttons sit in a row at the top of the screen, centred under the game's compass, where Survivors shows its
-/// readout. They take the style of the game's window buttons, and their icons are drawn in the style of that bar's icons.</item>
+/// readout. They take the style of the game's window buttons, each with its icon and its name.</item>
 /// <item>Each window is the game's own Window control with the game's window template, opened and closed through the
 /// game's window host, as the bar's buttons do. All four show the one ShipyardModel.</item>
 /// </list>
@@ -85,8 +85,13 @@ static class Shipyard
         {
             p.Normal ??= Texture($"button_{p.Icon}.png");
             p.Lit ??= Texture($"button_{p.Icon}_lit.png");
-            p.Image = new Image { Width = 30, Height = 31, Stretch = Stretch.None, Source = p.Normal };
-            p.Button = new ToggleButton { Focusable = false, Width = 32, Height = 32, Style = anchor.Style, Content = p.Image, ToolTip = p.Tip };
+            p.Image = new Image { Width = 30, Height = 31, Stretch = Stretch.None, Source = p.Normal, VerticalAlignment = VerticalAlignment.Center };
+            // The icon with its name beside it, in the game's own button style.
+            var label = new TextBlock { Text = p.Header, FontSize = 12, Margin = new Thickness(2, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            content.Children.Add(p.Image);
+            content.Children.Add(label);
+            p.Button = new ToggleButton { Focusable = false, Height = 32, Margin = new Thickness(2, 0, 2, 0), Style = anchor.Style, Content = content, ToolTip = p.Tip };
             var panel = p;
             p.Button.Checked += (s, e) => Open(panel);
             p.Button.Unchecked += (s, e) => Close(panel);
@@ -149,6 +154,9 @@ static class Shipyard
             Header = p.Header, CanResize = true, Width = p.Width, Height = p.Height, MinWidth = Math.Min(p.Width, 840), MinHeight = 240,
             X = 200 + 30 * i, Y = 120 + 30 * i, Content = Views.Load(p.View), DataContext = Model,
         };
+        // The window's close button asks the game's window host about the window's data, which here is the shared model,
+        // so the host would refuse it. The window's own close action unticks its button instead, which closes it.
+        w.CloseAction = new Act(() => { if (p.Button != null) p.Button.IsChecked = false; });
         if (MainGameView.Instance.TryFindResource(typeof(SeapowerUI.ViewModels.FormationManagerViewModel)) is DataTemplate t
             && t.Resources != null)
         {
@@ -157,6 +165,16 @@ static class Shipyard
         }
         if (w.Template == null) Entry.Log.LogWarning($"{p.Header}: the game's window template was not found; the window has the default look.");
         return w;
+    }
+
+    /// <summary>A command that runs an action.</summary>
+    sealed class Act : ICommand
+    {
+        readonly Action run;
+        public Act(Action run) => this.run = run;
+        public event System.EventHandler CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object parameter) => true;
+        public void Execute(object parameter) => run();
     }
 
     static ImageSource Texture(string file)
