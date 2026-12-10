@@ -33,9 +33,9 @@ sealed class TerritoryTint : MapRenderable
     static MapFeature feature;
     static readonly List<MapSourceSet> addedTo = new();
 
-    readonly List<(Waters waters, double strength, List<GeoPosition> corners)> shapes;
+    readonly List<(Waters waters, List<GeoPosition> corners)> shapes;
 
-    TerritoryTint(List<(Waters, double, List<GeoPosition>)> shapes) => this.shapes = shapes;
+    TerritoryTint(List<(Waters, List<GeoPosition>)> shapes) => this.shapes = shapes;
 
     /// <summary>Each second of a campaign's mission: puts the tint on the map once the map is there.</summary>
     internal static void Tick(Campaign c)
@@ -47,12 +47,12 @@ sealed class TerritoryTint : MapRenderable
         {
             var t = c.Theatre;
             var made = Territory.Shapes(t.Place)
-                .Select(s => (s.Waters, s.Strength, s.Corners.Select(p => t.LatLonOf(p.x, p.y)).Select(p => new GeoPosition(p.lat, p.lon)).ToList()))
+                .Select(s => (s.Waters, s.Corners.Select(p => t.LatLonOf(p.x, p.y)).Select(p => new GeoPosition(p.lat, p.lon)).ToList()))
                 .ToList();
             if (made.Count == 0) return;
             shown = new TerritoryTint(made);
             AddFeature();
-            Entry.Log.LogInfo($"Territory: {made.Count} shapes, {made.Sum(s => s.Item3.Count)} corners.");
+            Entry.Log.LogInfo($"Territory: {made.Count} shapes, {made.Sum(s => s.Item2.Count)} corners.");
         }
         foreach (var sources in maps.Where(s => !addedTo.Contains(s)))
         {
@@ -99,12 +99,12 @@ sealed class TerritoryTint : MapRenderable
         bool visible = feature?.Enabled ?? true;
         var palette = ctx.Palette;
         var none = palette.Stroke(MapColor.None, 0f);
-        foreach (var (waters, strength, corners) in shapes)
+        foreach (var (waters, corners) in shapes)
         {
             bool own = waters == Waters.OwnLand || waters == Waters.OwnSea;
             bool land = waters == Waters.OwnLand || waters == Waters.EnemyLand;
             var fill = palette.Fill(own ? MapColor.Friendly : MapColor.Hostile);
-            float opacity = (land ? LandOpacity : SeaOpacity) * (float)strength;
+            float opacity = land ? LandOpacity : SeaOpacity;
             fill.A *= opacity;
             fill.NightA *= opacity;
             ctx.Polygon(Layer).Stroke(in none).Fill(in fill).Pickable(false).Visible(visible).Vertices(corners);

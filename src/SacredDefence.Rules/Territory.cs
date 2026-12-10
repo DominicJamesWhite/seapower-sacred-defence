@@ -15,11 +15,6 @@ public enum Waters : byte { None, OwnLand, EnemyLand, OwnSea, EnemySea }
 /// in one row, joined to the run in the row above while each run meets only the other. Strips that touch share their
 /// corners exactly, so no gap or overlap shows between them.
 /// </para>
-/// <para>
-/// The mask ends at the place's box, which cuts through land and sea in straight lines, and a side's land ends where other
-/// land begins, often along a straight outline. The tint fades out over the last FadeKm before either, in FadeSteps
-/// steps, so it does not end in a hard line. Coasts and the 12 nm line stay sharp.
-/// </para>
 /// </summary>
 public static class Territory
 {
@@ -27,8 +22,6 @@ public static class Territory
     public sealed class Shape
     {
         public Waters Waters;
-        /// <summary>How strongly to tint it, from above 0 to 1: less near the edge of the place's box.</summary>
-        public double Strength = 1;
         public List<(double x, double y)> Corners = new List<(double x, double y)>();
     }
 
@@ -79,35 +72,6 @@ public static class Territory
         return best;
     }
 
-    /// <summary>How far in from the edge of the place's box the tint fades, and in how many steps. Design choices: far
-    /// enough to soften the edge, near enough to leave the place's middle at full strength.</summary>
-    public const double FadeKm = 20;
-    public const int FadeSteps = 5;
-
-    /// <summary>Each square's distance, in squares, from the box's edge or the nearest square of other land ('#'),
-    /// counting a diagonal step as one: a two-pass distance transform.</summary>
-    static int[,] FromCut(string[] mask, int rows, int cols)
-    {
-        var d = new int[rows, cols];
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < cols; c++)
-                d[r, c] = c < mask[r].Length && mask[r][c] == '#' ? 0 : Math.Min(Math.Min(r, rows - 1 - r), Math.Min(c, cols - 1 - c));
-        void Pass(int r, int c, int dr, int dc)
-        {
-            foreach (var (rr, cc) in new[] { (r + dr, c), (r, c + dc), (r + dr, c + dc), (r + dr, c - dc) })
-                if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) d[r, c] = Math.Min(d[r, c], d[rr, cc] + 1);
-        }
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < cols; c++) Pass(r, c, -1, -1);
-        for (int r = rows - 1; r >= 0; r--)
-            for (int c = cols - 1; c >= 0; c--) Pass(r, c, 1, 1);
-        return d;
-    }
-
-    /// <summary>The fade step of a square from its distance to a cut: 0 next to it, up to FadeSteps, full strength, from
-    /// FadeKm in.</summary>
-    static int Step(int fromCut, double squareKm) => Math.Min(FadeSteps, (int)((fromCut + 0.5) * squareKm / (FadeKm / FadeSteps)));
-
     /// <summary>The shapes to tint on a place, in km on its map; empty if the place has no mask with both sides on it.</summary>
     public static List<Shape> Shapes(PlaceCells place)
     {
@@ -117,27 +81,24 @@ public static class Territory
         double step = place.MaskKm;
         int rows = squares.GetLength(0), cols = squares.GetLength(1);
 
-        // Runs of one kind and fade step in each row, as first column and the column after the last. The kind carries the
-        // step, so strips join only runs that match in both.
-        var fromCut = FromCut(place.SidesMask, rows, cols);
-        int Kind(int r, int c) => squares[r, c] == Waters.None ? 0 : (int)squares[r, c] * (FadeSteps + 1) + Step(fromCut[r, c], step);
-        var runs = new List<(int c0, int c1, int w)>[rows];
+        // Runs of one kind in each row, as first column and the column after the last.
+        var runs = new List<(int c0, int c1, Waters w)>[rows];
         for (int r = 0; r < rows; r++)
         {
-            runs[r] = new List<(int c0, int c1, int w)>();
+            runs[r] = new List<(int c0, int c1, Waters w)>();
             for (int c = 0; c < cols;)
             {
-                int w = Kind(r, c);
+                var w = squares[r, c];
                 int end = c + 1;
-                while (end < cols && Kind(r, end) == w) end++;
-                if (w != 0) runs[r].Add((c, end, w));
+                while (end < cols && squares[r, end] == w) end++;
+                if (w != Waters.None) runs[r].Add((c, end, w));
                 c = end;
             }
         }
 
         // Each strip is a list of runs in rows one above another. A run joins the strip of the run below it when each
         // of the two meets no other run of its kind across the row between them.
-        var strips = new List<(int row, List<(int c0, int c1)> runs, int w)>();
+        var strips = new List<(int row, List<(int c0, int c1)> runs, Waters w)>();
         int[] below = Array.Empty<int>();
         for (int r = 0; r < rows; r++)
         {
@@ -165,7 +126,7 @@ public static class Territory
 
         foreach (var (row, list, w) in strips)
         {
-            var shape = new Shape { Waters = (Waters)(w / (FadeSteps + 1)), Strength = (w % (FadeSteps + 1) + 1.0) / (FadeSteps + 1) };
+            var shape = new Shape { Waters = w };
             var k = shape.Corners;
             // Up the east side, then back down the west side. Edges along a row carry a corner at every column, so a
             // strip above or below that starts part way along meets a corner of this one, not the middle of an edge.
@@ -192,7 +153,7 @@ public static class Territory
     }
 
     /// <summary>Two runs of one kind in rows next to each other that share at least one column.</summary>
-    static bool Meet((int c0, int c1, int w) a, (int c0, int c1, int w) b) => a.w == b.w && a.c0 < b.c1 && b.c0 < a.c1;
+    static bool Meet((int c0, int c1, Waters w) a, (int c0, int c1, Waters w) b) => a.w == b.w && a.c0 < b.c1 && b.c0 < a.c1;
 
     /// <summary>The corners along a row edge from one column to another, both ends left out.</summary>
     static void Along(List<(double x, double y)> k, int from, int to, int y, double step)
