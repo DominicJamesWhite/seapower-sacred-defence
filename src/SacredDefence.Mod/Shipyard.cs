@@ -145,7 +145,7 @@ static class Shipyard
             WindowHostCommands.CloseWindowCommand.Execute(p.Window, p.Button);
     }
 
-    /// <summary>The game's Window with the template the Formation Manager's window uses. Each opens a little below and to
+    /// <summary>The game's Window with the template the Formation Manager's windows use. Each opens a little below and to
     /// the right of the one before, so they do not hide each other.</summary>
     static SeapowerUI.Window Build(Panel p)
     {
@@ -164,6 +164,12 @@ static class Shipyard
             w.Resources.MergedDictionaries.Add(t.Resources);
             if (t.Resources["WindowLayout"] is ControlTemplate layout) w.Template = layout;
         }
+        // The game's layout without its own scroller, as the Formation Manager's windows use: the scroller there also
+        // scrolls sideways, which gives a view endless width, so rows of cards never wrap. Each view scrolls up and down
+        // itself.
+        if ((w.TryFindResource("WindowLayoutNoScroll") ?? MainGameView.Instance.TryFindResource("WindowLayoutNoScroll")) is ControlTemplate fixedLayout)
+            w.Template = fixedLayout;
+        else Entry.Log.LogWarning($"{p.Header}: the game's window layout without a scroller was not found; the window scrolls sideways.");
         if (w.Template == null) Entry.Log.LogWarning($"{p.Header}: the game's window template was not found; the window has the default look.");
         return w;
     }

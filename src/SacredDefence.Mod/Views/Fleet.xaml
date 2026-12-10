@@ -3,7 +3,7 @@
       Margin="14">
     <!-- Laid out as the game's task force status window: a card for each unit, with its silhouette over a state strip, its
          flag, name, class and type, and small titled boxes for what can be done with it. Ships, submarines and shore sites
-         on their own tabs. Bound to ShipyardModel. -->
+         on their own tabs. The cards wrap into rows and scroll up and down. Bound to ShipyardModel. -->
     <Grid.Resources>
         <!-- One of a few choices, the chosen one underlined, as on the game's option buttons -->
         <DataTemplate x:Key="ChoiceView">
@@ -32,7 +32,7 @@
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
         <DataTemplate x:Key="Card">
-            <Border Width="330" Margin="0,0,8,8" Background="{DynamicResource Brush.Window.Background}"
+            <Border Width="320" Margin="0,0,8,8" Background="{DynamicResource Brush.Window.Background}"
                     BorderBrush="{DynamicResource Brush.Border.Normal}" BorderThickness="1">
                 <StackPanel>
                     <Border Background="{DynamicResource Brush.Window.BackgroundDark}" Height="84">
