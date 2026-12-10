@@ -673,5 +673,5 @@ public partial class Campaign
     }
 
     public static string Money(double millions) =>
-        Math.Abs(millions) >= 1000 ? $"${millions / 1000:0.00}bn" : $"${millions:0}m";
+        Math.Abs(millions) >= 1000 ? $"${millions / 1000:0.00}bn" : Math.Abs(millions) < 0.95 && millions != 0 ? $"${millions:0.0}m" : $"${millions:0}m";
 }

@@ -14,7 +14,9 @@ Nothing in this section has been run in the game.
 - **Ships and shore sites lost are reported as they go; aircraft are not.** Aircraft are counted by type only when the mission is left.
 - **Ships in refit leave the mission.** A ship going into refit, or one left without a crew, is removed from the sea. It comes back at its home port when it serves again.
 - **Delivered aircraft wait for the next load.** No safe way has been found to add aircraft to an airfield in a running mission.
-- **The shipyard sells only new units.** Second-hand ships, war stock, mines and fleet upkeep (crews, refits) are not in the Tactical View yet.
+- **The shipyard window has five pages.** BUILDER sells new units and cancels new orders. SECOND-HAND buys offered hulls. STORES orders one full reload of the fleet's weapons of a kind at a time. FLEET sets each ship's crew level and puts off or allows its refit. GOVERNMENT sets the budget and intelligence, and in war the war measures.
+- **Mines are not sold in the Tactical View.** The campaign map's mine orders are gone, and no game order for laying them is linked yet.
+- **The shipyard window updates only while open,** once for each batch of campaign steps.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
 - **No merchant traffic yet.** The game loads civilian routes for aircraft and helicopters only, so merchant ships must be added as units of a side, as the game's own Hormuz mission does. The number of sailings and the cost of a loss need sources.

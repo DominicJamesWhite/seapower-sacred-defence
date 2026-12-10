@@ -255,7 +255,7 @@ public class BattleWatcher : MonoBehaviour
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
-        if (plan.Campaign) Shipyard.Model.Refresh();
+        if (plan.Campaign) Shipyard.Refresh();
         foreach (var u in Session.Commands.Retasked)
         {
             var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
