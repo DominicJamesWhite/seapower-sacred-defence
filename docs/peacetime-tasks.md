@@ -25,15 +25,47 @@ Ships burn fuel and use stores in peace, so keeping a ship at sea for a task has
 9. **Evacuating civilians and disaster relief.** The Royal Yacht Britannia took people off the beaches at Aden in 1986. Navies sent ships to help after the Indian Ocean tsunami of 2004.
    - *In play:* rare events that reward having a large ship ready.
 
-## Where to start
+## First to build
 
-Shadowing (1) and challenges to claimed waters (8) use only the two navies already in the campaign. They also link peace to the war: incidents raise tension and can bring the war forward.
+Rescue (4) and probes with shadowing (1 and 8) come first. Fishing patrols, old mines, smugglers, escorts, exercises and relief wait.
 
-Fishing patrols, pirate hunts, escorts and rescues need ships that belong to neither side. They depend on merchant traffic, which is not built yet.
+### How a task reaches the player
+
+- An alert in the game's message log, and a marker drawn on the map with the game's own drawing.
+- A time jump stops at a new task, as it stops at a new contact in war.
+- No new window. The game reports the result: rafts picked up, or a contact held.
+
+### Rescue
+
+- A fishing boat or merchant ship, from the traffic already on the map, sends a distress call and sinks. Its crew take to the game's life rafts.
+- A ship that reaches a raft under 10 knots picks it up. That is the game's own rule, with its own alert.
+- Answering earns public support. A missed call costs nothing: the coast guard is taken to handle it.
+- The time limit is how long people survive in the water there, from a source for the sea's temperature.
+
+### Probes and shadowing
+
+- The rival sends a warship through the player's 12 nm waters on a route the mod sets.
+- Following it while it is inside those waters counts as a challenge. An unchallenged probe costs support, as it shows weakness.
+- Any of the player's ships that keeps a rival warship in contact for some hours adds to intelligence on that navy.
+- Closing too near risks an incident, as when Soviet ships bumped USS Yorktown and USS Caron in 1988. An incident raises tension and can bring the war forward.
+- The player as attacker sends the probes, and the computer defender challenges them.
+
+### Figures still needed
+
+Each needs a source, or a label as a design choice:
+
+- how often distress calls happen in a busy sea area;
+- survival time in the water by sea temperature;
+- how often navies probed claimed waters or shadowed each other in peace;
+- how close counts as following, and how close counts as an incident;
+- how much support, intelligence or tension each outcome is worth.
+
+## Later
+
+Fishing patrols and old mines also run on the game's own units: fishing boats that a nearby warship sends home, and a few game mines that a sweeper under 15 knots disarms. Smugglers would use dhows, as the game has no pirate skiff.
 
 ## To do before building
 
-- Check which civilian ships and small boats Sea Power has as units, so no task needs a unit the game cannot show.
 - Find sources for each task's figures, such as how often incidents happened and what they cost. Mark any figure without a source as a design choice.
 - Decide how each task shows on the map and in the message log, following the game's own patterns.
 - Keep every task general, for any region. None should depend on one place.
