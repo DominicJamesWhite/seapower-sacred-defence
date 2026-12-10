@@ -31,7 +31,8 @@ static class Geography
     internal static ZoneShape[] Of(Theatre theatre)
     {
         if (theatre.Place == null) return null;
-        if (!Built.TryGetValue(theatre.Name, out var zones)) Built[theatre.Name] = zones = FromPlace(theatre.Place);
+        string key = $"{theatre.Name}|{theatre.Place.PlayerIsA}";
+        if (!Built.TryGetValue(key, out var zones)) Built[key] = zones = FromPlace(theatre.Place);
         return zones;
     }
 

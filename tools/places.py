@@ -13,8 +13,9 @@ game folder if it is not the default. Reading the tiles needs the lz4 package.
 Each place says:
 - name, and the box it covers: south, west, north, east, in degrees;
 - cell_km: the distance between the middles of neighbouring hexagons;
-- sides: for each side, its land as rough outlines, its ports and its airfields. The outlines only need to tell one
-  side's coast from the other's: the sea is cut out by the depths;
+- a and b: the two facing coasts, each with its ports and airfields. The campaign decides which is the player's;
+- divide: a line between the two coasts that tells them apart. A place may give each side rough land outlines
+  instead. Either only needs to tell one side's coast from the other's: the sea is cut out by the depths;
 - lanes: shipping lanes, each a list of points. The cells they pass through carry trade;
 - disputed: land either side may claim, as named points. The cells next to it are where a landing would go.
 """
@@ -36,25 +37,27 @@ PLACES = [
         "name": "Strait of Hormuz",
         "box": (24.2, 54.4, 27.4, 58.6),
         "cell_km": 35,
-        "sides": {
-            # The northern coast: the Iranian mainland and the islands off it, the Tunbs included.
-            "attacker": {
-                "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (27.6, 58.7), (27.6, 54.3)]],
-                "ports": {"Bandar Lengeh": (26.5633, 54.8913)},
-                "airfields": {"Bandar Lengeh airfield": (26.532, 54.825)},
-            },
-            # The southern coast: the Musandam peninsula and the coast either side of it, Abu Musa included.
-            "defender": {
-                "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (24.0, 58.7), (24.0, 54.3)]],
-                "ports": {"Khor Fakkan": (25.345, 56.36)},
-                "airfields": {"Fujairah airfield": (25.11, 56.32)},
-            },
+        # The northern coast: the Iranian mainland and the islands off it, the Tunbs included.
+        "a": {
+            "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (27.6, 58.7), (27.6, 54.3)]],
+            "ports": {"Bandar Lengeh": (26.5633, 54.8913)},
+            "airfields": {"Bandar Lengeh airfield": (26.532, 54.825)},
+        },
+        # The southern coast: the Musandam peninsula and the coast either side of it, Abu Musa included.
+        "b": {
+            "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (24.0, 58.7), (24.0, 54.3)]],
+            "ports": {"Khor Fakkan": (25.345, 56.36)},
+            "airfields": {"Fujairah airfield": (25.11, 56.32)},
         },
         # The shipping lane from the Gulf, through the strait, out to the Gulf of Oman.
         "lanes": [[(26.1, 54.5), (26.3, 55.6), (26.55, 56.25), (26.45, 56.6), (25.9, 57.0), (25.2, 57.7), (24.6, 58.5)]],
         "disputed": {},
     },
 ]
+
+from regions import REGIONS  # noqa: E402
+
+PLACES += REGIONS
 
 R_EARTH_KM = 6371.0
 
@@ -73,11 +76,30 @@ def inside(point, outline):
     return hit
 
 
-def owner(point, sides):
+def owner(point, sides, divide=None):
+    """The side whose land a point is on: inside one of its outlines, or, for a place with a dividing line between the
+    coasts, on that side of the line."""
+    if divide:
+        return divide_side(point, divide)
     for side, data in sides.items():
-        if any(inside(point, outline) for outline in data["land"]):
+        if any(inside(point, outline) for outline in data.get("land", [])):
             return side
     return None
+
+
+def divide_side(point, divide):
+    """'a' or 'b': the side of the dividing line a point is on, by the nearest of the line's segments. divide carries
+    the sign that side a's first port gives, so the line may be drawn in either direction."""
+    line, a_sign = divide
+    lat, lon = point
+    best, sign = None, 0
+    for (y1, x1), (y2, x2) in zip(line, line[1:]):
+        dx, dy = x2 - x1, y2 - y1
+        t = max(0, min(1, ((lon - x1) * dx + (lat - y1) * dy) / (dx * dx + dy * dy or 1)))
+        d = (lon - x1 - t * dx) ** 2 + (lat - y1 - t * dy) ** 2
+        if best is None or d < best:
+            best, sign = d, 1 if dx * (lat - y1) - dy * (lon - x1) > 0 else -1
+    return "a" if sign == a_sign else "b"
 
 
 _TILES = {}
@@ -101,7 +123,7 @@ def game_height(lat, lon):
 
 def game_mask(south, west, kx, ky, width_km, height_km):
     """Sea and land on a grid of MASK_KM squares, from the game's own heights: '.' where most of the square is sea,
-    '#' where most is land. The first row is the southmost. mark_enemy_waters then marks the attacker's sea 'e'."""
+    '#' where most is land. The first row is the southmost. mark_waters then marks each side's land and sea."""
     rows = []
     for r in range(math.ceil(height_km / MASK_KM)):
         line = ""
@@ -116,40 +138,52 @@ def game_mask(south, west, kx, ky, width_km, height_km):
     return rows
 
 
-def mark_enemy_waters(mask, sides, south, west, kx, ky):
-    """The attacker's territorial sea on the mask: each sea square within TERRITORIAL_NM of a land square of the
-    attacker's, measured between the squares' middles, becomes 'e'. The attacker's islands count as its coast. The
-    defender's land becomes 'd', for distances from its coast."""
+def mark_waters(mask, sides, divide, south, west, kx, ky):
+    """Each side's land and territorial sea on the mask. Side a's land becomes 'A' and side b's 'B'. Each sea square within
+    TERRITORIAL_NM of a coast square of one side, measured between the squares' middles, becomes 'a' or 'b', or 'x'
+    within reach of both. Islands count as their side's coast. Land of neither side stays '#'."""
     rows = [list(r) for r in mask]
-    attackers = []
     height, width = len(rows), len(rows[0])
     reach = TERRITORIAL_NM * 1.852 / MASK_KM
     n = math.ceil(reach)
     around = [(dr, dc) for dr in range(-n, n + 1) for dc in range(-n, n + 1) if math.hypot(dr, dc) <= reach]
+    coasts = {"a": [], "b": []}
     for r in range(height):
         for c in range(width):
             if rows[r][c] != "#":
                 continue
-            if not any(0 <= r + dr < height and 0 <= c + dc < width and rows[r + dr][c + dc] != "#"
-                       for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            side = owner((south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx), sides, divide)
+            if side is None:
                 continue
-            point = (south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx)
-            if owner(point, sides) == "attacker":
-                attackers.append((r, c))
-    for r in range(height):
-        for c in range(width):
-            if rows[r][c] == "#" and owner((south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx), sides) == "defender":
-                rows[r][c] = "d"
-    for r, c in attackers:
-        for dr, dc in around:
-            rr, cc = r + dr, c + dc
-            if 0 <= rr < height and 0 <= cc < width and rows[rr][cc] == ".":
-                rows[rr][cc] = "e"
+            if any(0 <= r + dr < height and 0 <= c + dc < width and mask[r + dr][c + dc] != "#"
+                   for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                coasts[side].append((r, c))
+            rows[r][c] = side.upper()
+    for side, squares in coasts.items():
+        other = "b" if side == "a" else "a"
+        for r, c in squares:
+            for dr, dc in around:
+                rr, cc = r + dr, c + dc
+                if 0 <= rr < height and 0 <= cc < width:
+                    if rows[rr][cc] == ".":
+                        rows[rr][cc] = side
+                    elif rows[rr][cc] == other:
+                        rows[rr][cc] = "x"
     return ["".join(r) for r in rows]
 
 
 def build(place):
     south, west, north, east = place["box"]
+    if "cell_km" not in place:
+        # About 18 cells across the box's longest side, from 20 to 50 km apart. A modelling choice.
+        kx0, ky0 = km_per_degree((south + north) / 2)
+        place["cell_km"] = max(20, min(50, round(max((east - west) * kx0, (north - south) * ky0) / 18)))
+    sides = {k: place[k] for k in ("a", "b")}
+    divide = None
+    if place.get("divide"):
+        port = next(iter(place["a"]["ports"].values()))
+        divide = (place["divide"], 0)
+        divide = (place["divide"], 1 if divide_side(port, (place["divide"], 1)) == "a" else -1)
     lat0 = (south + north) / 2
     kx, ky = km_per_degree(lat0)
     size = place["cell_km"] / math.sqrt(3)  # centre to corner, for hexagons with flat sides left and right
@@ -211,7 +245,7 @@ def build(place):
 
     # A cell is a side's coast if that side's land lies in it or in a land cell next to it.
     def land_owners(c):
-        return {owner(p, place["sides"]) for p in samples[c] if heights[p] >= 0} - {None}
+        return {owner(p, sides, divide) for p in samples[c] if heights[p] >= 0} - {None}
 
     out = []
     index = {c: i for i, c in enumerate(keep)}
@@ -227,8 +261,8 @@ def build(place):
             "lat": lat, "lon": lon, "x": x, "y": y,
             "depth": sea[c]["depth"],
             "links": [index[n] for n in neighbours(c) if n in index],
-            "attacker_coast": "attacker" in coast,
-            "defender_coast": "defender" in coast,
+            "a_coast": "a" in coast,
+            "b_coast": "b" in coast,
         })
 
     def nearest(point):
@@ -246,17 +280,17 @@ def build(place):
                     hit.append(i)
         return hit
 
-    sides = {}
-    for side, data in place["sides"].items():
-        sides[side] = {
+    sites = {}
+    for side, data in sides.items():
+        sites[side] = {
             "ports": [(name, p, nearest(p)) for name, p in data["ports"].items()],
             "airfields": [(name, p, nearest(p)) for name, p in data["airfields"].items()],
         }
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
     return {"name": place["name"], "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
-            "cells": out, "sides": sides, "lanes": lanes, "disputed": disputed,
-            "mask": mark_enemy_waters(game_mask(south, west, kx, ky, width_km, height_km), place["sides"], south, west, kx, ky)}
+            "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
+            "mask": mark_waters(game_mask(south, west, kx, ky, width_km, height_km), sides, divide, south, west, kx, ky)}
 
 
 def cs_string(s):
@@ -284,11 +318,11 @@ def write(built):
             lines.append(
                 f"                new PlaceCell {{ Name = {cs_string(c['name'])}, Lat = {f(c['lat'])}, Lon = {f(c['lon'])}, X = {c['x']:.1f}, Y = {c['y']:.1f}, "
                 f"DepthM = {c['depth']:.0f}, Links = new[] {{ {', '.join(map(str, c['links']))} }}, "
-                f"AttackerCoast = {str(c['attacker_coast']).lower()}, DefenderCoast = {str(c['defender_coast']).lower()} }},")
+                f"ACoast = {str(c['a_coast']).lower()}, BCoast = {str(c['b_coast']).lower()} }},")
         lines.append("            },")
-        for side in ("attacker", "defender"):
+        for side in ("a", "b"):
             for kind in ("ports", "airfields"):
-                prop = ("Attacker" if side == "attacker" else "Defender") + ("Ports" if kind == "ports" else "Airfields")
+                prop = side.upper() + ("Ports" if kind == "ports" else "Airfields")
                 items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["sides"][side][kind])
                 lines.append(f"            {prop} = new[] {{ {items} }},")
         lines.append(f"            Lanes = new[] {{ {', '.join(map(str, b['lanes']))} }},")
@@ -306,9 +340,13 @@ def write(built):
 
 
 if __name__ == "__main__":
-    built = [build(p) for p in PLACES]
+    import sys
+    built = []
+    for p in PLACES:
+        built.append(build(p))
+        print("built", p["name"], file=sys.stderr, flush=True)
     for b in built:
         print(f"{b['name']}: {len(b['cells'])} sea cells, {len(b['lanes'])} on lanes, "
-              f"{sum(c['attacker_coast'] for c in b['cells'])} on the attacker's coast, {sum(c['defender_coast'] for c in b['cells'])} on the defender's.")
+              f"{sum(c['a_coast'] for c in b['cells'])} on side a's coast, {sum(c['b_coast'] for c in b['cells'])} on side b's.")
     write(built)
     print("Wrote", OUT)

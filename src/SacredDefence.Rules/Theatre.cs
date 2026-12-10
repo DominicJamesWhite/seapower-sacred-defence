@@ -89,7 +89,19 @@ public class Theatre
     public List<int> ObjectiveAreas = new List<int>();
 
     /// <summary>The Strait of Hormuz, cut into hexagons of sea from Sea Power's own depths by tools/places.py.</summary>
-    public static Theatre Hormuz() => FromPlace(PlaceData.All.First(p => p.Name == "Strait of Hormuz"));
+    public static Theatre Hormuz() => FromPlace(PlaceData.All.First(p => p.Name == "Strait of Hormuz").For(playerIsA: false));
+
+    /// <summary>A theatre by name: a real place, with the player on side A's coast or side B's, or one of the maps made
+    /// by hand. Null if there is none of that name.</summary>
+    public static Theatre Named(string name, bool playerIsA)
+    {
+        var place = PlaceData.All.FirstOrDefault(p => p.Name == name);
+        if (place != null) return FromPlace(place.For(playerIsA));
+        return All.Select(make => make()).FirstOrDefault(t => t.Name == name);
+    }
+
+    /// <summary>The names of every real place a campaign can be fought in.</summary>
+    public static IEnumerable<string> Places => PlaceData.All.Select(p => p.Name);
 
     /// <summary>
     /// A theatre from a real place. Each cell is an area. The attacker's and defender's ports are the cells nearest their

@@ -22,6 +22,8 @@ public class Scenario
     public int PlayerDocks = 3, NeighbourDocks = 6;
     /// <summary>The theatre's name, or null for one drawn at random.</summary>
     public string Theatre;
+    /// <summary>For a real place: whether the player's coast is its side A. Side B by default.</summary>
+    public bool PlayerIsA;
 }
 
 /// <summary>
@@ -96,7 +98,7 @@ public partial class Campaign
         rng = new Random(seed);
         // Drawn even when the theatre is chosen, so the rest of the campaign's draws are the same either way.
         var drawn = Theatre.All[rng.Next(Theatre.All.Length)]();
-        Theatre = Scenario.Theatre == null ? drawn : Theatre.All.Select(make => make()).FirstOrDefault(t => t.Name == Scenario.Theatre) ?? drawn;
+        Theatre = Scenario.Theatre == null ? drawn : Theatre.Named(Scenario.Theatre, Scenario.PlayerIsA) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
         foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;

@@ -12,8 +12,12 @@ public class PlaceCell
     public double DepthM;
     /// <summary>The cells it shares an edge with.</summary>
     public int[] Links;
-    /// <summary>Whether each side's land borders it.</summary>
+    /// <summary>Whether each coast's land borders it, as tools/places.py writes them: side A and side B.</summary>
+    public bool ACoast, BCoast;
+    /// <summary>The same, once a campaign has chosen which coast is the player's, the defender's. See PlaceCells.For.</summary>
     public bool AttackerCoast, DefenderCoast;
+
+    internal PlaceCell Copy() => (PlaceCell)MemberwiseClone();
 }
 
 /// <summary>A named place on land: a port, an airfield or disputed land, and the sea cell nearest it.</summary>
@@ -41,14 +45,54 @@ public class PlaceCells
     /// <summary>The latitude the place's km are measured at.</summary>
     public double Lat0;
     public PlaceCell[] Cells;
+    /// <summary>Each coast's ports and airfields, as tools/places.py writes them.</summary>
+    public PlaceSite[] APorts, AAirfields, BPorts, BAirfields;
+    /// <summary>The same by role, once a campaign has chosen which coast is the player's. See For.</summary>
     public PlaceSite[] AttackerPorts, AttackerAirfields, DefenderPorts, DefenderAirfields;
+    /// <summary>Whether side A is the player's coast, once For has chosen.</summary>
+    public bool PlayerIsA;
     /// <summary>Cells on shipping lanes.</summary>
     public int[] Lanes;
     public PlaceSite[] Disputed;
-    /// <summary>Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km: '.' is
-    /// sea, 'e' is sea within 12 nm of the attacker's land, 'd' is the defender's land and '#' is other land. Mask[0] is the southmost row, and each row runs west to east.</summary>
+    /// <summary>
+    /// Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km. Mask[0] is the
+    /// southmost row, and each row runs west to east. As tools/places.py writes it: '.' is sea; 'a', 'b' and 'x' are sea
+    /// within 12 nm of side A's land, side B's, or both; 'A' and 'B' are each side's land; '#' is other land. Once For has
+    /// chosen the player's coast: '.' is sea, 'e' is sea within 12 nm of the attacker's land, 'd' is the defender's land
+    /// and '#' is other land.
+    /// </summary>
     public double MaskKm;
     public string[] Mask;
+
+    /// <summary>The place with one coast as the player's, the defender's, and the other as the attacker's.</summary>
+    public PlaceCells For(bool playerIsA)
+    {
+        var p = (PlaceCells)MemberwiseClone();
+        p.PlayerIsA = playerIsA;
+        p.Cells = new PlaceCell[Cells.Length];
+        for (int i = 0; i < Cells.Length; i++)
+        {
+            var c = Cells[i].Copy();
+            (c.DefenderCoast, c.AttackerCoast) = playerIsA ? (c.ACoast, c.BCoast) : (c.BCoast, c.ACoast);
+            p.Cells[i] = c;
+        }
+        (p.DefenderPorts, p.DefenderAirfields, p.AttackerPorts, p.AttackerAirfields) =
+            playerIsA ? (APorts, AAirfields, BPorts, BAirfields) : (BPorts, BAirfields, APorts, AAirfields);
+        char mine = playerIsA ? 'A' : 'B', theirWaters = playerIsA ? 'b' : 'a';
+        p.Mask = new string[Mask.Length];
+        for (int r = 0; r < Mask.Length; r++)
+        {
+            var row = Mask[r].ToCharArray();
+            for (int k = 0; k < row.Length; k++)
+                row[k] = row[k] == mine ? 'd'
+                    : row[k] == 'A' || row[k] == 'B' ? '#'
+                    : row[k] == theirWaters || row[k] == 'x' ? 'e'
+                    : row[k] == 'a' || row[k] == 'b' ? '.'
+                    : row[k];
+            p.Mask[r] = new string(row);
+        }
+        return p;
+    }
 }
 
 public static partial class PlaceData { }

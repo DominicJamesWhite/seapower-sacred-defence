@@ -10,7 +10,7 @@ static class Program
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
     sacred play [seed]    play one campaign by hand
-    sacred watch strategy [seed]   print the log of one campaign played by a scripted strategy
+    sacred watch strategy [seed [place [a|b]]]   print the log of one campaign played by a scripted strategy
 ";
 
     static int Main(string[] args)
@@ -24,14 +24,17 @@ static class Program
             case "watch":
                 var strategy = Strategy.All.FirstOrDefault(s => s.Name == args.ElementAtOrDefault(1));
                 if (strategy == null) { Console.WriteLine("Strategies: " + string.Join(", ", Strategy.All.Select(s => s.Name))); return 1; }
-                var watched = RunScripted(catalogue, strategy, args.Length > 2 ? int.Parse(args[2]) : 1);
+                var watched = RunScripted(catalogue, strategy, args.Length > 2 ? int.Parse(args[2]) : 1,
+                    args.Length > 3 ? new Scenario { Theatre = args[3], PlayerIsA = args.ElementAtOrDefault(4) == "a" } : null);
                 foreach (var line in watched.Log) Console.WriteLine(line);
                 Console.WriteLine($"\nNeighbour: {watched.Doctrine}. Your forces at the end:");
                 foreach (var g in watched.Player.Units.GroupBy(u => u.Item.Name))
                     Console.WriteLine($"  {g.Count(u => !u.Sunk)} of {g.Count()} {g.Key}");
                 return 0;
             case "play":
-                Play.Run(catalogue, args.Length > 1 ? int.Parse(args[1]) : Environment.TickCount);
+                // play <seed> [<place> [a|b]]: a real place by name, with the player on its side A or B.
+                Play.Run(catalogue, args.Length > 1 ? int.Parse(args[1]) : Environment.TickCount,
+                    args.Length > 2 ? new Scenario { Theatre = args[2], PlayerIsA = args.ElementAtOrDefault(3) == "a" } : null);
                 return 0;
             default:
                 Console.Write(Usage);
@@ -40,9 +43,9 @@ static class Program
     }
 
     /// <summary>One campaign played by a scripted strategy, to its end.</summary>
-    public static Campaign RunScripted(List<Item> catalogue, Strategy strategy, int seed)
+    public static Campaign RunScripted(List<Item> catalogue, Strategy strategy, int seed, Scenario scenario = null)
     {
-        var c = new Campaign(catalogue, seed);
+        var c = new Campaign(catalogue, seed, scenario);
         var rng = new Random(seed * 7919 + 1);
         while (c.Phase == Phase.Peace)
         {
