@@ -1,5 +1,7 @@
 # Continuous campaign map
 
+Replaced by docs/tactical-war.md: the campaign runs in the Tactical View, and the campaign map goes.
+
 The campaign map drops its hexagons. Ships, aircraft and bases have exact positions, the same in the campaign view and the tactical view. Ships sail along waypoints, and each waypoint shows its arrival time on the campaign clock.
 
 ## What already works this way
