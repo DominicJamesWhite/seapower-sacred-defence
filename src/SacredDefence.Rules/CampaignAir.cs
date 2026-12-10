@@ -72,8 +72,8 @@ public partial class Campaign
     Side Enemy(Side side) => side == Player ? Neighbour : Player;
     public int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
-    /// <summary>A side's aircraft fit to fly today: not in reserve.</summary>
-    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday
+    /// <summary>A side's aircraft fit to fly today: not in reserve, and arrived in the region.</summary>
+    IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday && u.ArrivesDay <= Today
                                                        && !(Rough && u.Item.Kind == "helicopter"));
 
     /// <summary>Aircraft that attack ships: strike aircraft, and helicopters armed against ships.</summary>

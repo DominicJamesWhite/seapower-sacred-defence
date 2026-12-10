@@ -156,6 +156,9 @@ public static class Tuning
     /// sourced cruising speeds (7 to 20 knots). A choice.</summary>
     public const double TypicalTransitKnots = 15;
 
+    /// <summary>Hours a ferry flight spends on the ground between legs, to refuel and rest the crew. A choice.</summary>
+    public const double FerryStopHours = 12;
+
     // ---------- Second-hand market (tools/research/second-hand-west.md and second-hand-east.md) ----------
 
     /// <summary>Offers each supplier may make in a year, from none up to this. A choice.</summary>

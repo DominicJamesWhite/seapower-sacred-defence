@@ -13,6 +13,7 @@ namespace SacredDefence;
 /// <item>Its starting fleet is already in the region, at its hosts' ports and airfields.</item>
 /// <item>New ships, refits and dock repairs are at home. A ship away is out of the theatre until the day it arrives, and
 /// enters where the passage reaches the map.</item>
+/// <item>New aircraft fly out from home (FerryDays). Helicopters, which cannot cross oceans, come by sea with the ships.</item>
 /// <item>Host ports refuel, rearm and mend light damage, as a foreign base does for the player. Hosts never withdraw.</item>
 /// </list>
 /// </summary>
@@ -53,6 +54,39 @@ public partial class Campaign
         Theatre.EntryArea = home.Cell;
         Theatre.PassageDays = PassageDaysFor(home.Nm);
         NeighbourBloc = Suppliers.Blocs[home.Bloc == "East" ? 0 : home.Bloc == "West" ? 1 : 2];
+    }
+
+    /// <summary>Each home base's position, from tools/passages.py, which gives each one's source.</summary>
+    static readonly Dictionary<string, (double lat, double lon)> HomeBases = new Dictionary<string, (double, double)>
+    {
+        ["Norfolk"] = (36.945, -76.31306), ["San Diego"] = (32.68476, -117.12996),
+        ["Severomorsk"] = (69.067, 33.417), ["Baltiysk"] = (54.65, 19.917), ["Sevastopol"] = (44.60778, 33.53), ["Vladivostok"] = (43.115, 131.8853),
+        ["Qingdao"] = (36.0669, 120.3827), ["Zhoushan"] = (29.9856, 122.2074), ["Zhanjiang"] = (21.2701, 110.3575),
+    };
+
+    /// <summary>
+    /// Days a new aircraft of the distant power takes to reach the region: the great-circle flight from its home base to
+    /// the middle of the place, at the aircraft's cruising speed, in legs no longer than its cruising range, with
+    /// Tuning.FerryStopHours on the ground between legs. Rounded up to whole days, so it arrives the next day at the
+    /// soonest. In 1982 RAF Harrier GR.3s flew the 3,300 nm from the UK to Ascension in about 9 hours, with tankers.
+    /// Helicopters sail with the ships.
+    /// </summary>
+    int FerryDays(Item item)
+    {
+        if (item.Kind == "helicopter" || item.CruiseKnots <= 0 || item.CruiseRangeKm <= 0) return Theatre.PassageDays;
+        var cells = Theatre.Place?.Cells;
+        if (cells == null || cells.Length == 0 || !HomeBases.TryGetValue(Theatre.DistantHome ?? "", out var home)) return Theatre.PassageDays;
+        double km = GreatCircleKm(home.lat, home.lon, cells.Average(c => c.Lat), cells.Average(c => c.Lon));
+        int legs = (int)Math.Ceiling(km / item.CruiseRangeKm);
+        double hours = km / (item.CruiseKnots * Tuning.KmPerNauticalMile) + (legs - 1) * Tuning.FerryStopHours;
+        return Math.Max(1, (int)Math.Ceiling(hours / 24));
+    }
+
+    static double GreatCircleKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        double r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+        double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) + Math.Cos(lat1 * r) * Math.Cos(lat2 * r) * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+        return 2 * 6371 * Math.Asin(Math.Sqrt(a));
     }
 
     /// <summary>The distant power's invented name, or null for a neighbour.</summary>

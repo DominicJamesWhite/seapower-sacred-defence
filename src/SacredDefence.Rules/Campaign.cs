@@ -337,6 +337,9 @@ public partial class Campaign
             var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             if (sails) SendHome(unit, 0);
+            // Its new aircraft fly out from home.
+            bool flies = side == Neighbour && Distant && order.Item.IsAircraft;
+            if (flies) unit.ArrivesDay = Today + FerryDays(order.Item);
             // A ship bought abroad sails in from its supplier's export yard, and its crew with it.
             var yard = sails || order.Item.Supplier == Suppliers.Local || !(order.Item.IsSurface || order.Item.IsSubmarine) ? null
                 : Theatre.Place?.Yards.FirstOrDefault(y => y.Supplier == order.Item.Supplier);
@@ -356,6 +359,8 @@ public partial class Campaign
                 Say(crew == Crew.None ? $"{unit.Name} delivered at {yard.Name}. No crew: it waits there."
                     : $"{unit.Name} leaves {yard.Name}{(crew == Crew.Reduced ? " with half a crew" : "")}. It arrives in {Days(unit.ArrivesDay - Today)}.",
                     LogKind.Delivery);
+            else if (side == Human && flies && crew != Crew.None)
+                Say($"{unit.Name} leaves {Theatre.DistantHome}. It arrives in {Days(unit.ArrivesDay - Today)}.", LogKind.Delivery);
             else if (side == Human)
                 Say(crew == Crew.None ? $"{unit.Name} delivered. No crew: it waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} enters service with half a crew."
