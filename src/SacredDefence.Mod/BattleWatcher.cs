@@ -269,6 +269,8 @@ public class BattleWatcher : MonoBehaviour
                 FormattableString.Invariant($"{w.Placed.UnitId}:{Math.Min(1, w.Damage):0.###}:{w.Left:0.###}"))));
             foreach (var w in changed) (w.ReportedDamage, w.ReportedLeft) = (w.Damage, w.Left);
         }
+        // In war the campaign learns which of the human's ships the computer's side tracks, from the game's own sensors.
+        if (c.Phase == Phase.War) Session.RunStep(("tactical seen " + string.Join(",", SeenByComputer())).TrimEnd());
         // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
         bool report = c.Phase != Phase.Peace || ++quietSteps >= StepsPerDay;
         if (report) quietSteps = 0;
@@ -612,6 +614,16 @@ public class BattleWatcher : MonoBehaviour
         var root = unit._userRoot;
         if (root?.TaskViewModels == null) return;
         foreach (var task in root.TaskViewModels.Select(t => t?.Task).OfType<GoToWaypointTask>().ToList()) root.DeleteTask(task);
+    }
+
+    /// <summary>The campaign ids of the human's ships and submarines the computer's task force holds a live track on.</summary>
+    IEnumerable<int> SeenByComputer()
+    {
+        var tracks = Globals._enemyTaskforce?.PlottingTable?.Vehicles;
+        if (tracks == null || watched == null) yield break;
+        var byObject = watched.Where(w => w.Unit != null && !w.Sunk && w.Placed.Side == 1).ToDictionary(w => w.Unit, w => w.Placed.UnitId);
+        foreach (var v in tracks)
+            if (v?.Object != null && v.HasLiveTrack && byObject.TryGetValue(v.Object, out int id)) yield return id;
     }
 
     /// <summary>Whether the two sides are in contact now.</summary>

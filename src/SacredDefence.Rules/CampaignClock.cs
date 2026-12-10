@@ -217,6 +217,7 @@ public partial class Campaign
                     AttackerOrders();
                     LandingOrders();
                 }
+                else DefenderOrders();
                 JoinOrders();
                 PatrolOrders();
                 MinelayingOrders();
@@ -349,6 +350,7 @@ public partial class Campaign
                             AttackerOrders();
                             LandingOrders();
                         }
+                        else DefenderOrders();
                         JoinOrders();
                         PatrolOrders();
                         MinelayingOrders();
@@ -497,6 +499,7 @@ public partial class Campaign
                 AttackerOrders();
                 LandingOrders();
             }
+            else DefenderOrders();
             JoinOrders();
             PatrolOrders();
             MinelayingOrders();

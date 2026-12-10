@@ -133,6 +133,10 @@ public static class Tuning
     /// between the game's height points, on which tools/places.py lays the slots out. A design choice.</summary>
     public const double HarbourSlotNm = 0.4;
 
+    /// <summary>Hours the computer defender keeps its ships out after it last tracked a landing ship, before they go back
+    /// to their stations. A design choice.</summary>
+    public const int DefenderGiveUpHours = 6;
+
     /// <summary>The step a time jump in peace runs in, in minutes: two hours. Nothing happens between ships in peace, but
     /// ships burn fuel: a short step keeps a fast boat from burning past its reserve within one step. A design choice.</summary>
     public const int PeaceJumpMinutes = 120;

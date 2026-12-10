@@ -516,6 +516,10 @@ public class Commands
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
                         break;
+                    case "seen":
+                        // The human's units the computer's side tracks in the game, by id, with commas.
+                        c.TacticalSeen(w.Length > 2 ? w[2].Split(',').Select(int.Parse) : Enumerable.Empty<int>());
+                        break;
                     case "jump":
                     {
                         // Time jumped from the game: the minutes, then each ship's id:x km:y km, and for a ship with orders

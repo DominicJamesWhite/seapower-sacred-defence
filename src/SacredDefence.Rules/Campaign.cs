@@ -667,6 +667,14 @@ public partial class Campaign
     }
 
     /// <summary>The neighbour's fleet advances on the goal, retreats to repair when hurt, and sends submarines ahead.</summary>
+    /// <summary>The computer's side tracks these units of the human's, as the game's sensors report them in the tactical
+    /// view, every ten minutes of war.</summary>
+    public void TacticalSeen(IEnumerable<int> ids)
+    {
+        var set = new HashSet<int>(ids);
+        Spot(Computer, Human.Afloat.Where(u => set.Contains(u.Id) && !u.Sunk));
+    }
+
     void AttackerOrders()
     {
         var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding && u.ArrivesDay <= Today).ToList();
@@ -692,6 +700,45 @@ public partial class Campaign
         if (!retreating && mined >= 0)
             foreach (var s in fleet.Where(u => u.Item.IsSweeper)) s.Destination = mined;
         foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine && u.ArrivesDay <= Today)) sub.Destination = Theatre.DefenderWaters;
+    }
+
+    /// <summary>Whether the computer defender's ships are out to meet a landing, and the war minute it last tracked one.</summary>
+    bool intercepting;
+    int landingSeenMinute;
+
+    /// <summary>
+    /// The computer defender meets a landing, every hour of war while the human attacks.
+    /// <list type="bullet">
+    /// <item>Once it tracks one of the human's landing ships at sea, its warships make for the one nearest the objective,
+    /// and its submarines for a point between that ship and the objective, in its path.</item>
+    /// <item>Shore sites, minelayers on a minefield, ships in refit and ships going home for fuel keep their orders.</item>
+    /// <item>Once it has tracked no landing ship for Tuning.DefenderGiveUpHours, its forces go back to their stations.</item>
+    /// </list>
+    /// </summary>
+    void DefenderOrders()
+    {
+        var (ox, oy) = Theatre.Middle(Theatre.Objective);
+        var target = Human.Afloat.Where(u => u.Item.IsLanding && !u.Sunk && Theatre.IsSea(u.Zone) && Tracked(Player, u))
+            .OrderBy(u => (u.X - ox) * (u.X - ox) + (u.Y - oy) * (u.Y - oy)).FirstOrDefault();
+        if (target == null)
+        {
+            if (intercepting && WarMinute - landingSeenMinute >= Tuning.DefenderGiveUpHours * 60)
+            {
+                intercepting = false;
+                defender.Deploy(this);
+                Say($"{DefenderName}'s ships go back to their stations.", LogKind.War);
+            }
+            return;
+        }
+        landingSeenMinute = WarMinute;
+        if (!intercepting) Say($"{DefenderName}'s ships sail to meet your landing ships.", LogKind.War, target.Zone);
+        intercepting = true;
+        bool Free(Unit u) => !u.InRefit && !u.Refuelling && u.Crew != Crew.None && u.ArrivesDay <= Today && u.PatrolZone == 0 && Theatre.IsSea(u.Zone);
+        foreach (var u in Player.Afloat.Where(u => u.Item.IsWarship && Free(u)).ToList())
+            Station(u, Theatre.AreaAt(target.X, target.Y), target.X, target.Y);
+        var (px, py) = Theatre.Berths((target.X + ox) / 2, (target.Y + oy) / 2, 1)[0];
+        foreach (var u in Player.Afloat.Where(u => u.Item.IsSubmarine && Free(u)).ToList())
+            Station(u, Theatre.AreaAt(px, py), px, py);
     }
 
     // ---------- Results ----------
