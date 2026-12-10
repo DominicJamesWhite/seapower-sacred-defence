@@ -34,9 +34,9 @@ static class Shipyard
 
     static readonly Panel[] panels =
     {
-        new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 760, Height = 560 },
+        new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 1100, Height = 640 },
         new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 640, Height = 300 },
-        new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 700, Height = 520 },
+        new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 1100, Height = 640 },
         new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 700, Height = 520 },
     };
 
@@ -146,7 +146,7 @@ static class Shipyard
         int i = Array.IndexOf(panels, p);
         var w = new SeapowerUI.Window
         {
-            Header = p.Header, CanResize = true, Width = p.Width, Height = p.Height, MinWidth = 480, MinHeight = 240,
+            Header = p.Header, CanResize = true, Width = p.Width, Height = p.Height, MinWidth = Math.Min(p.Width, 840), MinHeight = 240,
             X = 200 + 30 * i, Y = 120 + 30 * i, Content = Views.Load(p.View), DataContext = Model,
         };
         if (MainGameView.Instance.TryFindResource(typeof(SeapowerUI.ViewModels.FormationManagerViewModel)) is DataTemplate t
@@ -179,6 +179,7 @@ static class Shipyard
         listening = false;
         foreach (var p in panels) (p.Button, p.Window, p.Image) = (null, null, null);
         attachedTo = null;
+        Model.ClearReferences();
     }
 }
 
@@ -195,6 +196,50 @@ static class Shipyard
 /// </summary>
 public sealed class ShipyardModel : Observable
 {
+    /// <summary>
+    /// The game's own unit reference for one type, as its right-click Info shows it, drawn inside our window: the game's
+    /// ObjectInformationView with the browsing tree hidden. Made again only when the type changes.
+    /// </summary>
+    sealed class Reference
+    {
+        string key;
+        SeapowerUI.ViewModels.ObjectInformationViewModel model;
+        public FrameworkElement View { get; private set; }
+
+        /// <summary>Shows a type, or nothing. Returns whether the view changed.</summary>
+        public bool Show(string type)
+        {
+            if (type == key) return false;
+            model?.Dispose();
+            (key, model, View) = (type, null, null);
+            if (type == null) return true;
+            try
+            {
+                model = new SeapowerUI.ViewModels.ObjectInformationViewModel(MainGameView.Instance, type, 0, false, null);
+                View = new SeapowerUI.ObjectInformationView { DataContext = model };
+            }
+            catch (Exception e)
+            {
+                Entry.Log.LogWarning($"The game's reference for {type} did not open: {e.Message}");
+                (model, View) = (null, null);
+            }
+            return true;
+        }
+    }
+
+    readonly Reference builderRef = new Reference(), offerRef = new Reference(), unitRef = new Reference();
+    public FrameworkElement BuilderReference => builderRef.View;
+    public FrameworkElement OfferReference => offerRef.View;
+    public FrameworkElement UnitReference => unitRef.View;
+
+    /// <summary>Lets go of the game's reference views, as the mission closes.</summary>
+    internal void ClearReferences()
+    {
+        builderRef.Show(null);
+        offerRef.Show(null);
+        unitRef.Show(null);
+    }
+
     public sealed class Fact
     {
         public string Label { get; set; }
@@ -368,6 +413,10 @@ public sealed class ShipyardModel : Observable
         RefreshOffers(c);
         RefreshStores(c);
         RefreshFleet(c);
+        // The game's reference follows each list's choice, and is told to redraw only when the type changes.
+        if (builderRef.Show(selected?.Key)) Changed(nameof(BuilderReference));
+        if (offerRef.Show(c.Offers.FirstOrDefault(o => o.Id == selectedOffer)?.Item.Key)) Changed(nameof(OfferReference));
+        if (unitRef.Show(ChosenUnit(c)?.Item.Key)) Changed(nameof(UnitReference));
         RefreshGovernment(c);
         foreach (var name in new[] { nameof(Money), nameof(Answer),
                      nameof(Ships), nameof(Submarines), nameof(Aircraft), nameof(Ground), nameof(Details), nameof(Orders),
@@ -394,8 +443,6 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "PRICE", Value = Campaign.Money(selected.Price) },
             new Fact { Label = "BUILD", Value = selected.CanOrder ? $"{selected.BuildMonths} months" : "-" },
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCost)}/yr" },
-            new Fact { Label = "CREW", Value = selected.Crew > 0 ? $"{selected.Crew:N0}" : "-" },
-            new Fact { Label = "SPEED", Value = selected.CruiseKnots > 0 ? $"{selected.CruiseKnots:0} kn" : "-" },
             new Fact { Label = "SUPPLIER", Value = selected.Supplier },
         };
         Orders = c.Human.Orders.Select((o, n) => new Fact
@@ -455,7 +502,6 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "DELIVERY", Value = $"{chosen.DeliveryMonths} months", Tip = chosen.DeliveryMonths > Tuning.UsedHandoverMonths ? "Includes the crew's training with the seller." : null },
             new Fact { Label = "OFFER OPEN", Value = $"{chosen.MonthsLeft} months" },
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(chosen.Item.RunningCost)}/yr", Tip = "When new. Older hulls cost more to run." },
-            new Fact { Label = "CREW", Value = chosen.Item.Crew > 0 ? $"{chosen.Item.Crew:N0}" : "-" },
             new Fact { Label = "SUPPLIER", Value = chosen.Item.Supplier },
         };
         CanBuyUsed = chosen != null && c.Human.WillSell(chosen.Item);
