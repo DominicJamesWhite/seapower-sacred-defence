@@ -331,6 +331,9 @@ public static class Tuning
     /// <summary>Most fishing boats on the map from one port or ground at once. A design choice, to keep the game quick:
     /// Palk Bay alone has over 9,500 boats.</summary>
     public const int MapBoatsPerPort = 10;
+    /// <summary>A fishing trip's length where no source gives one: steaming out, fishing and steaming home. A design
+    /// choice: small-scale fishing is defined as trips of under 24 hours.</summary>
+    public const double DefaultTripHours = 12;
     /// <summary>Real aircraft movements each airliner on the map stands for. A design choice, as for merchant ships.</summary>
     public const double MovementsPerMapFlight = 5;
     /// <summary>Share of civil flights that still fly in war. Dubai International, which normally handles about 1,200 flights

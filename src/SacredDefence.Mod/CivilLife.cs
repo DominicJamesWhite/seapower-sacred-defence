@@ -10,8 +10,9 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Signs of civilian life at the place, from tools/life.csv, run by the game's own civilian routes as merchant ships are:
 /// <list type="bullet">
-/// <item>Fishing boats sail from a named fishing port out to two fishing grounds and home. Boats with no named port are
-/// already at sea: they sail between grounds and leave at the edge of the sea areas. Their kinds suit the region.</item>
+/// <item>Fishing boats sail from a named fishing port out to a fishing ground, stop there to fish, and sail home. Boats
+/// with no named port come in from the outer sea areas and leave there. A trip lasts as long as a source says, or
+/// Tuning.DefaultTripHours. Their kinds suit the region.</item>
 /// <item>Airliners fly to and from each civil airport on the map, along a few fixed bearings, from and to a point
 /// CivilLife.RouteKm away.</item>
 /// <item>Whales of the kind a source records swim near the place it names. The game moves them itself.</item>
@@ -27,6 +28,8 @@ static class CivilLife
         public List<GeoPosition> Points;
         public bool Air;
         public SacredDefence.Life Life;
+        /// <summary>Hours a boat stops on its ground.</summary>
+        public double FishingHours;
         /// <summary>Units this route keeps on the map a day before war cuts them.</summary>
         public double PerDay;
     }
@@ -52,6 +55,8 @@ static class CivilLife
         boatShare = flightShare = -1;
         ratesAt = default;
         whales.Clear();
+        fishing.Clear();
+        outbound.Clear();
     }
 
     internal static void Tick(Campaign c, BattlePlan plan)
@@ -66,6 +71,7 @@ static class CivilLife
         }
         now = c.Now;
         var hour = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
+        Fish();
         if (hour != ratesAt || Math.Abs(c.FishingShare - boatShare) > 0.005 || Math.Abs(c.FlightShare - flightShare) > 0.005)
         {
             (boatShare, flightShare) = (c.FishingShare, c.FlightShare);
@@ -108,16 +114,14 @@ static class CivilLife
                 var near = sea.Where(a => a != start && Km(a, t.Areas[start].X, t.Areas[start].Y) <= GroundKm).ToList();
                 if (near.Count < 2) near = sea.Where(a => a != start).OrderBy(a => Km(a, t.Areas[start].X, t.Areas[start].Y)).Take(4).ToList();
                 int end = home >= 0 ? home : outer[rnd.Next(outer.Count)];
-                // Two grounds, or as many as a sourced trip takes: boats sail from ground to ground for as long as a
-                // trip lasts there, then come home.
-                var pts = new List<GeoPosition> { At(start) };
-                double goalNm = double.IsNaN(l.TripHours) ? 0 : l.TripHours * BoatKnots;
-                do pts.Add(At(near[rnd.Next(near.Count)]));
-                while (pts.Count < 3 || Traffic.LengthNm(pts.Append(At(end)).ToList()) < goalNm && pts.Count < MaxGrounds);
-                pts.Add(At(end));
-                double hours = Traffic.LengthNm(pts) / BoatKnots;
+                // Out to one ground, stop there to fish, and home. The stop takes what the trip leaves after steaming.
+                var pts = new List<GeoPosition> { At(start), At(near[rnd.Next(near.Count)]), At(end) };
+                double steaming = Traffic.LengthNm(pts) / BoatKnots;
+                double trip = double.IsNaN(l.TripHours) ? Tuning.DefaultTripHours : l.TripHours;
+                double hours = Math.Max(trip, steaming);
                 var r = Add($"Fishing boats, {(l.HasPlace ? l.Name : "at sea")} {i + 1}", ObjectBase.ObjectType.Vessel, boats, pts,
                     perDay: (double)l.MapBoats / n * 24 / Math.Max(1, hours), cap: (int)Math.Ceiling((double)l.MapBoats / n) + 1, life: l);
+                r.FishingHours = hours - steaming;
                 if (fresh && l.InSeason(now)) Fill(r, (double)l.MapBoats / n * c.FishingShare);
             }
         }
@@ -149,8 +153,38 @@ static class CivilLife
     static List<(SacredDefence.Life life, GeoPosition at)> whales = new();
     static System.Random whaleRnd = new System.Random();
 
-    /// <summary>Most grounds a fishing route visits, so a trip of days does not make a route of hundreds of points.</summary>
-    const int MaxGrounds = 40;
+    /// <summary>Boats stopped on their ground, with the game time, in seconds, at which each heads home.</summary>
+    static readonly Dictionary<ObjectBase, double> fishing = new();
+    /// <summary>Boats seen still on their way out, so a boat that reaches its ground fishes for the whole time.</summary>
+    static readonly HashSet<ObjectBase> outbound = new();
+
+    /// <summary>
+    /// A boat that reaches its ground stops there (All Stop) for its fishing time, then sails home on its route at the
+    /// civil routes' Telegraph 3. A boat placed past its ground when the mission starts fishes for a random part of the
+    /// time. Stopped, not trawling slowly, is a design choice: the game's routes cannot circle a ground.
+    /// </summary>
+    static void Fish()
+    {
+        double clock = GameTime.missionElapsedTime;
+        foreach (var r in routes.Where(r => !r.Air && r.FishingHours > 0))
+            foreach (var boat in r.Game.ActiveUnits.ToList())
+            {
+                if (boat == null || boat.IsDestroyed) continue;
+                int left = boat.GetNumberOfWaypoints();
+                if (left >= 2) { outbound.Add(boat); continue; }
+                if (left != 1) continue;
+                if (fishing.TryGetValue(boat, out double until))
+                {
+                    if (until > 0 && clock >= until) { boat.setTelegraph(3); fishing[boat] = -1; }
+                    continue;
+                }
+                double seconds = r.FishingHours * 3600 * (outbound.Remove(boat) ? 1 : UnityEngine.Random.value);
+                fishing[boat] = clock + seconds;
+                boat.setTelegraph(0);
+            }
+        foreach (var gone in fishing.Keys.Where(b => b == null || b.IsDestroyed).ToList()) fishing.Remove(gone);
+        outbound.RemoveWhere(b => b == null || b.IsDestroyed);
+    }
 
     /// <summary>Whales are there in their sourced months. They are saved with the mission, so each day only the
     /// difference is made up: whales added as their season starts, and taken away as it ends.</summary>
@@ -212,7 +246,7 @@ static class CivilLife
             r.Game._currentSpawnInterval = UnityEngine.Random.Range(r.Game._spawnInterval.x, r.Game._spawnInterval.y);
     }
 
-    /// <summary>Places a fresh mission's boats along their routes, so the sea is not empty for the first hours.</summary>
+    /// <summary>Places a fresh mission's boats on their grounds, so the sea is not empty for the first hours.</summary>
     static void Fill(Route r, double boats)
     {
         var (start, rest) = (r.Game._spawnGeoPosition, r.Game._waypoints);
@@ -220,7 +254,8 @@ static class CivilLife
         {
             for (int i = 0; i < (int)Math.Round(boats); i++)
             {
-                var (at, after) = Traffic.PointAlong(r.Points, UnityEngine.Random.value);
+                // Boats spend most of a trip on their ground, so a fresh mission finds them there, part way through.
+                var (at, after) = r.FishingHours > 0 ? (r.Points[1], r.Points.Skip(2).ToList()) : Traffic.PointAlong(r.Points, UnityEngine.Random.value);
                 Traffic.SetPath(r.Game, at, after);
                 r.Game.SpawnUnit();
             }
