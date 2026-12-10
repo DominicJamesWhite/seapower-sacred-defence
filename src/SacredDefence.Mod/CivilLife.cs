@@ -26,6 +26,7 @@ static class CivilLife
         public CivilianRoute Game;
         public List<GeoPosition> Points;
         public bool Air;
+        public SacredDefence.Life Life;
         /// <summary>Units this route keeps on the map a day before war cuts them.</summary>
         public double PerDay;
     }
@@ -40,12 +41,17 @@ static class CivilLife
     static readonly List<Route> routes = new List<Route>();
     static bool built;
     static double boatShare = -1, flightShare = -1;
+    /// <summary>The campaign hour the rates were last set for: they follow the hour of the day and the date.</summary>
+    static DateTime ratesAt;
+    static DateTime now;
 
     internal static void Drop()
     {
         routes.Clear();
         built = false;
         boatShare = flightShare = -1;
+        ratesAt = default;
+        whales.Clear();
     }
 
     internal static void Tick(Campaign c, BattlePlan plan)
@@ -58,10 +64,14 @@ static class CivilLife
             try { Build(c, plan); }
             catch (Exception e) { Entry.Log.LogWarning($"Signs of life: {e}"); }
         }
-        if (Math.Abs(c.FishingShare - boatShare) > 0.005 || Math.Abs(c.FlightShare - flightShare) > 0.005)
+        now = c.Now;
+        var hour = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
+        if (hour != ratesAt || Math.Abs(c.FishingShare - boatShare) > 0.005 || Math.Abs(c.FlightShare - flightShare) > 0.005)
         {
             (boatShare, flightShare) = (c.FishingShare, c.FlightShare);
             foreach (var r in routes) SetRate(r);
+            if (hour.Date != ratesAt.Date) Whales(c, plan);
+            ratesAt = hour;
         }
     }
 
@@ -71,6 +81,7 @@ static class CivilLife
         Singleton<MissionManager>.Instance._civilianRoutes.RemoveAll(r => r._name != null && (r._name.StartsWith("Airliners ") || r._name.StartsWith("Fishing boats")));
         var life = c.Life;
         if (life.Length == 0) return;
+        now = c.Now;
         var t = c.Theatre;
         var sea = Enumerable.Range(0, t.Areas.Count).Where(a => t.IsSea(a) && !t.IsPort(a)).ToList();
         if (sea.Count < 3) return;
@@ -96,13 +107,18 @@ static class CivilLife
                 int start = home >= 0 ? home : outer[rnd.Next(outer.Count)];
                 var near = sea.Where(a => a != start && Km(a, t.Areas[start].X, t.Areas[start].Y) <= GroundKm).ToList();
                 if (near.Count < 2) near = sea.Where(a => a != start).OrderBy(a => Km(a, t.Areas[start].X, t.Areas[start].Y)).Take(4).ToList();
-                int g1 = near[rnd.Next(near.Count)], g2 = near[rnd.Next(near.Count)];
                 int end = home >= 0 ? home : outer[rnd.Next(outer.Count)];
-                var pts = new List<GeoPosition> { At(start), At(g1), At(g2), At(end) };
+                // Two grounds, or as many as a sourced trip takes: boats sail from ground to ground for as long as a
+                // trip lasts there, then come home.
+                var pts = new List<GeoPosition> { At(start) };
+                double goalNm = double.IsNaN(l.TripHours) ? 0 : l.TripHours * BoatKnots;
+                do pts.Add(At(near[rnd.Next(near.Count)]));
+                while (pts.Count < 3 || Traffic.LengthNm(pts.Append(At(end)).ToList()) < goalNm && pts.Count < MaxGrounds);
+                pts.Add(At(end));
                 double hours = Traffic.LengthNm(pts) / BoatKnots;
                 var r = Add($"Fishing boats, {(l.HasPlace ? l.Name : "at sea")} {i + 1}", ObjectBase.ObjectType.Vessel, boats, pts,
-                    perDay: (double)l.MapBoats / n * 24 / Math.Max(1, hours), cap: (int)Math.Ceiling((double)l.MapBoats / n) + 1);
-                if (fresh) Fill(r, (double)l.MapBoats / n * c.FishingShare);
+                    perDay: (double)l.MapBoats / n * 24 / Math.Max(1, hours), cap: (int)Math.Ceiling((double)l.MapBoats / n) + 1, life: l);
+                if (fresh && l.InSeason(now)) Fill(r, (double)l.MapBoats / n * c.FishingShare);
             }
         }
 
@@ -115,28 +131,47 @@ static class CivilLife
             {
                 var far = Away(field, first + i * 360.0 / AirBearings, RouteKm);
                 double perDay = l.MapFlightsPerDay / AirBearings / 2;
-                Add($"Airliners to {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { far, field }, perDay, cap: 3, air: true);
-                Add($"Airliners from {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { field, far }, perDay, cap: 3, air: true);
+                Add($"Airliners to {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { far, field }, perDay, cap: 3, air: true, life: l);
+                Add($"Airliners from {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { field, far }, perDay, cap: 3, air: true, life: l);
             }
         }
 
-        // Whales are saved with the mission, so they are added only once.
-        if (!Singleton<ObjectsManager>.Instance._listOfAllObjects.OfType<Biologic>().Any())
-            foreach (var l in life.Where(l => l.Kind == LifeKind.Whale && OnMap(l)))
-                for (int i = 0; i < Tuning.WhalesPerPlace; i++)
-                {
-                    var (x, y) = t.KmOf(l.Lat, l.Lon);
-                    var at = At(Nearest(x, y));
-                    Singleton<ObjectsManager>.Instance.createBiologic($"Variant{1 + rnd.Next(4)}", l.Name, Singleton<ObjectsManager>.Instance._listOfAllObjects.Count + 1,
-                        Singleton<SceneCreator>.Instance.GeoCenterPosition, at, 2, new Vector3(0, (float)(rnd.NextDouble() * 360), 0), Globals._neutralTaskforce);
-                }
+        whales = life.Where(l => l.Kind == LifeKind.Whale && OnMap(l)).Select(l => (l, At(Nearest(t.KmOf(l.Lat, l.Lon).x, t.KmOf(l.Lat, l.Lon).y)))).ToList();
+        whaleRnd = rnd;
+        Whales(c, plan);
 
         (boatShare, flightShare) = (c.FishingShare, c.FlightShare);
         Entry.Log.LogInfo($"Signs of life: {routes.Count(r => !r.Air)} fishing routes, {routes.Count(r => r.Air)} airliner routes"
                           + (fresh ? $", {Civilians().Count(o => o._obp._objectIniName.StartsWith("civ_fv_"))} boats placed." : "."));
     }
 
-    static Route Add(string name, ObjectBase.ObjectType type, List<string> types, List<GeoPosition> pts, double perDay, int cap, bool air = false)
+    /// <summary>Whale places on the map, each with the sea point its whales start from.</summary>
+    static List<(SacredDefence.Life life, GeoPosition at)> whales = new();
+    static System.Random whaleRnd = new System.Random();
+
+    /// <summary>Most grounds a fishing route visits, so a trip of days does not make a route of hundreds of points.</summary>
+    const int MaxGrounds = 40;
+
+    /// <summary>Whales are there in their sourced months. They are saved with the mission, so each day only the
+    /// difference is made up: whales added as their season starts, and taken away as it ends.</summary>
+    static void Whales(Campaign c, BattlePlan plan)
+    {
+        var objects = Singleton<ObjectsManager>.Instance;
+        foreach (var (l, at) in whales)
+        {
+            var here = objects._listOfAllObjects.OfType<Biologic>().Where(b => b != null && !b.IsDestroyed && b._obp?._objectIniName == l.Name).ToList();
+            if (!l.InSeason(now))
+            {
+                foreach (var b in here) b.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
+                continue;
+            }
+            for (int i = here.Count; i < Tuning.WhalesPerPlace; i++)
+                objects.createBiologic($"Variant{1 + whaleRnd.Next(4)}", l.Name, objects._listOfAllObjects.Count + 1,
+                    Singleton<SceneCreator>.Instance.GeoCenterPosition, at, 2, new Vector3(0, (float)(whaleRnd.NextDouble() * 360), 0), Globals._neutralTaskforce);
+        }
+    }
+
+    static Route Add(string name, ObjectBase.ObjectType type, List<string> types, List<GeoPosition> pts, double perDay, int cap, bool air = false, SacredDefence.Life life = null)
     {
         var list = Singleton<MissionManager>.Instance._civilianRoutes;
         var game = new CivilianRoute
@@ -158,7 +193,7 @@ static class CivilLife
         game._section = $"CivilianRoute{game._index}";
         game._initialMaxUnits = game._maxUnits = cap;
         Traffic.SetPath(game, pts[0], pts.Skip(1).ToList());
-        var r = new Route { Game = game, Points = pts, Air = air, PerDay = perDay };
+        var r = new Route { Game = game, Points = pts, Air = air, PerDay = perDay, Life = life };
         SetRate(r);
         list.Add(game);
         routes.Add(r);
@@ -167,7 +202,8 @@ static class CivilLife
 
     static void SetRate(Route r)
     {
-        double perDay = r.PerDay * (r.Air ? flightShare < 0 ? 1 : flightShare : boatShare < 0 ? 1 : boatShare);
+        double time = r.Life == null ? 1 : r.Air ? r.Life.AirFactor(now) : r.Life.BoatFactor(now);
+        double perDay = r.PerDay * time * (r.Air ? flightShare < 0 ? 1 : flightShare : boatShare < 0 ? 1 : boatShare);
         r.Game._disabled = perDay < 1e-3 || r.Game._allowedUnits.Count == 0;
         if (r.Game._disabled) return;
         float interval = (float)(86400 / perDay);

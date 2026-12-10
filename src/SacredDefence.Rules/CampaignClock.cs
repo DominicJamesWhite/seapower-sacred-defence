@@ -40,6 +40,9 @@ public partial class Campaign
 
     public bool AtWar => Phase == Phase.War || Phase == Phase.Ceasefire;
 
+    /// <summary>The campaign's local date and time: it starts on 1 January 1985.</summary>
+    public DateTime Now => new DateTime(1985, 1, 1).AddDays(Today).AddMinutes(MinuteOfDay);
+
     /// <summary>The time of day, in minutes after midnight. Peace starts at Tuning.StartMinuteOfDay; a war starts at the
     /// time of day it is declared.</summary>
     public int MinuteOfDay => Phase == Phase.Peace ? PeaceMinuteOfDay : WarMinute % Tuning.MinutesPerDay;

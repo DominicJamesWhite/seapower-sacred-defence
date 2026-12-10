@@ -38,12 +38,15 @@ static class Traffic
     static bool built;
     static double rateShare = -1;
     static float nextSweep;
+    /// <summary>The campaign date the rates were last set for: a lane busier in part of the year follows the date.</summary>
+    static DateTime ratesOn, now;
 
     public static void Drop()
     {
         routes.Clear();
         built = false;
         rateShare = -1;
+        ratesOn = default;
         MerchantHits.Clear();
     }
 
@@ -59,10 +62,11 @@ static class Traffic
             Build(c);
         }
         double share = c.SailingShare;
-        if (Math.Abs(share - rateShare) > 0.005)
+        now = c.Now;
+        if (Math.Abs(share - rateShare) > 0.005 || now.Date != ratesOn)
         {
             foreach (var r in routes) SetRate(r, share);
-            rateShare = share;
+            (rateShare, ratesOn) = (share, now.Date);
         }
         if (Time.realtimeSinceStartup >= nextSweep)
         {
@@ -132,7 +136,7 @@ static class Traffic
 
     static void SetRate(Route r, double share)
     {
-        double perDay = PerDirection(r.Lane, share);
+        double perDay = PerDirection(r.Lane, share) * Timing.LaneFactor(r.Lane, now);
         r.Game._disabled = perDay < 1e-3;
         if (r.Game._disabled) return;
         float interval = (float)(86400 / perDay);

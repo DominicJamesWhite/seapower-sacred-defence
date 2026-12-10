@@ -49,7 +49,8 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
    - **Numbers:** a place or kind with no sourced row has none. Every scale is a design choice: one boat on the map for 20 at sea, at most 10 from one port, one airliner for 5 movements, 2 whales. Where a source counts a whole fleet rather than boats out, half are taken to be at sea.
    - **Fishing boats:** the region's own kinds, such as dhows in the Arabian seas, sampans in East Asia and stern trawlers off the Falklands. They sail from a named fishing port to two grounds within 40 km and home. Boats with no named port, such as the Chinese boats at the Northern Limit Line, come and go at the outer sea areas.
    - **Airliners:** fly to and from each civil airport on the map with a sourced count of movements, on three fixed bearings from 250 km out.
-   - **Whales:** humpback and fin whales, the kinds the game has, where a source records them. The game moves them itself.
+   - **Whales:** humpback and fin whales, the kinds the game has, where a source records them, in the months a source gives. The game moves them itself.
+   - **Time of day and season:** from tools/timing.csv and tools/research/civil-timing.md. Airliners follow a sourced day and each airport's hours; European airports swing with the season. Fishing boats keep their sourced trip lengths, departure hours, rest days and closed seasons. The Hormuz lane is busier from March to November.
    - **In war:** airliners fall to 1.8% of normal, as at Dubai on 2 March 2026. Fishing falls with the share of merchant sailings, a design choice, as no source gives the fall in fishing. A boat or airliner hit counts against the side that fired, as a merchant ship does. In 1988 USS Vincennes shot down Iran Air 655 over the Gulf, killing 290 people.
 
 ## What goes
