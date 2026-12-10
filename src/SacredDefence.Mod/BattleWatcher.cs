@@ -618,11 +618,5 @@ public class BattleWatcher : MonoBehaviour
         elapsed = lastContact = stepped = 0;
         held.Clear();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
-        var c = Session.Commands.Campaign;
-        // Leaving the campaign mission goes back to the main menu. The next load builds the mission again from here.
-        if (plan.Campaign) return;
-        MapSession.openingMessage = $"ENEMY SUNK {list.Count(w => w.Sunk && w.Placed.Side == 2)}   "
-                                    + $"YOURS LOST {list.Count(w => w.Sunk && w.Placed.Side == 1)}   AIRCRAFT LOST {aircraftLost}";
-        MapSession.Open();
     }
 }

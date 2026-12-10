@@ -69,7 +69,6 @@ sealed class BattlePlan
 /// </summary>
 static class BattleMission
 {
-    static string MissionPath => Path.Combine(Application.persistentDataPath, "SacredDefence", "Sacred Defence battle.ini");
     /// <summary>The mission the whole campaign is played in.</summary>
     internal const string CampaignFile = "Sacred Defence campaign.ini";
     static string CampaignPath => Path.Combine(Application.persistentDataPath, "SacredDefence", CampaignFile);
@@ -82,40 +81,6 @@ static class BattleMission
     const double KmPerNm = 1.852;
     /// <summary>The airfield the game places for a side's home airfield and a friendly foreign base.</summary>
     const string Airfield = "airfield_small_1";
-
-    internal static void Launch(Campaign c, int id)
-    {
-        if (!MenuButton.AtMainMenu) throw new InvalidOperationException("Battles can only start from the main menu.");
-        if (BattleWatcher.Plan != null || c.InTactical) throw new InvalidOperationException("The tactical view is open already.");
-        var battle = id == 0 ? Visit(c) : c.PendingBattles.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException($"No battle {id} is waiting.");
-        if (id != 0 && !battle.Units.Any(u => c.Player.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)) ||
-            !battle.Units.Any(u => c.Neighbour.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)))
-        {
-            Session.Run($"auto {id}");
-            return;
-        }
-
-        var plan = new BattlePlan { Battle = id, Zone = battle.Zone, X = battle.X, Y = battle.Y, Theatre = c.Theatre };
-        (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(battle.X, battle.Y) : (-50.5, -56.5);
-        string ini = Mission(c, battle, plan);
-        string path = MissionPath;
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path, ini);
-        IniHandler.invalidateCache(path);
-
-        // The campaign's clock now runs only as the tactical view's time passes.
-        Session.RunQuietly($"tactical begin {id}");
-        BattleWatcher.Plan = plan;
-        Globals.OpenMission(path);
-        try { MissionManager.DoLoad(); }
-        catch
-        {
-            BattleWatcher.Plan = null;
-            Session.RunQuietly("tactical cancel");
-            throw;
-        }
-        Entry.Log.LogInfo($"Battle {id} near {c.Theatre.Zones[battle.Zone]}: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
-    }
 
     /// <summary>
     /// Opens the campaign as one tactical mission: both sides' whole forces where the campaign has them, on a map centred
@@ -154,15 +119,6 @@ static class BattleMission
         (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
         ini = Mission(c, middle, plan, campaign: true);
         return plan;
-    }
-
-    /// <summary>A visit to the tactical view with no battle: centred on the player's ships at sea, or on the objective.</summary>
-    static Engagement Visit(Campaign c)
-    {
-        var ships = Vessels(c, c.Player).Where(u => !c.Theatre.IsPort(u.Zone)).ToList();
-        double x = ships.Count > 0 ? ships.Average(u => u.X) : c.Theatre.Areas[c.Theatre.Objective].X;
-        double y = ships.Count > 0 ? ships.Average(u => u.Y) : c.Theatre.Areas[c.Theatre.Objective].Y;
-        return new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
     }
 
     /// <summary>A side's ships and submarines in the theatre.</summary>
@@ -316,7 +272,7 @@ static class BattleMission
         foreach (var u in c.Fighters(side).Where(u => u.Item.IsShore).OrderBy(u => u.Id))
         {
             var s = Open(ini, counts, tf, "LandUnit", u.Item.Key, u.Readiness);
-            var at = MapSession.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
+            var at = Geography.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("RadarsActive=True");

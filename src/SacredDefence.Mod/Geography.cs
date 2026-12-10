@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SeaPower;
@@ -104,5 +105,35 @@ static class Geography
         for (int i = 0, j = outline.Length - 1; i < outline.Length; j = i++)
             area += outline[j]._longitude * outline[i]._latitude - outline[i]._longitude * outline[j]._latitude;
         return System.Math.Abs(area / 2);
+    }
+
+    /// <summary>Where a shore site stands, the same on the map and in the tactical view: its place on the coast of its
+    /// area, by its order among the side's sites there. Null if the theatre has no real map.</summary>
+    internal static GeoPosition? ShoreSpot(Campaign c, SacredDefence.Unit u)
+    {
+        var shapes = c.Theatre.Place != null ? Geography.Of(c.Theatre) : null;
+        if (shapes == null || u.Zone < 0 || u.Zone >= shapes.Length) return null;
+        bool enemy = !c.Player.Afloat.Contains(u);
+        var side = enemy ? c.Neighbour : c.Player;
+        int slot = side.Afloat.Where(s => s.Zone == u.Zone && s.Item.IsShore).OrderBy(s => s.Id).ToList().IndexOf(u);
+        var zone = shapes[u.Zone];
+        return ShorePoint(enemy ? zone.TheirShore : zone.OurShore, zone, Math.Max(0, slot), enemy);
+    }
+
+    static GeoPosition ShorePoint(GeoPosition[] points, ZoneShape zone, int slot, bool enemy)
+    {
+        if (points.Length == 0) return Around(zone.Anchor, slot + 2, 0.05, enemy);
+        var p = points[slot % points.Length];
+        // Past the last point, further sites stand a little inland of the first ones.
+        int ring = slot / points.Length;
+        return ring == 0 ? p : new GeoPosition(p._latitude + 0.03 * ring, p._longitude + (enemy ? 0.03 : -0.03) * ring);
+    }
+
+    static GeoPosition Around(GeoPosition centre, int slot, double radius, bool enemy)
+    {
+        if (slot == 0 && radius > 0.06) return new GeoPosition(centre._latitude + (enemy ? 0.04 : -0.04), centre._longitude);
+        double angle = (enemy ? 90 : 270) + (slot % 2 == 0 ? 1 : -1) * 40 * ((slot + 1) / 2);
+        double r = radius * (1 + slot / 6);
+        return new GeoPosition(centre._latitude + r * Math.Sin(angle * Math.PI / 180), centre._longitude + r * Math.Cos(angle * Math.PI / 180));
     }
 }

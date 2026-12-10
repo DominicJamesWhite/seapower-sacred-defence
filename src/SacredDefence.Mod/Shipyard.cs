@@ -341,7 +341,7 @@ public sealed class ShipyardModel : Observable
         };
         Orders = c.Player.Orders.Select((o, n) => new Fact
         {
-            Label = MapPanel.ShortClass(o.Item) + (o.UsedAgeYears >= 0 ? " (second-hand)" : ""),
+            Label = Names.ShortClass(o.Item) + (o.UsedAgeYears >= 0 ? " (second-hand)" : ""),
             Value = $"{o.MonthsLeft} mo",
             Tip = o.UsedAgeYears >= 0 ? "A second-hand ship cannot be cancelled." : $"Cancel {o.Item.Name}",
             Act = o.UsedAgeYears >= 0 ? null : new DelegateCommand(_ => Say($"cancel {n + 1}")),
@@ -354,8 +354,8 @@ public sealed class ShipyardModel : Observable
         var it = item;
         return new Row
         {
-            Flag = MapPanel.Flag(item.Supplier),
-            Name = MapPanel.ShortClass(item),
+            Flag = Names.Flag(item.Supplier),
+            Name = Names.ShortClass(item),
             Price = Campaign.Money(item.Price),
             Tip = item.Name + (sells ? "" : item.CanOrder ? $"\n{item.Supplier} will not sell it to you now." : "\nNo longer built."),
             Opacity = sells ? 1 : 0.45,
@@ -374,8 +374,8 @@ public sealed class ShipyardModel : Observable
             int id = t.Id;
             return new Row
             {
-                Flag = MapPanel.Flag(t.Item.Supplier),
-                Name = $"{MapPanel.ShortClass(t.Item)}, {t.AgeYears:0} yr",
+                Flag = Names.Flag(t.Item.Supplier),
+                Name = $"{Names.ShortClass(t.Item)}, {t.AgeYears:0} yr",
                 Price = Campaign.Money(t.Price),
                 Tip = t.Item.Name + (sells ? "" : $"\n{t.Item.Supplier} will not sell it to you now."),
                 Opacity = sells ? 1 : 0.45,
@@ -433,8 +433,8 @@ public sealed class ShipyardModel : Observable
             int id = u.Id;
             return new Row
             {
-                Flag = MapPanel.Flag(u.Item.Supplier),
-                Name = $"{MapPanel.ShortClass(u.Item)} {u.Id}",
+                Flag = Names.Flag(u.Item.Supplier),
+                Name = $"{Names.ShortClass(u.Item)} {u.Id}",
                 Price = u.InRefit ? "REFIT" : $"{u.Readiness:P0}",
                 Tip = $"{u.Name}\nCrew: {u.Crew.ToString().ToLower()}. Readiness {u.Readiness:P0}.",
                 Opacity = u.InRefit || u.Crew == Crew.None ? 0.45 : 1,
@@ -492,7 +492,7 @@ public sealed class ShipyardModel : Observable
             bool cut = c.Player.SparesCut.Contains(s);
             return new Fact
             {
-                Label = $"{MapPanel.Flag(s)}  {s}",
+                Label = $"{Names.Flag(s)}  {s}",
                 Value = cut ? "SPARES STOPPED" : r >= 0.7 ? "FRIENDLY" : r >= 0.3 ? "NEUTRAL" : r >= 0 ? "COOL" : "HOSTILE",
                 Tip = $"{s}: {Commands.Mood(r)}",
             };
@@ -521,7 +521,7 @@ public sealed class ShipyardModel : Observable
         };
         Debts = c.Player.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
-            Label = $"{MapPanel.Flag(d.Supplier)}  {d.Supplier}",
+            Label = $"{Names.Flag(d.Supplier)}  {d.Supplier}",
             Value = $"{Campaign.Money(d.MonthlyPayment)}/mo, {d.PaymentsLeft} mo",
             Tip = $"{Campaign.Money(d.MonthlyPayment * d.PaymentsLeft)} still owed.",
         }).ToList();

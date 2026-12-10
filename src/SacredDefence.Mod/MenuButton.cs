@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Windows.Input;
@@ -118,7 +119,7 @@ public class MenuButton : MonoBehaviour
                     Start();
                     return;
                 }
-                if (MapSession.GameAsk(MainMenuView.Instance, "Start a new campaign? The saved campaign will be lost.", Start)) return;
+                if (GameAsk(MainMenuView.Instance, "Start a new campaign? The saved campaign will be lost.", Start)) return;
                 confirming = true;
                 askedAt = Time.realtimeSinceStartup;
                 Changed(nameof(NewText));
@@ -146,6 +147,30 @@ public class MenuButton : MonoBehaviour
                 confirming = false;
                 Changed(nameof(NewText));
             }
+        }
+    }
+
+    /// <summary>Asks in the game's own message box, with its OK and Cancel, as the game asks before a merge. False if the
+    /// box could not be opened. The box's type is internal to the game, so it is made by name.</summary>
+    internal static bool GameAsk(UIElement host, string message, Action yes)
+    {
+        try
+        {
+            var type = AccessTools.TypeByName("SeapowerUI.ViewModels.MessageBoxViewModel");
+            if (type == null || host == null) return false;
+            object box = Activator.CreateInstance(type, true);
+            void Close() => WindowHostCommands.CloseWindowCommand.Execute(box, host);
+            var t = Traverse.Create(box);
+            t.Property("Message").SetValue(message);
+            t.Property("AcknowledgeCommand").SetValue(new DelegateCommand(_ => { Close(); try { yes(); } catch (Exception e) { Entry.Log.LogError($"Main menu, a question: {e}"); } }));
+            t.Property("CancelCommand").SetValue(new DelegateCommand(_ => Close()));
+            WindowHostCommands.OpenWindowCommand.Execute(box, host);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Main menu: the game's message box did not open: {e.Message}");
+            return false;
         }
     }
 }

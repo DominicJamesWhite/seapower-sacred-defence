@@ -22,7 +22,6 @@ public class Entry : IAnchorChainMod
             UnityEngine.Object.DontDestroyOnLoad(host);
             host.AddComponent<MenuButton>();
             host.AddComponent<BattleWatcher>();
-            host.AddComponent<MapClock>();
         }
         catch (Exception e)
         {

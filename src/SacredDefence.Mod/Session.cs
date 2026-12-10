@@ -120,7 +120,6 @@ static class Session
     static void Wire()
     {
         Commands.Out = Say;
-        Commands.FightRequested = MapSession.Fight;
     }
 
     /// <summary>Runs an order and returns what was said in answer, without the echo of the order itself.</summary>
