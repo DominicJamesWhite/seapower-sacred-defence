@@ -37,6 +37,9 @@ public class Scenario
     public string Doctrine;
     /// <summary>Whose suppliers start friendly to the human's side.</summary>
     public Alignment Alignment = Alignment.NonAligned;
+    /// <summary>Whether the sea state changes each day in peace as it does in war. Off for saves from before, so they
+    /// replay as they were played.</summary>
+    public bool PeaceWeather = true;
     /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
     public int Difficulty { get; private set; } = 2;
 

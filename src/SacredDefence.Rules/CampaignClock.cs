@@ -459,6 +459,7 @@ public partial class Campaign
         if (Outbreak()) return;
         for (int days = PeaceMinute / day - before / day; days > 0; days--)
         {
+            if (Scenario.PeaceWeather) DrawWeather();
             SupplyOrders(Player);
             SupplyOrders(Neighbour);
             foreach (var side in new[] { Player, Neighbour })

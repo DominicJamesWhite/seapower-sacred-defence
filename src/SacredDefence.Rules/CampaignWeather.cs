@@ -7,7 +7,7 @@ namespace SacredDefence;
 /// <summary>
 /// Weather and stocks.
 /// <list type="bullet">
-/// <item>Each day of war has a sea state, drawn from how often rough seas occur in the theatre in that month. In rough seas
+/// <item>Each day, in peace and war, has a sea state, drawn from how often rough seas occur in the theatre in that month. In rough seas
 /// (sea state 6, waves over 4 m) small craft cannot sail or fight, helicopters cannot fly from ships, troops cannot land,
 /// and ships fight at 70% of their strength. In severe seas (sea state 7, waves over 6 m) ships fight at 5%.</item>
 /// <item>Missiles come from a side's war stock, bought in peace. Rearming draws on it. New stock takes months to arrive.</item>
@@ -21,8 +21,15 @@ public partial class Campaign
     /// <summary>The month of the year, from 0 for January.</summary>
     int MonthOfYear => (Month + WarDay / 30) % 12;
 
+    Random weatherRng;
+    /// <summary>Peace draws its weather apart from the campaign's other draws, so the months the console runs give the
+    /// same campaign.</summary>
+    Random PeaceWeatherRng => weatherRng ??= new Random(Seed ^ 0x3EA7);
+
+    /// <summary>Draws the day's sea state. In peace it uses its own draws.</summary>
     void DrawWeather()
     {
+        var rng = Phase == Phase.Peace ? PeaceWeatherRng : this.rng;
         // Weather lasts: each day keeps yesterday's sea state by chance, or draws afresh. This leaves the share of rough days
         // unchanged.
         int was = SeaState;

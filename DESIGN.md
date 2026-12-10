@@ -231,7 +231,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 - **Scouting and targeting.** A side fires first only if it has found the enemy. Each ship searches only as far as the shorter of its radar's range and its horizon, so a missile's range is no use beyond what the side's radars, aircraft and submarines can see. A Styx boat's radar aimed at 27 km at most, against a 40 km missile.
 - **Coordinating many ships.** Only 6 missile boats in one area can attack together in a round. No real missile-boat action used more than six. Larger ships have operations rooms and data links, and are not limited.
-- **Weather.** Each day of war has a sea state, drawn from how often rough seas occur in that month. Around the Falklands, waves top 4 m 8% of the time in summer and 22% in winter. In the Gulf they almost never do. In rough seas small craft cannot sail or fight, helicopters cannot fly, troops cannot land, and ships fight at 70% of their strength. In severe seas ships fight at 5%. Storms last a few days.
+- **Weather.** Each day, in peace and war, has a sea state, drawn from how often rough seas occur in that month. Around the Falklands, waves top 4 m 8% of the time in summer and 22% in winter. In the Gulf they almost never do. In rough seas small craft cannot sail or fight, helicopters cannot fly, troops cannot land, and ships fight at 70% of their strength. In severe seas ships fight at 5%. Storms last a few days.
 
 ### Industry and money
 
