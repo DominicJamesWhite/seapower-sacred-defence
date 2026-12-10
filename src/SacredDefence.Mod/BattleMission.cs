@@ -68,6 +68,9 @@ sealed class BattlePlan
 static class BattleMission
 {
     static string MissionPath => Path.Combine(Application.persistentDataPath, "SacredDefence", "Sacred Defence battle.ini");
+    /// <summary>The mission the whole campaign is played in.</summary>
+    internal const string CampaignFile = "Sacred Defence campaign.ini";
+    static string CampaignPath => Path.Combine(Application.persistentDataPath, "SacredDefence", CampaignFile);
 
     /// <summary>Half the map's edge. The game refuses an edge longer than 5,000 nm, measured along the map's border, and the
     /// border bulges a little on its projection, so the map is drawn a little smaller.</summary>
@@ -112,6 +115,28 @@ static class BattleMission
         Entry.Log.LogInfo($"Battle {id} near {c.Theatre.Zones[battle.Zone]}: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
     }
 
+    /// <summary>
+    /// Opens the campaign as one tactical mission: both sides' whole forces where the campaign has them, on a map centred
+    /// on the theatre. In peace the two sides are neutral to each other. Time runs up to the game's dynamic campaign's
+    /// limit, x3000: see TimeLimit.
+    /// </summary>
+    internal static void LaunchCampaign(Campaign c)
+    {
+        if (!MenuButton.AtMainMenu) throw new InvalidOperationException("The campaign can only start from the main menu.");
+        var areas = c.Theatre.Areas.Where((a, i) => c.Theatre.IsSea(i)).ToList();
+        double x = areas.Average(a => a.X), y = areas.Average(a => a.Y);
+        var middle = new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
+        var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre };
+        (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
+        string path = CampaignPath;
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllText(path, Mission(c, middle, plan, campaign: true));
+        IniHandler.invalidateCache(path);
+        Globals.OpenMission(path);
+        MissionManager.DoLoad();
+        Entry.Log.LogInfo($"Campaign mission: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
+    }
+
     /// <summary>A visit to the tactical view with no battle: centred on the player's ships at sea, or on the objective.</summary>
     static Engagement Visit(Campaign c)
     {
@@ -131,7 +156,7 @@ static class BattleMission
         return new GeoPosition(lat, lon);
     }
 
-    static string Mission(Campaign c, Engagement battle, BattlePlan plan)
+    static string Mission(Campaign c, Engagement battle, BattlePlan plan, bool campaign = false)
     {
         var centre = new GeoPosition(plan.Lat, plan.Lon);
         string place = c.Theatre.Zones[battle.Zone];
@@ -146,16 +171,25 @@ static class BattleMission
         Forces(c, c.Neighbour, 2, ours, plan, sections, counts, formations);
 
         var ini = new StringBuilder();
-        ini.AppendLine("; Written by Sacred Defence for one battle; rewritten for every battle.");
+        ini.AppendLine(campaign ? "; Written by Sacred Defence for the campaign." : "; Written by Sacred Defence for one battle; rewritten for every battle.");
         ini.AppendLine();
         ini.AppendLine("[Language_en]");
         string what = battle.Id == 0 ? "Tactical view" : "Battle";
-        ini.AppendLine($"Name=Sacred Defence - {what.ToLowerInvariant()} near {place}, {c.When}");
-        ini.AppendLine($"Description={what} near {place}, with both sides' whole forces in the theatre.");
-        ini.AppendLine("Taskforce1StartMessage=<size=40>Sacred Defence</size>|" +
-                       $"{what} near {place}, {c.When.ToLowerInvariant()}. Your whole force in the theatre is here." +
-                       (limited ? "\\nReturn fire only: weapons free is not ordered." : "") +
-                       "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
+        if (campaign)
+        {
+            ini.AppendLine($"Name=Sacred Defence - {c.Theatre.Name}");
+            ini.AppendLine($"Description=The campaign, with both sides' whole forces in the theatre.");
+            ini.AppendLine($"Taskforce1StartMessage=<size=40>Sacred Defence</size>|{c.Theatre.Name}, {c.When.ToLowerInvariant()}.|Good luck");
+        }
+        else
+        {
+            ini.AppendLine($"Name=Sacred Defence - {what.ToLowerInvariant()} near {place}, {c.When}");
+            ini.AppendLine($"Description={what} near {place}, with both sides' whole forces in the theatre.");
+            ini.AppendLine("Taskforce1StartMessage=<size=40>Sacred Defence</size>|" +
+                           $"{what} near {place}, {c.When.ToLowerInvariant()}. Your whole force in the theatre is here." +
+                           (limited ? "\\nReturn fire only: weapons free is not ordered." : "") +
+                           "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
+        }
         ini.AppendLine();
         ini.AppendLine("[General]");
         ini.AppendLine("Type=Scenario");
@@ -192,7 +226,7 @@ static class BattleMission
         ini.AppendLine("Side2=Taskforce2");
         ini.AppendLine();
         ini.AppendLine("[Relations]");
-        ini.AppendLine("Taskforce1,Taskforce2=Hostile");
+        ini.AppendLine(campaign && !c.AtWar ? "Taskforce1,Taskforce2=Neutral" : "Taskforce1,Taskforce2=Hostile");
         ini.Append(sections);
         return ini.ToString();
     }

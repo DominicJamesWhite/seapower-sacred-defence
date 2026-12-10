@@ -98,7 +98,7 @@ public class MenuButton : MonoBehaviour
 
     public sealed class Model : Observable
     {
-        public ICommand OpenCommand { get; } = new DelegateCommand(_ => MapSession.Open());
+        public ICommand OpenCommand { get; } = new DelegateCommand(_ => Play(Session.Open));
 
         /// <summary>NEW CAMPAIGN asks in the game's message box before it ends the saved campaign. If that box will not
         /// open, the button asks to be pressed again within a few seconds instead.</summary>
@@ -125,11 +125,17 @@ public class MenuButton : MonoBehaviour
             });
         }
 
-        static void Start()
+        static void Start() => Play(Session.Fresh);
+
+        /// <summary>Opens the campaign, saved or new, and loads it as its tactical mission.</summary>
+        static void Play(Action open)
         {
-            try { Session.Fresh(); }
-            catch (Exception e) { Entry.Log.LogError($"New campaign: {e}"); return; }
-            MapSession.Open();
+            try
+            {
+                open();
+                BattleMission.LaunchCampaign(Session.Commands.Campaign);
+            }
+            catch (Exception e) { Entry.Log.LogError($"Campaign: {e}"); }
         }
 
         /// <summary>Puts the button's words back once the fallback question has lapsed.</summary>

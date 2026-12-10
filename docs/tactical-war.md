@@ -23,7 +23,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 
 ## What the mod adds
 
-1. **The campaign mission.** One mission for the place, with both sides' forces at their ports and airfields, built from the rules' starting forces. The mod raises the time cap for this mission only, in code, without changing config.ini.
+1. **The campaign mission.** One mission for the place, with both sides' forces at their ports and airfields, built from the rules' starting forces. The mod raises the time cap for this mission only, in code, without changing config.ini. Built, untested in the game: the main menu's buttons load it, and the two sides are neutral in peace.
 2. **The mod's state in each save.** Money, orders on the slipway, politics and the neighbour's plans go into a section of the save file. A Harmony patch on the step that writes the save's last parts adds it, and the mod reads it back from the mission file on load.
 3. **Peace on the clock.** Each game month the rules keep the accounts. New ships appear at the home port when delivered. A ship going into a long refit leaves the mission and comes back when the refit ends. Crew levels apply.
 4. **Screens for buying and upkeep.** A shop, the budget, deliveries and refits, as panels over the Tactical View. They follow the game's own styles and layouts.

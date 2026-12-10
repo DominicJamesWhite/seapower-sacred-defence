@@ -2,6 +2,13 @@
 
 This file lists what Sacred Defence does not do yet, and what has not been tested. Remove an item once it is fixed or tested.
 
+## Campaign mission
+
+- **The campaign mission is untested in the game.** The main menu's SACRED DEFENCE button and NEW CAMPAIGN now load the campaign as one tactical mission, in place of the campaign map.
+- **Nothing reaches the campaign from the mission yet.** The campaign's clock, accounts, deliveries and losses do not follow the mission. Ending the mission changes nothing in the campaign.
+- **A saved campaign mission loads at the config.ini time limit.** Only the mission file written by the mod runs up to x3000. A save of it has another file name, so it gets x100.
+- **The map is the largest the game allows,** 5,000 nm along its edge, as for battles. A theatre needs only a few hundred km.
+
 ## Tactical view
 
 - **New aircraft wait for the next session.** No safe way was found to add aircraft to an airfield while a mission runs. A flight bought or delivered during a session appears in the next one.
