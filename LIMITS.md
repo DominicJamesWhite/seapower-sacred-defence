@@ -14,7 +14,7 @@ Nothing in this section has been run in the game.
 - **The game's damage and rounds replace the campaign's for units in the mission.** They are reported at each 10-minute step in which they change. Ports in the campaign do not mend or rearm a ship in the mission: what the game shows is what the campaign keeps.
 - **Aircraft losses are counted by type.** When a side has fewer aircraft of a type than the mission began with, at two 10-minute steps running, the difference is reported lost. Which aircraft of the type is marked lost is a guess: those that started in the air go first.
 - **Ships in refit leave the mission.** A ship going into refit, or one left without a crew, is removed from the sea. It comes back at its home port when it serves again.
-- **Delivered aircraft wait for the next load.** No safe way has been found to add aircraft to an airfield in a running mission.
+- **Delivered aircraft join an airfield only if it already holds their type.** The mod uses the game's own way of adding aircraft to a hangar, which needs a squadron of the type there. A new type waits until the mission is built again. Untested in the game.
 - **The shipyard window has five pages.** BUILDER sells new units and cancels new orders. SECOND-HAND buys offered hulls. STORES orders one full reload of the fleet's weapons of a kind at a time. FLEET sets each ship's crew level and puts off or allows its refit. GOVERNMENT sets the budget and intelligence, and in war the war measures.
 - **Mines are not sold in the Tactical View.** No game order for laying them is linked yet.
 - **The shipyard window updates only while open,** once for each batch of campaign steps.

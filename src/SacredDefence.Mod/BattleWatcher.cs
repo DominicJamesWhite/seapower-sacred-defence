@@ -272,6 +272,7 @@ public class BattleWatcher : MonoBehaviour
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
+        LandDeliveries(c, plan);
         if (plan.Campaign) Shipyard.Refresh();
         foreach (var u in Session.Commands.Retasked)
         {
@@ -283,6 +284,28 @@ public class BattleWatcher : MonoBehaviour
             w.Ordered = false;
             Order(w);
         }
+    }
+
+    /// <summary>
+    /// Aircraft the campaign has that the mission does not, such as new deliveries, join a land airfield of their side
+    /// through the game's own AddVehicle. That works only where the airfield already holds a squadron of the type. Others
+    /// wait for the mission to be built again.
+    /// </summary>
+    void LandDeliveries(Campaign c, BattlePlan plan)
+    {
+        var known = new HashSet<int>(plan.Aircraft.Select(a => a.UnitId));
+        List<FlightDeck> decks = null;
+        foreach (var (side, tf) in new[] { (c.Player, 1), (c.Neighbour, 2) })
+            foreach (var u in c.Grounded(side).Where(u => u.CarrierId == 0 && !known.Contains(u.Id)))
+            {
+                decks ??= Singleton<ObjectsManager>.Instance._listOfAllObjects
+                    .Where(o => o is LandUnit && o != null && !o.IsDestroyed && o._obp?._flightDeck?._vehiclesOnBoard != null).Select(o => o._obp._flightDeck).ToList();
+                var deck = decks.FirstOrDefault(d => (d._baseObject._taskforce == Globals._playerTaskforce ? 1 : d._baseObject._taskforce == Globals._enemyTaskforce ? 2 : 0) == tf
+                                                     && d._vehiclesOnBoard.Any(v => v._fileName == u.Item.Key));
+                if (deck == null || !deck.AddVehicle(u.Item.Key, "Squadron1", 1, logErrors: false)) continue;
+                plan.Aircraft.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf });
+                Entry.Log.LogInfo($"Delivered: {u.Name} joins {deck._baseObject.getUIDAndName()}.");
+            }
     }
 
     /// <summary>

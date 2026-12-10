@@ -40,7 +40,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 ## Not yet known
 
 - How a whole theatre's forces run at ×3000.
-- How to add aircraft to an airfield in a running mission. No safe way has been found yet, so delivered aircraft would wait for the next load.
+- Whether the game's AddVehicle works on a running airfield. Delivered aircraft use it where the airfield already holds their type.
 - How often the game itself drops the speed. Some attack runs cut it to ×20.
 - How a year of peace feels at ×5000: about 1.8 real hours.
 - At high speed the game simplifies some behaviour on purpose: above ×50, aircraft fly a simpler flight model, and some attack runs release from further out.
