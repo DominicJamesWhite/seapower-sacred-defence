@@ -13,6 +13,12 @@ Nothing in this section has been run in the game.
 - **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war and recovers 10% in each ceasefire, so an idle attacker's war runs for years.
 - **Both sides lay mines, anywhere shallow enough at sea.** The computer attacker marks one field on the route from its base to the defender's port when the war starts, and sends its minelayers. A minelayer sunk before it reaches the field lays nothing.
 - **A field's mines are spread evenly.** The rules do not place single mines. A ship's chance of a hit depends on its beam and the mines in the swept lane, not on where in the field it sails.
+- **The computer defender never sweeps.** It has no orders for sweepers, so the attacker's fields stay as laid.
+- **Sweeping has no order and no progress shown.** A sweeper clears mines whenever it is in an enemy field or one of the field's areas. Nothing shows how many mines are left in the lane.
+- **Sweeping is not seen in the game.** Fields hold no game mines, so a sweeper at work looks like any ship on patrol. The game's own sweeping, which disarms its mines for sweepers under 15 knots, never applies.
+- **Every sweeper clears 4.5 mines a day.** Speed and kind of sweeper make no difference: a minehunter clears no faster than a 1950s sweeper.
+- **Sweepers never hit mines.**
+- **Sweeping clears only the lane.** The rest of a field stays mined for good, so merchant ships, which cross the whole field, come back only slowly.
 - **A distant power's starting fleet is drawn like a neighbour's.** It comes from its bloc's suppliers by the same rules, so it can hold missile boats and old frigates that a great power would not send.
 - **A distant power's hosts never withdraw.** The facing coast lends it every port and airfield for the whole campaign. The host has no forces of its own.
 - **A distant power's new aircraft fly out from home.** They take the great-circle flight at cruising speed, in legs no longer than their range, with 12 hours on the ground between legs, a design choice. The time is rounded up to whole days. A Su-24 from Norfolk to Hormuz takes 3 days. Helicopters come by sea with the ships. Its ships sail from home: the passage is the shortest sea path over the game's own terrain on a 20 km grid, which runs up to 8% long, at 15 knots.
