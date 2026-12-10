@@ -12,7 +12,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
   - the clock and the weather.
 - **Map size:** a mission covers a square set by its Lambert extent. The mod's battle mission already covers a whole theatre.
 - **Adding and removing units in a running mission:** the game's own calls create and remove units. The Survivors mod already spawns ships and aircraft this way.
-- **Merchant ships:** the game has 31 merchant classes, including a Super Tanker, a bulk carrier and a container ship. A mission's civilian routes spawn aircraft and helicopters only. Missions can also place ships on a neutral side, as `[NeutralVessel]` entries with `AutomateRoute=True`. The game's missions hold 536 of them, mostly fishing boats.
+- **Civilian traffic:** the game has 31 merchant classes, 13 fishing craft, 9 civil aircraft and whales. A mission's `[CivilianRouteN]` sections run traffic without help: the game spawns ships, submarines, aircraft or helicopters of the allowed types on the neutral side, every `SpawnInterval` seconds (a random value between two bounds), up to `MaxUnits` at once. Each one follows the route's waypoints and is removed at the last. A route can be switched off and on while the mission runs. The game's mission Breakthrough uses this for merchant ships through a strait.
 - **Time:** the game's speed steps go up to ×5000. config.ini caps tactical missions at ×100. The game's own dynamic campaign raises its cap to ×3000.
 
 ## What the game does not do
@@ -30,7 +30,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 5. **War starting and ending.** Built, untested: the sides turn hostile when the war starts, and hold fire in a ceasefire. The rules decide when. At war, the two sides become hostile and weapons are freed. At a ceasefire, they hold fire.
 6. **The neighbour's commander.** Built for ships, untested: every hour of war, the neighbour's ships that the rules give new orders are sent on their new routes. The rules' plans for the attacker become game orders for its groups: waypoints, patrol zones, attacks and returns to port.
 7. **Merchant traffic.** Not built. The design:
-   - **Ships:** merchant ships sail the place's shipping lanes as neutral units, in peace and war. The mod adds each one at one end of a lane and removes it at the other.
+   - **Ships:** merchant ships sail the place's shipping lanes as neutral units, in peace and war, on the game's own civilian routes, one route each way along each lane. The mod sets each route's spawn interval from the sailings, and switches a route off when its lane is closed.
    - **Numbers:** the rules count every sailing, at the place's real daily count. Each place uses a sourced 1980s count where one exists, and a sourced count from today where not, from tools/research/sailings.md. A place with no sourced count has no traffic.
    - **On the map:** one ship stands for 5 real sailings at every place, a design choice. Hormuz, at 92 a day, shows about 18 at sea at once. Malacca, at 220, shows about 44. The busiest places hold the most ships, and the game slows less than with every sailing shown.
    - **Who attacks them:** the player may. The computer side may attack any merchant ship bound for the player's ports, as Iraq did to ships trading with Iran in 1984–88.
@@ -45,6 +45,11 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
    - **Hits:** the rules roll a hit for each ship crossing a field, in real time and in jumps. The mod then damages the ship in the game.
    - **Laying:** the player marks a field on the map and gives minelayers to it. They load mines at port, sail there and lay, as in Command: Modern Operations' mining missions. Mines are bought on the shipyard window's STORES page.
    - **Both sides:** the attacker lays mines too, anywhere at sea, including off the defender's ports and lanes, as Iran did in 1987–88. Neutral ships lost in a field count against the side that laid it.
+10. **Signs of life.** Not built. Fishing boats, airliners and whales on the game's civilian routes. The design:
+   - **Numbers:** sourced counts for each place: fishing boats at sea, daily flights and whales seen. A place with no source has none of that kind.
+   - **Fishing boats:** the region's own kinds, such as dhows in the Gulf and trawlers in the north, sail from the coasts' fishing ports to fishing grounds and back.
+   - **Airliners:** cross the map along real air routes, edge to edge, and fly to and from each coast's main civil airport, and neutral neighbours' airports on the map.
+   - **In war:** traffic falls, by sourced figures where found. Those that remain can be hit by mistake. A fishing boat or airliner hit counts against the side that fired, as a merchant ship does. In 1988 USS Vincennes shot down Iran Air 655 over the Gulf, killing 290 people.
 
 ## What goes
 
