@@ -549,6 +549,14 @@ public sealed class ShipyardModel : Observable
         };
         // Only a defender waits for weapons free; an attacker's forces may strike anywhere from the start.
         if (c.PlayAttacker && c.AtWar) WarMeasures.RemoveAt(0);
+        if (c.AtWar && c.Lanes.Length > 0)
+            WarMeasures.Add(new Choice
+            {
+                Text = "CLOSE LANES", Mark = Shown(c.LanesClosedBy == c.Human), Enabled = c.LanesClosedBy == null,
+                Tip = c.LanesClosedBy == c.Computer ? "The enemy has closed the shipping lanes."
+                    : $"Declare the shipping lanes closed. {Tuning.ClosureStops:P0} of merchant ships stay away.\nOutside pressure for a ceasefire grows fast, and suppliers cool.",
+                Command = new DelegateCommand(_ => Say("closelanes")),
+            });
         Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
             Label = $"{Names.Flag(d.Supplier)}  {d.Supplier}",

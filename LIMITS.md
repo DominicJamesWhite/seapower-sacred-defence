@@ -43,7 +43,11 @@ Nothing in this section has been run in the game.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
 - **No fishing boats, airliners or whales yet.** The design is set in docs/tactical-war.md, item 10. The counts need sources first.
-- **No merchant traffic yet.** The design is set in docs/tactical-war.md, item 7. Sourced daily sailings are in tools/research/sailings.md: 19 of the 25 places have a count, and 9 have one from the 1980s.
+- **Merchant ships sail the lanes of 17 of the 25 places.** Sailings a day come from tools/sailings.csv. That is a 1980s count of all trading ships where one was found, and a recent one otherwise. Sicily, Otranto, Palk, the Florida Straits, San Andrés, the Falklands, La Pérouse and the Spratlys have no count, so no traffic. Each ship on the map stands for 5 real sailings, a design choice. The game's mission loader reads only aircraft routes, so the mod adds ship routes in code at each load. Not yet seen in the game.
+- **Two lanes share one count at Haiphong and Panama.** Each gets half, a design choice.
+- **Merchant ships do not move during a time jump.** They carry on from where they were.
+- **The computer does not attack merchant ships yet.** The game's AI never fires at the neutral side, and no order makes it. Its blockade plan closes the lanes on the first day of war instead.
+- **Each merchant ship hit keeps 1% of sailings away, halving every 30 days.** Both figures are design choices; no source gives a figure for one hit. A ship hit again counts once.
 - **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
 
 ## Tactical view

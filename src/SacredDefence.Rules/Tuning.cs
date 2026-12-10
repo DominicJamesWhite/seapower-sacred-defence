@@ -320,6 +320,9 @@ public static class Tuning
     public const double DeterredPerHit = 0.01, DeterredHalfLifeDays = 30;
     /// <summary>How much each supplier's view of a side falls for each merchant ship its forces hit. A choice.</summary>
     public const double MerchantHitIllwill = 0.02;
+    /// <summary>Real merchant sailings each merchant ship on the map stands for. A choice, so the busiest lanes do not fill
+    /// the game with hundreds of ships: Hormuz, at 92 a day, shows about 18 at sea at once.</summary>
+    public const double MerchantSailingsPerShip = 5;
     /// <summary>Days the attacker must keep its landed troops supplied to win.</summary>
     public const int DaysToHoldGoal = 14;
     /// <summary>Attacking troops needed for each defender: the old rule of thumb that an attack needs three to one.</summary>

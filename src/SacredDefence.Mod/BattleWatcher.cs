@@ -46,6 +46,7 @@ public class BattleWatcher : MonoBehaviour
         w.airLost.Clear();
         Shipyard.Drop();
         JumpButtons.Drop();
+        Traffic.Drop();
     }
 
     sealed class Watched
@@ -120,7 +121,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) Traffic.Tick(Session.Commands.Campaign); }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -260,6 +261,7 @@ public class BattleWatcher : MonoBehaviour
         foreach (var w in lost) w.Reported = true;
         var lostIds = lost.Select(w => w.Placed.UnitId).Concat(AircraftLost(plan)).ToList();
         if (lostIds.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lostIds));
+        Traffic.Report();
         // Damage and rounds of units whose state changed since the last report. The first report sends every unit.
         var changed = watched.Where(w => !w.Sunk && w.Unit != null
                                          && (Math.Abs(w.Damage - w.ReportedDamage) >= 0.01 || Math.Abs(w.Left - w.ReportedLeft) >= 0.001)).ToList();
@@ -768,6 +770,7 @@ public class BattleWatcher : MonoBehaviour
         var plan = Plan;
         Shipyard.Drop();
         var list = watched ?? new List<Watched>();
+        Traffic.Drop();
         Plan = null;
         watched = null;
         inMission = false;

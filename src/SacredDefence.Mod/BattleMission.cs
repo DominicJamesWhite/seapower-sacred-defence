@@ -202,6 +202,7 @@ static class BattleMission
         ini.AppendLine("Difficulty=2");
         ini.AppendLine("PlayerTaskforce=Taskforce1");
         ini.AppendLine("EnemyTaskforce=Taskforce2");
+        ini.AppendLine("NeutralTaskforce=Neutral");
         foreach (var kv in counts) ini.AppendLine($"NumberOf{kv.Key}s={kv.Value}");
         foreach (var kv in formations)
         {
@@ -212,9 +213,12 @@ static class BattleMission
         ini.AppendLine("[Sides]");
         ini.AppendLine("Side1=Taskforce1");
         ini.AppendLine("Side2=Taskforce2");
+        ini.AppendLine("Side3=Neutral|Civilian");
         ini.AppendLine();
         ini.AppendLine("[Relations]");
         ini.AppendLine(campaign && !c.AtWar ? "Taskforce1,Taskforce2=Neutral" : "Taskforce1,Taskforce2=Hostile");
+        ini.AppendLine("Taskforce1,Neutral=Neutral");
+        ini.AppendLine("Taskforce2,Neutral=Neutral");
         ini.Append(sections);
         return ini.ToString();
     }
