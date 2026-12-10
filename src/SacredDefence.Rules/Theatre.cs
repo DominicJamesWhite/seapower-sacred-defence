@@ -306,6 +306,33 @@ public class Theatre
         return route;
     }
 
+    /// <summary>A home port's harbour in km on the map: its berth slots, nearest the port first, and its anchorage, where
+    /// ships rearm, with the anchorage's slots.</summary>
+    public sealed class Harbour
+    {
+        public List<(double x, double y)> Berths, AnchorageSlots;
+        public (double x, double y) Anchorage;
+    }
+
+    readonly Dictionary<int, Harbour> harbours = new Dictionary<int, Harbour>();
+
+    /// <summary>The harbour of the defender's or the attacker's home port, or null for any other area, a map made by
+    /// hand, or a port with no berths in the data.</summary>
+    public Harbour HarbourOf(int port)
+    {
+        if (Place == null || (port != DefenderPort && port != AttackerPort)) return null;
+        if (harbours.TryGetValue(port, out var h)) return h;
+        var data = port == DefenderPort ? Place.DefenderHarbour : Place.AttackerHarbour;
+        h = data == null || data.Berths.Length == 0 || double.IsNaN(data.AnchorageLat) ? null : new Harbour
+        {
+            Berths = data.Berths.Select(b => KmOf(b.Lat, b.Lon)).ToList(),
+            AnchorageSlots = data.AnchorageSlots.Select(b => KmOf(b.Lat, b.Lon)).ToList(),
+            Anchorage = KmOf(data.AnchorageLat, data.AnchorageLon),
+        };
+        harbours[port] = h;
+        return h;
+    }
+
     /// <summary>Km east and north of the corner of a real place, per degree of longitude and latitude.</summary>
     (double kx, double ky) KmPerDegree => (111.32 * Math.Cos(Place.Lat0 * Math.PI / 180), 110.57);
 

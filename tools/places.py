@@ -149,6 +149,92 @@ def game_mask(south, west, kx, ky, width_km, height_km):
     return rows, partly_land
 
 
+HARBOUR_BOX_NM = 20  # how far round a port to look for its berths and anchorage
+BERTHS = 200  # berth slots kept for each port, nearest first
+ANCHORAGE_FROM_NM = 3  # the anchorage's middle is at least this far from the port: a design choice
+ANCHORAGE_RADIUS_NM = 1  # a design choice
+SLOT_NM = 0.5  # the spacing of the game's own height points, 30 arc-seconds of latitude
+
+
+def harbour(lat0, lon0):
+    """harbour_within, searching 20 nm round the port, then 40 and 60 nm while too few berths are found: a port far up a
+    river has its berths and anchorage where the river meets open water."""
+    for box in (HARBOUR_BOX_NM, 40, 60):
+        found = harbour_within(lat0, lon0, box)
+        if len(found[0]) >= 150:
+            break
+    return found
+
+
+def harbour_within(lat0, lon0, box_nm):
+    """A port's berths and its anchorage, from the game's own heights on a grid of SLOT_NM squares round the port.
+    A slot is a point at sea with sea at all eight points round it. The search runs through the sea from the sea point
+    nearest the port, in a body of water with room for at least 60 slots, so a basin cut off from open water is passed
+    over for the open water beyond.
+    - Berths: the BERTHS slots nearest the port, outside the anchorage.
+    - Anchorage, where ships rearm away from the berths, as navies load ammunition at explosive anchorages: the slot
+      nearest the port, at least ANCHORAGE_FROM_NM away, with sea everywhere within ANCHORAGE_RADIUS_NM; its slots are
+      those within that radius.
+    Returns (berths, anchorage middle, anchorage slots), each point as (lat, lon)."""
+    from collections import deque
+    coslat = math.cos(math.radians(lat0))
+    n = int(box_nm / SLOT_NM)
+    to_ll = lambda i, j: (lat0 + i * SLOT_NM / 60, lon0 + j * SLOT_NM / 60 / coslat)
+    sea = {(i, j): game_height(*to_ll(i, j)) < 0 for i in range(-n, n + 1) for j in range(-n, n + 1)}
+    clear = lambda k: sea[k] and all(sea.get((k[0] + a, k[1] + b), True) for a in (-1, 0, 1) for b in (-1, 0, 1))
+    nm = lambda k: math.hypot(k[0], k[1]) * SLOT_NM
+    # Bodies of water, with their slots.
+    body, slots_in = {}, []
+    for k, s in sea.items():
+        if not s or k in body:
+            continue
+        label, found, q = len(slots_in), 0, deque([k])
+        body[k] = label
+        while q:
+            p = q.popleft()
+            found += clear(p)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    m = (p[0] + a, p[1] + b)
+                    if sea.get(m) and m not in body:
+                        body[m] = label
+                        q.append(m)
+        slots_in.append(found)
+    if not slots_in:
+        return [], None, []
+    roomy = [k for k in body if slots_in[body[k]] >= 60] or list(body)
+    start = min(roomy, key=nm)
+    slots = sorted((k for k in body if body[k] == body[start] and clear(k)), key=nm)
+    open_water = lambda k: all(sea.get((k[0] + a, k[1] + b), True) for a in range(-2, 3) for b in range(-2, 3)
+                               if math.hypot(a, b) * SLOT_NM <= ANCHORAGE_RADIUS_NM)
+    middle = next((k for k in slots if nm(k) >= ANCHORAGE_FROM_NM and open_water(k)), None) \
+        or next((k for k in slots if nm(k) >= ANCHORAGE_FROM_NM), None) or (slots[-1] if slots else None)
+    if middle is None:
+        return [], None, []
+    near = lambda k, r: math.hypot(k[0] - middle[0], k[1] - middle[1]) * SLOT_NM <= r
+    anchorage = [k for k in slots if near(k, ANCHORAGE_RADIUS_NM)]
+    berths = [k for k in slots if not near(k, ANCHORAGE_RADIUS_NM + SLOT_NM)][:BERTHS]
+    return [to_ll(*k) for k in berths], to_ll(*middle), [to_ll(*k) for k in anchorage]
+
+
+def yards_of(b, place):
+    """Each supplier's export yard's passage to the region, from tools/passages.json: the yard, the distance in nautical
+    miles and the cell the passage ends in."""
+    import json
+    path = REPO / "tools" / "passages.json"
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8")).get(place["name"], {})
+    out = []
+    for name, v in rows.items():
+        if not v["bloc"].startswith("yard:"):
+            continue
+        lat, lon = v["entry"]
+        cell = min(range(len(b["cells"])), key=lambda i: (b["cells"][i]["lat"] - lat) ** 2 + (b["cells"][i]["lon"] - lon) ** 2)
+        out.append((v["bloc"][5:], name, v["nm"], cell))
+    return out
+
+
 def islets(mask, partly_land):
     """Squares marked sea that hold some land, with sea in all eight squares round them: small islands the mask cannot
     show. Ships are not placed on them. As row * columns + column."""
@@ -313,7 +399,8 @@ def build(place):
     return {"name": place["name"], "kind": place["kind"],
             "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
-            "mask": mask, "islets": islets(mask, partly_land)}
+            "mask": mask, "islets": islets(mask, partly_land),
+            "harbours": {side: harbour(*sites[side]["ports"][0][1]) for side in ("a", "b")}}
 
 
 def cs_string(s):
@@ -378,6 +465,13 @@ def write(built):
         lines.append(f"            Disputed = new PlaceSite[] {{ {items} }},")
         homes = ", ".join(f"new PlaceHome({cs_string(bloc)}, {cs_string(name)}, {nm}, {cell})" for bloc, name, nm, cell in b["homes"])
         lines.append(f"            Homes = new PlaceHome[] {{ {homes} }},")
+        yards = ", ".join(f"new PlaceYard({cs_string(s)}, {cs_string(name)}, {nm}, {cell})" for s, name, nm, cell in b["yards"])
+        lines.append(f"            Yards = new PlaceYard[] {{ {yards} }},")
+        for side in ("a", "b"):
+            berths, middle, anchorage = b["harbours"][side]
+            flat = lambda pts: ", ".join(f"{f(la)}, {f(lo)}" for la, lo in pts)
+            mid = f"{f(middle[0])}, {f(middle[1])}" if middle else "double.NaN, double.NaN"
+            lines.append(f"            {side.upper()}Harbour = new PlaceHarbour(new double[] {{ {flat(berths)} }}, {mid}, new double[] {{ {flat(anchorage)} }}),")
         lines.append(f"            MaskKm = {MASK_KM},")
         lines.append(f"            Islets = new int[] {{ {', '.join(map(str, b['islets']))} }},")
         lines.append("            Mask = new[]")
@@ -403,6 +497,7 @@ if __name__ == "__main__":
     for p in PLACES:
         b = build(p)
         b["homes"] = homes_of(b, p)
+        b["yards"] = yards_of(b, p)
         built.append(b)
         print("built", p["name"], file=sys.stderr, flush=True)
     for b in built:

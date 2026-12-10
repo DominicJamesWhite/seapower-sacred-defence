@@ -77,7 +77,9 @@ public partial class Campaign
             side.ReservistsDueDay = 0;
             if (side == Human) Say($"{reservists:N0} reservists report for duty.", LogKind.Fleet);
         }
-        foreach (var u in side.Afloat.Where(u => u.Crew == Crew.None).OrderBy(u => u.Id).ToList())
+        // A crew joins its ship in harbour, or at the builder's yard for a ship still to sail in.
+        foreach (var u in side.Afloat.Where(u => u.Crew == Crew.None && (u.Item.IsAircraft || u.Item.IsShore || InPort(side, u) || u.ArrivesDay > Today))
+                     .OrderBy(u => u.Id).ToList())
         {
             var crew = BestCrew(side, u.Item);
             if (crew == Crew.None) break;
@@ -111,6 +113,7 @@ public partial class Campaign
     /// <summary>Changes a unit's crew level, if people are free for a larger crew.</summary>
     public string SetCrew(Side side, Unit unit, Crew crew)
     {
+        if (!unit.Item.IsAircraft && !unit.Item.IsShore && !InPort(side, unit)) return $"{unit.Name} must be in harbour to change its crew.";
         double needed = unit.Item.Crew * (CrewShare(crew) - CrewShare(unit.Crew));
         if (needed > Spare(side)) return $"{unit.Name} needs {needed:N0} more people. You have {Math.Max(0, Spare(side)):N0} free.";
         unit.Crew = crew;

@@ -74,7 +74,16 @@ public partial class Campaign
                 continue;
             }
             u.OverdueYears = Math.Max(0, (Today - u.RefitDueDay) / 360.0);
-            if (Phase != Phase.Peace || Today < u.RefitDueDay || u.RefitDeferred) continue;
+            if (!RefitDue(u)) continue;
+            // A refit starts only in harbour. The computer sends its ships home; the player is told once.
+            if (!InPort(side, u))
+            {
+                if (side != Human) u.Destination = HomePort(side);
+                else if (!u.RefitCalled) Say($"{u.Name} is due for refit. Bring it into harbour.", LogKind.Fleet, HomePort(side));
+                u.RefitCalled = true;
+                continue;
+            }
+            u.RefitCalled = false;
             u.RefitUntilDay = Today + Tuning.RefitDays;
             u.OverdueYears = 0;
             u.Zone = u.Destination = HomePort(side);
@@ -88,6 +97,9 @@ public partial class Campaign
             if (side == Human) Say($"{u.Name} goes into refit for {Tuning.RefitDays / 30} months.", LogKind.Fleet);
         }
     }
+
+    /// <summary>Whether a ship's refit is due and allowed now: in peace, on or after its day, and not put off.</summary>
+    public bool RefitDue(Unit u) => HasRefits(u.Item) && !u.InRefit && Phase == Phase.Peace && Today >= u.RefitDueDay && !u.RefitDeferred;
 
     /// <summary>Puts off or allows a unit's refit. A refit put off keeps the ship available, at the cost of readiness.</summary>
     public string DeferRefit(Unit u, bool defer)
@@ -108,7 +120,7 @@ public partial class Campaign
         if (side == Neighbour && Distant) inPort = SendDamagedHome(inPort);
         // Docks are at home. A foreign base mends only light damage.
         var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();
-        var docked = heavy.Where(u => anywhere || u.Zone == HomePort(side)).Take(docks).ToList();
+        var docked = heavy.Where(u => anywhere || (Theatre.Nav() == null ? u.Zone == HomePort(side) : InHarbourCircle(u, HomePort(side)))).Take(docks).ToList();
         foreach (var u in docked)
             u.Damage = Math.Max(0, u.Damage - u.HitPoints * Tuning.DockRepairShareOfHitPoints / Tuning.DockRepairDays);
         foreach (var u in inPort.Except(heavy))

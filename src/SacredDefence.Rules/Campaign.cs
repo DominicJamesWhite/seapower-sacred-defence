@@ -238,6 +238,7 @@ public partial class Campaign
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
+        if (unit.InRefit) return $"{unit.Name} is in refit in its yard.";
         unit.Destination = zone;
         unit.Station = zone;
         (unit.GoX, unit.GoY) = (x, y);
@@ -336,6 +337,10 @@ public partial class Campaign
             var crew = BestCrew(side, order.Item);
             var unit = AddUnit(side, order.Item, Tuning.NewShipReadiness, zone);
             if (sails) SendHome(unit, 0);
+            // A ship bought abroad sails in from its supplier's export yard, and its crew with it.
+            var yard = sails || order.Item.Supplier == Suppliers.Local || !(order.Item.IsSurface || order.Item.IsSubmarine) ? null
+                : Theatre.Place?.Yards.FirstOrDefault(y => y.Supplier == order.Item.Supplier);
+            if (yard != null) SailFromYard(unit, yard);
             unit.Crew = crew;
             StartLife(unit, starting: false);
             if (order.UsedAgeYears >= 0)
@@ -347,12 +352,29 @@ public partial class Campaign
                 unit.Cost = order.UsedPrice;
                 unit.CostAgeYears = order.UsedAgeYears;
             }
-            if (side == Human)
+            if (side == Human && yard != null)
+                Say(crew == Crew.None ? $"{unit.Name} delivered at {yard.Name}. No crew: it waits there."
+                    : $"{unit.Name} leaves {yard.Name}{(crew == Crew.Reduced ? " with half a crew" : "")}. It arrives in {Days(unit.ArrivesDay - Today)}.",
+                    LogKind.Delivery);
+            else if (side == Human)
                 Say(crew == Crew.None ? $"{unit.Name} delivered. No crew: it waits in port."
                     : crew == Crew.Reduced ? $"{unit.Name} enters service with half a crew."
                     : $"{unit.Name} enters service.", LogKind.Delivery, unit.Zone);
         }
     }
+
+    /// <summary>A ship bought abroad leaves the theatre and arrives where its passage from the yard ends, after the
+    /// passage at Tuning.TypicalTransitKnots. It then makes for its home port.</summary>
+    void SailFromYard(Unit u, PlaceYard yard)
+    {
+        u.ArrivesDay = Today + PassageDaysFor(yard.Nm);
+        u.Zone = yard.Cell;
+        u.Destination = HomePort(SideOf(u));
+        u.PlacedIn = -1;
+        u.Route.Clear();
+    }
+
+    static string Days(int n) => n == 1 ? "1 day" : $"{n} days";
 
     void NeighbourBuys()
     {

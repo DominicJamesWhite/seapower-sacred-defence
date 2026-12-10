@@ -66,7 +66,8 @@ class Strategy
     public void Deploy(Campaign c)
     {
         foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
-            c.Station(u, u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);
+            c.Station(u, c.RefitDue(u) ? c.Theatre.DefenderPort
+                : u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);
         var field = c.Player.PatrolZones.FirstOrDefault(z => z.Type == ZoneType.Minefield);
         // The minefield goes in the area nearest the objective that can be mined.
         var area = Enumerable.Range(0, c.Theatre.Areas.Count).Where(c.CanMine).OrderBy(a => c.Theatre.Steps(a, c.Theatre.Objective)).DefaultIfEmpty(-1).First();

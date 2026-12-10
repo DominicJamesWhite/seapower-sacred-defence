@@ -134,6 +134,16 @@ public sealed class Navigation
         clearIn = counts.ToArray();
     }
 
+    /// <summary>How many ships a circle round a point holds: the clear squares whose middles are inside it, reached by sea
+    /// from the sea square nearest the point, as Berths finds them.</summary>
+    public int BerthsWithin(double x, double y, double km)
+    {
+        int room = 0;
+        foreach (var (bx, by) in Berths(x, y, (int)Math.Ceiling(Math.PI * km * km / (step * step)) + 1))
+            if ((bx - x) * (bx - x) + (by - y) * (by - y) <= km * km) room++;
+        return room;
+    }
+
     /// <summary>The sea square nearest a square, by rings out to 50 squares, in a body of water with room for a number of
     /// ships: a harbour basin cut off in the mask has too few clear squares. Failing that, the nearest sea square, or -1.</summary>
     int NearestSea(int c0, int r0, int room)

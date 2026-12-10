@@ -408,7 +408,8 @@ public class BattleWatcher : MonoBehaviour
             var own = side == 1 ? c.Human : c.Computer;
             int before = own.Afloat.Count(o => o != u && (o.Item.IsSurface || o.Item.IsSubmarine)
                                                && Math.Abs(o.X - u.X) < 0.5 && Math.Abs(o.Y - u.Y) < 0.5);
-            var (bx, by) = c.Theatre.Berths(u.X, u.Y, before + 1)[before];
+            // A ship in a harbour slot, as a new local build is, stays exactly there.
+            var (bx, by) = c.InHarbourSlot(u) ? (u.X, u.Y) : c.Theatre.Berths(u.X, u.Y, before + 1)[before];
             var (lat, lon) = plan.LatLonOf(bx, by);
             var at = new GeoPosition(lat, lon);
             var objects = Singleton<ObjectsManager>.Instance;

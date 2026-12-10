@@ -26,14 +26,139 @@ public partial class Campaign
     public bool FriendlyPort(Side side, int zone) =>
         zone == HomePort(side) || side == Player && zone == Theatre.ForeignBase && BaseRights;
 
-    /// <summary>Whether a ship is in a friendly port. On a real map it must be at the port itself, within one square of
-    /// the land map; otherwise anywhere in the port's area.</summary>
+    /// <summary>The ports whose harbours serve a side: its home port, and the foreign base while it has base rights.</summary>
+    public IEnumerable<int> Harbours(Side side)
+    {
+        yield return HomePort(side);
+        if (side == Player && BaseRights) yield return Theatre.ForeignBase;
+    }
+
+    /// <summary>The radius of a harbour with no berths in the data, such as a foreign base's, in km. See
+    /// Tuning.HarbourRadiusNm.</summary>
+    public static double HarbourKm => Tuning.HarbourRadiusNm * Tuning.KmPerNauticalMile;
+
+    /// <summary>Half the width of a berth or anchorage slot, in km. See Tuning.HarbourSlotNm.</summary>
+    public static double SlotHalfKm => Tuning.HarbourSlotNm / 2 * Tuning.KmPerNauticalMile;
+
+    static bool Berthed(Item item) => item.IsSurface || item.IsSubmarine;
+
+    /// <summary>How many of a harbour's berth slots a side uses: one for each of its ships and submarines, and each on
+    /// order, so none is shut out. Navies nest ships alongside each other when pier space runs short.</summary>
+    public int BerthCount(Side side, Theatre.Harbour h) =>
+        Math.Min(h.Berths.Count, Math.Max(1, side.Afloat.Count(o => Berthed(o.Item)) + side.Orders.Count(o => Berthed(o.Item))));
+
+    static bool InSlot(Unit u, (double x, double y) slot) => Math.Abs(u.X - slot.x) <= SlotHalfKm && Math.Abs(u.Y - slot.y) <= SlotHalfKm;
+
+    /// <summary>Whether a ship holds one of some slots: it is inside one, and no lower-numbered ship of its side is.</summary>
+    bool HoldsSlot(Side side, Unit u, IEnumerable<(double x, double y)> slots)
+    {
+        foreach (var slot in slots)
+            if (InSlot(u, slot))
+                return !side.Afloat.Any(o => o != u && o.Id < u.Id && Berthed(o.Item) && o.ArrivesDay <= Today && InSlot(o, slot));
+        return false;
+    }
+
+    readonly Dictionary<int, int> harbourRoom = new Dictionary<int, int>();
+
+    /// <summary>How many ships a harbour with no berths in the data holds: its clear 2 km squares.</summary>
+    int HarbourRoom(int port)
+    {
+        if (Theatre.Nav() is not Navigation nav) return int.MaxValue;
+        if (!harbourRoom.TryGetValue(port, out int room))
+        {
+            var (px, py) = Theatre.Middle(port);
+            harbourRoom[port] = room = Math.Max(1, nav.BerthsWithin(px, py, HarbourKm));
+        }
+        return room;
+    }
+
+    bool InHarbourCircle(Unit u, int port)
+    {
+        var (px, py) = Theatre.Middle(port);
+        return (u.X - px) * (u.X - px) + (u.Y - py) * (u.Y - py) <= HarbourKm * HarbourKm;
+    }
+
+    bool InCircleHarbour(Side side, Unit u, int port) =>
+        InHarbourCircle(u, port)
+        && side.Afloat.Where(o => Berthed(o.Item) && o.ArrivesDay <= Today && InHarbourCircle(o, port)).OrderBy(o => o.Id).Take(HarbourRoom(port)).Contains(u);
+
+    /// <summary>
+    /// Whether a ship is in port, where it refuels, mends light damage, starts a refit and changes its crew.
+    /// <list type="bullet">
+    /// <item>On a real map it must hold a berth slot of a friendly home port: any free one will do.</item>
+    /// <item>A foreign base has no berths in the data: there it must be within Tuning.HarbourRadiusNm of the base, and the
+    /// base takes as many ships as it has clear 2 km squares.</item>
+    /// <item>Off a real map it must be in the port's area.</item>
+    /// <item>A ship away from the theatre, on a passage, is not in port.</item>
+    /// </list>
+    /// </summary>
     public bool InPort(Side side, Unit u)
     {
-        if (!FriendlyPort(side, u.Zone)) return false;
-        if (Theatre.Nav() == null) return true;
-        var (px, py) = Theatre.Middle(u.Zone);
-        return Math.Sqrt((u.X - px) * (u.X - px) + (u.Y - py) * (u.Y - py)) <= Theatre.Place.MaskKm;
+        if (Theatre.Nav() == null) return FriendlyPort(side, u.Zone);
+        if (u.ArrivesDay > Today || !Berthed(u.Item)) return false;
+        foreach (int port in Harbours(side))
+        {
+            var h = Theatre.HarbourOf(port);
+            if (h != null ? HoldsSlot(side, u, h.Berths.Take(BerthCount(side, h))) : InCircleHarbour(side, u, port)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a ship can rearm where it is. On a real map it must hold a slot of its home port's anchorage, as
+    /// navies load ammunition at explosive anchorages away from their piers. A foreign base, with no anchorage in the
+    /// data, rearms ships in its harbour. Off a real map a ship rearms in port.</summary>
+    public bool AtAnchorage(Side side, Unit u)
+    {
+        if (Theatre.Nav() == null) return FriendlyPort(side, u.Zone);
+        if (u.ArrivesDay > Today || !Berthed(u.Item)) return false;
+        foreach (int port in Harbours(side))
+        {
+            var h = Theatre.HarbourOf(port);
+            if (h != null ? HoldsSlot(side, u, h.AnchorageSlots) : InCircleHarbour(side, u, port)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a ship is inside a berth or anchorage slot of its side's home port, so it can be placed exactly
+    /// where it is: the slots are at sea, clear of land.</summary>
+    public bool InHarbourSlot(Unit u)
+    {
+        if (!Berthed(u.Item) || Theatre.HarbourOf(HomePort(SideOf(u))) is not Theatre.Harbour h) return false;
+        return h.Berths.Any(b => InSlot(u, b)) || h.AnchorageSlots.Any(b => InSlot(u, b));
+    }
+
+    /// <summary>The first of some slots that no other ship of the side is in, or the last slot if all are taken. Ships
+    /// far from the harbour are not checked.</summary>
+    (double x, double y) FreeSlot(Side side, Unit u, IList<(double x, double y)> slots)
+    {
+        var (hx, hy) = slots[0];
+        var near = side.Afloat.Where(o => o != u && Berthed(o.Item) && o.ArrivesDay <= Today
+                                          && Math.Abs(o.X - hx) < Tuning.HarbourSearchKm && Math.Abs(o.Y - hy) < Tuning.HarbourSearchKm).ToList();
+        foreach (var slot in slots)
+            if (!near.Any(o => InSlot(o, slot))) return slot;
+        return slots[slots.Count - 1];
+    }
+
+    /// <summary>The berth a ship takes at its home port: the one it holds, or the first free one, nearest the port first.
+    /// Null off a real map or for a unit with no berth.</summary>
+    public (double x, double y)? BerthFor(Unit u)
+    {
+        var side = SideOf(u);
+        if (!Berthed(u.Item) || Theatre.HarbourOf(HomePort(side)) is not Theatre.Harbour h) return null;
+        var berths = h.Berths.Take(BerthCount(side, h)).ToList();
+        if (HoldsSlot(side, u, berths)) return (u.X, u.Y);
+        return FreeSlot(side, u, berths);
+    }
+
+    /// <summary>Where a ship sent to its home port goes: a free anchorage slot while it has rounds to take on, then a free
+    /// berth. Null if the harbour has no berths in the data.</summary>
+    public (double x, double y)? HarbourGoal(Unit u)
+    {
+        var side = SideOf(u);
+        if (u.Destination != HomePort(side) || !Berthed(u.Item) || Theatre.HarbourOf(HomePort(side)) is not Theatre.Harbour h) return null;
+        if (u.RearmCost() > 0)
+            return HoldsSlot(side, u, h.AnchorageSlots) ? (u.X, u.Y) : FreeSlot(side, u, h.AnchorageSlots);
+        return BerthFor(u);
     }
 
     /// <summary>Whether a supply ship can refuel and rearm a ship: on a real map, within Sea Power's supply range of it;

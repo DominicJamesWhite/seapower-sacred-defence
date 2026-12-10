@@ -71,6 +71,62 @@
     24.3,
     58.5
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 10507,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 5868,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 5814,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6716,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 2884,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7381,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 5420,
+   "entry": [
+    24.3,
+    58.5
+   ]
   }
  },
  "Strait of Gibraltar": {
@@ -145,6 +201,62 @@
     36.7,
     -3.5
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 6951,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 1061,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 1008,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 1910,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 2001,
+   "entry": [
+    36.7,
+    -3.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 2574,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8339,
+   "entry": [
+    36.9,
+    -6.7
+   ]
   }
  },
  "Strait of Sicily": {
@@ -215,6 +327,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 7479,
+   "entry": [
+    35.1,
+    15.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 7785,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 1895,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 1842,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 2743,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 1028,
+   "entry": [
+    35.1,
+    15.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 3408,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8302,
    "entry": [
     35.1,
     15.5
@@ -293,6 +461,62 @@
     39.7,
     20.1
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 8220,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 2330,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 2277,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 3178,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 915,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 3843,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8195,
+   "entry": [
+    39.7,
+    20.1
+   ]
   }
  },
  "Aegean Sea": {
@@ -363,6 +587,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 6840,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 8446,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 2556,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 2503,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 3405,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 334,
+   "entry": [
+    35.3,
+    29.7
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 4069,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7664,
    "entry": [
     35.3,
     29.7
@@ -441,6 +721,62 @@
     51.5,
     1.7
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5975,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 0,
+   "entry": [
+    50.9,
+    -1.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 0,
+   "entry": [
+    49.7,
+    -1.7
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 692,
+   "entry": [
+    51.5,
+    2.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3147,
+   "entry": [
+    48.9,
+    -2.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 1356,
+   "entry": [
+    51.5,
+    2.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7362,
+   "entry": [
+    51.5,
+    1.7
+   ]
   }
  },
  "Danish Straits": {
@@ -511,6 +847,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 7977,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5698,
+   "entry": [
+    57.9,
+    9.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 604,
+   "entry": [
+    57.1,
+    9.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 646,
+   "entry": [
+    57.1,
+    9.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 48,
+   "entry": [
+    55.1,
+    10.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3848,
+   "entry": [
+    57.1,
+    9.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 692,
+   "entry": [
+    55.3,
+    13.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7085,
    "entry": [
     57.9,
     9.5
@@ -589,6 +981,62 @@
     11.9,
     44.1
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 10184,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 4294,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 4240,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 5142,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 1310,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 5807,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 5983,
+   "entry": [
+    11.9,
+    44.1
+   ]
   }
  },
  "Gulf of Suez and Strait of Tiran": {
@@ -659,6 +1107,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 6142,
+   "entry": [
+    25.9,
+    36.7
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 9107,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 3217,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 3163,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 4065,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 233,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 4730,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 6966,
    "entry": [
     25.9,
     36.7
@@ -737,6 +1241,62 @@
     28.7,
     50.5
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 11052,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 6395,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6341,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 7243,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3411,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7908,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 5964,
+   "entry": [
+    28.7,
+    50.5
+   ]
   }
  },
  "Palk Strait": {
@@ -807,6 +1367,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 2868,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 8778,
+   "entry": [
+    8.1,
+    81.3
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 6636,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6583,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 7485,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3653,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8150,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 3691,
    "entry": [
     8.1,
     81.3
@@ -885,6 +1501,62 @@
     21.3,
     110.3
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 6168,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 8368,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 8410,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8199,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6428,
+   "entry": [
+    17.1,
+    109.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8863,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 984,
+   "entry": [
+    21.3,
+    110.7
+   ]
   }
  },
  "Strait of Malacca": {
@@ -955,6 +1627,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 1225,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 7160,
+   "entry": [
+    3.5,
+    104.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 8077,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 8024,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8926,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 5094,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 9590,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 2048,
    "entry": [
     3.5,
     104.7
@@ -1033,6 +1761,62 @@
     7.5,
     117.5
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 6254,
+   "entry": [
+    7.5,
+    122.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 8558,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 8600,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8389,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6312,
+   "entry": [
+    6.7,
+    117.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 9053,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 1449,
+   "entry": [
+    7.5,
+    122.1
+   ]
   }
  },
  "Florida Straits": {
@@ -1103,6 +1887,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 9847,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5008,
+   "entry": [
+    22.7,
+    -81.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 3932,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 3903,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 4472,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6005,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 5136,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8954,
    "entry": [
     26.3,
     -79.5
@@ -1181,6 +2021,62 @@
     7.9,
     -80.1
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4065,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 4421,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 4384,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 5076,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6308,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 5740,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8863,
+   "entry": [
+    7.9,
+    -80.1
+   ]
   }
  },
  "San Andrés": {
@@ -1251,6 +2147,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 9990,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4300,
+   "entry": [
+    11.5,
+    -80.1
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 4456,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 4423,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 5054,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6423,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 5718,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 9098,
    "entry": [
     11.5,
     -80.1
@@ -1329,6 +2281,62 @@
     -55.5,
     -66.3
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 7279,
+   "entry": [
+    -54.5,
+    -68.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 7403,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 7349,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8251,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 8657,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8916,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 9781,
+   "entry": [
+    -55.5,
+    -68.9
+   ]
   }
  },
  "Falkland Islands": {
@@ -1403,6 +2411,62 @@
     -55.1,
     -57.3
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 7205,
+   "entry": [
+    -52.7,
+    -69.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 7022,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6969,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 7871,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 8270,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8535,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 9769,
+   "entry": [
+    -55.1,
+    -69.7
+   ]
   }
  },
  "Gulf of Finland": {
@@ -1473,6 +2537,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 8611,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 6331,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 1251,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 1293,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 562,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 4495,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 0,
+   "entry": [
+    59.9,
+    30.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7718,
    "entry": [
     58.9,
     22.3
@@ -1551,6 +2671,62 @@
     32.9,
     127.9
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4716,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 6916,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6958,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6747,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 7769,
+   "entry": [
+    32.9,
+    127.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7411,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 368,
+   "entry": [
+    32.9,
+    127.9
+   ]
   }
  },
  "Northern Limit Line": {
@@ -1621,6 +2797,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 1383,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5089,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 7289,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 7331,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 7120,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 7927,
+   "entry": [
+    36.9,
+    124.3
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7785,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 383,
    "entry": [
     36.9,
     124.3
@@ -1699,6 +2931,62 @@
     22.5,
     117.7
    ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5449,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 7649,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 7691,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 7480,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 6942,
+   "entry": [
+    22.5,
+    117.7
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8144,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 302,
+   "entry": [
+    26.3,
+    121.7
+   ]
   }
  },
  "La Pérouse Strait": {
@@ -1769,6 +3057,62 @@
   "Zhanjiang": {
    "bloc": "China",
    "nm": 2155,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 3634,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 5835,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 5876,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 5666,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 8643,
+   "entry": [
+    43.3,
+    140.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 6330,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 1263,
    "entry": [
     43.3,
     140.9
@@ -1846,6 +3190,62 @@
    "entry": [
     12.5,
     110.9
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 6188,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 8405,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 8446,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8236,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 5906,
+   "entry": [
+    8.5,
+    108.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 8900,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 1184,
+   "entry": [
+    12.5,
+    118.9
    ]
   }
  }

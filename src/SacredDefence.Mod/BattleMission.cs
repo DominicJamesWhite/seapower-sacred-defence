@@ -176,6 +176,7 @@ static class BattleMission
                            "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
         }
         ini.AppendLine();
+        Harbours(c, ini);
         ini.AppendLine("[General]");
         ini.AppendLine("Type=Scenario");
         ini.AppendLine();
@@ -242,7 +243,9 @@ static class BattleMission
         {
             var (x, y) = spot.Key;
             var list = spot.OrderBy(u => u.Group > 0 ? u.Group : int.MaxValue).ThenBy(u => u.Id).ToList();
-            var berths = c.Theatre.Berths(x, y, list.Count, taken);
+            // A ship alone in a harbour slot stays exactly there.
+            var berths = list.Count == 1 && c.InHarbourSlot(list[0])
+                ? new List<(double x, double y)> { (list[0].X, list[0].Y) } : c.Theatre.Berths(x, y, list.Count, taken);
             var groups = new Dictionary<int, List<string>>();
             for (int i = 0; i < list.Count; i++)
             {
@@ -401,6 +404,63 @@ static class BattleMission
         var to = from.GeoOffsetByDistanceOnHeading(nm, bearing);
         to._height = 0.0;
         return to;
+    }
+
+    /// <summary>
+    /// Each side's home harbour on the map, in the human's colour or the computer's, as a mission's map symbols.
+    /// <list type="bullet">
+    /// <item>A square for each berth slot the side uses, Tuning.HarbourSlotNm across. The first is labelled.</item>
+    /// <item>A circle for the anchorage, where ships rearm.</item>
+    /// </list>
+    /// Writes the labels into [Language_en], which must be the section open, then the symbols' own sections at the end.
+    /// </summary>
+    static void Harbours(Campaign c, StringBuilder ini)
+    {
+        var symbols = new StringBuilder();
+        var names = new List<string>();
+        foreach (var side in new[] { c.Human, c.Computer })
+        {
+            int port = c.HomePort(side);
+            if (c.Theatre.HarbourOf(port) is not Theatre.Harbour h) continue;
+            bool defender = port == c.Theatre.DefenderPort;
+            var sites = defender ? c.Theatre.Place.DefenderPorts : c.Theatre.Place.AttackerPorts;
+            string portName = sites.Length > 0 ? sites[0].Name : c.Theatre.Zones[port];
+            string colour = side == c.Human ? "Blue" : "Red", tag = side == c.Human ? "Own" : "Enemy";
+            void Symbol(string key, string kind, (double x, double y) at, string label, string size)
+            {
+                var (lat, lon) = c.Theatre.LatLonOf(at.x, at.y);
+                names.Add(key);
+                if (label != null) ini.AppendLine($"{key}Label_en={label}");
+                symbols.AppendLine($"[{key}]");
+                symbols.AppendLine($"Kind={kind}");
+                if (label != null) symbols.AppendLine($"LabelKey={key}Label");
+                symbols.AppendLine($"Color={colour}");
+                symbols.AppendLine(Invariant($"GeoPoint={lat:F6},{lon:F6}"));
+                symbols.AppendLine(size);
+                symbols.AppendLine($"BorderColor={colour}");
+                symbols.AppendLine("BorderWidth=1");
+                symbols.AppendLine("FillOpacity=0.16");
+                symbols.AppendLine("BorderOpacity=0.5");
+                symbols.AppendLine("FillStyle=Fill");
+                symbols.AppendLine("Font=SansSerif");
+                symbols.AppendLine("FontSize=14");
+                symbols.AppendLine("SizeMode=Absolute");
+                symbols.AppendLine("VisibleIn=BriefingMap,Mission");
+                symbols.AppendLine("LockPosition=True");
+            }
+            var berths = h.Berths.Take(c.BerthCount(side, h)).ToList();
+            for (int i = 0; i < berths.Count; i++)
+                Symbol($"SD_{tag}Berth{i + 1}", "Rectangle", berths[i], i == 0 ? $"{portName} berths" : null,
+                    Invariant($"WidthNm={Tuning.HarbourSlotNm:G}\r\nHeightNm={Tuning.HarbourSlotNm:G}\r\nBearing=0"));
+            Symbol($"SD_{tag}Anchorage", "Circle", h.Anchorage, $"{portName} anchorage", Invariant($"RadiusNm={Tuning.AnchorageRadiusNm:G}"));
+        }
+        if (names.Count == 0) return;
+        ini.AppendLine();
+        ini.AppendLine("[MapSymbols]");
+        ini.AppendLine($"NumberOfSymbols={names.Count}");
+        for (int i = 0; i < names.Count; i++) ini.AppendLine($"Symbol{i + 1}={names[i]}");
+        ini.Append(symbols);
+        ini.AppendLine();
     }
 
     /// <summary>The map's projection and edge, as the mission editor writes them: the game's own fit from a control point due north of the centre.</summary>

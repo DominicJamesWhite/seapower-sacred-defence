@@ -125,6 +125,22 @@ public static class Tuning
     /// (SupplySystem.cs), as no ship in the game sets its own.</summary>
     public const double SupplyRangeNm = 0.2;
 
+    /// <summary>The radius of the harbour of a port with no berths in the data, such as a foreign base: a ship inside it,
+    /// at sea, is in port. It holds as many ships as it has clear 2 km squares; the rest wait outside. A design choice.</summary>
+    public const double HarbourRadiusNm = 5;
+
+    /// <summary>The width of a berth or anchorage slot, drawn as a square on the map: a little less than the 0.5 nm
+    /// between the game's height points, on which tools/places.py lays the slots out. A design choice.</summary>
+    public const double HarbourSlotNm = 0.4;
+
+    /// <summary>The radius of a home port's anchorage, drawn on the map, as tools/places.py lays its slots out: every
+    /// slot lies within it. A design choice.</summary>
+    public const double AnchorageRadiusNm = 1;
+
+    /// <summary>How far from a harbour's first slot, in km east or north, a ship is checked for holding one of its slots:
+    /// wider than any harbour tools/places.py lays out, which spans at most 60 nm.</summary>
+    public const double HarbourSearchKm = 120;
+
     /// <summary>How close to its group's leader a ship sailing to join counts as joined, in nm. A guess, chosen by the
     /// user.</summary>
     public const double JoinedNm = 5;

@@ -46,6 +46,19 @@ HOMES = {
     },
 }
 
+# Each supplier's export yard, where a ship bought from it is handed over and sails from, from
+# tools/research/supplier-yards.md. The USSR's is the Admiralty yard in Leningrad, a sea port, in place of the inland
+# Zelenodolsk yard, which the research favoured; its export sources are weaker.
+YARDS = {
+    "USA": ("Tacoma Boatbuilding", (47.265, -122.363)),
+    "UK": ("Vosper Thornycroft, Woolston", (50.895, -1.383)),
+    "France": ("CMN, Cherbourg", (49.644, -1.609)),
+    "West Germany": ("HDW, Kiel", (54.319, 10.156)),
+    "Israel": ("Israel Shipyards, Haifa", (32.815, 35.031)),
+    "USSR": ("Admiralty Shipyard, Leningrad", (59.919, 30.273)),
+    "China": ("Jiangnan Shipyard, Shanghai", (31.197, 121.490)),
+}
+
 # Waterways narrower than a square, opened along lines through these points.
 CHANNELS = [
     # Port Said, the canal's own point, Suez: https://en.wikipedia.org/wiki/Port_Said, /Suez_Canal, /Suez
@@ -137,6 +150,7 @@ def main():
     rs, cs = np.nonzero(idx >= 0)
     lats, lons = 90 - (rs + 0.5) * STEP, -180 + (cs + 0.5) * STEP
     homes = [(bloc, name, p) for bloc, bases in HOMES.items() for name, p in bases.items()]
+    homes += [("yard:" + supplier, name, p) for supplier, (name, p) in YARDS.items()]
     starts = [nearest_sea(idx, *p) for _, _, p in homes]
     dist = dijkstra(m, directed=False, indices=starts)
     out = {}

@@ -38,6 +38,8 @@ public class Unit
     public int RefitDueDay, RefitUntilDay;
     /// <summary>The player has put its refit off. Years its refit is overdue.</summary>
     public bool RefitDeferred;
+    /// <summary>Whether the player has been told the ship must come into harbour for its refit.</summary>
+    public bool RefitCalled;
     public double OverdueYears;
     /// <summary>Days since it last left port or met a supply ship, and whether it is heading home for fuel.</summary>
     public int DaysAtSea;

@@ -37,6 +37,45 @@ public class PlaceHome
     }
 }
 
+/// <summary>A supplier's export yard's passage to a place: where a ship bought from that supplier sails from
+/// (tools/research/supplier-yards.md), how far by sea, and the cell the passage ends in (tools/passages.py).</summary>
+public class PlaceYard
+{
+    public string Supplier, Name;
+    public int Nm, Cell;
+
+    public PlaceYard(string supplier, string name, int nm, int cell)
+    {
+        Supplier = supplier;
+        Name = name;
+        Nm = nm;
+        Cell = cell;
+    }
+}
+
+/// <summary>A home port's harbour, from the game's own heights (tools/places.py): its berth slots, nearest the port
+/// first, and its anchorage, where ships rearm, with the anchorage's slots. Points as latitude and longitude.</summary>
+public class PlaceHarbour
+{
+    public (double Lat, double Lon)[] Berths, AnchorageSlots;
+    public double AnchorageLat, AnchorageLon;
+
+    public PlaceHarbour(double[] berths, double anchorageLat, double anchorageLon, double[] anchorage)
+    {
+        Berths = Pairs(berths);
+        AnchorageLat = anchorageLat;
+        AnchorageLon = anchorageLon;
+        AnchorageSlots = Pairs(anchorage);
+    }
+
+    static (double, double)[] Pairs(double[] flat)
+    {
+        var pairs = new (double, double)[flat.Length / 2];
+        for (int i = 0; i < pairs.Length; i++) pairs[i] = (flat[2 * i], flat[2 * i + 1]);
+        return pairs;
+    }
+}
+
 public class PlaceSite
 {
     public string Name;
@@ -80,6 +119,10 @@ public class PlaceCells
     public PlaceSite[] Disputed;
     /// <summary>Where each bloc's distant power would sail from. A bloc whose own country holds a coast here has none.</summary>
     public PlaceHome[] Homes;
+    /// <summary>Each supplier's export yard's passage here.</summary>
+    public PlaceYard[] Yards = System.Array.Empty<PlaceYard>();
+    /// <summary>Each coast's home port's harbour, and the same by role once For has chosen.</summary>
+    public PlaceHarbour AHarbour, BHarbour, DefenderHarbour, AttackerHarbour;
     /// <summary>
     /// Sea and land from Sea Power's own heights, in squares MaskKm across, measured like the cells' km. Mask[0] is the
     /// southmost row, and each row runs west to east. As tools/places.py writes it: '.' is sea; 'a', 'b' and 'x' are sea
@@ -106,6 +149,7 @@ public class PlaceCells
         }
         (p.DefenderPorts, p.DefenderAirfields, p.AttackerPorts, p.AttackerAirfields) =
             playerIsA ? (APorts, AAirfields, BPorts, BAirfields) : (BPorts, BAirfields, APorts, AAirfields);
+        (p.DefenderHarbour, p.AttackerHarbour) = playerIsA ? (AHarbour, BHarbour) : (BHarbour, AHarbour);
         char mine = playerIsA ? 'A' : 'B', theirWaters = playerIsA ? 'b' : 'a';
         p.Mask = new string[Mask.Length];
         for (int r = 0; r < Mask.Length; r++)
