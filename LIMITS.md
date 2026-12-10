@@ -54,6 +54,9 @@ Nothing in this section has been run in the game.
 - **No overflights.** Only one sourced daily count of flights across a place was found: about 65 a day southbound on route M503 in the Taiwan Strait. Its path is not in the data yet. Airliners fly only to and from airports on the map.
 - **Whales are humpback or fin.** The game has no sei, Bryde's, sperm or minke whale, so places where only those are recorded, such as the Falklands, have none.
 - **Busy fishing ports show 10 boats, the cap.** Palk Bay, with over 9,500 boats, shows the same 10 as Bandar Abbas.
+- **Civil traffic keeps the same rate day and night, all week, all year.** Merchant ships, fishing boats and airliners appear at a steady average rate, so as many airliners land at 3 a.m. as at noon. Only war changes the rate.
+- **Fishing boats do not stop to fish.** Each sails from port to two grounds and home without waiting, so a trip lasts hours, not a day or more.
+- **Seasonal counts are used all year.** The Northern Limit Line's 200 boats a day are for the April to June crab season. Fin whales pass Gibraltar in June to August and feed off Lampedusa in late February and early March, but appear in every month.
 - **Merchant ships sail the lanes of 17 of the 25 places.** Sailings a day come from tools/sailings.csv. That is a 1980s count of all trading ships where one was found, and a recent one otherwise. Sicily, Otranto, Palk, the Florida Straits, San Andrés, the Falklands, La Pérouse and the Spratlys have no count, so no traffic. Each ship on the map stands for 5 real sailings, a design choice. The game's mission loader reads only aircraft routes, so the mod adds ship routes in code at each load. Not yet seen in the game.
 - **Two lanes share one count at Haiphong and Panama.** Each gets half, a design choice.
 - **Merchant ships do not move during a time jump.** They carry on from where they were.
