@@ -103,6 +103,7 @@ public class Commands
   via <units> <zone> [lat lon]   add a stop to the end of their route
   zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
   zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
+  minefield <units|-> <lat:lon> <lat:lon> <lat:lon> ...   mark a minefield by its corners and give it minelayers
   zones                 list your patrol zones
   assign <units> <zone id>   assign ships or aircraft to a patrol zone
   airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
@@ -137,6 +138,7 @@ public class Commands
   via <units> <zone> [lat lon]   add a stop to the end of their route
   zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
   zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
+  minefield <units|-> <lat:lon> <lat:lon> <lat:lon> ...   mark a minefield by its corners and give it minelayers
   zones                 list your patrol zones
   assign <units> <zone id>   assign ships or aircraft to a patrol zone
   airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
@@ -419,6 +421,17 @@ public class Commands
                 if (c.PlayAttacker) { Out("Your forces may attack anywhere."); break; }
                 Out(c.LiftLimits() ?? "Your forces may now attack anywhere.");
                 break;
+            case "minefield":
+            {
+                var corners = w.Skip(2).Select(s => s.Split(':')).Select(q => c.Theatre.KmOf(
+                    double.Parse(q[0], System.Globalization.CultureInfo.InvariantCulture),
+                    double.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture))).ToList();
+                var why = c.NewMinefield(c.Human, corners, null, out int id);
+                if (why != null) { Out(why); break; }
+                Out($"{c.ZoneById(id).Name} marked.");
+                if (w[1] != "-") foreach (var u in Many(w[1])) Out(c.Assign(u, id) ?? $"{u.Name}: lays mines in {c.ZoneById(id).Name}.");
+                break;
+            }
             case "closelanes":
                 Out(c.CloseLanes(c.Human) ?? "The shipping lanes are closed.");
                 break;

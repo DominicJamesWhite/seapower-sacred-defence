@@ -39,11 +39,11 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
    - **Blame:** ships sunk, and sailings kept away by attacks or a closure, count against the side that caused them, in suppliers' views of it.
    - **Income:** the player's income from trade falls with the share of its own trade that does not sail.
 8. **Results.** Built, untested: ships, shore sites and aircraft lost are reported as they go, and so are damage and rounds left. Each loss counts in the accounts, support and the end of the war.
-9. **Mines.** Not built. The design:
-   - **Where mines live:** the rules keep every mine, as now. The game's `sea_mine` unit is not used, because a field holds hundreds of mines.
-   - **On the map:** each known field is drawn as a map symbol, as the harbour berths are.
-   - **Hits:** the rules roll a hit for each ship crossing a field, in real time and in jumps. The mod then damages the ship in the game.
-   - **Laying:** the player marks a field on the map and gives minelayers to it. They load mines at port, sail there and lay, as in Command: Modern Operations' mining missions. Mines are bought on the shipyard window's STORES page.
+9. **Mines.** Built, untested in the game:
+   - **Where mines live:** the rules keep every mine. A field holds hundreds, too many for the game's own `sea_mine` units.
+   - **On the map:** the player's fields are drawn in blue with the game's polygon drawing. An enemy field is drawn in red once known, after one of its mines is hit or the field is swept.
+   - **Hits:** the rules roll a hit for each ship as its path enters a field, in real time and in jumps. In real time the mod sets off one game `sea_mine` at the ship, so the game does the damage. In a jump the rules do the damage.
+   - **Laying:** on the shipyard window's FLEET page, a minelayer is given one of the player's fields, or MARK FIELD hands over the map's polygon tool to draw a new one. Minelayers load mines at their home port, sail into the field and lay, as in Command: Modern Operations' mining missions. Mines are bought 50 at a time on the STORES page.
    - **Both sides:** the attacker lays mines too, anywhere at sea, including off the defender's ports and lanes, as Iran did in 1987–88. Neutral ships lost in a field count against the side that laid it.
 10. **Signs of life.** Not built. Fishing boats, airliners and whales on the game's civilian routes. The design:
    - **Numbers:** sourced counts for each place: fishing boats at sea, daily flights and whales seen. A place with no source has none of that kind.

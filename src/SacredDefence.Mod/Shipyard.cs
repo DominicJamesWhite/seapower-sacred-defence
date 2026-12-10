@@ -88,6 +88,15 @@ static class Shipyard
         catch (Exception e) { Entry.Log.LogError($"Shipyard window: {e}"); }
     }
 
+    /// <summary>Closes the window, as when the player marks a minefield on the map.</summary>
+    internal static void Hide()
+    {
+        if (button != null) button.IsChecked = false;
+    }
+
+    /// <summary>Shows a line under the window's actions.</summary>
+    internal static void Say(string line) => Model.Show(line);
+
     static void Close()
     {
         icon.Source = normal;
@@ -177,6 +186,7 @@ public sealed class ShipyardModel : Observable
         public string OnOrder { get; set; }
         public string Reload { get; set; }
         public string Tip { get; set; }
+        public string OrderText { get; set; } = "ORDER ONE RELOAD";
         public ICommand Order { get; set; }
     }
 
@@ -233,6 +243,8 @@ public sealed class ShipyardModel : Observable
     public Visibility UnitVisibility { get; private set; } = Visibility.Collapsed;
     public Visibility RefitVisibility { get; private set; } = Visibility.Collapsed;
     public string DeferText { get; private set; } = "PUT OFF REFIT";
+    public List<Choice> MineChoices { get; private set; } = new List<Choice>();
+    public Visibility MineVisibility { get; private set; } = Visibility.Collapsed;
     public bool CanDefer { get; private set; }
 
     // GOVERNMENT
@@ -297,6 +309,12 @@ public sealed class ShipyardModel : Observable
 
     Unit ChosenUnit(Campaign c) => c?.Human.Afloat.FirstOrDefault(u => u.Id == selectedUnit);
 
+    internal void Show(string line)
+    {
+        Answer = line;
+        Refresh();
+    }
+
     /// <summary>Reads the campaign again.</summary>
     internal void Refresh()
     {
@@ -321,7 +339,7 @@ public sealed class ShipyardModel : Observable
                      nameof(Offers), nameof(OfferDetails), nameof(OfferName), nameof(OfferEmpty), nameof(BuyUsedText), nameof(CanBuyUsed),
                      nameof(Stores),
                      nameof(Fleet), nameof(UnitDetails), nameof(UnitName), nameof(UnitVisibility), nameof(RefitVisibility),
-                     nameof(DeferText), nameof(CanDefer),
+                     nameof(DeferText), nameof(CanDefer), nameof(MineChoices), nameof(MineVisibility),
                      nameof(BudgetChoices), nameof(IntelChoices), nameof(WarMeasures), nameof(Suppliers), nameof(Debts),
                      nameof(SupportText), nameof(SupportTip), nameof(SupportValue), nameof(WarVisibility),
                      nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading) })
@@ -426,6 +444,22 @@ public sealed class ShipyardModel : Observable
                     Order = new DelegateCommand(_ => { if (reload > 0) Say($"stock {word} {reload.ToString(System.Globalization.CultureInfo.InvariantCulture)}"); }),
                 };
             }).ToList();
+        // Mines are bought by the load, like a ship, and laid by minelayers given a field on the FLEET page.
+        var shop = Session.Commands.ShopList();
+        var mines = shop.FirstOrDefault(i => i.IsMinefield);
+        if (mines == null) return;
+        int coming = c.Human.Orders.Count(o => o.Item.IsMinefield) * Tuning.MinesPerField;
+        int number = shop.IndexOf(mines) + 1;
+        Stores.Add(new Store
+        {
+            Name = "MINES",
+            InStore = $"{c.Human.MinesInStock}",
+            OnOrder = $"{coming}",
+            Reload = Campaign.Money(mines.Price),
+            OrderText = $"ORDER {Tuning.MinesPerField}",
+            Tip = $"{Tuning.MinesPerField} moored mines cost {Campaign.Money(mines.Price)} and arrive in {mines.BuildMonths} months.\nMinelayers carry them from their home port to the field they are given.",
+            Order = new DelegateCommand(_ => Say($"buy {number} 1")),
+        });
     }
 
     void RefreshFleet(Campaign c)
@@ -454,6 +488,7 @@ public sealed class ShipyardModel : Observable
         RefitVisibility = refits ? Visibility.Visible : Visibility.Collapsed;
         CanDefer = refits && !chosen.InRefit;
         DeferText = chosen != null && chosen.RefitDeferred ? "ALLOW REFIT" : "PUT OFF REFIT";
+        RefreshMines(c, chosen);
         if (chosen == null) { UnitDetails = new List<Fact>(); return; }
         string refit = !refits ? "-"
             : chosen.InRefit ? $"{Months(chosen.RefitUntilDay - c.Today)} left"
@@ -468,6 +503,27 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(chosen.RunningCostPerYear)}/yr" },
             new Fact { Label = "REFIT", Value = refit, Tip = chosen.RefitDeferred ? "Put off. Readiness falls while the refit is overdue." : null },
         };
+    }
+
+    /// <summary>A minelayer's choice of field: each of the player's fields, and a new one marked on the map.</summary>
+    void RefreshMines(Campaign c, Unit chosen)
+    {
+        bool lays = chosen != null && chosen.Item.MineLoad > 0 && !chosen.Item.IsAircraft;
+        MineVisibility = lays ? Visibility.Visible : Visibility.Collapsed;
+        if (!lays) { MineChoices = new List<Choice>(); return; }
+        int id = chosen.Id;
+        MineChoices = Campaign.FieldsOf(c.Human).Select(f => new Choice
+        {
+            Text = f.Name.ToUpper(),
+            Tip = $"{f.Mines:0} mines laid. {chosen.Item.MineLoad} go aboard each trip.",
+            Mark = chosen.PatrolZone == f.Id ? Visibility.Visible : Visibility.Collapsed,
+            Command = new DelegateCommand(_ => Say($"assign {id} {f.Id}")),
+        }).Append(new Choice
+        {
+            Text = "MARK FIELD",
+            Tip = "Draw the field on the map, as with the map's polygon tool. Close the shape on its first corner.\nThe field must lie in water shallow enough for moored mines.",
+            Command = new DelegateCommand(_ => { Shipyard.Hide(); Minefields.Mark(id); }),
+        }).ToList();
     }
 
     void RefreshGovernment(Campaign c)

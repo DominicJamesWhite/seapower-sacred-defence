@@ -220,7 +220,7 @@
                                 <TextBlock Grid.Column="1" Text="{Binding InStore}" Style="{StaticResource Value}" />
                                 <TextBlock Grid.Column="2" Text="{Binding OnOrder}" Style="{StaticResource Value}" />
                                 <TextBlock Grid.Column="3" Text="{Binding Reload}" Style="{StaticResource Value}" />
-                                <Button Grid.Column="4" Content="ORDER ONE RELOAD" Command="{Binding Order}" Height="24" Margin="12,0,0,0" />
+                                <Button Grid.Column="4" Content="{Binding OrderText}" Command="{Binding Order}" Height="24" Margin="12,0,0,0" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -267,6 +267,10 @@
                     </UniformGrid>
                     <Button Content="{Binding DeferText}" Command="{Binding Defer}" IsEnabled="{Binding CanDefer}" Height="26" Margin="0,0,0,6"
                             Visibility="{Binding RefitVisibility}" />
+                    <StackPanel Visibility="{Binding MineVisibility}" Margin="0,0,0,6">
+                        <TextBlock Text="MINEFIELD" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding MineChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
+                    </StackPanel>
                     <TextBlock Text="{Binding Answer}" Style="{StaticResource Label}" TextWrapping="Wrap" />
                 </StackPanel>
             </Grid>

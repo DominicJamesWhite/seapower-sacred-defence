@@ -47,6 +47,7 @@ public class BattleWatcher : MonoBehaviour
         Shipyard.Drop();
         JumpButtons.Drop();
         Traffic.Drop();
+        Minefields.Drop();
     }
 
     sealed class Watched
@@ -121,7 +122,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) Traffic.Tick(Session.Commands.Campaign); }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -288,6 +289,8 @@ public class BattleWatcher : MonoBehaviour
         if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
         if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
+        foreach (var (u, _) in c.TacticalMineHits)
+            if (watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Unit != null && !x.Sunk) is Watched w) Minefields.Explode(w.Unit);
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         LandDeliveries(c, plan);
@@ -771,6 +774,7 @@ public class BattleWatcher : MonoBehaviour
         Shipyard.Drop();
         var list = watched ?? new List<Watched>();
         Traffic.Drop();
+        Minefields.Drop();
         Plan = null;
         watched = null;
         inMission = false;
