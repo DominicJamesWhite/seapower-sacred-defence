@@ -307,8 +307,19 @@ public static class Tuning
 
     // ---------- War ----------
 
-    /// <summary>Days of outside pressure before a ceasefire is forced, and how long a ceasefire lasts.</summary>
+    /// <summary>Days with no merchant sailings before outside pressure forces a ceasefire, and how long a ceasefire lasts.
+    /// Pressure grows in step with the share of sailings that do not sail, so half the trade stopped takes twice as long.
+    /// Choices.</summary>
     public const int DaysToCeasefire = 45, CeasefireDays = 60;
+    /// <summary>The share of sailings a closure of the lanes keeps away: 154 ships crossed the Strait of Hormuz in March 2026,
+    /// after Iran declared it closed, about 5% of normal. tools/research/merchant-traffic.md.</summary>
+    public const double ClosureStops = 0.95;
+    /// <summary>The share of sailings each merchant ship hit keeps away, and the days for that fear to halve. Choices: no
+    /// source gives a figure for one hit. In 1987 traffic carried on through 163 attacks, and Lloyd's raised its war risk
+    /// premium by half after 20 ships were hit in six days. tools/research/merchant-traffic.md.</summary>
+    public const double DeterredPerHit = 0.01, DeterredHalfLifeDays = 30;
+    /// <summary>How much each supplier's view of a side falls for each merchant ship its forces hit. A choice.</summary>
+    public const double MerchantHitIllwill = 0.02;
     /// <summary>Days the attacker must keep its landed troops supplied to win.</summary>
     public const int DaysToHoldGoal = 14;
     /// <summary>Attacking troops needed for each defender: the old rule of thumb that an attack needs three to one.</summary>

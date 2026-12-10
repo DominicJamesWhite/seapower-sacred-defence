@@ -151,14 +151,12 @@ public partial class Campaign
     double OwnTradeLost => Theatre.Areas.Select((a, i) => a.Trade && a.WidthKm > 0
         ? 1 - Math.Exp(-Mines.GetValueOrDefault(i) * Tuning.MerchantBeamM / 1000 / a.WidthKm) : 0).DefaultIfEmpty(0).Max();
 
-    /// <summary>Mined trade lanes sink neutral ships too. Outside powers press for a ceasefire, and suppliers turn against the player.</summary>
+    /// <summary>Mined trade lanes sink neutral ships too, and keep others away (SailingShare), so suppliers turn against the
+    /// player who laid them.</summary>
     void NeutralShipping()
     {
         double lost = OwnTradeLost;
-        if (lost <= 0) return;
-        Pressure += lost / Tuning.DaysToCeasefire;
-        foreach (var s in Suppliers.All.Where(s => s != Suppliers.Local))
-            Player.Relations[s] = Math.Max(-1, Player.RelationWith(s) - lost * Tuning.MiningIllwillPerDay);
+        if (lost > 0) Blame(Player, lost * Tuning.MiningIllwillPerDay);
     }
 
     /// <summary>The mines the player could lay in an area within a number of days, from its store and its minelayers' trips.</summary>

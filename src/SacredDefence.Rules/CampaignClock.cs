@@ -526,7 +526,7 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - OwnTradeLost * Tuning.BlockadeIncomeLoss) : 1);
+            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - (1 - SailingShare) * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); }
@@ -560,6 +560,7 @@ public partial class Campaign
         WarPolitics();
         CheckBaseRights();
         NeutralShipping();
+        TradeDay();
         SupplyOrders(Player);
         SupplyOrders(Neighbour);
         AssignCarriers(Player);
@@ -583,7 +584,6 @@ public partial class Campaign
         bool met = AimMet(out string how);
         Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBeforeToday) / Math.Max(1, resolveAtWarStart * 2))
                 * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
-        Pressure += 1.0 / Tuning.DaysToCeasefire;
 
         if (met) End(false, $"{how} You have lost the war.", $"{how} You have won the war.");
         else if (Will <= 0) End(true, $"{AttackerName(true)} gives up. You have won the war.", "Your government gives up the war. You have lost the war.");

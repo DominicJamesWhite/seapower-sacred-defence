@@ -1,0 +1,27 @@
+place,lane,per_day,one_way,year,counts,source
+# Merchant sailings a day along each lane, both directions unless one_way, from tools/research/sailings.md.
+# Rule: a 1980s count of all trading ships where one exists, otherwise the recent count. Port calls become passages:
+# each call is one passage in and one out, so a day's passages are calls x 2 / 365. A lane with no row has no traffic.
+Strait of Hormuz,0,92.3,,2023,trading ships (the 1986 count is tankers only),IMF PortWatch
+Strait of Gibraltar,0,139.2,,1980,all ships seen: 5.8 an hour,"Mavor, Journal of Navigation 33(3), 1980"
+Aegean Sea,0,65.8,,1985,ships and tankers through the Bosporus: 24000 a year,"Türkiye Gazetesi, 8 August 2020 (no method given)"
+Strait of Dover,0,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978"
+Strait of Dover,1,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978"
+Danish Straits,0,52.9,,2020,all ships with AIS across the Great Belt: 19302 a year,HELCOM AIS passage lines
+Danish Straits,1,77.7,,2020,all ships with AIS across the Øresund: 28377 a year,HELCOM AIS passage lines
+Bab el-Mandeb,0,62.5,,1984,"Red Sea traffic: 1800 to 2000 a month, US estimate","Mobley, Studies in Intelligence 66(2), CIA, 2022"
+Gulf of Suez and Strait of Tiran,0,54.2,,1985,all Suez Canal transits: 19791 a year,"Suez Canal Authority, Yearly Report 2015"
+Gulf of Suez and Strait of Tiran,1,6.6,,2023,trading ship calls at Aqaba and Eilat: 1208,IMF PortWatch
+Shatt al-Arab,0,0.71,,2023,trading ship calls at Khorramshahr and Abadan: 129,IMF PortWatch
+Shatt al-Arab,1,13.7,,2023,trading ship calls at Umm Qasr: 2500,IMF PortWatch
+Gulf of Tonkin,0,22.4,,2023,"trading ship calls at Hai Phong: 8182, split evenly between the two lanes (a design choice)",IMF PortWatch
+Gulf of Tonkin,1,22.4,,2023,"trading ship calls at Hai Phong: 8182, split evenly between the two lanes (a design choice)",IMF PortWatch
+Strait of Malacca,0,140,,1978,all ships,"Malaya Law Review 20, 1978 (seen only as quoted)"
+Sulu and Celebes Seas,0,38.4,,2019,ships through the Sibutu Passage: 14000 a year,"ReCAAP ISC, 2019"
+Panama Canal,0,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985"
+Panama Canal,1,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985"
+Beagle Channel,0,0.2,,2023,trading ship calls at Ushuaia: 36,IMF PortWatch
+Gulf of Finland,0,93.6,,2020,all ships with AIS across the mouth of the gulf: 34182 a year,HELCOM AIS passage lines
+Korea Strait,0,234.1,,2023,trading ships,IMF PortWatch
+Northern Limit Line,0,46.6,,2023,trading ship calls at Incheon: 8501,IMF PortWatch
+Taiwan Strait,0,239.9,,2023,trading ships,IMF PortWatch

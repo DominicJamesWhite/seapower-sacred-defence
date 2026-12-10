@@ -419,6 +419,9 @@ public class Commands
                 if (c.PlayAttacker) { Out("Your forces may attack anywhere."); break; }
                 Out(c.LiftLimits() ?? "Your forces may now attack anywhere.");
                 break;
+            case "closelanes":
+                Out(c.CloseLanes(c.Human) ?? "The shipping lanes are closed.");
+                break;
             case "reservists":
                 Out(c.RecallReservists(c.Human) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
                 break;
@@ -515,6 +518,10 @@ public class Commands
                         c.TacticalState(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
+                        break;
+                    case "merchanthit":
+                        // Merchant ships hit in the game by one side's forces: "human" or "computer", then how many.
+                        c.MerchantHit(w[2] == "human" ? c.Human : c.Computer, int.Parse(w[3]));
                         break;
                     case "seen":
                         // The human's units the computer's side tracks in the game, by id, with commas.

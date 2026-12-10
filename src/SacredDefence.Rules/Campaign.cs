@@ -544,6 +544,7 @@ public partial class Campaign
         CallUpConscripts(Neighbour);
         RallyAtWarStart();
         StartAim();
+        ComputerClosesLanes();
         if (PlayAttacker)
         {
             defender.Deploy(this);
