@@ -49,7 +49,7 @@ The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
    - an alignment: West, East or non-aligned, which sets which suppliers sell to you.
 
    Press START. The campaign opens as one Sea Power mission, with both navies at their ports and airfields.
-5. Play it with the game's own controls. Waypoints, formations, patrols, weapons and the time panel all work as in any mission. Time runs up to x5000 in peace and x3000 in war.
+5. Play it with the game's own controls. Waypoints, formations, patrols, weapons and the time panel all work as in any mission. Time runs at the game's own speeds. The buttons under the speed buttons jump 24 hours, a week or a month.
 6. Press the shipyard button, at the right end of the bar of window buttons at the bottom right. The SHIPYARD window has five pages:
    - BUILDER buys ships, submarines, aircraft and shore sites, and lists what is on order.
    - SECOND-HAND buys hulls that suppliers offer each January. Western sellers price them by age, from 50% of the new price at 10 years old to 5% at 25. The USSR and China charge their new price less a discount, paid monthly over 10 years. A used hull arrives due for a refit.

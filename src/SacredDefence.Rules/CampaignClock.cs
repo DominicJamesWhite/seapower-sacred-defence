@@ -269,6 +269,125 @@ public partial class Campaign
     /// </list>
     /// Returns the enemy's ships in the tactical view whose orders changed, as TacticalStep does.
     /// </summary>
+    /// <summary>
+    /// Jumps the tactical view's time ahead by some hours, run by the campaign's rules, as the game cannot run ahead.
+    /// <list type="bullet">
+    /// <item>Each ship in the tactical view starts at the point given. A human's ship given a goal, the end of its orders
+    /// there, sails for it; the computer's ships follow the campaign's orders.</item>
+    /// <item>In war, ships sail, search, lay and meet mines, and refuel in the war's ten-minute steps. In peace they sail a
+    /// day at a time and burn no fuel, as in the tactical view. No aircraft fly: in the tactical view the game flies
+    /// them.</item>
+    /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
+    /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. A jump in
+    /// war stops at the first battle the rules find with a unit not already in contact as the jump started: the battle is
+    /// then the game's to fight. A stand-off that was there at the start does not stop it.</item>
+    /// </list>
+    /// Returns the minutes jumped.
+    /// </summary>
+    public int Jump(int minutes, IEnumerable<(int id, double x, double y, double goX, double goY)> positions)
+    {
+        TacticalArrivals = new List<Unit>();
+        TacticalDepartures = new List<Unit>();
+        if (played == null || Phase == Phase.Over) return 0;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, x, y, gx, gy) in positions)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            (u.X, u.Y) = (x, y);
+            u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
+            if (double.IsNaN(gx) || !Human.Units.Contains(u)) continue;
+            u.Destination = u.Station = Theatre.AreaAt(gx, gy);
+            (u.GoX, u.GoY) = (gx, gy);
+            u.Route.Clear();
+            u.Joining = false;
+        }
+        var startPhase = Phase;
+        var sides = new[] { Player, Neighbour };
+        // Units already in contact as the jump starts, as in a stand-off: they do not stop it again.
+        var standing = new HashSet<Unit>();
+        if (Phase == Phase.War)
+        {
+            FindBattles();
+            standing.UnionWith(PendingBattles.SelectMany(e => e.Units));
+            PendingBattles.Clear();
+        }
+        var wasJumping = jumping;
+        jumping = true;
+        int done = 0;
+        try
+        {
+            for (int step = Tuning.StepMinutes; done < minutes; done += step)
+            {
+                if (Phase != startPhase) break;
+                // In war a jump runs in the war's ten-minute steps, to find contact. In peace nothing happens between ships,
+                // so it runs a day at a time.
+                step = AtWar ? Tuning.StepMinutes : Math.Min(Tuning.PeaceJumpMinutes, minutes - done);
+                if (AtWar)
+                {
+                    if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
+                    {
+                        lastMidnight = WarMinute;
+                        if (Phase == Phase.War) EndOfDay();
+                        if (AtWar) StartOfDay();
+                        if (Phase != startPhase) break;
+                    }
+                    bool war = Phase == Phase.War;
+                    if (war && WarMinute % 60 == 0)
+                    {
+                        Reembark();
+                        if (!PlayAttacker)
+                        {
+                            AttackerOrders();
+                            LandingOrders();
+                        }
+                        JoinOrders();
+                        PatrolOrders();
+                        MinelayingOrders();
+                    }
+                    double hours = Tuning.StepMinutes / 60.0, share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
+                    Move(Player, hours);
+                    Move(Neighbour, hours);
+                    FuelOrders(Player);
+                    FuelOrders(Neighbour);
+                    if (war)
+                    {
+                        Sweep(share);
+                        LayMines();
+                        Search(Player, Neighbour, share);
+                        Search(Neighbour, Player, share);
+                        FindBattles();
+                    }
+                    WarMinute += Tuning.StepMinutes;
+                    var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
+                    PendingBattles.Clear();
+                    if (fresh != null)
+                    {
+                        done += Tuning.StepMinutes;
+                        var e = fresh;
+                        Say($"Contact near {Theatre.Zones[e.Zone]}. Time jumped {(done + 30) / 60} h.", LogKind.War, e.Zone);
+                        // The battle is fought in the game.
+                        break;
+                    }
+                }
+                else
+                {
+                    foreach (var side in sides) Move(side, step / 60.0);
+                    if ((PeaceMinute += step) >= Tuning.DaysPerMonth * Tuning.MinutesPerDay)
+                    {
+                        PeaceMinute -= Tuning.DaysPerMonth * Tuning.MinutesPerDay;
+                        AdvanceMonth();
+                    }
+                }
+            }
+        }
+        finally { jumping = wasJumping; }
+        SyncPlayed();
+        return Math.Min(done, minutes);
+    }
+
+    /// <summary>Whether a jump is running: ships in the tactical view are moved by the rules, not by the game.</summary>
+    bool jumping;
+
     public List<Unit> SkipMonth(IEnumerable<(int id, double x, double y)> positions)
     {
         var changed = new List<Unit>();
@@ -567,12 +686,12 @@ public partial class Campaign
     {
         foreach (var u in side.Afloat)
         {
-            if (u.Item.IsAircraft || played != null && played.Contains(u)) continue;
+            if (u.Item.IsAircraft || played != null && played.Contains(u) && !jumping) continue;
             Place(u);
             if (u.Item.IsShore) continue;
             var (x, y) = (u.X, u.Y);
             double sailed = MoveOne(side, u, hours);
-            Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
+            if (AtWar) Burn(side, u, double.IsNaN(sailed) ? Math.Sqrt((u.X - x) * (u.X - x) + (u.Y - y) * (u.Y - y)) : sailed, hours);
         }
     }
 

@@ -8,7 +8,7 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Game saves of the campaign mission. The game writes the mission's whole state, and has no place for a mod's own. So
 /// each save of the campaign mission gets a copy of the campaign beside it, with ".sacred" after its name. Loading that
-/// save takes the campaign back from the copy, so the two match. See TimeLimit, which starts the load.
+/// save takes the campaign back from the copy, so the two match. See CampaignMission, which starts the load.
 /// </summary>
 [HarmonyPatch(typeof(SaveLoadManager), nameof(SaveLoadManager.SaveGame))]
 static class CampaignSaves
@@ -17,7 +17,7 @@ static class CampaignSaves
 
     static void Postfix(string __result)
     {
-        if (!TimeLimit.InCampaign || string.IsNullOrEmpty(__result)) return;
+        if (!CampaignMission.InCampaign || string.IsNullOrEmpty(__result)) return;
         try { Session.CopyTo(CopyOf(__result)); }
         catch (Exception e) { Entry.Log.LogError($"The campaign was not copied beside the game save: {e.Message}"); }
     }

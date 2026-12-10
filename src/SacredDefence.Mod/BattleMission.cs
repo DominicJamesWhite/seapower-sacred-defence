@@ -88,8 +88,8 @@ static class BattleMission
 
     /// <summary>
     /// Opens the campaign as one tactical mission: both sides' whole forces where the campaign has them, on a map centred
-    /// on the theatre. In peace the two sides are neutral to each other. Time runs up to the game's dynamic campaign's
-    /// limit, x3000: see TimeLimit.
+    /// on the theatre. In peace the two sides are neutral to each other. Time runs at the game's own speeds; the time
+    /// panel's jump buttons move it on further: see JumpButtons.
     /// </summary>
     internal static void LaunchCampaign(Campaign c)
     {

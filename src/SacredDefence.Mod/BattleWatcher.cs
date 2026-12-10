@@ -45,7 +45,7 @@ public class BattleWatcher : MonoBehaviour
         w.missing.Clear();
         w.airLost.Clear();
         Shipyard.Drop();
-        SkipButton.Drop();
+        JumpButtons.Drop();
     }
 
     sealed class Watched
@@ -120,7 +120,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); SkipButton.Tick(); }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -282,7 +282,6 @@ public class BattleWatcher : MonoBehaviour
     {
         News(c, logBefore, phaseBefore);
         if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
-        if (phaseBefore == Phase.Peace && c.Phase != Phase.Peace) TimeLimit.Apply(peace: false);
         if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
@@ -301,73 +300,119 @@ public class BattleWatcher : MonoBehaviour
         }
     }
 
-    /// <summary>Whether the rest of the month can be skipped now: in the campaign mission, in peace, once its units are found.</summary>
-    internal static bool CanSkip => Plan is { Campaign: true } && Instance is { inMission: true, watched: not null }
-                                    && Session.Commands?.Campaign?.Phase == Phase.Peace;
+    /// <summary>Whether time can be jumped now: in the campaign mission, once its units are found, and not once the war is
+    /// over.</summary>
+    internal static bool CanJump => Plan is { Campaign: true } && Instance is { inMission: true, watched: not null }
+                                    && Session.Commands?.Campaign is Campaign { Phase: not Phase.Over, InTactical: true };
+
+    /// <summary>Whether the two sides are in contact in war now, when a jump would only stop at once.</summary>
+    internal static bool InContactNow => Session.Commands?.Campaign?.Phase == Phase.War && InContact();
 
     /// <summary>
-    /// Skips the rest of a month of peace, to the month's accounts: see Campaign.SkipMonth. A month is long enough for any
-    /// ship to finish its orders, so each one moves at once to where they end.
+    /// Jumps time ahead by some hours, run by the campaign's rules: see Campaign.Jump. It may stop early, at a battle in
+    /// war or a change of phase.
     /// <list type="bullet">
-    /// <item>A ship that leads, or sails alone, goes to its last waypoint in the game, or stays where it is if it has none.</item>
-    /// <item>A ship in a formation keeps its place beside its leader.</item>
-    /// <item>Ships whose orders end at one point, or on land, each take a clear sea square near it: Theatre.Berths.</item>
+    /// <item>The human's ships sail for the end of their orders in the game: a leading or lone ship for its last waypoint,
+    /// a ship in a formation for its place beside its leader's. The computer's ships follow the campaign's orders.</item>
+    /// <item>Afterwards each ship is put where the rules have it, with the rest of its route as waypoints. Ships at one
+    /// point, or on land, each take a clear sea square near it: Theatre.Berths. A ship in a harbour slot stays in it.</item>
+    /// <item>Ships the rules lost, as to mines, leave the scene. The game's clock and date move on by the time jumped.</item>
+    /// <item>Aircraft are left as they are.</item>
     /// </list>
-    /// Each moved ship is stopped with its waypoints cleared. Aircraft are left as they are.
     /// </summary>
-    internal void SkipMonth()
+    internal void Jump(int hours)
     {
         var c = Session.Commands?.Campaign;
         var plan = Plan;
-        if (c == null || plan == null || watched == null || c.Phase != Phase.Peace) return;
+        if (c == null || plan == null || watched == null || !CanJump) return;
         Note();
         var units = c.Player.Units.Concat(c.Neighbour.Units).ToDictionary(u => u.Id);
         var live = watched.Where(w => !w.Sunk && w.Unit != null && !w.Unit.IsDestroyed && !double.IsNaN(w.Lat)
                                       && units.ContainsKey(w.Placed.UnitId)).ToList();
-        var nav = c.Theatre.Nav();
-        bool Sea(double x, double y) => nav == null || nav.IsSea(x, y);
-        var taken = new HashSet<(double x, double y)>();
-        var ends = new Dictionary<Watched, (double x, double y)>();
-        var leaders = live.Where(w => w.Placed.Leads).ToList();
-        foreach (var spot in leaders.GroupBy(w =>
-                 {
-                     var (x, y) = double.IsNaN(w.WaypointLat) ? plan.KmOf(w.Lat, w.Lon) : plan.KmOf(w.WaypointLat, w.WaypointLon);
-                     return (Math.Round(x * 2) / 2, Math.Round(y * 2) / 2);
-                 }))
+        Watched LeaderOf(Watched w) =>
+            units[w.Placed.UnitId].Group is int g && g > 0
+                ? live.FirstOrDefault(l => l.Placed.Leads && l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == g) : null;
+        var parts = new List<string>();
+        foreach (var w in live)
         {
-            var list = spot.OrderBy(w => w.Placed.UnitId).ToList();
-            var (x, y) = spot.Key;
-            if (list.Count == 1)
+            var (x, y) = plan.KmOf(w.Lat, w.Lon);
+            string part = FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
+            if (w.Placed.Side == 1)
             {
-                var (ex, ey) = double.IsNaN(list[0].WaypointLat) ? plan.KmOf(list[0].Lat, list[0].Lon) : plan.KmOf(list[0].WaypointLat, list[0].WaypointLon);
-                if (c.IsHarbourSlot(ex, ey) || Sea(ex, ey)) { ends[list[0]] = (ex, ey); continue; }
+                double gx = double.NaN, gy = double.NaN;
+                if (w.Placed.Leads)
+                {
+                    if (!double.IsNaN(w.WaypointLat)) (gx, gy) = plan.KmOf(w.WaypointLat, w.WaypointLon);
+                }
+                else if (LeaderOf(w) is Watched lead && !double.IsNaN(lead.WaypointLat))
+                {
+                    var (lx, ly) = plan.KmOf(lead.Lat, lead.Lon);
+                    var (ex, ey) = plan.KmOf(lead.WaypointLat, lead.WaypointLon);
+                    (gx, gy) = (ex + x - lx, ey + y - ly);
+                }
+                if (!double.IsNaN(gx)) part += FormattableString.Invariant($":{gx:0.##}:{gy:0.##}");
             }
-            var berths = c.Theatre.Berths(x, y, list.Count, taken);
-            for (int i = 0; i < list.Count; i++) ends[list[i]] = berths[i];
-        }
-        foreach (var w in live.Where(w => !w.Placed.Leads))
-        {
-            var u = units[w.Placed.UnitId];
-            var lead = leaders.FirstOrDefault(l => l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == u.Group && u.Group > 0);
-            var (mx, my) = plan.KmOf(w.Lat, w.Lon);
-            if (lead != null && ends.TryGetValue(lead, out var le))
-            {
-                var (lx, ly) = plan.KmOf(lead.Lat, lead.Lon);
-                (mx, my) = (le.x + mx - lx, le.y + my - ly);
-            }
-            ends[w] = Sea(mx, my) ? (mx, my) : c.Theatre.Berths(mx, my, 1, taken)[0];
+            parts.Add(part);
         }
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
-        Session.RunStep(("tactical skip " + string.Join(" ", ends.Select(kv =>
-            FormattableString.Invariant($"{kv.Key.Placed.UnitId}:{kv.Value.x:0.##}:{kv.Value.y:0.##}")))).TrimEnd());
-        foreach (var kv in ends) MoveTo(plan, kv.Key, kv.Value.x, kv.Value.y);
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        Session.RunStep($"tactical jump {hours * 60} " + string.Join(" ", parts));
+        long rulesMs = timer.ElapsedMilliseconds;
+        AdvanceClock(Session.Commands.Jumped);
+
+        // Ships the rules lost leave the scene; the rest go where the rules have them.
+        foreach (var w in live.Where(w => units[w.Placed.UnitId].Sunk).ToList())
+        {
+            w.Sunk = w.Reported = true;
+            Depart(plan, units[w.Placed.UnitId]);
+        }
+        var nav = c.Theatre.Nav();
+        bool Sea(double x, double y) => nav == null || nav.IsSea(x, y) || c.IsHarbourSlot(x, y);
+        var taken = new HashSet<(double x, double y)>();
+        foreach (var spot in live.Where(w => !w.Sunk).GroupBy(w =>
+                 {
+                     var u = units[w.Placed.UnitId];
+                     return (Math.Round(u.X * 2) / 2, Math.Round(u.Y * 2) / 2);
+                 }))
+        {
+            var list = spot.OrderBy(w => w.Placed.UnitId).ToList();
+            var first = units[list[0].Placed.UnitId];
+            var points = list.Count == 1 && Sea(first.X, first.Y)
+                ? new List<(double x, double y)> { (first.X, first.Y) }
+                : c.Theatre.Berths(spot.Key.Item1, spot.Key.Item2, list.Count, taken);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var w = list[i];
+                MoveTo(plan, w, points[i].x, points[i].y);
+                if (!w.Placed.Leads) continue;
+                foreach (var (px, py) in c.PathOf(units[w.Placed.UnitId])) w.Placed.Path.Add(plan.LatLonOf(px, py));
+                w.Ordered = false;
+                Order(w);
+            }
+        }
         AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
         Session.SaveIfDirty();
+        Entry.Log.LogInfo($"Time jump: +{hours}h asked, {Session.Commands.Jumped / 60.0:0.#} h jumped, {c.Phase}; rules {rulesMs} ms, game {timer.ElapsedMilliseconds - rulesMs} ms");
     }
 
-    /// <summary>Puts a unit at a point at once, stopped, with its waypoints cleared. A submarine keeps its depth.</summary>
+    /// <summary>Moves the game's clock and date on by some minutes, and its sky with them.</summary>
+    static void AdvanceClock(int minutes)
+    {
+        if (minutes <= 0 || !Singleton<SeaPower.Environment>.InstanceExists()) return;
+        var env = Singleton<SeaPower.Environment>.Instance;
+        var to = env.DateTime.AddMinutes(minutes);
+        env.Year = to.Year;
+        env.Month = to.Month;
+        env.Day = to.Day;
+        env.Hour = to.Hour;
+        env.Minutes = to.Minute;
+        env.UpdateHourMinSecVal();
+        if (Singleton<DynamicSky>.InstanceExists()) Singleton<DynamicSky>.Instance.ForceUpdate();
+    }
+
+    /// <summary>Puts a unit at a point at once, stopped, with its waypoints and route cleared. A submarine keeps its depth.</summary>
     static void MoveTo(BattlePlan plan, Watched w, double x, double y)
     {
         try
@@ -392,7 +437,7 @@ public class BattleWatcher : MonoBehaviour
         }
         catch (Exception e)
         {
-            Entry.Log.LogWarning($"Could not move unit {w.Placed.UnitId} for the skipped month: {e.Message}");
+            Entry.Log.LogWarning($"Could not move unit {w.Placed.UnitId} for the time jump: {e.Message}");
         }
     }
 

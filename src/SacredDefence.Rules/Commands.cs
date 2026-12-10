@@ -21,6 +21,8 @@ public class Commands
     public bool StopForBattles;
     /// <summary>The enemy's ships whose orders changed in the last "tactical step".</summary>
     public List<Unit> Retasked = new List<Unit>();
+    /// <summary>The minutes the last time jump ran.</summary>
+    public int Jumped;
 
     /// <summary>Called by "fight" with the battle to fight. Null where there is no tactical view.</summary>
     public Action<int> FightRequested;
@@ -514,8 +516,20 @@ public class Commands
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
                         break;
+                    case "jump":
+                    {
+                        // Time jumped from the game: the minutes, then each ship's id:x km:y km, and for a ship with orders
+                        // there, :x km:y km of their end.
+                        static double D(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
+                        var ships = w.Skip(3).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), D(p[1]), D(p[2]),
+                            p.Length > 4 ? D(p[3]) : double.NaN, p.Length > 4 ? D(p[4]) : double.NaN)).ToList();
+                        Jumped = c.Jump(int.Parse(w[2]), ships);
+                        Retasked = new List<Unit>();
+                        break;
+                    }
                     case "skip":
-                        // The rest of a month of peace skipped from the game: each ship's id:x km:y km at the end of its orders.
+                        // From saves made before time jumps: the rest of a month of peace skipped, with each ship's
+                        // id:x km:y km at the end of its orders.
                         Retasked = c.SkipMonth(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());

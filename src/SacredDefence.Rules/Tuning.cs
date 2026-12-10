@@ -133,6 +133,10 @@ public static class Tuning
     /// between the game's height points, on which tools/places.py lays the slots out. A design choice.</summary>
     public const double HarbourSlotNm = 0.4;
 
+    /// <summary>The step a time jump in peace runs in, in minutes: a day. Nothing happens between ships in peace, so the
+    /// step only sets how often a ship with several stops on its route starts its next leg. A design choice.</summary>
+    public const int PeaceJumpMinutes = 1440;
+
     /// <summary>The radius of a home port's anchorage, drawn on the map, as tools/places.py lays its slots out: every
     /// slot lies within it. A design choice.</summary>
     public const double AnchorageRadiusNm = 1;
