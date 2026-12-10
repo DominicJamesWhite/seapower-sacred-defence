@@ -42,7 +42,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 - **Aircraft losses.** Losses are worked out by counting each type in the air and aboard. The count has never been checked against a real mission.
 - **Shore sites and bought airbases.** Each stands on its sea cell's coast, so some may end up on water.
 - **NEW CAMPAIGN on the main menu.** It asks in the game's own message box, then starts a new campaign. If the box will not open, the button asks to be pressed again within 5 seconds. The message box is made by name, because its type is internal to the game.
-- **Load time.** The map is 4,900 nautical miles across, close to the game's 5,000 limit. The game estimates 0.9 GB of memory for its terrain.
+- **The map's size.** The map reaches 200 nm past the theatre's farthest area: about 640 nm across for the strait. Units that sail or fly past its edge may be lost to the game. The 200 nm is a design choice.
 
 ## Fuel model
 

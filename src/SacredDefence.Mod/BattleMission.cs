@@ -38,6 +38,8 @@ sealed class BattlePlan
     public bool Campaign;
     /// <summary>The map's middle: in km on the theatre's map, and as latitude and longitude.</summary>
     public double X, Y, Lat, Lon;
+    /// <summary>Half the map's edge, in nautical miles.</summary>
+    public double HalfEdgeNm = BattleMission.MaxHalfEdgeNm;
     /// <summary>Ships, submarines and shore sites, each matched to the unit the game makes for it.</summary>
     public readonly List<Placed> Units = new List<Placed>();
     /// <summary>Aircraft, counted by type at the end rather than matched one by one.</summary>
@@ -61,7 +63,7 @@ sealed class BattlePlan
 /// Writes a mission for a waiting battle and loads it the way the Scenarios menu's Play button does: Globals.OpenMission,
 /// then MissionManager.DoLoad. That works only from the main menu.
 /// <list type="bullet">
-/// <item>The map is the largest the game allows, 5,000 nm along its longest edge, centred on the battle.</item>
+/// <item>The map reaches every area of the theatre with 200 nm to spare, up to the largest the game allows.</item>
 /// <item>Both sides bring everything they have in the theatre: ships, submarines and shore sites where the campaign has
 /// them, flights in the air where they are, and aircraft ready to fly at their airfields and on their carriers.</item>
 /// <item>The time of day is the campaign's.</item>
@@ -75,7 +77,10 @@ static class BattleMission
 
     /// <summary>Half the map's edge. The game refuses an edge longer than 5,000 nm, measured along the map's border, and the
     /// border bulges a little on its projection, so the map is drawn a little smaller.</summary>
-    const double HalfEdgeNm = 2450;
+    internal const double MaxHalfEdgeNm = 2450;
+    /// <summary>Sea beyond the theatre's farthest area on each side of the campaign mission's map, for patrols and
+    /// aircraft. A design choice: a smaller map loads faster.</summary>
+    const double MarginNm = 200;
     /// <summary>Ships at the same spot in the campaign stand this far apart, in a line across the enemy's bearing.</summary>
     const float SpacingNm = 2f;
     const double KmPerNm = 1.852;
@@ -116,6 +121,9 @@ static class BattleMission
         double x = areas.Average(a => a.X), y = areas.Average(a => a.Y);
         var middle = new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
         var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre, Campaign = true };
+        // The map reaches every area of the theatre, foreign bases included, with a margin round them.
+        double farthestKm = c.Theatre.Areas.Max(a => Math.Max(Math.Abs(a.X - x), Math.Abs(a.Y - y)));
+        plan.HalfEdgeNm = Math.Min(MaxHalfEdgeNm, farthestKm / KmPerNm + MarginNm);
         (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
         ini = Mission(c, middle, plan, campaign: true);
         return plan;
@@ -181,7 +189,7 @@ static class BattleMission
         ini.AppendLine("WindDirection=SW");
         ini.AppendLine(Invariant($"MapCenterLatitude={centre._latitude:F4}"));
         ini.AppendLine(Invariant($"MapCenterLongitude={centre._longitude:F4}"));
-        WritePlayArea(ini, centre, HalfEdgeNm);
+        WritePlayArea(ini, centre, plan.HalfEdgeNm);
         ini.AppendLine("LoadBackgroundData=False");
         ini.AppendLine();
 
