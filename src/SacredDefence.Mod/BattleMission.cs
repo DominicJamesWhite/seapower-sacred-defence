@@ -125,14 +125,10 @@ static class BattleMission
     internal static void LaunchCampaign(Campaign c)
     {
         if (!MenuButton.AtMainMenu) throw new InvalidOperationException("The campaign can only start from the main menu.");
-        var areas = c.Theatre.Areas.Where((a, i) => c.Theatre.IsSea(i)).ToList();
-        double x = areas.Average(a => a.X), y = areas.Average(a => a.Y);
-        var middle = new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
-        var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre, Campaign = true };
-        (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
+        var plan = CampaignPlan(c, out string ini);
         string path = CampaignPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path, Mission(c, middle, plan, campaign: true));
+        File.WriteAllText(path, ini);
         IniHandler.invalidateCache(path);
         // The campaign's clock runs as the mission's time passes. See BattleWatcher.
         Session.RunQuietly("tactical begin 0");
@@ -146,6 +142,18 @@ static class BattleMission
             throw;
         }
         Entry.Log.LogInfo($"Campaign mission: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
+    }
+
+    /// <summary>The campaign mission for the campaign as it stands: who goes where, and the mission file's text.</summary>
+    internal static BattlePlan CampaignPlan(Campaign c, out string ini)
+    {
+        var areas = c.Theatre.Areas.Where((a, i) => c.Theatre.IsSea(i)).ToList();
+        double x = areas.Average(a => a.X), y = areas.Average(a => a.Y);
+        var middle = new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
+        var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre, Campaign = true };
+        (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
+        ini = Mission(c, middle, plan, campaign: true);
+        return plan;
     }
 
     /// <summary>A visit to the tactical view with no battle: centred on the player's ships at sea, or on the objective.</summary>

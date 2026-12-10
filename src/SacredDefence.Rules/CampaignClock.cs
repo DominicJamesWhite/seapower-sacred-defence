@@ -145,6 +145,7 @@ public partial class Campaign
     {
         var changed = new List<Unit>();
         TacticalArrivals = new List<Unit>();
+        TacticalDepartures = new List<Unit>();
         if (played == null || Phase == Phase.Over) return changed;
         var byId = played.ToDictionary(u => u.Id);
         double stepHours = Tuning.StepMinutes / 60.0;
@@ -192,6 +193,12 @@ public partial class Campaign
             PeaceMinute = 0;
             AdvanceMonth();
         }
+        var serving = new HashSet<Unit>(Fighters(Player).Concat(Fighters(Neighbour)));
+        foreach (var u in played.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !u.Sunk && !serving.Contains(u)).ToList())
+        {
+            played.Remove(u);
+            TacticalDepartures.Add(u);
+        }
         foreach (var side in new[] { Player, Neighbour })
             foreach (var u in Fighters(side).Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u)).ToList())
             {
@@ -207,8 +214,10 @@ public partial class Campaign
         return changed;
     }
 
-    /// <summary>Ships and submarines that entered service in the last TacticalStep, now in the tactical view.</summary>
+    /// <summary>Ships and submarines that entered service in the last TacticalStep, now in the tactical view, and those that
+    /// left it: gone into refit, left with no crew, retired or sold. A ship back from refit arrives again.</summary>
     public List<Unit> TacticalArrivals = new List<Unit>();
+    public List<Unit> TacticalDepartures = new List<Unit>();
 
     static bool Same(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 1e-6;
 

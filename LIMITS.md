@@ -8,11 +8,11 @@ Nothing in this section has been run in the game.
 
 - **The campaign mission replaces the campaign map.** The main menu's SACRED DEFENCE button and NEW CAMPAIGN load the campaign as one tactical mission.
 - **Peace is long.** Across 40 seeds, peace lasts 37 to 96 months before the war, with a median of 68. At x5000 a month takes about 9 real minutes, so the median peace takes about 10 hours.
-- **Time runs up to x5000 in peace and x3000 in war.** The limit is matched by the mission's file name, so a game save of the campaign mission reloads at the config.ini limit, x100 by default.
-- **A game save does not hold the campaign.** The mod keeps the campaign in its own file after every step. Loading a game save of the campaign mission does not reconnect to it. To carry on, press SACRED DEFENCE, which builds the mission again from the campaign.
+- **Time runs up to x5000 in peace and x3000 in war.** The limit applies to the campaign mission and to game saves made from it.
+- **Each game save of the campaign mission has a copy of the campaign beside it.** The copy has the save's name with ".sacred" added. Loading the save puts the campaign back as it was then. A save copied without its ".sacred" file loads as a plain mission.
 - **Leaving the mission and coming back resets details.** The mission is built again from the campaign: ships return to where they last were, but waypoints given in the game are cut to their last point. Damage, rounds and aircraft losses reach the campaign only when the mission is left.
 - **Ships and shore sites lost are reported as they go; aircraft are not.** Aircraft are counted by type only when the mission is left.
-- **Ships in refit stay in the mission.** No rule takes them out yet.
+- **Ships in refit leave the mission.** A ship going into refit, or one left without a crew, is removed from the sea. It comes back at its home port when it serves again.
 - **Delivered aircraft wait for the next load.** No safe way has been found to add aircraft to an airfield in a running mission.
 - **The shipyard sells only new units.** Second-hand ships, war stock, mines and fleet upkeep (crews, refits) are not in the Tactical View yet.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.

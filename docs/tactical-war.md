@@ -24,8 +24,8 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 ## What the mod adds
 
 1. **The campaign mission.** One mission for the place, with both sides' forces at their ports and airfields, built from the rules' starting forces. The mod raises the time cap for this mission only, in code, without changing config.ini. Built, untested in the game: the main menu's buttons load it, and the two sides are neutral in peace. Time runs up to x5000 in peace and x3000 in war.
-2. **The mod's state in each save.** Money, orders on the slipway, politics and the neighbour's plans go into a section of the save file. A Harmony patch on the step that writes the save's last parts adds it, and the mod reads it back from the mission file on load.
-3. **Peace on the clock.** Built, untested: a month's accounts every 30 game days, which may start the war; new ships appear at their port. Each game month the rules keep the accounts. New ships appear at the home port when delivered. A ship going into a long refit leaves the mission and comes back when the refit ends. Crew levels apply.
+2. **The mod's state with each save.** Built, untested: each game save of the campaign mission gets a copy of the campaign's file beside it, named after the save with ".sacred" added. Loading the save puts that copy back, so money, orders, politics and the neighbour's plans match the save.
+3. **Peace on the clock.** Built, untested: the rules keep a month's accounts every 30 game days, which may start the war. New ships appear at their home port when delivered. A ship going into refit, or left without a crew, leaves the mission and comes back at its home port when it serves again. Crew levels apply.
 4. **Screens for buying and upkeep.** Built, untested: a shipyard window for new units, opened from a button on the Tactical View's bar of window buttons. Upkeep is not built. A shop, the budget, deliveries and refits, as panels over the Tactical View. They follow the game's own styles and layouts.
 5. **War starting and ending.** Built, untested: the sides turn hostile when the war starts, and hold fire in a ceasefire. The rules decide when. At war, the two sides become hostile and weapons are freed. At a ceasefire, they hold fire.
 6. **The neighbour's commander.** Built for ships, untested: every hour of war, the neighbour's ships that the rules give new orders are sent on their new routes. The rules' plans for the attacker become game orders for its groups: waypoints, patrol zones, attacks and returns to port.
@@ -43,5 +43,5 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 - How a whole theatre's forces run at ×3000.
 - How to add aircraft to an airfield in a running mission. No safe way has been found yet, so delivered aircraft would wait for the next load.
 - How often the game itself drops the speed. Some attack runs cut it to ×20.
-- How a year of peace feels at ×3000: about 3 real hours.
+- How a year of peace feels at ×5000: about 1.8 real hours.
 - At high speed the game simplifies some behaviour on purpose: above ×50, aircraft fly a simpler flight model, and some attack runs release from further out.

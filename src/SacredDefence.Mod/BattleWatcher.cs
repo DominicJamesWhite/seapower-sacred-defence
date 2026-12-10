@@ -26,6 +26,25 @@ public class BattleWatcher : MonoBehaviour
 
     void Awake() => Instance = this;
 
+    /// <summary>Follows a game save of the campaign mission as it loads: the units the game makes are found again by type,
+    /// and the campaign's clock carries on from the save's time.</summary>
+    internal static void Resume(BattlePlan plan)
+    {
+        Plan = plan;
+        var w = Instance;
+        if (w == null) return;
+        w.watched = null;
+        w.inMission = false;
+        w.fuelled = true;
+        w.stepped = double.NaN;
+        w.quietSteps = 0;
+        w.held.Clear();
+        w.aircraftLeft.Clear();
+        w.flown.Clear();
+        w.airborne.Clear();
+        Shipyard.Drop();
+    }
+
     sealed class Watched
     {
         public Placed Placed;
@@ -85,6 +104,7 @@ public class BattleWatcher : MonoBehaviour
             if (!fuelled && Time.realtimeSinceStartup - missionSeenAt < 60f) FuelAircraft();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
+            if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
             if (Plan.Campaign) Shipyard.Tick();
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
@@ -95,6 +115,7 @@ public class BattleWatcher : MonoBehaviour
                 stepped += StepSeconds;
                 StepCampaign();
             }
+            Session.SaveIfDirty();
             return;
         }
         if (!inMission || !MenuButton.AtMainMenu) return;
@@ -221,14 +242,18 @@ public class BattleWatcher : MonoBehaviour
         // Units lost since the last step are counted against their side at once, so the campaign's accounts and the
         // war's end can follow them.
         var lost = watched.Where(w => w.Sunk && !w.Reported).ToList();
-        if (lost.Count > 0) Session.RunQuietly("tactical lost " + string.Join(",", lost.Select(w => w.Placed.UnitId)));
+        if (lost.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lost.Select(w => w.Placed.UnitId)));
         foreach (var w in lost) w.Reported = true;
-        Session.RunQuietly("tactical step " + string.Join(" ", at));
+        // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
+        bool report = c.Phase != Phase.Peace || ++quietSteps >= StepsPerDay;
+        if (report) quietSteps = 0;
+        Session.RunStep(report ? ("tactical step " + string.Join(" ", at)).TrimEnd() : "tactical step");
         News(c, logBefore, phaseBefore);
         if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
         if (phaseBefore == Phase.Peace && c.Phase != Phase.Peace) TimeLimit.Apply(peace: false);
         if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
+        foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         if (plan.Campaign) Shipyard.Model.Refresh();
         foreach (var u in Session.Commands.Retasked)
@@ -255,6 +280,9 @@ public class BattleWatcher : MonoBehaviour
             Entry.Log.LogError($"The war could not make the two sides hostile: {e.Message}");
         }
     }
+
+    int quietSteps;
+    const int StepsPerDay = 144;
 
     /// <summary>Weapon settings held while a ceasefire or the war's end stops the fighting, to give back when it resumes.</summary>
     readonly Dictionary<ObjectBase, ObjectBase.WeaponStatus> held = new Dictionary<ObjectBase, ObjectBase.WeaponStatus>();
@@ -324,6 +352,24 @@ public class BattleWatcher : MonoBehaviour
         catch (Exception e)
         {
             Entry.Log.LogWarning($"Could not bring unit {u.Id} into the tactical view: {e.Message}");
+        }
+    }
+
+    /// <summary>A ship or submarine that leaves service during the tactical view, as for a refit: taken out of the scene with
+    /// the game's own call, and no longer watched, so it is not counted lost. It arrives again when it is back.</summary>
+    void Depart(BattlePlan plan, Unit u)
+    {
+        var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id);
+        if (w == null) return;
+        watched.Remove(w);
+        plan.Units.Remove(w.Placed);
+        try
+        {
+            if (w.Unit != null && !w.Unit.IsDestroyed) w.Unit.despawnObject();
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not take unit {u.Id} out of the tactical view: {e.Message}");
         }
     }
 

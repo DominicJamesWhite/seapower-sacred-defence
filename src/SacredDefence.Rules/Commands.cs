@@ -489,6 +489,10 @@ public class Commands
                     case "cancel":
                         c.EndTactical();
                         break;
+                    case "steps":
+                        // Several steps with no positions, as one line, so a long quiet spell keeps the save short.
+                        for (int i = int.Parse(w[2]); i > 0; i--) Retasked = c.TacticalStep(Array.Empty<(int, double, double)>());
+                        break;
                     case "lost":
                         // Ships, submarines and shore sites sunk or destroyed in the tactical view, by id, with commas.
                         c.TacticalLost(w[2].Split(',').Select(int.Parse));

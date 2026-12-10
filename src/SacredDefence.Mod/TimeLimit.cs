@@ -12,6 +12,7 @@ namespace SacredDefence.Mod;
 /// <list type="bullet">
 /// <item>The game sets its limit as a mission starts. It skips config.ini when it starts the dynamic campaign, and this
 /// starts the campaign mission the same way.</item>
+/// <item>A game save of the campaign mission counts as the campaign mission: see CampaignSaves.</item>
 /// <item>The game's speed buttons stop one step below the limit's step. In peace the limit is set past the last step, so
 /// the buttons reach x5000.</item>
 /// </list>
@@ -34,7 +35,8 @@ static class TimeLimit
         try
         {
             string path = Globals.currentMissionFilePath;
-            InCampaign = !isDynamicCampaign && path != null && Path.GetFileName(path) == BattleMission.CampaignFile;
+            InCampaign = !isDynamicCampaign && path != null
+                         && (Path.GetFileName(path) == BattleMission.CampaignFile || CampaignSaves.Resume(path));
             if (InCampaign) isDynamicCampaign = true;
         }
         catch (Exception e)

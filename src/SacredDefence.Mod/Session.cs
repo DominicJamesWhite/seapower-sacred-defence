@@ -75,7 +75,8 @@ static class Session
                 }
                 Wire();
                 // A tactical view the game closed without a result, as in a crash, ends where its last step left it.
-                if (Commands.Campaign.InTactical) Run($"result {Commands.Campaign.TacticalBattle}");
+                // A game save of the campaign mission carries on the tactical view it was saved in.
+                if (Commands.Campaign.InTactical && !resuming) Run($"result {Commands.Campaign.TacticalBattle}");
                 Say($"Campaign {seed} loaded, {lines.Count} orders played again.");
                 foreach (var entry in Commands.Campaign.Log.Skip(Math.Max(0, Commands.Campaign.Log.Count - 15))) Say(entry);
                 Commands.Run("status");
@@ -106,6 +107,7 @@ static class Session
     }
 
     static string theatre;
+    static bool resuming;
 
     static void Start(int seed, string theatreName)
     {
@@ -170,6 +172,39 @@ static class Session
     {
         if (!dirty || !now && Time.realtimeSinceStartup - savedAt < 1f) return;
         Save();
+    }
+
+    /// <summary>
+    /// Runs a line the mod writes while the campaign mission runs, without showing it, and saves it within a second. A step
+    /// with no positions joins the steps before it on one line.
+    /// </summary>
+    internal static void RunStep(string line)
+    {
+        Commands.Run(line);
+        string last = lines.Count > 0 ? lines[lines.Count - 1] : "";
+        if (line == "tactical step" && last == "tactical step") lines[lines.Count - 1] = "tactical steps 2";
+        else if (line == "tactical step" && last.StartsWith("tactical steps ") && int.TryParse(last.Substring(15), out int n))
+            lines[lines.Count - 1] = $"tactical steps {n + 1}";
+        else lines.Add(line);
+        dirty = true;
+    }
+
+    /// <summary>A copy of the campaign as saved now, kept beside a game save of the campaign mission.</summary>
+    internal static void CopyTo(string path)
+    {
+        SaveIfDirty(now: true);
+        File.Copy(SavePath, path, overwrite: true);
+    }
+
+    /// <summary>Takes the campaign from a copy kept beside a game save, as the save loads, and opens it.</summary>
+    internal static void RestoreFrom(string path)
+    {
+        Directory.CreateDirectory(Folder);
+        File.Copy(path, SavePath, overwrite: true);
+        Commands = null;
+        resuming = true;
+        try { Open(); }
+        finally { resuming = false; }
     }
 
     /// <summary>Runs and saves a line the mod writes, without showing it.</summary>
