@@ -47,7 +47,7 @@ Nothing in this section has been run in the game.
 
 ## Tactical view
 
-- **Your ships keep their orders in the game.** The campaign may give one of your ships an order, such as going home for fuel at midnight. The message log shows it, but the ship is not steered. Only the computer's ships get new routes while the mission runs.
+- **Your ships keep their orders in the game, except when low on fuel or stores.** A ship that runs low is sent to the nearest friendly port with new waypoints, and the message log says so. Once refuelled it waits there for orders. A ship in a formation is not steered: only the formation's leader takes new waypoints, so the message is the only sign. Other campaign orders to your ships are shown in the log but not steered.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
 - **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. This holds in peace and war alike, and so do stores: a ship away from port uses a day of them each day, and heads home with a day left.
 - **The mission's date is a placeholder.** It starts on the 15th of the campaign's month in 1985. The campaign has no calendar of its own yet.

@@ -197,6 +197,10 @@ public partial class Campaign
 
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
+        // The human's ships the rules send home for fuel or stores in this step get a route there too, and so do those on
+        // their way whose goal in the harbour changes, as from the anchorage to a berth once rearmed.
+        var sentHome = played.Where(u => Human.Units.Contains(u) && !u.Refuelling).ToList();
+        var homeward = played.Where(u => Human.Units.Contains(u) && u.Refuelling).ToDictionary(u => u, u => Goal(u));
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
         {
             lastMidnight = WarMinute;
@@ -225,6 +229,9 @@ public partial class Campaign
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
         else if (Phase == Phase.Peace) PeaceStep(Tuning.StepMinutes);
+        changed.AddRange(sentHome.Where(u => u.Refuelling && !u.Sunk && played.Contains(u)));
+        foreach (var (u, goal) in homeward)
+            if (u.Refuelling && !u.Sunk && played.Contains(u) && (!Same(Goal(u).x, goal.x) || !Same(Goal(u).y, goal.y))) changed.Add(u);
         SyncPlayed();
         foreach (var u in enemy)
         {

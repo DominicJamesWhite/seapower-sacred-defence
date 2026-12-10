@@ -153,7 +153,13 @@ public partial class Campaign
                 u.DaysAtSea = 0;
                 u.Fuel = 1;
                 u.FuelWarned = false;
-                if (u.Refuelling) { u.Refuelling = false; if (side == Player || side == Human) u.Destination = u.Station; }
+                if (u.Refuelling)
+                {
+                    u.Refuelling = false;
+                    // The human's ship waits in port for orders. The computer's defender sends its ship back to station.
+                    if (side == Human) { u.Station = u.Destination; (u.GoX, u.GoY) = (double.NaN, double.NaN); }
+                    else if (side == Player) u.Destination = u.Station;
+                }
                 continue;
             }
             var tanker = supply.FirstOrDefault(s => s != u && Alongside(s, u));
