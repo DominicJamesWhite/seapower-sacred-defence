@@ -9,7 +9,7 @@ static class Program
     const string Usage = @"Sacred Defence campaign model.
 
     sacred sweep [runs]   run every scripted strategy against the same campaigns, and compare
-    sacred play [seed]    play one campaign by hand
+    sacred play [seed [place [a|b [rank [west|east|none]]]]]   play one campaign by hand
     sacred watch strategy [seed [place [a|b]]]   print the log of one campaign played by a scripted strategy
 ";
 
@@ -25,7 +25,7 @@ static class Program
                 var strategy = Strategy.All.FirstOrDefault(s => s.Name == args.ElementAtOrDefault(1));
                 if (strategy == null) { Console.WriteLine("Strategies: " + string.Join(", ", Strategy.All.Select(s => s.Name))); return 1; }
                 var watched = RunScripted(catalogue, strategy, args.Length > 2 ? int.Parse(args[2]) : 1,
-                    args.Length > 3 ? new Scenario { Theatre = args[3], PlayerIsA = args.ElementAtOrDefault(4) == "a" } : null);
+                    ScenarioFrom(args, 3));
                 foreach (var line in watched.Log) Console.WriteLine(line);
                 Console.WriteLine($"\nNeighbour: {watched.Doctrine}. Your forces at the end:");
                 foreach (var g in watched.Player.Units.GroupBy(u => u.Item.Name))
@@ -34,7 +34,7 @@ static class Program
             case "play":
                 // play <seed> [<place> [a|b]]: a real place by name, with the player on its side A or B.
                 Play.Run(catalogue, args.Length > 1 ? int.Parse(args[1]) : Environment.TickCount,
-                    args.Length > 2 ? new Scenario { Theatre = args[2], PlayerIsA = args.ElementAtOrDefault(3) == "a" } : null);
+                    ScenarioFrom(args, 2));
                 return 0;
             default:
                 Console.Write(Usage);
@@ -43,6 +43,16 @@ static class Program
     }
 
     /// <summary>One campaign played by a scripted strategy, to its end.</summary>
+    /// <summary>A place, side, rank and alignment from the arguments starting at index at, or null if there is no place.</summary>
+    static Scenario ScenarioFrom(string[] args, int at)
+    {
+        if (args.Length <= at) return null;
+        var s = new Scenario { Theatre = args[at], PlayerIsA = args.ElementAtOrDefault(at + 1) == "a" };
+        if (int.TryParse(args.ElementAtOrDefault(at + 2), out int rank)) s.WithDifficulty(rank);
+        s.Alignment = args.ElementAtOrDefault(at + 3) switch { "west" => Alignment.West, "east" => Alignment.East, _ => Alignment.NonAligned };
+        return s;
+    }
+
     public static Campaign RunScripted(List<Item> catalogue, Strategy strategy, int seed, Scenario scenario = null)
     {
         var c = new Campaign(catalogue, seed, scenario);

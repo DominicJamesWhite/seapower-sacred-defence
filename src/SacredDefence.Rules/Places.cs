@@ -40,6 +40,14 @@ public class PlaceSite
 public class PlaceCells
 {
     public string Name;
+    /// <summary>What the region is, for the setup screen's groups: chokepoint, trade, archipelago or flashpoint.</summary>
+    public string Kind;
+    /// <summary>The invented nation on each coast, and its flag: "h" or "v" for the bands' direction, then each band's
+    /// colour. From tools/nations.py.</summary>
+    public string ANation, AFlag, BNation, BFlag;
+    /// <summary>The player's nation and the opponent's, once For has chosen.</summary>
+    public string PlayerNation => PlayerIsA ? ANation : BNation;
+    public string OpponentNation => PlayerIsA ? BNation : ANation;
     /// <summary>Distance between the middles of neighbouring cells, and from a cell's middle to its corners, in km.</summary>
     public double CellKm, SizeKm;
     /// <summary>The latitude the place's km are measured at.</summary>

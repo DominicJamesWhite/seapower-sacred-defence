@@ -22,6 +22,19 @@ public static class Suppliers
         Rivals.Where(r => r.Item1 == supplier).Select(r => r.Item2)
             .Concat(Rivals.Where(r => r.Item2 == supplier).Select(r => r.Item1));
 
+    public static readonly string[] West = { "USA", "UK", "France", "West Germany", "Israel" };
+
+    /// <summary>
+    /// A supplier's view of the player on the first day. A design choice: the player's own bloc starts warm, the other
+    /// bloc refuses to sell, and China sits between. With no alignment every supplier starts at 0.5.
+    /// </summary>
+    public static double StartingRelation(Alignment alignment, string supplier) => alignment switch
+    {
+        Alignment.West => West.Contains(supplier) ? 0.8 : supplier == "USSR" ? -0.2 : 0.3,
+        Alignment.East => supplier == "USSR" ? 0.8 : West.Contains(supplier) ? -0.2 : 0.1,
+        _ => 0.5,
+    };
+
     /// <summary>The groups a generated neighbour buys from.</summary>
     public static readonly string[][] Blocs =
     {

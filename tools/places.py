@@ -35,16 +35,19 @@ OUT = REPO / "src" / "SacredDefence.Rules" / "PlaceData.cs"
 PLACES = [
     {
         "name": "Strait of Hormuz",
+        "kind": "chokepoint",
         "box": (24.2, 54.4, 27.4, 58.6),
         "cell_km": 35,
         # The northern coast: the Iranian mainland and the islands off it, the Tunbs included.
         "a": {
+            "real": "Iran",
             "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (27.6, 58.7), (27.6, 54.3)]],
             "ports": {"Bandar Lengeh": (26.5633, 54.8913)},
             "airfields": {"Bandar Lengeh airfield": (26.532, 54.825)},
         },
         # The southern coast: the Musandam peninsula and the coast either side of it, Abu Musa included.
         "b": {
+            "real": "Oman and the UAE",
             "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (24.0, 58.7), (24.0, 54.3)]],
             "ports": {"Khor Fakkan": (25.345, 56.36)},
             "airfields": {"Fujairah airfield": (25.11, 56.32)},
@@ -56,6 +59,7 @@ PLACES = [
 ]
 
 from regions import REGIONS  # noqa: E402
+from nations import NATIONS  # noqa: E402
 
 PLACES += REGIONS
 
@@ -288,7 +292,8 @@ def build(place):
         }
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
-    return {"name": place["name"], "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
+    return {"name": place["name"], "kind": place["kind"],
+            "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
             "mask": mark_waters(game_mask(south, west, kx, ky, width_km, height_km), sides, divide, south, west, kx, ky)}
 
@@ -312,6 +317,9 @@ def write(built):
         lines.append("        new PlaceCells")
         lines.append("        {")
         lines.append(f"            Name = {cs_string(b['name'])}, CellKm = {b['cell_km']}, SizeKm = {f(b['size_km'])}, Lat0 = {f(b['lat0'])},")
+        (an, af), (bn, bf) = b["nations"]["a"], b["nations"]["b"]
+        lines.append(f"            Kind = {cs_string(b['kind'])}, ANation = {cs_string(an)}, AFlag = {cs_string(af)}, "
+                     f"BNation = {cs_string(bn)}, BFlag = {cs_string(bf)},")
         lines.append("            Cells = new[]")
         lines.append("            {")
         for c in b["cells"]:

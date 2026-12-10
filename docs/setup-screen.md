@@ -5,12 +5,20 @@ NEW CAMPAIGN opens a setup screen before the campaign mission loads. It follows 
 ## Choices
 
 1. **Region.** A real stretch of sea, picked from a list grouped by kind: chokepoints, trade routes, archipelagos and historic flashpoints. The map shows its coasts, ports, airfields, lanes and disputed land.
-2. **Your nation.** One of the nations the region holds. Every nation has an invented name and flag. Its coast, ports and airfields are real.
+2. **Your nation.** One of the nations the region holds. Every nation has an invented name and flag, from tools/nations.py. A real country has the same invented name in every region. Its coast, ports and airfields are real.
 3. **Opponent.** One of two kinds:
    - **a neighbour**: the nation on the facing coast;
    - **a distant power**: a great power with no territory in the region. It fights from bases that allied host nations lend it, and from carriers and ships that sail in from outside the map.
-4. **Difficulty.** Ranks like Survivors' insignia. Each rank makes the opponent's budget and starting fleet a larger multiple of yours.
-5. **Alignment.** West, East or non-aligned. It sets which suppliers start friendly, which sell to you, and whom a distant power's hosts favour.
+4. **Difficulty.** Ranks like Survivors' insignia. The five ranks give the opponent 2, 3, 4, 6 or 8 times your budget and starting fleet. The middle rank is the default. These multiples are a design choice.
+5. **Alignment.** West, East or non-aligned. It sets how suppliers view you on the first day, which also decides what your starting fleet is made of. It will also decide whom a distant power's hosts favour. The starting views are a design choice:
+
+   | Alignment | Western suppliers | USSR | China |
+   |---|---|---|---|
+   | West | 0.8 | −0.2, refuses to sell | 0.3 |
+   | East | −0.2, refuses to sell | 0.8 | 0.1 |
+   | Non-aligned | 0.5 | 0.5 | 0.5 |
+
+   Your starting fleet comes only from suppliers at 0.3 or more.
 
 ## Region data
 

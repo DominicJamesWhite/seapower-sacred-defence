@@ -8,6 +8,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Hormuz", CellKm = 35, SizeKm = 20.20726, Lat0 = 25.80000,
+            Kind = "chokepoint", ANation = "Parsa", AFlag = "h #2e7d32 #e8b923 #c8102e", BNation = "Magan", BFlag = "v #c8102e #f4f1e8 #2e7d32",
             Cells = new[]
             {
                 new PlaceCell { Name = "H1", Lat = 24.20000, Lon = 56.84454, X = 245.0, Y = 0.0, DepthM = 59, Links = new[] { 1, 8, 7 }, ACoast = false, BCoast = true },
@@ -288,6 +289,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Gibraltar", CellKm = 20, SizeKm = 11.54701, Lat0 = 36.00000,
+            Kind = "chokepoint", ANation = "Hesperia", AFlag = "v #e8b923 #c8102e #e8b923", BNation = "Tingitana", BFlag = "v #2e7d32 #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 35.00000, Lon = -6.80000, X = 0.0, Y = 0.0, DepthM = 617, Links = new[] { 1, 3 }, ACoast = false, BCoast = false },
@@ -549,6 +551,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Sicily", CellKm = 31, SizeKm = 17.89786, Lat0 = 36.80000,
+            Kind = "chokepoint", ANation = "Ausonia", AFlag = "h #2e7d32 #f4f1e8 #2e7d32", BNation = "Byzacena", BFlag = "v #c8102e #f4f1e8 #c8102e #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "F1", Lat = 35.00000, Lon = 11.13889, X = 155.0, Y = 0.0, DepthM = 33, Links = new[] { 1, 14 }, ACoast = false, BCoast = true },
@@ -1000,6 +1003,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Otranto", CellKm = 20, SizeKm = 11.54701, Lat0 = 40.80000,
+            Kind = "chokepoint", ANation = "Ausonia", AFlag = "h #2e7d32 #f4f1e8 #2e7d32", BNation = "Illyra", BFlag = "h #b3261e #1c1c1c #b3261e",
             Cells = new[]
             {
                 new PlaceCell { Name = "B1", Lat = 39.60000, Lon = 16.83734, X = 20.0, Y = 0.0, DepthM = 495, Links = new[] { 1, 15, 14 }, ACoast = true, BCoast = false },
@@ -1324,6 +1328,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Aegean Sea", CellKm = 34, SizeKm = 19.62991, Lat0 = 37.75000,
+            Kind = "archipelago", ANation = "Achaea", AFlag = "v #f4f1e8 #2a5caa #f4f1e8", BNation = "Anatolia", BFlag = "h #c8102e #f4f1e8 #c8102e #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 35.10000, Lon = 22.90000, X = 0.0, Y = 0.0, DepthM = 3541, Links = new[] { 1, 16 }, ACoast = false, BCoast = false },
@@ -1892,6 +1897,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Dover", CellKm = 20, SizeKm = 11.54701, Lat0 = 50.10000,
+            Kind = "trade", ANation = "Albion", AFlag = "v #1f3f8c #c8102e #1f3f8c", BNation = "Gallia", BFlag = "h #1f3f8c #f4f1e8 #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 48.60000, Lon = -2.50000, X = 0.0, Y = 0.0, DepthM = 37, Links = new[] { 1 }, ACoast = false, BCoast = true },
@@ -2235,6 +2241,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Danish Straits", CellKm = 20, SizeKm = 11.54701, Lat0 = 56.50000,
+            Kind = "chokepoint", ANation = "Jutmark", AFlag = "v #c8102e #f4f1e8", BNation = "Gothia", BFlag = "h #2a5caa #e8b923 #2a5caa #2a5caa",
             Cells = new[]
             {
                 new PlaceCell { Name = "E1", Lat = 55.00000, Lon = 10.80205, X = 80.0, Y = 0.0, DepthM = 35, Links = new[] { 1, 4 }, ACoast = true, BCoast = false },
@@ -2533,6 +2540,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Bab el-Mandeb", CellKm = 25, SizeKm = 14.43376, Lat0 = 13.25000,
+            Kind = "chokepoint", ANation = "Saba", AFlag = "h #c8102e #f4f1e8 #2e7d32", BNation = "Danakil", BFlag = "v #2e7d32 #7fb2e0 #e8b923",
             Cells = new[]
             {
                 new PlaceCell { Name = "M1", Lat = 11.20000, Lon = 43.66864, X = 300.0, Y = 0.0, DepthM = 79, Links = new[] { 1, 5, 4 }, ACoast = false, BCoast = true },
@@ -2909,6 +2917,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Gulf of Suez and Strait of Tiran", CellKm = 28, SizeKm = 16.16581, Lat0 = 28.05000,
+            Kind = "trade", ANation = "Kemet", AFlag = "h #1c1c1c #e8b923 #1c1c1c", BNation = "Hejaz", BFlag = "h #2e7d32 #f4f1e8",
             Cells = new[]
             {
                 new PlaceCell { Name = "I1", Lat = 25.80000, Lon = 34.48004, X = 224.0, Y = 0.0, DepthM = 483, Links = new[] { 1, 10, 9 }, ACoast = true, BCoast = false },
@@ -3276,6 +3285,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Shatt al-Arab", CellKm = 20, SizeKm = 11.54701, Lat0 = 29.80000,
+            Kind = "flashpoint", ANation = "Parsa", AFlag = "h #2e7d32 #e8b923 #c8102e", BNation = "Mesene", BFlag = "v #1c1c1c #2e7d32 #f4f1e8",
             Cells = new[]
             {
                 new PlaceCell { Name = "F1", Lat = 28.60000, Lon = 48.43520, X = 100.0, Y = 0.0, DepthM = 37, Links = new[] { 1, 12 }, ACoast = false, BCoast = true },
@@ -3547,6 +3557,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Palk Strait", CellKm = 25, SizeKm = 14.43376, Lat0 = 8.70000,
+            Kind = "flashpoint", ANation = "Dravida", AFlag = "v #e8892c #f4f1e8 #2e7d32", BNation = "Taprobane", BFlag = "v #e8892c #8b1a1a #8b1a1a",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 6.70000, Lon = 77.90000, X = 0.0, Y = 0.0, DepthM = 2603, Links = new[] { 1, 9 }, ACoast = false, BCoast = false },
@@ -3986,6 +3997,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Gulf of Tonkin", CellKm = 31, SizeKm = 17.89786, Lat0 = 19.50000,
+            Kind = "flashpoint", ANation = "Champa", AFlag = "h #c8102e #e8b923 #c8102e", BNation = "Cathay", BFlag = "h #c8102e #e8b923",
             Cells = new[]
             {
                 new PlaceCell { Name = "G1", Lat = 17.00000, Lon = 107.27253, X = 186.0, Y = 0.0, DepthM = 59, Links = new[] { 1, 14, 13 }, ACoast = true, BCoast = false },
@@ -4531,6 +4543,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Strait of Malacca", CellKm = 29, SizeKm = 16.74316, Lat0 = 1.95000,
+            Kind = "trade", ANation = "Langkasuka", AFlag = "h #1f3f8c #e8b923 #c8102e", BNation = "Sundara", BFlag = "v #c8102e #f4f1e8 #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "P1", Lat = 0.30000, Lon = 103.90992, X = 435.0, Y = 0.0, DepthM = 55, Links = new[] { 1, 7, 6 }, ACoast = false, BCoast = true },
@@ -4866,6 +4879,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Sulu and Celebes Seas", CellKm = 31, SizeKm = 17.89786, Lat0 = 5.60000,
+            Kind = "archipelago", ANation = "Maharlika", AFlag = "h #1f3f8c #e8b923 #1f3f8c", BNation = "Langkasuka", BFlag = "h #1f3f8c #e8b923 #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "B1", Lat = 3.60000, Lon = 117.77981, X = 31.0, Y = 0.0, DepthM = 31, Links = new[] { 1, 18 }, ACoast = false, BCoast = true },
@@ -5409,6 +5423,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Florida Straits", CellKm = 23, SizeKm = 13.27906, Lat0 = 24.45000,
+            Kind = "chokepoint", ANation = "Atlantica", AFlag = "h #1f3f8c #f4f1e8 #c8102e #f4f1e8 #c8102e", BNation = "Antilla", BFlag = "v #1f3f8c #f4f1e8 #1f3f8c",
             Cells = new[]
             {
                 new PlaceCell { Name = "R1", Lat = 22.60000, Lon = -79.54159, X = 391.0, Y = 0.0, DepthM = 29, Links = new[] { 2, 1 }, ACoast = false, BCoast = true },
@@ -5941,6 +5956,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Panama Canal", CellKm = 31, SizeKm = 17.89786, Lat0 = 9.55000,
+            Kind = "trade", ANation = "Darien", AFlag = "v #f4f1e8 #2a5caa #c8102e #f4f1e8", BNation = "Caldera", BFlag = "h #e8b923 #1f3f8c #1f3f8c #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "M2", Lat = 8.04280, Lon = -76.77012, X = 387.5, Y = 26.8, DepthM = 41, Links = new[] { 1 }, ACoast = false, BCoast = true },
@@ -6333,6 +6349,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "San Andrés", CellKm = 25, SizeKm = 14.43376, Lat0 = 13.10000,
+            Kind = "flashpoint", ANation = "Mosquitia", AFlag = "v #2a5caa #f4f1e8 #2e7d32", BNation = "Caldera", BFlag = "h #e8b923 #1f3f8c #1f3f8c #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "C1", Lat = 11.40000, Lon = -83.63884, X = 50.0, Y = 0.0, DepthM = 59, Links = new[] { 1, 17 }, ACoast = true, BCoast = false },
@@ -6848,6 +6865,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Beagle Channel", CellKm = 8, SizeKm = 4.61880, Lat0 = -55.00000,
+            Kind = "flashpoint", ANation = "Platena", AFlag = "h #7fb2e0 #f4f1e8 #7fb2e0 #f4f1e8", BNation = "Valdora", BFlag = "v #1f3f8c #f4f1e8 #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "H1", Lat = -55.50000, Lon = -68.02295, X = 56.0, Y = 0.0, DepthM = 57, Links = new[] { 1, 17, 16 }, ACoast = false, BCoast = true },
@@ -7040,6 +7058,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Falkland Islands", CellKm = 46, SizeKm = 26.55811, Lat0 = -52.90000,
+            Kind = "flashpoint", ANation = "Platena", AFlag = "h #7fb2e0 #f4f1e8 #7fb2e0 #f4f1e8", BNation = "Albion", BFlag = "v #1f3f8c #c8102e #1f3f8c",
             Cells = new[]
             {
                 new PlaceCell { Name = "E1", Lat = -55.10000, Lon = -66.95983, X = 184.0, Y = 0.0, DepthM = 55, Links = new[] { 1 }, ACoast = true, BCoast = false },
@@ -7513,6 +7532,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Gulf of Finland", CellKm = 25, SizeKm = 14.43376, Lat0 = 59.92500,
+            Kind = "flashpoint", ANation = "Kalevia", AFlag = "h #f4f1e8 #1f3f8c #f4f1e8 #f4f1e8", BNation = "Varangia", BFlag = "h #f4f1e8 #c8102e #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 58.90000, Lon = 22.30000, X = 0.0, Y = 0.0, DepthM = 37, Links = new[] { 2 }, ACoast = false, BCoast = true },
@@ -7716,6 +7736,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Korea Strait", CellKm = 20, SizeKm = 11.54701, Lat0 = 34.32500,
+            Kind = "chokepoint", ANation = "Silla", AFlag = "h #f4f1e8 #1f3f8c #f4f1e8", BNation = "Yamato", BFlag = "h #f4f1e8 #c8102e #f4f1e8",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 32.90000, Lon = 127.85000, X = 0.0, Y = 0.0, DepthM = 189, Links = new[] { 1, 9 }, ACoast = false, BCoast = false },
@@ -8112,6 +8133,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Northern Limit Line", CellKm = 20, SizeKm = 11.54701, Lat0 = 37.90000,
+            Kind = "flashpoint", ANation = "Kogurya", AFlag = "h #c8102e #1f3f8c #c8102e", BNation = "Silla", BFlag = "h #f4f1e8 #1f3f8c #f4f1e8",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 36.90000, Lon = 124.30000, X = 0.0, Y = 0.0, DepthM = 99, Links = new[] { 1, 9 }, ACoast = false, BCoast = false },
@@ -8334,6 +8356,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Taiwan Strait", CellKm = 25, SizeKm = 14.43376, Lat0 = 24.35000,
+            Kind = "flashpoint", ANation = "Cathay", AFlag = "h #c8102e #e8b923", BNation = "Formosa", BFlag = "h #1f3f8c #f4f1e8 #c8102e #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 22.30000, Lon = 117.60000, X = 0.0, Y = 0.0, DepthM = 79, Links = new[] { 1, 18 }, ACoast = false, BCoast = false },
@@ -8857,6 +8880,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "La Pérouse Strait", CellKm = 33, SizeKm = 19.05256, Lat0 = 45.00000,
+            Kind = "chokepoint", ANation = "Yamato", AFlag = "h #f4f1e8 #c8102e #f4f1e8", BNation = "Varangia", BFlag = "h #f4f1e8 #c8102e #c8102e",
             Cells = new[]
             {
                 new PlaceCell { Name = "H1", Lat = 42.60000, Lon = 143.73463, X = 231.0, Y = 0.0, DepthM = 77, Links = new[] { 1, 12 }, ACoast = true, BCoast = false },
@@ -9445,6 +9469,7 @@ public static partial class PlaceData
         new PlaceCells
         {
             Name = "Spratly Islands", CellKm = 50, SizeKm = 28.86751, Lat0 = 10.40000,
+            Kind = "archipelago", ANation = "Champa", AFlag = "h #c8102e #e8b923 #c8102e", BNation = "Maharlika", BFlag = "h #1f3f8c #e8b923 #1f3f8c",
             Cells = new[]
             {
                 new PlaceCell { Name = "A1", Lat = 8.30000, Lon = 108.70000, X = 0.0, Y = 0.0, DepthM = 135, Links = new[] { 1, 24 }, ACoast = false, BCoast = false },

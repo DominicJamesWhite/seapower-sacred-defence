@@ -24,7 +24,26 @@ public class Scenario
     public string Theatre;
     /// <summary>For a real place: whether the player's coast is its side A. Side B by default.</summary>
     public bool PlayerIsA;
+    /// <summary>Whose suppliers start friendly to the player.</summary>
+    public Alignment Alignment = Alignment.NonAligned;
+    /// <summary>The rank chosen, from 0 to 4. Rank 2 is the opponent at four times the player's budget and fleet.</summary>
+    public int Difficulty { get; private set; } = 2;
+
+    /// <summary>How many times the player's budget and starting fleet the opponent has, at each rank. A design choice.</summary>
+    public static readonly double[] OpponentMultiples = { 2, 3, 4, 6, 8 };
+
+    /// <summary>Sets the rank, and the opponent's budget and starting fleet with it.</summary>
+    public Scenario WithDifficulty(int rank)
+    {
+        Difficulty = System.Math.Clamp(rank, 0, OpponentMultiples.Length - 1);
+        NeighbourBudget = PlayerBudget * OpponentMultiples[Difficulty];
+        NeighbourStartFleet = PlayerStartFleet * OpponentMultiples[Difficulty];
+        return this;
+    }
 }
+
+/// <summary>Which bloc's suppliers start friendly to the player.</summary>
+public enum Alignment { NonAligned, West, East }
 
 /// <summary>
 /// The small nation's campaign against its neighbour: monthly turns in peace, and in war a clock that runs in steps of ten minutes.
@@ -101,7 +120,7 @@ public partial class Campaign
         Theatre = Scenario.Theatre == null ? drawn : Theatre.Named(Scenario.Theatre, Scenario.PlayerIsA) ?? drawn;
         Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
         Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
-        foreach (var s in Suppliers.All) Player.Relations[s] = 0.5;
+        foreach (var s in Suppliers.All) Player.Relations[s] = Suppliers.StartingRelation(Scenario.Alignment, s);
 
         Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
         doctrineWeights = Doctrines[Doctrine];
@@ -112,7 +131,7 @@ public partial class Campaign
         if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
 
         StartingFleet(Player, Scenario.PlayerStartFleet, PlayerDefaultKinds, Theatre.DefenderPort,
-            i => i.Supplier != Suppliers.Local && !i.IsMinefield);
+            i => i.Supplier != Suppliers.Local && !i.IsMinefield && Player.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow);
         StartingFleet(Neighbour, Scenario.NeighbourStartFleet, doctrineWeights, Theatre.AttackerPort,
             i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips));
         StartCrews(Player);
