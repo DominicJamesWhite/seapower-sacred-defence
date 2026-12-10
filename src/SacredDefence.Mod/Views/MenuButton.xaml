@@ -4,14 +4,12 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,260,0,0">
     <Rectangle Fill="{DynamicResource Brush.Window.BackgroundDark}" Opacity="0.75"/>
-    <StackPanel>
-        <Button Style="{DynamicResource MenuButton}" Command="{Binding OpenCommand}" Focusable="False" MinWidth="300" Padding="30,15">
-            <StackPanel>
-                <TextBlock Text="SACRED DEFENCE" FontSize="25"/>
-                <TextBlock Text="Build a navy, then defend your country" FontSize="12" Foreground="{DynamicResource Brush.Foreground.Normal}" Margin="0,2,0,0"/>
-            </StackPanel>
-        </Button>
-        <Button Command="{Binding NewCommand}" Focusable="False" HorizontalAlignment="Right" Padding="10,3" FontSize="12" Margin="0,0,30,10"
-                Content="{Binding NewText}" ToolTip="Ends the saved campaign and starts a new one."/>
+    <StackPanel MinWidth="300" Margin="30,15,30,10">
+        <TextBlock Text="SACRED DEFENCE" FontSize="25" Foreground="{DynamicResource Brush.Foreground.Emphasis}"/>
+        <TextBlock Text="Build a navy, then defend your country" FontSize="12" Foreground="{DynamicResource Brush.Foreground.Normal}" Margin="0,2,0,8"/>
+        <Button Style="{DynamicResource MenuButton}" Command="{Binding ContinueCommand}" IsEnabled="{Binding CanContinue}" Focusable="False"
+                Content="CONTINUE" FontSize="20" HorizontalContentAlignment="Left" Padding="0,4"/>
+        <Button Style="{DynamicResource MenuButton}" Command="{Binding NewCommand}" Focusable="False"
+                Content="{Binding NewText}" FontSize="20" HorizontalContentAlignment="Left" Padding="0,4"/>
     </StackPanel>
 </Grid>

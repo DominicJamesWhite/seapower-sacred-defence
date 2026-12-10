@@ -11,7 +11,7 @@ using UnityEngine;
 namespace SacredDefence.Mod;
 
 /// <summary>
-/// The main menu's SACRED DEFENCE button, at the right edge of the screen below the middle, added to the menu's root
+/// The main menu's SACRED DEFENCE entry: its title, then CONTINUE and NEW CAMPAIGN as the game's menu buttons, at the right edge of the screen below the middle, added to the menu's root
 /// panel. It shows only while the main menu is the menu's window. Each return to the menu builds a new menu, so the
 /// button is attached again to whichever root the menu has.
 /// </summary>
@@ -51,7 +51,7 @@ public class MenuButton : MonoBehaviour
         var menu = Singleton<MenuSystemViewModel>.Instance;
         var root = menu.RootControl;
         if (root == null) return;
-        if (attachedTo != root || button == null || button.Parent == null) Attach(root);
+        if (attachedTo != root || button == null || button.Parent == null) { Attach(root); model.Refresh(); }
         if (button == null) return;
 
         model.Lapse();
@@ -99,12 +99,17 @@ public class MenuButton : MonoBehaviour
 
     public sealed class Model : Observable
     {
-        public ICommand OpenCommand { get; } = new DelegateCommand(_ => Play(Session.Open));
+        /// <summary>CONTINUE loads the saved campaign. It is greyed out when there is none.</summary>
+        public ICommand ContinueCommand { get; } = new DelegateCommand(_ => Play(Session.Open));
+        public bool CanContinue => Session.HasSave;
 
         /// <summary>NEW CAMPAIGN asks in the game's message box before it ends the saved campaign. If that box will not
         /// open, the button asks to be pressed again within a few seconds instead.</summary>
         public ICommand NewCommand { get; }
         public string NewText => confirming && Time.realtimeSinceStartup - askedAt < 5f ? "PRESS AGAIN TO START OVER" : "NEW CAMPAIGN";
+
+        /// <summary>Reads again whether a saved campaign exists, each time the main menu shows.</summary>
+        internal void Refresh() => Changed(nameof(CanContinue));
         bool confirming;
         float askedAt;
 
@@ -119,6 +124,7 @@ public class MenuButton : MonoBehaviour
                     Start();
                     return;
                 }
+                if (!Session.HasSave) { Start(); return; }
                 if (GameAsk(MainMenuView.Instance, "Start a new campaign? The saved campaign will be lost.", Start)) return;
                 confirming = true;
                 askedAt = Time.realtimeSinceStartup;

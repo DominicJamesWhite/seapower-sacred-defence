@@ -15,6 +15,9 @@ static class Session
 {
     static readonly string Folder = Path.Combine(Application.persistentDataPath, "SacredDefence");
     static string SavePath => Path.Combine(Folder, "campaign.txt");
+
+    /// <summary>Whether a saved campaign exists to continue.</summary>
+    internal static bool HasSave => File.Exists(SavePath);
     /// <summary>Beside the mod's DLL, or in its folder under StreamingAssets if the loader read the DLL from memory.</summary>
     static string CataloguePath
     {
