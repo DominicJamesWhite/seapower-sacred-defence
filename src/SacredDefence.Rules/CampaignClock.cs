@@ -283,8 +283,8 @@ public partial class Campaign
     /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
     /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. In war it
     /// also stops when one of the human's ships is hit, when the human first tracks an enemy ship it did not track as the
-    /// jump began, or at a battle with a unit not already in contact then. The rules track surface ships only. Whatever
-    /// follows is the game's to fight.</item>
+    /// jump began, or at a battle with a unit not already in contact then. The human's ships listen for submarines by
+    /// sonar, as SearchSubmarines does. Whatever follows is the game's to fight.</item>
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
@@ -316,7 +316,8 @@ public partial class Campaign
             FindBattles();
             standing.UnionWith(PendingBattles.SelectMany(e => e.Units));
             PendingBattles.Clear();
-            trackedAtStart.UnionWith(Computer.Afloat.Where(u => u.Item.IsSurface && Tracked(Human, u)));
+            SearchSubmarines(Human, Computer);
+            trackedAtStart.UnionWith(Computer.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && Tracked(Human, u)));
         }
         string Jumped(int m) => $"Time jumped {(m + 30) / 60} h.";
         var wasJumping = jumping;
@@ -364,6 +365,7 @@ public partial class Campaign
                         LayMines();
                         Search(Player, Neighbour, share);
                         Search(Neighbour, Player, share);
+                        SearchSubmarines(Human, Computer);
                         FindBattles();
                     }
                     WarMinute += Tuning.StepMinutes;
@@ -371,7 +373,7 @@ public partial class Campaign
                     // first tracks an enemy ship; or at a battle with a unit not in contact as the jump began, as when an
                     // unseen submarine fires. The battle is fought in the game.
                     var hit = hurt.Keys.FirstOrDefault(u => u.Sunk || u.Damage > hurt[u] + 1e-9);
-                    var seen = war ? Computer.Afloat.FirstOrDefault(u => u.Item.IsSurface && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
+                    var seen = war ? Computer.Afloat.FirstOrDefault(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
                     var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
                     PendingBattles.Clear();
                     if (hit != null || seen != null || fresh != null)
@@ -380,7 +382,7 @@ public partial class Campaign
                         if (hit != null)
                             Say($"{hit.Name} {(hit.Sunk ? "lost" : "hit")} near {Theatre.Zones[Theatre.AreaAt(hit.X, hit.Y)]}. {Jumped(done)}", LogKind.War, hit.Zone);
                         else if (seen != null)
-                            Say($"Contact: enemy ship near {Theatre.Zones[seen.Zone]}. {Jumped(done)}", LogKind.War, seen.Zone);
+                            Say($"Contact: enemy {(seen.Item.IsSubmarine ? "submarine" : "ship")} near {Theatre.Zones[seen.Zone]}. {Jumped(done)}", LogKind.War, seen.Zone);
                         else
                             Say($"Contact near {Theatre.Zones[fresh.Zone]}. {Jumped(done)}", LogKind.War, fresh.Zone);
                         break;
@@ -1000,6 +1002,26 @@ public partial class Campaign
             foreach (var (x, y, reach, chance) in eyes)
                 if ((t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y) <= reach * reach) miss *= 1 - chance;
             if (side == Player && CoastWatchersSee(t)) miss *= coastMiss;
+            if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
+        }
+    }
+
+    /// <summary>
+    /// A side listens for the enemy's submarines at sea. Each of its ships and submarines with a sonar searches out to its
+    /// sonar's longest range, from the game's data. Each step, an enemy submarine within reach is found with the searcher's
+    /// readiness as the chance, as Search does for ships. Run only in time jumps: elsewhere the game's sensors do this.
+    /// </summary>
+    void SearchSubmarines(Side side, Side enemy)
+    {
+        var targets = enemy.Afloat.Where(u => u.Item.IsSubmarine && Theatre.IsSea(u.Zone) && !u.Sunk && u.ArrivesDay <= Today).ToList();
+        if (targets.Count == 0) return;
+        var ears = side.Afloat.Where(u => !u.Item.IsAircraft && !u.Item.IsShore && u.Item.SonarKm > 0 && Theatre.IsSea(u.Zone)
+                                          && u.Crew != Crew.None && !u.InRefit && u.Readiness > 0 && u.ArrivesDay <= Today).ToList();
+        foreach (var t in targets)
+        {
+            double miss = 1;
+            foreach (var u in ears)
+                if ((t.X - u.X) * (t.X - u.X) + (t.Y - u.Y) * (t.Y - u.Y) <= u.Item.SonarKm * u.Item.SonarKm) miss *= 1 - u.Readiness;
             if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
         }
     }

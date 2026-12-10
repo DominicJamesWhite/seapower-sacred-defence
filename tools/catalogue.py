@@ -362,6 +362,19 @@ def air_radar_km(sections):
     return best
 
 
+def sonar_km(sections):
+    """The longest active or passive range of any sonar the unit carries, in km, as the game gives it."""
+    surface_radar_km(sections)
+    best = 0.0
+    for name, system in sections.items():
+        if not re.fullmatch(r"SensorSystem\d+", name) or system.get("Type") != "Sonar":
+            continue
+        sensor = _SENSORS.get(system.get("SystemName", ""), {})
+        for key in ("ActiveRange", "PassiveRange"):
+            best = max(best, float(re.sub(r"[^\d.]", "", sensor.get(key, "0").split("//")[0]) or 0))
+    return best
+
+
 def _guesses(key, item, sections, guessed):
     """Which of an item's figures are guesses: its price, a weapon's price, or its build time."""
     found = set()
@@ -482,7 +495,7 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
-                "surface_radar_km": 0.0, "seeker_km": 0.0, "visual_id_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
+                "surface_radar_km": 0.0, "sonar_km": 0.0, "seeker_km": 0.0, "visual_id_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
                 "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
@@ -551,6 +564,7 @@ def main():
             "range_km": reach,
             "guessed": sorted(_guesses(key, item, sections, guessed)),
             "surface_radar_km": surface_radar_km(sections),
+            "sonar_km": sonar_km(sections),
             "seeker_km": seeker,
             "visual_id_km": visual_id_km(sections),
             "air_radar_km": air_radar_km(sections),

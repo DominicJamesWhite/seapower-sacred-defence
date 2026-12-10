@@ -35,6 +35,7 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "sonar_km": 0.0,
   "seeker_km": 24.1,
   "visual_id_km": 13.9,
   "air_radar_km": 0.0,
@@ -104,6 +105,7 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "sonar_km": 0.0,
   "seeker_km": 24.1,
   "visual_id_km": 13.9,
   "air_radar_km": 22.2,
@@ -174,6 +176,7 @@
    "running cost"
   ],
   "surface_radar_km": 86.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 13.9,
   "air_radar_km": 86.0,
@@ -235,6 +238,7 @@
    "running cost"
   ],
   "surface_radar_km": 46.0,
+  "sonar_km": 0.0,
   "seeker_km": 27.8,
   "visual_id_km": 13.9,
   "air_radar_km": 46.0,
@@ -300,6 +304,7 @@
    "running cost"
   ],
   "surface_radar_km": 111.1,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 13.9,
   "air_radar_km": 111.1,
@@ -367,6 +372,7 @@
    "running cost"
   ],
   "surface_radar_km": 74.0,
+  "sonar_km": 0.0,
   "seeker_km": 24.1,
   "visual_id_km": 13.9,
   "air_radar_km": 37.0,
@@ -428,6 +434,7 @@
    "running cost"
   ],
   "surface_radar_km": 25.0,
+  "sonar_km": 5.0,
   "seeker_km": 0.9,
   "visual_id_km": 9.3,
   "air_radar_km": 25.0,
@@ -485,6 +492,7 @@
    "running cost"
   ],
   "surface_radar_km": 50.0,
+  "sonar_km": 5.0,
   "seeker_km": 0.4,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -541,6 +549,7 @@
    "running cost"
   ],
   "surface_radar_km": 46.0,
+  "sonar_km": 10.0,
   "seeker_km": 1.0,
   "visual_id_km": 9.3,
   "air_radar_km": 46.0,
@@ -597,6 +606,7 @@
    "endurance"
   ],
   "surface_radar_km": 60.0,
+  "sonar_km": 110.0,
   "seeker_km": 0.6,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -653,6 +663,7 @@
    "running cost"
   ],
   "surface_radar_km": 80.0,
+  "sonar_km": 23.0,
   "seeker_km": 0.9,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -709,6 +720,7 @@
    "running cost"
   ],
   "surface_radar_km": 37.0,
+  "sonar_km": 10.0,
   "seeker_km": 1.9,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -767,6 +779,7 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -831,6 +844,7 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -894,6 +908,7 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "sonar_km": 6.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -958,6 +973,7 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "sonar_km": 9.0,
   "seeker_km": 22.2,
   "visual_id_km": 16.7,
   "air_radar_km": 150.0,
@@ -1020,6 +1036,7 @@
    "running cost"
   ],
   "surface_radar_km": 277.0,
+  "sonar_km": 8.0,
   "seeker_km": 0.0,
   "visual_id_km": 13.9,
   "air_radar_km": 277.0,
@@ -1081,6 +1098,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "sonar_km": 18.0,
   "seeker_km": 0.0,
   "visual_id_km": 20.4,
   "air_radar_km": 370.0,
@@ -1140,6 +1158,7 @@
   },
   "guessed": [],
   "surface_radar_km": 60.0,
+  "sonar_km": 18.0,
   "seeker_km": 27.8,
   "visual_id_km": 20.4,
   "air_radar_km": 270.0,
@@ -1210,6 +1229,7 @@
    "running cost"
   ],
   "surface_radar_km": 407.4,
+  "sonar_km": 65.0,
   "seeker_km": 37.0,
   "visual_id_km": 20.4,
   "air_radar_km": 407.4,
@@ -1271,6 +1291,7 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "sonar_km": 10.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 300.0,
@@ -1342,6 +1363,7 @@
   },
   "guessed": [],
   "surface_radar_km": 89.0,
+  "sonar_km": 10.0,
   "seeker_km": 37.0,
   "visual_id_km": 20.4,
   "air_radar_km": 463.0,
@@ -1407,6 +1429,7 @@
    "running cost"
   ],
   "surface_radar_km": 370.0,
+  "sonar_km": 8.0,
   "seeker_km": 0.0,
   "visual_id_km": 20.4,
   "air_radar_km": 370.0,
@@ -1483,6 +1506,7 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "sonar_km": 11.5,
   "seeker_km": 27.8,
   "visual_id_km": 16.7,
   "air_radar_km": 300.0,
@@ -1542,6 +1566,7 @@
   },
   "guessed": [],
   "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
   "seeker_km": 0.0,
   "visual_id_km": 20.4,
   "air_radar_km": 520.0,
@@ -1605,6 +1630,7 @@
   },
   "guessed": [],
   "surface_radar_km": 407.4,
+  "sonar_km": 70.0,
   "seeker_km": 37.0,
   "visual_id_km": 24.1,
   "air_radar_km": 407.4,
@@ -1668,6 +1694,7 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "sonar_km": 70.0,
   "seeker_km": 37.0,
   "visual_id_km": 24.1,
   "air_radar_km": 400.0,
@@ -1733,6 +1760,7 @@
    "running cost"
   ],
   "surface_radar_km": 500.0,
+  "sonar_km": 8.0,
   "seeker_km": 92.6,
   "visual_id_km": 24.1,
   "air_radar_km": 370.0,
@@ -1798,6 +1826,7 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "sonar_km": 10.0,
   "seeker_km": 33.3,
   "visual_id_km": 24.1,
   "air_radar_km": 500.0,
@@ -1863,6 +1892,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 74.1,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 550.0,
@@ -1922,6 +1952,7 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 550.0,
@@ -1993,6 +2024,7 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 550.0,
@@ -2064,6 +2096,7 @@
   },
   "guessed": [],
   "surface_radar_km": 104.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 740.0,
@@ -2118,6 +2151,7 @@
   },
   "guessed": [],
   "surface_radar_km": 400.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 463.0,
@@ -2174,6 +2208,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 520.0,
@@ -2235,6 +2270,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 415.0,
@@ -2297,6 +2333,7 @@
    "running cost"
   ],
   "surface_radar_km": 90.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 260.0,
@@ -2358,6 +2395,7 @@
    "running cost"
   ],
   "surface_radar_km": 500.0,
+  "sonar_km": 40.0,
   "seeker_km": 46.3,
   "visual_id_km": 27.8,
   "air_radar_km": 500.0,
@@ -2423,6 +2461,7 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "sonar_km": 40.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 500.0,
@@ -2490,6 +2529,7 @@
   },
   "guessed": [],
   "surface_radar_km": 463.0,
+  "sonar_km": 70.0,
   "seeker_km": 37.0,
   "visual_id_km": 24.1,
   "air_radar_km": 463.0,
@@ -2557,6 +2597,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 27.8,
   "visual_id_km": 7.4,
   "air_radar_km": 0.0,
@@ -2616,6 +2657,7 @@
    "weapon price"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 27.8,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -2674,6 +2716,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 22.2,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -2732,6 +2775,7 @@
    "running cost"
   ],
   "surface_radar_km": 140.0,
+  "sonar_km": 0.0,
   "seeker_km": 18.5,
   "visual_id_km": 4.6,
   "air_radar_km": 0.0,
@@ -2779,6 +2823,7 @@
    "antisub": 0
   },
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 0.0,
   "air_radar_km": 0.0,
@@ -2827,6 +2872,7 @@
    "running cost"
   ],
   "surface_radar_km": 324.0,
+  "sonar_km": 0.0,
   "seeker_km": 296.3,
   "visual_id_km": 16.7,
   "air_radar_km": 324.0,
@@ -2883,6 +2929,7 @@
    "running cost"
   ],
   "surface_radar_km": 445.0,
+  "sonar_km": 0.0,
   "seeker_km": 74.1,
   "visual_id_km": 16.7,
   "air_radar_km": 18.0,
@@ -2939,6 +2986,7 @@
    "running cost"
   ],
   "surface_radar_km": 150.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -2993,6 +3041,7 @@
   },
   "guessed": [],
   "surface_radar_km": 277.8,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3047,6 +3096,7 @@
   },
   "guessed": [],
   "surface_radar_km": 92.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3103,6 +3153,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3159,6 +3210,7 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 11.1,
   "air_radar_km": 300.0,
@@ -3215,6 +3267,7 @@
    "running cost"
   ],
   "surface_radar_km": 111.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 11.1,
   "air_radar_km": 111.0,
@@ -3271,6 +3324,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -3327,6 +3381,7 @@
    "running cost"
   ],
   "surface_radar_km": 200.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 200.0,
@@ -3383,6 +3438,7 @@
    "running cost"
   ],
   "surface_radar_km": 110.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 11.1,
   "air_radar_km": 110.0,
@@ -3439,6 +3495,7 @@
    "running cost"
   ],
   "surface_radar_km": 324.0,
+  "sonar_km": 0.0,
   "seeker_km": 24.1,
   "visual_id_km": 16.7,
   "air_radar_km": 0.0,
@@ -3495,6 +3552,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3551,6 +3609,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3607,6 +3666,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 20.0,
@@ -3663,6 +3723,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 20.0,
@@ -3717,6 +3778,7 @@
   },
   "guessed": [],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 333.4,
@@ -3771,6 +3833,7 @@
   },
   "guessed": [],
   "surface_radar_km": 110.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 110.0,
@@ -3827,6 +3890,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 30.0,
@@ -3883,6 +3947,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 74.0,
@@ -3939,6 +4004,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -3995,6 +4061,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 30.0,
@@ -4049,6 +4116,7 @@
   },
   "guessed": [],
   "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 13.0,
   "air_radar_km": 0.0,
@@ -4103,6 +4171,7 @@
   },
   "guessed": [],
   "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 11.1,
   "air_radar_km": 0.0,
@@ -4159,6 +4228,7 @@
    "running cost"
   ],
   "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 16.7,
   "air_radar_km": 0.0,
@@ -4216,6 +4286,7 @@
    "running cost"
   ],
   "surface_radar_km": 277.8,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 14.8,
   "air_radar_km": 0.0,
@@ -4273,6 +4344,7 @@
    "running cost"
   ],
   "surface_radar_km": 277.8,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 0.0,
@@ -4330,6 +4402,7 @@
    "running cost"
   ],
   "surface_radar_km": 600.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 18.0,
@@ -4384,6 +4457,7 @@
   },
   "guessed": [],
   "surface_radar_km": 463.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 13.9,
   "air_radar_km": 463.0,
@@ -4438,6 +4512,7 @@
   },
   "guessed": [],
   "surface_radar_km": 120.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 550.0,
@@ -4495,6 +4570,7 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 18.5,
   "air_radar_km": 0.0,
@@ -4552,6 +4628,7 @@
    "running cost"
   ],
   "surface_radar_km": 175.0,
+  "sonar_km": 0.0,
   "seeker_km": 37.0,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -4609,6 +4686,7 @@
    "running cost"
   ],
   "surface_radar_km": 100.0,
+  "sonar_km": 12.0,
   "seeker_km": 0.0,
   "visual_id_km": 18.5,
   "air_radar_km": 0.0,
@@ -4665,6 +4743,7 @@
    "cruise speed"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 20.0,
   "seeker_km": 0.0,
   "visual_id_km": 18.5,
   "air_radar_km": 0.0,
@@ -4723,6 +4802,7 @@
    "running cost"
   ],
   "surface_radar_km": 200.0,
+  "sonar_km": 6.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -4780,6 +4860,7 @@
    "running cost"
   ],
   "surface_radar_km": 250.0,
+  "sonar_km": 6.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -4838,6 +4919,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 360.0,
@@ -4897,6 +4979,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 150.0,
@@ -4955,6 +5038,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 13.0,
   "air_radar_km": 0.0,
@@ -5013,6 +5097,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 9.3,
   "air_radar_km": 0.0,
@@ -5071,6 +5156,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 2.8,
   "air_radar_km": 14.5,
@@ -5128,6 +5214,7 @@
    "running cost"
   ],
   "surface_radar_km": 55.5,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 2.8,
   "air_radar_km": 55.5,
@@ -5186,6 +5273,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 14.8,
   "air_radar_km": 450.0,
@@ -5244,6 +5332,7 @@
    "running cost"
   ],
   "surface_radar_km": 80.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 5.6,
   "air_radar_km": 0.0,
@@ -5302,6 +5391,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 0.0,
@@ -5360,6 +5450,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 104.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 24.1,
   "air_radar_km": 0.0,
@@ -5423,6 +5514,7 @@
    "running cost"
   ],
   "surface_radar_km": 104.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 24.1,
   "air_radar_km": 0.0,
@@ -5485,6 +5577,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 407.4,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 24.1,
   "air_radar_km": 407.4,
@@ -5547,6 +5640,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 444.5,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 444.5,
@@ -5610,6 +5704,7 @@
    "running cost"
   ],
   "surface_radar_km": 60.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 20.4,
   "air_radar_km": 0.0,
@@ -5672,6 +5767,7 @@
    "fuel use by speed"
   ],
   "surface_radar_km": 85.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 20.4,
   "air_radar_km": 85.0,
@@ -5735,6 +5831,7 @@
    "running cost"
   ],
   "surface_radar_km": 277.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 277.0,
@@ -5806,6 +5903,7 @@
    "running cost"
   ],
   "surface_radar_km": 32.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 0.0,
@@ -5877,6 +5975,7 @@
    "running cost"
   ],
   "surface_radar_km": 300.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 300.0,
@@ -5946,6 +6045,7 @@
    "running cost"
   ],
   "surface_radar_km": 48.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 16.7,
   "air_radar_km": 0.0,
@@ -6008,6 +6108,7 @@
    "running cost"
   ],
   "surface_radar_km": 407.4,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 407.4,
@@ -6074,6 +6175,7 @@
    "running cost"
   ],
   "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
   "seeker_km": 0.0,
   "visual_id_km": 27.8,
   "air_radar_km": 0.0,

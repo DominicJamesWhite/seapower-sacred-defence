@@ -26,6 +26,7 @@ static class CatalogueFile
                 Price = (double)e["price"],
                 Displacement = (double)e["displacement"],
                 SurfaceRadarKm = (double)e["surface_radar_km"],
+                SonarKm = e["sonar_km"] == null ? 0 : (double)e["sonar_km"],
                 SeekerKm = Num(e, "seeker_km"),
                 VisualIdKm = Num(e, "visual_id_km"),
                 AirRadarKm = (double)e["air_radar_km"],

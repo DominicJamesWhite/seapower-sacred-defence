@@ -30,6 +30,7 @@ static class CatalogueFile
                 Price = e.GetProperty("price").GetDouble(),
                 Displacement = e.GetProperty("displacement").GetDouble(),
                 SurfaceRadarKm = e.GetProperty("surface_radar_km").GetDouble(),
+                SonarKm = e.TryGetProperty("sonar_km", out var sonar) ? sonar.GetDouble() : 0,
                 SeekerKm = e.TryGetProperty("seeker_km", out var seeker) && seeker.ValueKind == JsonValueKind.Number ? seeker.GetDouble() : 0,
                 VisualIdKm = e.TryGetProperty("visual_id_km", out var seen) && seen.ValueKind == JsonValueKind.Number ? seen.GetDouble() : 0,
                 AirRadarKm = e.GetProperty("air_radar_km").GetDouble(),
