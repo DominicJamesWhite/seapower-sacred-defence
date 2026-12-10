@@ -28,7 +28,17 @@ static class Traffic
         public Lane Lane;
         public List<GeoPosition> Points;
         public double Nm;
+        /// <summary>For a route to or from a commercial port: the port, and the share of its calls the route carries.</summary>
+        public TradePort Port;
+        public double PortShare;
     }
+
+    /// <summary>How far off a commercial port a ship's route ends, towards the open sea. A design choice: the port's
+    /// position is its harbour, which may be on land.</summary>
+    const double OffPortKm = 2;
+    /// <summary>A ship bound for a port this near the end of its route has arrived. A design choice, in case the last
+    /// stretch runs it aground.</summary>
+    const double ArrivedNm = 1.5;
 
     /// <summary>The speed used to size each route's cap: a civil ship at the game's telegraph 3, three fifths of its top
     /// speed. About 10 knots for the game's merchant ships.</summary>
@@ -83,7 +93,7 @@ static class Traffic
     static void Build(Campaign c)
     {
         var lanes = c.Lanes;
-        if (lanes.Length == 0) return;
+        if (lanes.Length == 0 && c.TradePorts.Length == 0) return;
         var types = Singleton<UnitMetadataProvider>.Instance.UnitData.Keys
             .Where(k => k.Item1 == "vessels" && k.Item2.StartsWith("civ_ms_")).Select(k => k.Item2).Distinct().OrderBy(t => t).ToList();
         if (types.Count == 0)
@@ -125,18 +135,166 @@ static class Traffic
                 routes.Add(r);
                 if (fresh) Fill(r, c.SailingShare);
             }
+        Ports(c, types, list, fresh);
         rateShare = c.SailingShare;
-        Entry.Log.LogInfo($"Merchant traffic: {routes.Count} routes on {lanes.Length} lanes, {types.Count} ship types"
+        Entry.Log.LogInfo($"Merchant traffic: {routes.Count} routes on {lanes.Length} lanes and {c.TradePorts.Length} ports, {types.Count} ship types"
                           + (fresh ? $", {Merchants().Count()} ships placed." : ", ships from the save kept."));
+    }
+
+    /// <summary>
+    /// Ships to and from each side's commercial ports, at the port's sourced calls. Each call is a passage in and a passage
+    /// out. Ships come in from each end of each lane, an equal share from each, a design choice, and go back out the same
+    /// way. A route follows the place's sea areas from the lane's end to the port, and ends OffPortKm off it.
+    /// </summary>
+    static void Ports(Campaign c, List<string> types, List<CivilianRoute> list, bool fresh)
+    {
+        var t = c.Theatre;
+        GeoPosition Geo((double lat, double lon) p) => new GeoPosition(p.lat, p.lon);
+        GeoPosition Centre(int a) => Geo(t.LatLonOf(t.Areas[a].X, t.Areas[a].Y));
+        double Km(int a, double x, double y) => Math.Sqrt((t.Areas[a].X - x) * (t.Areas[a].X - x) + (t.Areas[a].Y - y) * (t.Areas[a].Y - y));
+        var sea = Enumerable.Range(0, t.Areas.Count).Where(t.IsSea).ToList();
+        if (sea.Count < 2) return;
+        var ends = c.Lanes.SelectMany(l => new[] { l.Points[0], l.Points[l.Points.Length - 1] }).Distinct().ToList();
+        if (ends.Count == 0)
+        {
+            // A place with no lanes: ships come in from the map's edge, from the sea area farthest from the middle in each
+            // quarter of the compass. A design choice.
+            double cx = sea.Average(a => t.Areas[a].X), cy = sea.Average(a => t.Areas[a].Y);
+            ends = sea.GroupBy(a => (int)((Math.Atan2(t.Areas[a].X - cx, t.Areas[a].Y - cy) * 180 / Math.PI + 360) % 360 / 90))
+                .Select(g => g.OrderByDescending(a => Km(a, cx, cy)).First())
+                .Select(a => t.LatLonOf(t.Areas[a].X, t.Areas[a].Y)).ToList();
+        }
+        unknownTerrain = 0;
+        int kept = 0;
+        foreach (var port in c.TradePorts)
+        {
+            var (px, py) = t.KmOf(port.Lat, port.Lon);
+            var harbour = new GeoPosition(port.Lat, port.Lon);
+            // The last sea area on the way in: the nearest whose centre has open water all the way to the port's approach.
+            int at = -1;
+            GeoPosition off = default;
+            foreach (int a in sea.OrderBy(a => Km(a, px, py)).Take(Approaches))
+            {
+                var approach = Approach(harbour, Centre(a));
+                if (approach == null || !Water(Centre(a), approach.Value)) continue;
+                (at, off) = (a, approach.Value);
+                break;
+            }
+            if (at < 0)
+            {
+                Entry.Log.LogInfo($"Merchant traffic: no open water from the map's sea to {port.Name}, so no ships go there.");
+                continue;
+            }
+            kept++;
+            foreach (var end in ends)
+            {
+                var (ex, ey) = t.KmOf(end.lat, end.lon);
+                var inbound = new List<GeoPosition> { Geo(end) };
+                inbound.AddRange(t.Route(t.AreaAt(ex, ey), at).Select(Centre));
+                inbound.Add(off);
+                foreach (bool coming in new[] { true, false })
+                {
+                    var pts = coming ? inbound : Enumerable.Reverse(inbound).ToList();
+                    var game = new CivilianRoute
+                    {
+                        _index = list.Count + 1,
+                        _name = $"Merchant traffic, {(coming ? "to" : "from")} {port.Name}",
+                        _spawnedUnitTaskforce = Globals._neutralTaskforce,
+                        _unitsType = ObjectBase.ObjectType.Vessel,
+                        _allowedUnits = types.ToList(),
+                        _allowedUnitsData = string.Join(",", types),
+                        _allowedNations = new List<string> { "All" },
+                        _allowedNationsData = "All",
+                        _allowedLoadouts = new List<string> { "all" },
+                        _allowedLoadoutsData = "all",
+                        _repeatable = true,
+                        _radarsActive = true,
+                        _startTime = GameTime.missionElapsedTime,
+                    };
+                    game._section = $"CivilianRoute{game._index}";
+                    var r = new Route { Game = game, Points = pts, Nm = LengthNm(pts), Port = port, PortShare = 1.0 / ends.Count };
+                    SetPath(game, pts[0], pts.Skip(1).ToList());
+                    game._initialMaxUnits = game._maxUnits = (int)Math.Ceiling(r.Nm / Knots * PerDay(r, 1) / 24 * 2) + 2;
+                    SetRate(r, c.SailingShare);
+                    list.Add(game);
+                    routes.Add(r);
+                    if (fresh) Fill(r, c.SailingShare);
+                }
+            }
+        }
+        Entry.Log.LogInfo($"Merchant traffic: ships sail to {kept} of {c.TradePorts.Length} commercial ports from {ends.Count} entry points; "
+                          + $"{unknownTerrain} terrain samples had no terrain loaded.");
+    }
+
+    /// <summary>How many of the nearest sea areas are tried as a port's last area on the way in.</summary>
+    const int Approaches = 6;
+    /// <summary>The steps, in km, at which the terrain is sampled along a port's approach.</summary>
+    const double StepKm = 0.5;
+
+    /// <summary>Whether the game's terrain at a point is under the sea. A point with no terrain loaded counts as sea.</summary>
+    static bool Wet(GeoPosition p)
+    {
+        float h = TerrainUtils.GetHeightAt(p);
+        if (h <= -9999) unknownTerrain++;
+        return h < 0;
+    }
+
+    /// <summary>Points sampled where the game had no terrain loaded, for the log.</summary>
+    static int unknownTerrain;
+
+    /// <summary>Where a ship's route into a port ends: walking from the harbour towards a sea point, the first point under
+    /// the sea, then OffPortKm on. Null if the walk finds no water.</summary>
+    static GeoPosition? Approach(GeoPosition harbour, GeoPosition towards)
+    {
+        var (bearing, metres) = harbour.HeadingRangeMeters(towards);
+        double km = metres / 1000;
+        for (double d = 0; d < km; d += StepKm)
+        {
+            if (!Wet(Step(harbour, bearing, d))) continue;
+            var off = Step(harbour, bearing, Math.Min(km, d + OffPortKm));
+            return Wet(off) ? off : (GeoPosition?)null;
+        }
+        return null;
+    }
+
+    /// <summary>Whether every sampled point on the straight line between two points is under the sea.</summary>
+    static bool Water(GeoPosition a, GeoPosition b)
+    {
+        var (bearing, metres) = a.HeadingRangeMeters(b);
+        for (double d = 0; d <= metres / 1000; d += StepKm)
+            if (!Wet(Step(a, bearing, d))) return false;
+        return true;
+    }
+
+    static GeoPosition Step(GeoPosition from, double bearing, double km)
+    {
+        var p = from.GeoOffsetByDistanceOnHeading((float)(km / 1.852), (float)bearing);
+        p._height = 0;
+        return p;
+    }
+
+    /// <summary>The ships under way to or from a commercial port, each with whether the port is the human's.</summary>
+    internal static Dictionary<ObjectBase, bool> PortBound(Campaign c)
+    {
+        var bound = new Dictionary<ObjectBase, bool>();
+        foreach (var r in routes.Where(r => r.Port != null))
+            foreach (var o in r.Game.ActiveUnits)
+                if (o != null && !o.IsDestroyed) bound[o] = c.IsHumanPort(r.Port);
+        return bound;
     }
 
     /// <summary>Ships on the map a day each way along a lane, for the share that sails.</summary>
     static double PerDirection(Lane lane, double share) =>
         lane.PerDay * share / Tuning.MerchantSailingsPerShip / (lane.OneWay ? 1 : 2);
 
+    /// <summary>Ships a route sets out a day, for the share that sails.</summary>
+    static double PerDay(Route r, double share) =>
+        r.Port != null ? r.Port.PerDay / 2 * r.PortShare * share / Tuning.MerchantSailingsPerShip
+                       : PerDirection(r.Lane, share) * Timing.LaneFactor(r.Lane, now);
+
     static void SetRate(Route r, double share)
     {
-        double perDay = PerDirection(r.Lane, share) * Timing.LaneFactor(r.Lane, now);
+        double perDay = PerDay(r, share);
         r.Game._disabled = perDay < 1e-3;
         if (r.Game._disabled) return;
         float interval = (float)(86400 / perDay);
@@ -157,7 +315,7 @@ static class Traffic
     /// <summary>Spreads the ships that would be under way along a lane at random points on it, each with the rest of the lane.</summary>
     static void Fill(Route r, double share)
     {
-        int n = (int)Math.Round(r.Nm / Knots * PerDirection(r.Lane, share) / 24);
+        int n = (int)Math.Round(r.Nm / Knots * PerDay(r, share) / 24);
         var (start, rest) = (r.Game._spawnGeoPosition, r.Game._waypoints);
         try
         {
@@ -228,6 +386,9 @@ static class Traffic
         var sailed = new HashSet<ObjectBase>(routes.SelectMany(r => r.Game.ActiveUnits));
         foreach (var o in Merchants().Where(o => !sailed.Contains(o) && o.GetNumberOfWaypoints() < 1).ToList())
             o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
+        foreach (var r in routes.Where(r => r.Port != null))
+            foreach (var o in r.Game.ActiveUnits.Where(o => o != null && !o.IsDestroyed && o.GetNumberOfWaypoints() == 1 && CivilJump.NmLeft(o) < ArrivedNm).ToList())
+                o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
     }
 
     /// <summary>Civilian ships and aircraft each side's forces have hit, each counted once, and how many of them the campaign

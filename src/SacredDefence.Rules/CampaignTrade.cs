@@ -16,6 +16,25 @@ public class Lane
     public (double lat, double lon)[] Points;
 }
 
+/// <summary>One of a side's main commercial ports at a place, with its sourced trading-ship port calls a year.</summary>
+public class TradePort
+{
+    public string Place, Name, Counts, Source;
+    /// <summary>Whether the port is on side A's coast, as in tools/places.py.</summary>
+    public bool SideA;
+    public double Lat, Lon, CallsYear;
+    public int Year;
+
+    /// <summary>Passages a day, in and out together: each call is one passage in and one out.</summary>
+    public double PerDay => CallsYear * 2 / 365;
+}
+
+public static partial class PortData
+{
+    /// <summary>A place's commercial ports that have a sourced count of port calls.</summary>
+    public static TradePort[] For(string place) => place == null ? Array.Empty<TradePort>() : All.Where(p => p.Place == place).ToArray();
+}
+
 public static partial class TrafficData
 {
     /// <summary>A place's lanes that have a sourced count of sailings.</summary>
@@ -44,6 +63,10 @@ public partial class Campaign
 
     /// <summary>The place's lanes that have a sourced count of sailings.</summary>
     public Lane[] Lanes => TrafficData.For(Theatre.Place?.Name);
+    /// <summary>The place's commercial ports with their port calls, both sides'.</summary>
+    public TradePort[] TradePorts => PortData.For(Theatre.Place?.Name);
+    /// <summary>Whether a commercial port is the human's.</summary>
+    public bool IsHumanPort(TradePort p) => Theatre.Place != null && p.SideA == Theatre.Place.PlayerIsA;
 
     /// <summary>The share of normal merchant sailings that sail today.</summary>
     public double SailingShare => !AtWar ? 1

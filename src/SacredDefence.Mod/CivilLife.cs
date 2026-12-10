@@ -83,7 +83,7 @@ static class CivilLife
         if (Time.realtimeSinceStartup >= nextIdentify)
         {
             nextIdentify = Time.realtimeSinceStartup + 2f;
-            Identify();
+            Identify(c);
             Unhome();
         }
         if (hour != ratesAt || Math.Abs(c.FishingShare - boatShare) > 0.005 || Math.Abs(c.FlightShare - flightShare) > 0.005)
@@ -475,15 +475,16 @@ static class CivilLife
     /// game's own CAP does when a contact answers its call (Utils.RevealContactToObject, "Comms", identify). Anything else
     /// stays unknown until the side identifies it.
     /// </summary>
-    static void Identify()
+    static void Identify(Campaign c)
     {
+        var bound = Traffic.PortBound(c);
         foreach (var tf in new[] { Globals._playerTaskforce, Globals._enemyTaskforce })
         {
             var host = tf?._taskforceUnits?.FirstOrDefault(u => u != null && !u.IsDestroyed && u._geoPosition != null);
             if (host == null) continue;
             foreach (var o in Civilians())
             {
-                if (!Expected(o, tf)) continue;
+                if (!Expected(o, tf, bound)) continue;
                 var seen = o.GetMapVehicle(tf);
                 if (seen == null || seen.Identified.Value) continue;
                 if (identified.TryGetValue((o, tf), out var done) && done == seen) continue;
@@ -502,9 +503,12 @@ static class CivilLife
         foreach (var k in identified.Keys.Where(k => k.Item1 == null || k.Item1.IsDestroyed).ToList()) identified.Remove(k);
     }
 
-    /// <summary>Whether a side expects a civilian: every side expects airliners, which fly filed flight plans and answer
-    /// radar with civil transponder codes. Ships are not expected: each side checks them itself.</summary>
-    static bool Expected(ObjectBase o, Taskforce tf) => o.IsAirUnit;
+    /// <summary>Whether a side expects a civilian. Every side expects airliners, which fly filed flight plans and answer
+    /// radar with civil transponder codes. A side expects a merchant ship bound for or leaving one of its own ports, whose
+    /// agents and port authorities know it is coming. It checks every other ship itself: through traffic, the other
+    /// side's port traffic and fishing boats.</summary>
+    static bool Expected(ObjectBase o, Taskforce tf, Dictionary<ObjectBase, bool> bound) =>
+        o.IsAirUnit || bound.TryGetValue(o, out bool human) && human == (tf == Globals._playerTaskforce);
 
     /// <summary>An airliner that took off from a civil airfield belongs to it, and the game would fly it back there at the
     /// end of its route. Once in the air it is let go, so it leaves the map instead.</summary>
