@@ -48,6 +48,7 @@ public class BattleWatcher : MonoBehaviour
         JumpButtons.Drop();
         Traffic.Drop();
         Minefields.Drop();
+        TerritoryTint.Drop();
         CivilLife.Drop();
         SeaTasks.Drop();
     }
@@ -124,7 +125,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -848,6 +849,7 @@ public class BattleWatcher : MonoBehaviour
         var list = watched ?? new List<Watched>();
         Traffic.Drop();
         Minefields.Drop();
+        TerritoryTint.Drop();
         CivilLife.Drop();
         Plan = null;
         watched = null;

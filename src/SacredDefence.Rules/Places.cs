@@ -132,6 +132,8 @@ public class PlaceCells
     /// </summary>
     public double MaskKm;
     public string[] Mask;
+    /// <summary>The mask as tools/places.py writes it, with both sides' land and territorial sea, kept by For.</summary>
+    public string[] SidesMask;
     /// <summary>Squares of the mask marked sea that hold a small island, as row * columns + column: tools/places.py.</summary>
     public int[] Islets = System.Array.Empty<int>();
 
@@ -150,6 +152,7 @@ public class PlaceCells
         (p.DefenderPorts, p.DefenderAirfields, p.AttackerPorts, p.AttackerAirfields) =
             playerIsA ? (APorts, AAirfields, BPorts, BAirfields) : (BPorts, BAirfields, APorts, AAirfields);
         (p.DefenderHarbour, p.AttackerHarbour) = playerIsA ? (AHarbour, BHarbour) : (BHarbour, AHarbour);
+        p.SidesMask = Mask;
         char mine = playerIsA ? 'A' : 'B', theirWaters = playerIsA ? 'b' : 'a';
         p.Mask = new string[Mask.Length];
         for (int r = 0; r < Mask.Length; r++)

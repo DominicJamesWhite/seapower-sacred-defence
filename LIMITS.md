@@ -111,6 +111,8 @@ Sources for these figures are in tools/research/peacetime-tasks.md.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
 - **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. This holds in peace and war alike. Food and stores do not limit any ship: sources gave them for Soviet ships only, so all navies run on fuel alone.
 - **Every campaign starts on 1 January 1985.** The date is a design choice. It sets the sun, moon and season, and runs on by the campaign's days. The campaign's months are 30 days each, so its month count drifts from the calendar's.
+- **The 2D map tints each side's land and 12 nm territorial sea.** Your side is in the map's friendly colour and the enemy's in its hostile colour. Land is tinted at 16% and sea at 8%, a design choice. Other countries' land and the open sea are not tinted. Sea within 12 nm of both sides goes to the nearer coast, the median line of the Law of the Sea, Article 15. Borders follow the map's 2 km squares, so they look stepped close up.
+- **The tint is turned off under Map Features on the map's menu,** as Territory. It comes back on at each mission load, as the game's own map features do, because the game does not save them.
 - **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned, as the defender. A save in a theatre with no map is put aside.
 
 ## Not yet tested in the game
@@ -126,6 +128,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 - **The computer's shore sites and bought airbases.** Each stands on its sea cell's coast, so some may end up on water.
 - **Placing shore sites is untested in the game.** PLACE ON MAP or MOVE in FLEET hands the player a map tool, built on the game's own map tools: a left click on their own land places the site. A site placed in the tactical view is made with the game's own call for land units; whether it stands at the right height is not known.
 - **NEW CAMPAIGN on the main menu.** It asks in the game's own message box, then starts a new campaign. If the box will not open, the button asks to be pressed again within 5 seconds. The message box is made by name, because its type is internal to the game.
+- **The territory tint.** It is added to the game's map drawings and Map Features menu through code the game uses only for its own entries. The entry is made through an internal constructor. If that fails, the tint still shows but cannot be turned off, and the log says so. The Aegean, the largest place, draws 1,051 shapes; the cost to the frame rate is not known.
 - **The map's size.** The map reaches 200 nm past the theatre's farthest area: about 640 nm across for the strait. Units that sail or fly past its edge may be lost to the game. The 200 nm is a design choice.
 
 ## Fuel model
