@@ -307,10 +307,30 @@ public static class Tuning
 
     // ---------- Shore sites ----------
 
-    /// <summary>Hours a shore site takes to set up at a new spot, and to pack up before it moves, by kind. Design choices,
-    /// until tools/research/shore-relocation.md gives figures.</summary>
-    public static double SiteSetUpHours(Item i) => i.Kind switch { "airbase" => 0, "samsite" => 4, _ => 2 };
-    public static double SiteTakeDownHours(Item i) => i.Kind switch { "airbase" => 0, "samsite" => 2, _ => 1 };
+    /// <summary>
+    /// Hours each shore site takes to pack up before a move, and to set up at its new spot, by catalogue key, from
+    /// tools/research/shore-relocation.md. Figures marked "design choice" have no source. A kind not listed uses the
+    /// design choice of 1 hour each way.
+    /// </summary>
+    static readonly System.Collections.Generic.Dictionary<string, (double down, double up)> SiteHours = new()
+    {
+        ["arg_itb_exocet"] = (1, 3),           // set-up: Stanley 1982, about 3 hours; pack-up: design choice
+        ["pla_hy-2_launcher"] = (2, 2),        // pack-up: CIA 1987, under 2 hours; set-up: design choice
+        ["wp_silkworm_launcher"] = (2, 2),     // as the HY-2
+        ["wp_asc_rubezh"] = (0.25, 0.1),       // set-up: 5 minutes, secondary websites only; pack-up: design choice
+        ["wp_sam_site_sa-2"] = (4, 4),         // US Army Worldwide Equipment Guide, 2001: under 4 hours each way
+        ["wp_sam_site_sa-3"] = (1.67, 2),      // same guide: 100 and 120 minutes
+        ["wp_sa-6_launcher"] = (0.1, 0.1),     // set-up: same guide, 5 minutes or less; pack-up: design choice
+        ["usa_mim-23_launcher"] = (0.5, 0.75), // Improved Hawk: 30 and 45 minutes
+        ["raf_rapier_launcher"] = (0.25, 0.25),// set-up: at least 15 minutes, uncited; pack-up: design choice
+        ["fr_sam_roland_launcher"] = (0.05, 0.05), // Roland 2: 3 minutes each way, uncited
+        ["usa_radar_tps-43"] = (0.5, 1),       // AN/TPS-43E: Westinghouse brochure
+        ["wp_cross_slot"] = (12, 24),          // no source for this Chinese radar: design choice
+        ["nato_small_airbase"] = (0, 0),       // an airbase is placed once and never moves
+    };
+
+    public static double SiteSetUpHours(Item i) => SiteHours.TryGetValue(i.Key, out var h) ? h.up : 1;
+    public static double SiteTakeDownHours(Item i) => SiteHours.TryGetValue(i.Key, out var h) ? h.down : 1;
 
     // ---------- War ----------
 
