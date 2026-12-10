@@ -55,3 +55,52 @@ From figure 9.8, 1984 to 12 October 1987, 353 attacks in all:
 - Sailings for each country, in any theatre. The Gulf figures above are totals for the Gulf, not for one side.
 - War risk premiums by year. The 0.75% and 0.45% figures are the only ones with a source.
 - What a merchant loss did to a government's support or budget.
+
+# The 2026 Iran–US war
+
+The war began on 28 February 2026, with US and Israeli strikes on Iran. Most figures below come from news reports and trackers, not yet from final official counts.
+
+## Traffic
+
+- Before the war, about 85 to 90 commercial ships a day crossed the strait by AIS, including about 48 tankers (IMF PortWatch, via hormuz.now and 3plinsider). The Congressional Research Service counts about 130 a day with all commercial traffic.
+- Iran's Revolutionary Guard warned ships by radio within hours of the first strikes that none could pass. Tracked traffic fell about 70% that day (New York Times, cited by Wikipedia). No ships showed on 1–2 March. Maersk, CMA CGM and Hapag-Lloyd suspended transits.
+- 154 ships crossed in all of March, about 5% of normal (globalmilitary.net).
+- In the 7 days to 29 November, 1.7 ships a day crossed, 96.6% fewer than a year before (IMF PortWatch; El Estrecho Digital).
+- AIS counts miss ships that cross with their transponders off. Kpler estimated oil flows of about 8.3 million barrels a day in the week to 11 November, against about 20 million before the war (IEA).
+
+## Attacks
+
+- 121 ships attacked and 24 seafarers killed in the strait, the Gulf and the Gulf of Oman by 27 October (IMO, via Seatrade Maritime).
+- At least 26 seafarers killed by 4 December (IMO, via Al Jazeera). At least 31 ships were hit in October alone.
+- Few sinkings are recorded. No reliable total was found.
+
+## Insurance
+
+- War-risk cover cost about 0.25% of hull value per transit before the war. It peaked at up to 10%, and stood at 3% to 10% later in the year (Marsh, via S&P Global and Insurance Business).
+- Protection and indemnity cover was withdrawn and the Gulf declared high risk on 5 March, leaving the strait "legally open, but effectively closed" (Wikipedia, which flags its own article as partly written by a language model).
+
+## Effect beyond the region
+
+- Brent crude first passed $100 on 8 March. March 2026 saw the largest monthly rise in the oil price on record (CNBC, via Wikipedia).
+- US petrol reached $4.15 a gallon on election day, 3 November, the highest election-day price since records began in 2000 (AAA, via WiseVoter).
+- 63% of Americans blamed the president for the rise in petrol prices in late April (NPR/PBS/Marist). 73% disapproved of his handling of petrol prices in October (New York Times/Siena).
+- In the 3 November midterms the opposition took both chambers: 19 House seats and 7 Senate seats gained by early counts (AP, via NPR stations). No source here measures how much of that was down to fuel prices.
+
+## How 2026 differs from 1984–88
+
+- In the 1980s, neither belligerent tried to close the strait. Iran itself exported through it. Traffic carried on through more than 100 attacks a year.
+- In 2026 a belligerent declared the strait closed on the first day. Traffic collapsed before most attacks happened. The threat and the loss of insurance stopped the traffic, not the losses.
+
+## Sources for 2026
+
+- IMF PortWatch, via https://hormuz.now/faq and https://3plinsider.com/research/how-much-freight-goes-through-the-strait-of-hormuz
+- https://www.elestrechodigital.com/en/indicators/ship-traffic-through-the-strait-of-hormuz
+- https://www.globalmilitary.net/conflicts/strait-of-hormuz/transits/
+- https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis
+- https://www.seatrade-maritime.com/security/iran-war-8-months-on-121-vessels-attacked-24-seafarers-killed
+- https://aljazeera.com/news/2026/12/4/mapping-150-ship-attacks-in-strait-of-hormuz-and-beyond-amid-iran-us-war
+- https://www.spglobal.com/energy/en/news-research/latest-news/shipping/072226-middle-east-shipping-insurance-costs-rise-on-hormuz-risks-marsh
+- https://www.insurancebusinessmag.com/asia/news/breaking-news/report-warrisk-insurance-braces-for-prolonged-elevated-premiums-as-hormuz-ceasefire-buckles-580560.aspx
+- https://wisevoter.com/world/us/2026/11/03/gas-record-price-midterm-election-day
+- https://www.npr.org/2026/05/06/nx-s1-5810555/trump-iran-gas-prices-midterms-polling
+- https://www.kut.org/politics/2026-11-04/democrats-win-full-control-of-congress-ushering-in-a-new-era-of-divided-government
