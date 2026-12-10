@@ -294,7 +294,7 @@ Buying from several suppliers is safer but costs more. Each missile type needs i
 - **Control of the sea is the power to destroy.** A side controls an area of sea while it can destroy what enters it. Ships in the area count. So do strike aircraft that can reach it, shore missiles in range, submarines and mines. Sailing into an area does not take control of it. Removing the enemy's means to strike there does.
 - Each day, for each area, the model works out the damage each side could do to a ship that entered it, after the other side's defences. An area is controlled by one side only when the other's threat there is close to nothing. Otherwise it is contested.
 - The attacker has a war aim, and a plan its navy follows to reach it. Every plan needs control of some area of sea for some time.
-- Outside pressure builds each day of the war until a ceasefire is forced.
+- Outside pressure builds each day with the share of normal merchant sailings that do not sail, until a ceasefire is forced. Attacks on merchant ships and closing a lane both keep sailings away.
 - After a ceasefire both sides rearm, and the war resumes.
 - The attacker wins by meeting its aim. The defender wins by making the attacker give up first.
 - Losing the war ends the campaign as a loss.

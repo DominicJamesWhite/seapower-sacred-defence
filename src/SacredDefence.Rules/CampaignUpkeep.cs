@@ -12,7 +12,7 @@ namespace SacredDefence;
 /// <item>Age: maintenance costs more each year a ship gets older, and a unit leaves service at the end of its life.</item>
 /// <item>Repair: light damage is mended in port in days. Heavy damage needs a dry dock, and takes many months. A side has
 /// only a few docks, so heavily damaged ships wait their turn.</item>
-/// <item>Time at sea: each ship can stay away from port only as long as its fuel and stores last. Then it must go home,
+/// <item>Time at sea: each ship can stay away from port only as long as its fuel lasts. Then it must go home,
 /// unless a supply ship in the same area refills it.</item>
 /// <item>Reloading: most launchers reload only in port. A few can be refilled at sea from a supply ship that carries munitions.</item>
 /// <item>Aircraft: only part of an air arm is fit to fly on any day.</item>
@@ -136,8 +136,8 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// Each ship away from port uses a day of its stores, and a ship whose fuel is not counted a day of its endurance. One that
-    /// has only a day left heads home. Fuel is burned each step, in Burn, and a ship low on it is sent home by FuelOrders. A
+    /// Each ship away from port whose fuel is not counted uses a day of its endurance. One that has only a day left heads
+    /// home. Fuel is burned each step, in Burn, and a ship low on it is sent home by FuelOrders. A
     /// supply ship alongside refills it, and rearms ships whose launchers can be refilled at sea if it carries munitions.
     /// </summary>
     void SupplyOrders(Side side)
@@ -178,7 +178,7 @@ public partial class Campaign
                 continue;
             }
             u.DaysAtSea++;
-            double days = Fuel.Burns(u.Item) ? u.Item.StoresDays : u.Item.EnduranceDays;
+            double days = Fuel.Burns(u.Item) ? 0 : u.Item.EnduranceDays;
             if (days > 0 && u.DaysAtSea >= days - Tuning.FuelReserveDays && !u.Refuelling)
             {
                 u.Refuelling = true;
@@ -189,9 +189,8 @@ public partial class Campaign
         if (side == Human && rearmed.Count > 0)
             Say($"Rearmed at sea: {Commands.Count(rearmed)}.", LogKind.Fleet, rearmed[0].Zone);
         if (side == Human)
-            foreach (var (what, ships) in new[] { ("stores", low.Where(u => Fuel.Burns(u.Item)).ToList()), ("fuel", low.Where(u => !Fuel.Burns(u.Item)).ToList()) })
-                if (ships.Count > 0)
-                    Say($"Low on {what}, heading for port: {string.Join(", ", ships.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, ships[0].Zone);
+            if (low.Count > 0)
+                Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, low[0].Zone);
     }
 
     /// <summary>Picks the aircraft fit to fly today.</summary>

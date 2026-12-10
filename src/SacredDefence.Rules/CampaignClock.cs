@@ -197,7 +197,7 @@ public partial class Campaign
 
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
-        // The human's ships the rules send home for fuel or stores in this step get a route there too, and so do those on
+        // The human's ships the rules send home for fuel in this step get a route there too, and so do those on
         // their way whose goal in the harbour changes, as from the anchorage to a berth once rearmed.
         var sentHome = played.Where(u => Human.Units.Contains(u) && !u.Refuelling).ToList();
         var homeward = played.Where(u => Human.Units.Contains(u) && u.Refuelling).ToDictionary(u => u, u => Goal(u));
@@ -279,7 +279,7 @@ public partial class Campaign
     /// <item>Each ship in the tactical view starts at the point given. A human's ship given a goal, the end of its orders
     /// there, sails for it; the computer's ships follow the campaign's orders.</item>
     /// <item>In war, ships sail, search, lay and meet mines, and refuel in the war's ten-minute steps. In peace they sail
-    /// in steps of Tuning.PeaceJumpMinutes, burn fuel and use stores, and head home when either runs low. No aircraft fly:
+    /// in steps of Tuning.PeaceJumpMinutes, burn fuel, and head home when it runs low. No aircraft fly:
     /// in the tactical view the game flies them.</item>
     /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
     /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. In war it
@@ -406,8 +406,8 @@ public partial class Campaign
     /// Moves the peace clock on by some minutes, with the business of peace, as in war:
     /// <list type="bullet">
     /// <item>Ships low on fuel head for port (FuelOrders).</item>
-    /// <item>On each new day, each ship away from port uses a day of its stores and refills in port or from a supply ship
-    /// alongside (SupplyOrders), and refits due to end that day end.</item>
+    /// <item>On each new day, a ship whose fuel is not counted uses a day of its endurance at sea, and every ship
+    /// refills in port or from a supply ship alongside (SupplyOrders), and refits due to end that day end.</item>
     /// <item>At the end of a month, the month's accounts (AdvanceMonth), which may start the war.</item>
     /// </list>
     /// </summary>
@@ -859,7 +859,7 @@ public partial class Campaign
     public static double RangeNm(Unit u) =>
         Fuel.Burns(u.Item) ? Fuel.Hours(u.Item, u.Fuel - Tuning.FuelReserveShare, Knots(u)) * Knots(u) : double.NaN;
 
-    /// <summary>What the fuel left lasts, one line each: at cruising speed, stopped, and the stores left where they are limited.</summary>
+    /// <summary>What the fuel left lasts, one line each: at cruising speed, stopped, and the range to the reserve.</summary>
     public static List<string> FuelLasts(Unit u)
     {
         var lines = new List<string>();
@@ -874,7 +874,6 @@ public partial class Campaign
             lines.Add($"{Fuel.Hours(u.Item, u.Fuel, Knots(u)) / 24:0.0} days at {Knots(u):0} kn");
             lines.Add($"{Fuel.Hours(u.Item, u.Fuel, 0) / 24:0.0} days stopped");
             lines.Add($"Range {Math.Max(0, RangeNm(u)):N0} nm to the reserve");
-            if (u.Item.StoresDays > 0) lines.Add($"Stores for {Math.Max(0, u.Item.StoresDays - u.DaysAtSea):0} days");
         }
         else if (u.Item.EnduranceDays > 0)
             lines.Add($"{Math.Max(0, u.Item.EnduranceDays - u.DaysAtSea):0} days at sea left");
@@ -892,12 +891,11 @@ public partial class Campaign
         u.Fuel = Math.Max(0, u.Fuel - Fuel.ShareAnHour(u.Item, knots) * hours);
     }
 
-    /// <summary>Whether a ship has fuel and stores to stay at sea some more days at its cruising speed and still keep its reserve.</summary>
+    /// <summary>Whether a ship has fuel to stay at sea some more days at its cruising speed and still keep its reserve.</summary>
     bool CanStayOut(Unit u, double days)
     {
         if (!Fuel.Burns(u.Item))
             return u.Item.EnduranceDays <= 0 || days <= u.Item.EnduranceDays - u.DaysAtSea;
-        if (u.Item.StoresDays > 0 && days > u.Item.StoresDays - u.DaysAtSea) return false;
         return Fuel.Hours(u.Item, u.Fuel - Tuning.FuelReserveShare, Knots(u)) >= days * 24;
     }
 

@@ -11,7 +11,7 @@ Nothing in this section has been run in the game.
 - **An attacking player has not been seen in the game.** The console plays it: ordered landings win, and a fleet left idle never lands. The shipyard's GOVERNMENT page and the setup screen's Role choice are built from code only.
 - **The computer defender meets landings, and nothing else.** It buys by one of three doctrines, and each month puts shore sites and submarines at the objective, surface ships in home waters and minelayers on a minefield. Once its ships track one of your landing ships, by the game's sensors or in a jump by the rules' search, its warships make for it and its submarines for a point in its path. Six hours after it last tracked one, they go back to their stations; the six hours are a design choice. It does not raid your ports or shipping lanes. Not yet seen in the game or the console.
 - **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war and recovers 10% in each ceasefire, so an idle attacker's war runs for years.
-- **An attacking player cannot lay mines.** Only the defender buys mines and makes minefields.
+- **An attacking player cannot lay mines.** Only the defender buys mines and makes minefields. Not built yet: both sides will lay mines anywhere at sea (docs/tactical-war.md, item 9).
 - **A distant power's starting fleet is drawn like a neighbour's.** It comes from its bloc's suppliers by the same rules, so it can hold missile boats and old frigates that a great power would not send.
 - **A distant power's hosts never withdraw.** The facing coast lends it every port and airfield for the whole campaign. The host has no forces of its own.
 - **A distant power's new aircraft reach the host airfield at once.** Its ships sail from home: the passage is the shortest sea path over the game's own terrain on a 20 km grid, which runs up to 8% long, at 15 knots.
@@ -38,19 +38,19 @@ Nothing in this section has been run in the game.
 - **Ships in refit leave the mission.** A ship going into refit, or one left without a crew, is removed from the sea. It comes back at its home port when it serves again.
 - **Delivered aircraft join an airfield only if it already holds their type.** The mod uses the game's own way of adding aircraft to a hangar, which needs a squadron of the type there. A new type waits until the mission is built again. Untested in the game.
 - **The shipyard window has five pages.** BUILDER sells new units and cancels new orders. SECOND-HAND buys offered hulls. STORES orders one full reload of the fleet's weapons of a kind at a time. FLEET sets each ship's crew level and puts off or allows its refit. GOVERNMENT sets the budget and intelligence, and in war the war measures.
-- **Mines are not sold in the Tactical View.** No game order for laying them is linked yet.
+- **Mines are not sold in the Tactical View.** No game order for laying them is linked yet. The design is in docs/tactical-war.md, item 9.
 - **The shipyard window updates only while open,** once for each batch of campaign steps.
 - **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
 - **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
-- **No merchant traffic yet.** The game loads civilian routes for aircraft and helicopters only, so merchant ships must be added as units of a side, as the game's own Hormuz mission does. The number of sailings and the cost of a loss need sources.
+- **No merchant traffic yet.** The design is set in docs/tactical-war.md, item 7. The daily sailings for each place need sources first.
 - **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
 
 ## Tactical view
 
-- **Your ships keep their orders in the game, except when low on fuel or stores.** A ship that runs low is sent to the nearest friendly port with new waypoints, and the message log says so. Once refuelled it waits there for orders. A ship in a formation is not steered: only the formation's leader takes new waypoints, so the message is the only sign. Other campaign orders to your ships are shown in the log but not steered.
+- **Your ships keep their orders in the game, except when low on fuel.** A ship that runs low is sent to the nearest friendly port with new waypoints, and the message log says so. Once refuelled it waits there for orders. A ship in a formation is not steered: only the formation's leader takes new waypoints, so the message is the only sign. Other campaign orders to your ships are shown in the log but not steered.
 - **Aircraft fuel is matched by type.** A flight in the air when the mission loads gives its aircraft the fuel it had left in the campaign. Aircraft are matched to the campaign's by type and side, so two flights of one type may swap fuel.
-- **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. This holds in peace and war alike, and so do stores: a ship away from port uses a day of them each day, and heads home with a day left.
-- **The mission's date is a placeholder.** It starts on the 15th of the campaign's month in 1985. The campaign has no calendar of its own yet.
+- **Ship fuel is worked out from positions.** Sea Power gives fuel only to aircraft. The campaign reads each ship's position every 10 minutes in war and burns fuel for the average speed. A sprint and a stop inside those 10 minutes burn less than they should. This holds in peace and war alike. Food and stores do not limit any ship: sources gave them for Soviet ships only, so all navies run on fuel alone.
+- **Every campaign starts on 1 January 1985.** The date is a design choice. It sets the sun, moon and season, and runs on by the campaign's days. The campaign's months are 30 days each, so its month count drifts from the calendar's.
 - **Saves from before the setup screen** load in their theatre on side B at the middle rank, non-aligned, as the defender. A save in a theatre with no map is put aside.
 
 ## Not yet tested in the game
@@ -72,7 +72,6 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 - **Ranges are missing for many classes.** 13 classes have a published range at one speed only. They use a guessed V₀ of 14 knots. V₀ is the speed at which the engines burn as much fuel as everything else on board. Aggressive, Jianghu I, Luda and Newport have no usable range, so theirs is guessed from their endurance. tools/research/fuel-and-speed.md has the figures.
 - **Combined plants fit only between their figures.** Ships with separate cruise and boost engines, such as the Type 21 and Petya II, burn far more above the changeover speed than one curve allows. Between their published speeds the interpolation follows the figures. Outside them it does not.
 - **Supply ships' own fuel is not counted.** They are taken to draw on the fuel they carry for others.
-- **Stores limit only Soviet ships.** No source gave food and stores endurance for Western, Chinese or Argentine surface ships, so only fuel limits them.
 - **Submarines and nuclear carriers count days at sea, not fuel.** Leaf has no cruising speed in the catalogue, so it counts days too.
 
 ## Campaign

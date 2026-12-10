@@ -184,7 +184,9 @@ static class BattleMission
         // The campaign's clock is local time. Zulu time is four minutes earlier for every degree east.
         int zulu = (int)Math.Round(c.MinuteOfDay - centre._longitude * 4);
         zulu = (zulu % 1440 + 1440) % 1440;
-        ini.AppendLine($"Date=1985,{c.Month % 12 + 1},15");
+        // Every campaign starts on 1 January 1985, a design choice; the calendar then runs on by the campaign's days.
+        var date = new DateTime(1985, 1, 1).AddDays(c.Today);
+        ini.AppendLine($"Date={date.Year},{date.Month},{date.Day}");
         ini.AppendLine($"Time={zulu / 60},{zulu % 60}");
         ini.AppendLine("ConvertTimeToLocal=False");
         ini.AppendLine($"SeaState={Math.Max(1, c.SeaState)}");

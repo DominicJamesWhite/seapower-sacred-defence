@@ -37,7 +37,6 @@ static class CatalogueFile
                 Crew = Int(e, "crew"),
                 RunningCost = Num(e, "running"),
                 EnduranceDays = Num(e, "endurance_days"),
-                StoresDays = Num(e, "stores_days"),
                 TopKnots = Num(e, "top_knots"),
                 CruiseKnots = Num(e, "cruise_knots"),
                 ReloadAtSea = Bool(e, "reload_at_sea"),

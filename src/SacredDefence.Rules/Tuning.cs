@@ -56,7 +56,7 @@ public static class Tuning
     /// <summary>Heavy damage is mended in a dock at this share of hit points in this many days: USS Stark took about 15
     /// months. That she lost about half her strength is a guess.</summary>
     public const double DockRepairShareOfHitPoints = 0.5, DockRepairDays = 450;
-    /// <summary>Days of stores, or of endurance for a ship whose fuel is not counted, a ship keeps in hand: about the trip home.</summary>
+    /// <summary>Days of endurance a ship whose fuel is not counted keeps in hand: about the trip home.</summary>
     public const double FuelReserveDays = 1;
     /// <summary>The player is warned this many hours of cruising before a ship must turn for home for fuel.</summary>
     public const int FuelWarningHours = 12;

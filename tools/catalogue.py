@@ -575,7 +575,6 @@ def main():
             "mines": int(item["mines"]) if item.get("mines") else 0,
             "crew": people(item),
             "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
-            "stores_days": float(item["stores_days"]) if item.get("stores_days") else 0.0,
             "reload_at_sea": item.get("reload_at_sea") == "yes",
             "transfers_munitions": item.get("passes_munitions") == "yes",
             "carrier_capable": item.get("carrier_capable") == "yes",
