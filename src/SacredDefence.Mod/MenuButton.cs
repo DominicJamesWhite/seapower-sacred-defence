@@ -33,6 +33,12 @@ public class MenuButton : MonoBehaviour
     {
         if (failed || Time.realtimeSinceStartup < nextCheck) return;
         nextCheck = Time.realtimeSinceStartup + CheckSeconds;
+        try { CommissionScreen.Poll?.Invoke(); }
+        catch (Exception e)
+        {
+            CommissionScreen.Poll = null;
+            Entry.Log.LogError($"Unit reference: {e}");
+        }
         try { Tick(); }
         catch (Exception e)
         {

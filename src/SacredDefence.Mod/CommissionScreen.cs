@@ -39,8 +39,13 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     /// opens one, on a layer over the page.</summary>
     readonly Dictionary<string, (SeapowerUI.Window window, ObjectInformationViewModel model)> references = new();
     UIElement page;
+    Item waiting;
+    float waitingSince;
+
+    /// <summary>Run by the main menu's per-frame check, four times a second, while a reference waits for its data.</summary>
+    internal static Action Poll;
     Panel layer;
-    static ControlTemplate windowTemplate;
+    static ResourceDictionary windowStyles;
 
     static readonly (string name, Func<Item, bool> fits)[] TabKinds =
     {
@@ -90,6 +95,35 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     void OpenReference(Item i)
     {
         if (layer == null) return;
+        // The game builds its reference data in the background after the menu appears. A unit clicked before its entry
+        // exists opens once it does, as the window would otherwise be empty. After 30 seconds it opens anyway.
+        if (ObjectInformationViewModel.ResolveUnitEntry(i.Key, 0, null) == null)
+        {
+            if (waiting == null) waitingSince = UnityEngine.Time.realtimeSinceStartup;
+            waiting = i;
+            Message = "Loading the unit reference...";
+            Changed(nameof(Message));
+            var screen = this;
+            Poll = () =>
+            {
+                var next = screen.waiting;
+                if (next == null || screen.layer == null) { Poll = null; return; }
+                bool late = UnityEngine.Time.realtimeSinceStartup - screen.waitingSince > 30;
+                if (ObjectInformationViewModel.ResolveUnitEntry(next.Key, 0, null) == null && !late) return;
+                if (late) Entry.Log.LogWarning($"The game's reference has no entry for {next.Key}.");
+                Poll = null;
+                screen.waiting = null;
+                screen.Message = "";
+                screen.Changed(nameof(Message));
+                screen.Open(next);
+            };
+            return;
+        }
+        Open(i);
+    }
+
+    void Open(Item i)
+    {
         if (references.TryGetValue(i.Key, out var open))
         {
             layer.Children.Remove(open.window);
@@ -107,7 +141,13 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
                 MaxWidth = 1200, MaxHeight = 1000, X = 160 + 30 * n, Y = 120 + 30 * n,
                 DataContext = model, Content = new ObjectInformationView { DataContext = model },
             };
-            if (WindowTemplate() is ControlTemplate t) w.Template = t;
+            // The game's window style gives the X close button; its no-scroll template is the reference window's.
+            if (WindowStyles() is ResourceDictionary d)
+            {
+                if (d.Contains(typeof(SeapowerUI.Window)) && d[typeof(SeapowerUI.Window)] is Style style) w.Style = style;
+                else w.Resources.MergedDictionaries.Add(d);
+                if (d["WindowLayoutNoScroll"] is ControlTemplate t) w.Template = t;
+            }
             string key = i.Key;
             w.CloseAction = new DelegateCommand(_ => CloseReference(key));
             references[key] = (w, model);
@@ -133,24 +173,25 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     void CloseReferences()
     {
+        waiting = null;
+        Poll = null;
         foreach (var key in references.Keys.ToList()) CloseReference(key);
     }
 
-    /// <summary>The template the game's reference window uses, from the game's own window styles.</summary>
-    static ControlTemplate WindowTemplate()
+    /// <summary>The game's own window styles: the default style, with its close button, and the window templates.</summary>
+    static ResourceDictionary WindowStyles()
     {
-        if (windowTemplate != null) return windowTemplate;
+        if (windowStyles != null) return windowStyles;
         try
         {
-            if (Noesis.GUI.LoadXaml("Assets/Scripts/Campaign/Window.xaml") is ResourceDictionary d)
-                windowTemplate = d["WindowLayoutNoScroll"] as ControlTemplate;
+            windowStyles = Noesis.GUI.LoadXaml("Assets/Scripts/Campaign/Window.xaml") as ResourceDictionary;
         }
         catch (Exception e)
         {
             Entry.Log.LogWarning($"The game's window styles did not load: {e.Message}");
         }
-        if (windowTemplate == null) Entry.Log.LogWarning("The game's window template was not found; the reference window has the default look.");
-        return windowTemplate;
+        if (windowStyles == null) Entry.Log.LogWarning("The game's window styles were not found; the reference window has the default look.");
+        return windowStyles;
     }
 
     double Cost => counts.Sum(kv => kv.Key.Price * kv.Value);
