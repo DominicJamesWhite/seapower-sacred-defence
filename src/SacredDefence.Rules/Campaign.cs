@@ -157,6 +157,8 @@ public partial class Campaign
         StartCrews(Neighbour);
         StartStocks(Player);
         StartStocks(Neighbour);
+        // Every unit has its place from the first day, so the first tactical mission finds both fleets in port.
+        foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         ChooseBaseOwner();
         UpdateEstimate();
         NewOffers();
@@ -522,7 +524,7 @@ public partial class Campaign
             CallUpConscripts(Player);
         }
         // The clock starts at midnight, with the first day's accounts kept at once.
-        WarMinute = lastMidnight = 0;
+        WarMinute = lastMidnight = PeaceMinuteOfDay;
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         StartOfDay();
         Say(View($"War. {AttackerName(true)} attacks. It wants {AimDescription}.", $"War. You attack {DefenderName}. Your aim is {AimDescription}."), LogKind.War);

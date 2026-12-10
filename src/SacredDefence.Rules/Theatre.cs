@@ -87,6 +87,11 @@ public class Theatre
 
     /// <summary>Routes round the land of a real place, from Sea Power's own terrain; null for a theatre with no real map.</summary>
     public Navigation Nav() => nav ??= Place?.Mask != null ? new Navigation(Place) : null;
+
+    /// <summary>Where a number of ships wait at a point, one to a clear sea square: see Navigation.Berths. A theatre with
+    /// no real map puts them all at the point.</summary>
+    public List<(double x, double y)> Berths(double x, double y, int count, HashSet<(double x, double y)> taken = null) =>
+        Nav()?.Berths(x, y, count, taken) ?? Enumerable.Repeat((x, y), count).ToList();
     /// <summary>What the objective is called in messages, such as "the shipping lane".</summary>
     public string ObjectiveName;
     /// <summary>Every cell the objective covers: for a lane, all of it. The single Objective cell is where the enemy aims.</summary>

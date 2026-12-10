@@ -103,8 +103,15 @@ public class BattleWatcher : MonoBehaviour
     {
         if (Singleton<MissionManager>.InstanceExists(false))
         {
-            if (!inMission) missionSeenAt = Time.realtimeSinceStartup;
+            if (!inMission) { missionSeenAt = Time.realtimeSinceStartup; pausedAtStart = false; }
             inMission = true;
+            // The campaign mission opens paused, as Survivors' runs do: the game's own pause, which the player lifts the
+            // usual way. It is held until the scene has loaded.
+            if (Plan.Campaign && !pausedAtStart)
+            {
+                if (!GameTime.IsPaused()) GameTime.Pause();
+                pausedAtStart = Singleton<SceneCreator>.InstanceExists(false) && Singleton<SceneCreator>.Instance.IsLoadingDone;
+            }
             // The mission's units appear over the first seconds of loading.
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
             Note();
@@ -130,7 +137,7 @@ public class BattleWatcher : MonoBehaviour
         Finish();
     }
 
-    bool fuelled;
+    bool fuelled, pausedAtStart;
 
     /// <summary>
     /// Gives each aircraft that starts in the air the fuel its flight had left in the campaign, by type and side, once the
@@ -397,7 +404,12 @@ public class BattleWatcher : MonoBehaviour
         {
             int side = c.Human.Units.Contains(u) ? 1 : 2;
             var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
-            var (lat, lon) = plan.LatLonOf(u.X, u.Y);
+            // A clear sea square near its spot, past those the side's other ships there would take: Theatre.Berths.
+            var own = side == 1 ? c.Human : c.Computer;
+            int before = own.Afloat.Count(o => o != u && (o.Item.IsSurface || o.Item.IsSubmarine)
+                                               && Math.Abs(o.X - u.X) < 0.5 && Math.Abs(o.Y - u.Y) < 0.5);
+            var (bx, by) = c.Theatre.Berths(u.X, u.Y, before + 1)[before];
+            var (lat, lon) = plan.LatLonOf(bx, by);
             var at = new GeoPosition(lat, lon);
             var objects = Singleton<ObjectsManager>.Instance;
             var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;

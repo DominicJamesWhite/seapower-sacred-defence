@@ -130,8 +130,10 @@ def game_height(lat, lon):
 
 def game_mask(south, west, kx, ky, width_km, height_km):
     """Sea and land on a grid of MASK_KM squares, from the game's own heights: '.' where most of the square is sea,
-    '#' where most is land. The first row is the southmost. mark_waters then marks each side's land and sea."""
+    '#' where most is land. The first row is the southmost. mark_waters then marks each side's land and sea. Also gives
+    the squares marked sea that hold some land, as (row, column)."""
     rows = []
+    partly_land = set()
     for r in range(math.ceil(height_km / MASK_KM)):
         line = ""
         for c in range(math.ceil(width_km / MASK_KM)):
@@ -141,8 +143,19 @@ def game_mask(south, west, kx, ky, width_km, height_km):
                     x, y = (c + (j + 0.5) / 3) * MASK_KM, (r + (i + 0.5) / 3) * MASK_KM
                     sea += game_height(south + y / ky, west + x / kx) < 0
             line += "." if sea >= 5 else "#"
+            if 5 <= sea < 9:
+                partly_land.add((r, c))
         rows.append(line)
-    return rows
+    return rows, partly_land
+
+
+def islets(mask, partly_land):
+    """Squares marked sea that hold some land, with sea in all eight squares round them: small islands the mask cannot
+    show. Ships are not placed on them. As row * columns + column."""
+    rows, cols = len(mask), len(mask[0])
+    sea = lambda r, c: not (0 <= r < rows and 0 <= c < cols) or mask[r][c] in ".abx"
+    return sorted(r * cols + c for r, c in partly_land
+                  if sea(r, c) and all(sea(r + dr, c + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1)))
 
 
 def mark_waters(mask, sides, divide, south, west, kx, ky):
@@ -295,10 +308,12 @@ def build(place):
         }
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
+    raw, partly_land = game_mask(south, west, kx, ky, width_km, height_km)
+    mask = mark_waters(raw, sides, divide, south, west, kx, ky)
     return {"name": place["name"], "kind": place["kind"],
             "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
-            "mask": mark_waters(game_mask(south, west, kx, ky, width_km, height_km), sides, divide, south, west, kx, ky)}
+            "mask": mask, "islets": islets(mask, partly_land)}
 
 
 def cs_string(s):
@@ -364,6 +379,7 @@ def write(built):
         homes = ", ".join(f"new PlaceHome({cs_string(bloc)}, {cs_string(name)}, {nm}, {cell})" for bloc, name, nm, cell in b["homes"])
         lines.append(f"            Homes = new PlaceHome[] {{ {homes} }},")
         lines.append(f"            MaskKm = {MASK_KM},")
+        lines.append(f"            Islets = new int[] {{ {', '.join(map(str, b['islets']))} }},")
         lines.append("            Mask = new[]")
         lines.append("            {")
         for row in b["mask"]:

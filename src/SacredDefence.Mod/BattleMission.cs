@@ -82,7 +82,6 @@ static class BattleMission
     /// aircraft. A design choice: a smaller map loads faster.</summary>
     const double MarginNm = 200;
     /// <summary>Ships at the same spot in the campaign stand this far apart, in a line across the enemy's bearing.</summary>
-    const float SpacingNm = 2f;
     const double KmPerNm = 1.852;
     /// <summary>The airfield the game places for a side's home airfield and a friendly foreign base.</summary>
     const string Airfield = "airfield_small_1";
@@ -151,8 +150,10 @@ static class BattleMission
         var sections = new StringBuilder();
         var counts = new Dictionary<string, int>();
         var formations = new Dictionary<int, List<string>>();
-        Forces(c, c.Human, 1, theirs, plan, sections, counts, formations);
-        Forces(c, c.Computer, 2, ours, plan, sections, counts, formations);
+        // The two sides' ships take sea squares from one list, so ports on one body of water do not share squares.
+        var taken = new HashSet<(double x, double y)>();
+        Forces(c, c.Human, 1, theirs, plan, sections, counts, formations, taken);
+        Forces(c, c.Computer, 2, ours, plan, sections, counts, formations, taken);
 
         var ini = new StringBuilder();
         ini.AppendLine(campaign ? "; Written by Sacred Defence for the campaign." : "; Written by Sacred Defence for one battle; rewritten for every battle.");
@@ -227,7 +228,7 @@ static class BattleMission
     /// </list>
     /// </summary>
     static void Forces(Campaign c, Side side, int tf, List<Unit> enemyVessels, BattlePlan plan, StringBuilder ini,
-        Dictionary<string, int> counts, Dictionary<int, List<string>> formations)
+        Dictionary<string, int> counts, Dictionary<int, List<string>> formations, HashSet<(double x, double y)> taken)
     {
         double ex = enemyVessels.Count > 0 ? enemyVessels.Average(u => u.X) : plan.X, ey = enemyVessels.Count > 0 ? enemyVessels.Average(u => u.Y) : plan.Y;
         var grounded = c.Grounded(side).ToList();
@@ -235,21 +236,24 @@ static class BattleMission
         var bases = new Dictionary<int, string>();
         var carriers = new Dictionary<int, string>();
 
+        // Ships at one spot, such as a port, each take a clear sea square near it: Theatre.Berths. A campaign group's ships
+        // take squares next to each other and form up as a formation from there. Other ships wait or sail alone.
         foreach (var spot in Vessels(c, side).GroupBy(u => (Math.Round(u.X * 2) / 2, Math.Round(u.Y * 2) / 2)))
         {
             var (x, y) = spot.Key;
-            float heading = (float)((Math.Atan2(ex - x, ey - y) * 180 / Math.PI + 360) % 360);
-            var middle = Geo(plan, x, y);
-            var list = spot.ToList();
-            var group = new List<string>();
-            // A group sails its leader's route. The rest keep station on it.
-            var route = c.PathOf(list[0]);
-            if (route.Count > 0) heading = (float)((Math.Atan2(route[0].x - x, route[0].y - y) * 180 / Math.PI + 360) % 360);
+            var list = spot.OrderBy(u => u.Group > 0 ? u.Group : int.MaxValue).ThenBy(u => u.Id).ToList();
+            var berths = c.Theatre.Berths(x, y, list.Count, taken);
+            var groups = new Dictionary<int, List<string>>();
             for (int i = 0; i < list.Count; i++)
             {
-                float along = (i - (list.Count - 1) / 2f) * SpacingNm;
-                var at = along >= 0 ? Offset(middle, along, (heading + 90) % 360) : Offset(middle, -along, (heading + 270) % 360);
                 var u = list[i];
+                bool grouped = u.Group > 0 && u.Item.IsSurface;
+                bool leads = !grouped || !groups.ContainsKey(u.Group);
+                var route = leads ? c.PathOf(u) : new List<(double x, double y)>();
+                var (bx, by) = berths[i];
+                var at = Geo(plan, bx, by);
+                float heading = (float)((Math.Atan2(ex - bx, ey - by) * 180 / Math.PI + 360) % 360);
+                if (route.Count > 0) heading = (float)((Math.Atan2(route[0].x - bx, route[0].y - by) * 180 / Math.PI + 360) % 360);
                 var s = Open(ini, counts, tf, u.Item.IsSubmarine ? "Submarine" : "Vessel", u.Item.Key, u.Readiness);
                 ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},{(u.Item.IsSubmarine ? "shallow" : "0")}"));
                 ini.AppendLine(Invariant($"Heading={heading:F0}"));
@@ -261,13 +265,20 @@ static class BattleMission
                     carriers[u.Id] = s;
                     AirGroup(ini, tf, grounded.Where(a => a.CarrierId == u.Id).ToList(), plan);
                 }
-                var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Leads = i == 0 || !u.Item.IsSurface, Knots = Campaign.CruiseKnots(u) };
-                foreach (var (px, py) in placed.Leads ? c.PathOf(u) : new List<(double, double)>()) placed.Path.Add(plan.LatLonOf(px, py));
+                var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Leads = leads, Knots = Campaign.CruiseKnots(u) };
+                foreach (var (px, py) in route) placed.Path.Add(plan.LatLonOf(px, py));
                 (placed.GoalLat, placed.GoalLon) = placed.Path.Count > 0 ? placed.Path[placed.Path.Count - 1] : (at._latitude, at._longitude);
                 plan.Units.Add(placed);
-                if (u.Item.IsSurface) group.Add(s);
+                if (grouped)
+                {
+                    if (!groups.TryGetValue(u.Group, out var names)) groups[u.Group] = names = new List<string>();
+                    names.Add(s);
+                }
             }
-            if (group.Count > 1) Formation(formations, tf, $"{string.Join(",", group)}|{c.Theatre.Zones[c.Theatre.AreaAt(x, y)]}|Loose|1.5|OverrideSpawnPositions|RotateStationsWithLeader");
+            // The game's own commonest formation line, with no OverrideSpawnPositions: ships start on their own squares and
+            // then take station.
+            foreach (var g in groups.Where(g => g.Value.Count > 1))
+                Formation(formations, tf, $"{string.Join(",", g.Value)}|Local|{side.GroupNames.GetValueOrDefault(g.Key) ?? c.Theatre.Zones[c.Theatre.AreaAt(x, y)]}|Loose|1.5");
         }
 
         // Land-based aircraft wait at the base in their area, or at the home airfield if their area has none.

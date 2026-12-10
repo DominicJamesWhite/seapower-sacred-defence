@@ -41,8 +41,11 @@ public partial class Campaign
 
     public bool AtWar => Phase == Phase.War || Phase == Phase.Ceasefire;
 
-    /// <summary>The time of day, in minutes after midnight.</summary>
-    public int MinuteOfDay => WarMinute % Tuning.MinutesPerDay;
+    /// <summary>The time of day, in minutes after midnight. Peace starts at Tuning.StartMinuteOfDay; a war starts at the
+    /// time of day it is declared.</summary>
+    public int MinuteOfDay => Phase == Phase.Peace ? PeaceMinuteOfDay : WarMinute % Tuning.MinutesPerDay;
+
+    int PeaceMinuteOfDay => (PeaceMinute + Tuning.StartMinuteOfDay) % Tuning.MinutesPerDay;
 
     /// <summary>The time of day as hours and minutes.</summary>
     public string Clock => $"{MinuteOfDay / 60:00}:{MinuteOfDay % 60:00}";

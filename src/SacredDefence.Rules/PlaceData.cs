@@ -106,6 +106,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] {  },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8152, 5), new PlaceHome("East", "Sevastopol", 3802, 5), new PlaceHome("China", "Zhanjiang", 4596, 5) },
             MaskKm = 2.0,
+            Islets = new int[] { 1477, 1478, 1688, 1689, 2540, 2541, 2751, 2961, 2962, 3168, 4223, 4224, 4651, 4862, 4863, 5074, 7192, 15801, 15802, 17879, 21837, 22895, 23106, 25636, 26482, 26692 },
             Mask = new[]
             {
                 "BbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbb............................................................................",
@@ -435,6 +436,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Perejil Island", 35.91390, -5.41890, 65), new PlaceSite("Ceuta", 35.88830, -5.31560, 66) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3345, 130), new PlaceHome("East", "Sevastopol", 1970, 128), new PlaceHome("China", "Zhoushan", 8340, 130) },
             MaskKm = 2.0,
+            Islets = new int[] {  },
             Mask = new[]
             {
                 "...............bbbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -799,6 +801,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Pantelleria", 36.78750, 11.99250, 106), new PlaceSite("Lampedusa", 35.51500, 12.58000, 32) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4179, 144), new PlaceHome("East", "Sevastopol", 1025, 214), new PlaceHome("China", "Zhanjiang", 7479, 26) },
             MaskKm = 2.0,
+            Islets = new int[] { 8440, 11429, 11706, 11983, 11984, 12261, 27021, 54796 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbb..................................................................................................................................................................................................",
@@ -1192,6 +1195,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Sazan Island", 40.49360, 19.28060, 73) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4614, 1), new PlaceHome("East", "Sevastopol", 837, 13), new PlaceHome("China", "Zhanjiang", 7371, 13) },
             MaskKm = 2.0,
+            Islets = new int[] { 1414, 1575, 7429, 7430 },
             Mask = new[]
             {
                 "AAAAAaAAaaaaaaaaaaa..................................................aaaaaaaaaa.....................................bbbbbbbbbbbbbbbbbBBBBBBBBbbbbbbbbbbBBBBBBBBBB",
@@ -1601,6 +1605,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Imia", 37.05080, 27.15110, 131), new PlaceSite("Kastellorizo", 36.14500, 29.58500, 86) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4840, 104), new PlaceHome("East", "Sevastopol", 338, 256), new PlaceHome("China", "Zhanjiang", 6840, 30) },
             MaskKm = 2.0,
+            Islets = new int[] { 1366, 4779, 4821, 4822, 6047, 8059, 12207, 12208, 12815, 13150, 13151, 13459, 13460, 14538, 14847, 15913, 16690, 16982, 16999, 17903, 17904, 18212, 18523, 19060, 19259, 19260, 19568, 19569, 19907, 19908, 21522, 21737, 22411, 22412, 23847, 24245, 24466, 24553, 24554, 24557, 24862, 24863, 24866, 24933, 24934, 25739, 25740, 25769, 25770, 26048, 26049, 26078, 26079, 26535, 26762, 26795, 28363, 28493, 28672, 29476, 29477, 29478, 29786, 29787, 30459, 30734, 30735, 31299, 31608, 31615, 31616, 31947, 31978, 32017, 32289, 32325, 32326, 33252, 33495, 33561, 33804, 33870, 34608, 35630, 36286, 36486, 36630, 36634, 36788, 36939, 36967, 37276, 37460, 37461, 37552, 37769, 39360, 39401, 40946, 41251, 41252, 41560, 42520, 45750, 45751, 46059, 46060, 46061, 46062, 46066, 46979, 49615, 50731, 50989, 51297, 51298, 52225, 52583, 56409, 58573, 58882, 60623, 63412, 63413, 63829, 64138, 66505, 66813, 67104, 71535, 71848, 72157, 73091, 73092, 73400, 73401, 74834, 75143, 82025, 82333, 82334, 82642, 84146, 84393, 89825 },
             Mask = new[]
             {
                 "......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaa....................................................................................................................................................",
@@ -2074,6 +2079,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Minquiers", 48.97060, -2.06190, 7) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3342, 67), new PlaceHome("East", "Baltiysk", 910, 152), new PlaceHome("China", "Zhoushan", 7364, 149) },
             MaskKm = 2.0,
+            Islets = new int[] { 11, 25, 29, 194, 564, 2585, 2586, 2768, 8419, 8602, 8603, 8784, 8785, 8786, 8967 },
             Mask = new[]
             {
                 "bBBBBBBBBBbbbBBBBBBBBBBBbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -2374,6 +2380,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Ven", 55.90580, 12.69500, 32) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 3646, 102), new PlaceHome("East", "Baltiysk", 241, 32), new PlaceHome("China", "Zhoushan", 7086, 102) },
             MaskKm = 2.0,
+            Islets = new int[] { 25, 425, 426, 427, 722, 890, 891, 1010, 1011, 1137, 1362, 1568, 1611, 1688, 2085, 3280, 3980, 4100, 4101, 4220, 4818, 4942, 5095, 5215, 5298, 5916, 6036, 6158, 6159, 6266, 7867, 7868, 9454, 9573, 9574, 10898, 11466, 14481, 15052, 15199, 15320, 15435, 15644, 16473, 16628, 16633, 17345, 17465, 17466, 17467, 18304, 18305, 18424, 18425, 18903, 19261, 19861 },
             Mask = new[]
             {
                 "AAAAaaAAAAAAAaaaaaaaaaaaaaaaaaaaAAAAaaaaaAAAaaaaaaaaaaaaaaaaaaaaaaaaaaaaAAAAAAAAAAaaaaAAAAAAaaaaaaaaaaa.................",
@@ -2691,6 +2698,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Zuqar", 14.02400, 42.76500, 71), new PlaceSite("Greater Hanish", 13.71000, 42.73000, 64) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 6578, 124), new PlaceHome("East", "Sevastopol", 2228, 124), new PlaceHome("China", "Zhanjiang", 5159, 26) },
             MaskKm = 2.0,
+            Islets = new int[] { 1621, 1806, 2723, 12717, 12718, 12898, 12902, 17863, 18046, 18048, 19153, 25078, 25232, 25633, 25634, 25967, 25968, 27112, 27113, 27482, 29271, 29334, 29516, 29642, 33782, 36260, 37479, 39472, 39840, 40025, 40026, 40210, 40581, 40605, 40606 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbb.................................",
@@ -3038,6 +3046,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Tiran", 27.95670, 34.56190, 79), new PlaceSite("Sanafir", 27.93000, 34.71000, 80) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5501, 100), new PlaceHome("East", "Sevastopol", 1152, 100), new PlaceHome("China", "Zhanjiang", 6142, 8) },
             MaskKm = 2.0,
+            Islets = new int[] { 4924, 4925, 5160, 11415, 17546, 18254, 18490, 23908, 23909, 23987, 24223, 25870, 27281, 27517, 29405 },
             Mask = new[]
             {
                 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaa......................................................................................bbbbbbbbbbbbbBBBBBBBBBBBBBB",
@@ -3427,6 +3436,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Bubiyan", 29.78330, 48.18330, 90), new PlaceSite("Warbah", 30.00000, 48.06670, 101) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8679, 10), new PlaceHome("East", "Sevastopol", 4330, 10), new PlaceHome("China", "Zhanjiang", 5141, 10) },
             MaskKm = 2.0,
+            Islets = new int[] { 7481, 7594, 14335, 14336, 14490, 14491, 14644, 14798, 14799 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbb................................................................................................",
@@ -3779,6 +3789,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Katchatheevu", 9.38330, 79.51670, 128) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 8921, 62), new PlaceHome("East", "Sevastopol", 4571, 62), new PlaceHome("China", "Zhanjiang", 2868, 87) },
             MaskKm = 2.0,
+            Islets = new int[] { 2411, 2797, 2990, 4738, 15736, 16895, 17086, 17088, 17279, 17280, 17282, 17473, 17666, 18632, 18825, 19017, 21634, 21827, 25513, 26106, 26303, 26505, 26506, 26698, 26702, 28653, 28654, 29452, 29645, 38690, 38883, 38886, 39081, 40046, 40438, 40632, 40825, 41212 },
             Mask = new[]
             {
                 "...................................................................................................bbbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -4271,6 +4282,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Bach Long Vi", 20.13330, 107.72920, 182) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6926, 248), new PlaceHome("East", "Vladivostok", 1875, 248) },
             MaskKm = 2.0,
+            Islets = new int[] { 2007, 2008, 2280, 2281, 13438, 13711, 16430, 18223, 18224, 18496, 19607, 19837, 19839, 19880, 20112, 26769, 27041, 27042, 27293, 35236, 43706, 43707, 50771, 54416, 55674, 56337, 56609, 58787, 59488, 59762, 60726, 60998, 60999, 61130, 61271, 61272, 61276, 61404, 61819, 61820, 62091 },
             Mask = new[]
             {
                 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaa.................................................................................................................................................................................",
@@ -4702,6 +4714,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Pedra Branca", 1.33030, 104.40580, 30) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 7884, 124), new PlaceHome("East", "Vladivostok", 2933, 124), new PlaceHome("China", "Zhanjiang", 1225, 124) },
             MaskKm = 2.0,
+            Islets = new int[] { 515, 516, 778, 1023, 1024, 1564, 2344, 2601, 2605, 2606, 2864, 2865, 3127, 3354, 3616, 3878, 4129, 4140, 4940, 4941, 6488, 6538, 6539, 6547, 6707, 6708, 6800, 6801, 6802, 7064, 7316, 7575, 7578, 7579, 7840, 7841, 8323, 9094, 9096, 9118, 9119, 9357, 9618, 9619, 9877, 9878, 11449, 12003, 13570, 16686, 16687, 16688, 16948, 16949, 16950, 21300, 25543, 25544, 26067, 26068, 26953, 27215, 27741, 32707, 32708, 34268, 34529, 34530, 34791, 34792, 35632, 35894, 36156, 36418, 37429, 37430, 37691, 37692, 37694, 37695, 37956, 37957, 37990 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbBBBbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbb............bbbbbbbbbbbBBBBBBBbbbbbbbbbbbbbbb",
@@ -5208,6 +5221,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Sipadan", 4.11470, 118.62880, 39), new PlaceSite("Ligitan", 4.15000, 118.88330, 40), new PlaceSite("Lahad Datu", 5.03000, 118.34000, 86) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6884, 285), new PlaceHome("East", "Vladivostok", 2302, 284), new PlaceHome("China", "Zhanjiang", 989, 268) },
             MaskKm = 2.0,
+            Islets = new int[] { 2281, 7703, 7704, 9967, 9968, 10829, 10830, 11113, 12233, 12521, 12522, 13381, 14224, 14225, 14780, 15079, 15357, 15358, 15631, 15669, 15670, 15952, 15953, 16236, 17028, 17602, 17603, 17884, 18501, 18721, 19004, 19005, 19350, 20416, 20417, 20700, 20701, 21937, 24218, 24219, 24496, 25080, 25320, 25346, 25347, 25363, 25605, 25628, 25912, 25913, 26191, 26192, 26472, 26473, 26484, 26756, 27042, 27055, 27056, 27325, 27606, 27607, 28732, 28734, 28735, 28762, 28763, 29015, 29017, 29018, 29036, 29037, 29044, 29045, 29046, 29313, 29327, 29328, 29595, 29596, 29622, 29623, 29906, 30471, 31026, 31566, 31567, 32696, 32988, 33266, 33555, 34725, 34991, 35004, 35005, 35411, 35517, 35518, 35800, 35813, 37234, 38144, 38718, 38719, 38823, 38930, 38931, 38937, 38938, 39001, 39002, 39106, 39213, 39214, 39220, 39247, 39502, 39530, 39531, 40220, 40655, 40784, 40938, 41067, 41261, 41544, 41546, 41633, 41916, 44047, 44048, 44330, 45803, 48353, 48939, 48940, 49178, 49179, 49222, 49223, 49460, 50315, 50597, 50598, 50910, 50990, 51192, 51193, 51273, 51274, 51449, 51450, 51732, 51770, 52053, 52054, 54106, 54388, 54953, 55518, 55519, 55801, 55802, 59137 },
             Mask = new[]
             {
                 "BbbbbbbBBBbbbbbbbbbbbbbbbbb................................................................................................................................................................................................................................................................",
@@ -5759,6 +5773,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] {  },
             Homes = new PlaceHome[] { new PlaceHome("East", "Baltiysk", 4691, 299), new PlaceHome("China", "Zhoushan", 8956, 299) },
             MaskKm = 2.0,
+            Islets = new int[] { 592, 593, 788, 790, 791, 986, 1779, 1780, 1973, 2169, 2171, 2960, 3158, 3549, 3550, 3723, 3747, 3923, 3934, 3964, 4509, 4866, 4906, 5064, 5094, 5101, 5104, 5105, 5296, 5483, 5494, 6254, 6260, 6261, 6296, 6297, 6298, 6456, 6457, 6458, 6459, 6492, 6690, 6851, 6867, 6868, 6876, 7061, 7444, 7446, 7447, 7448, 7449, 7454, 7455, 7649, 9701, 9899, 10072, 10489, 10490, 10660, 10687, 10857, 11835, 12033, 12820, 13216, 13217, 13414, 13415, 13612, 13613, 13810, 14007, 14008, 14206, 14207, 14405, 14406, 14604, 14800, 14802, 14998, 15000, 15002, 15003, 15199, 21059, 21249, 21473, 21668, 21671, 21674, 22460, 22464, 22465, 22480, 22482, 22483, 22658, 22662, 22680, 22681, 23460, 23461, 23659, 23660, 23688, 23856, 23857, 23858, 23859, 23860, 23861, 23863, 23866, 23867, 23886, 24056, 24065, 24262, 24263, 25279, 25476, 26073, 26271, 26277, 26455, 26462, 26463, 26468, 26472, 26666, 26668, 26669, 26671, 26672, 26857, 26869, 26870, 27053, 27057, 27063, 27067, 27068, 27069, 27251, 27252, 27263, 27265, 27266, 27450, 27452, 27461, 27462, 27463, 27464, 27472, 27864, 28265, 29425 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbBBbbbbbbBBbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbb",
@@ -6164,6 +6179,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] {  },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 1584, 161), new PlaceHome("East", "Baltiysk", 5294, 161), new PlaceHome("China", "Zhoushan", 8865, 13) },
             MaskKm = 2.0,
+            Islets = new int[] { 8191, 8471, 12691, 12692, 14319, 14320, 15160, 16944, 17122, 17223, 17503, 17685, 17966, 19179, 25573, 25846, 25851, 25852, 27518, 27524, 27525, 29440, 29441, 29929, 29930, 30483, 30763, 30764, 30765, 36368, 36647, 36648, 36650, 36930, 36931 },
             Mask = new[]
             {
                 "AAAAAaaaaaaaaaaa...............................................................................aaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -6687,6 +6703,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("San Andrés", 12.54780, -81.71890, 111), new PlaceSite("Providencia", 13.34890, -81.37470, 179), new PlaceSite("Quitasueño Bank", 14.31700, -81.16700, 258), new PlaceSite("Serrana Bank", 14.33300, -80.33300, 262) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 1469, 282), new PlaceHome("East", "Baltiysk", 5272, 293), new PlaceHome("China", "Zhoushan", 9099, 32) },
             MaskKm = 2.0,
+            Islets = new int[] { 5717, 7544, 13491, 13719, 36455, 38377 },
             Mask = new[]
             {
                 "AAAAAAAAAAAAAAaaaaaaaaaaaaaaa.......................................................................................................................................................................................................",
@@ -7013,6 +7030,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Picton", -55.07530, -66.88790, 102), new PlaceSite("Lennox", -55.23580, -66.95000, 74), new PlaceSite("Nueva", -55.23250, -66.57860, 84) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5852, 99), new PlaceHome("East", "Baltiysk", 8470, 113), new PlaceHome("China", "Zhanjiang", 9470, 14) },
             MaskKm = 2.0,
+            Islets = new int[] { 40, 41, 146, 200, 201, 232, 233, 288, 725, 812, 1027, 1114, 1670, 1759, 2155, 2583, 2981 },
             Mask = new[]
             {
                 "BBBBBBbBBBBBbbBBBBBBBBBBBBBBbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............",
@@ -7300,6 +7318,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Falkland Islands", -51.73000, -59.22000, 174) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 5777, 108), new PlaceHome("East", "Baltiysk", 8090, 211), new PlaceHome("China", "Zhanjiang", 9293, 14) },
             MaskKm = 2.0,
+            Islets = new int[] { 931, 3005, 3008, 3009, 4772, 5608, 8937, 8940, 9356, 9357, 9773, 9774, 17933, 17935, 49976, 50393, 50810, 56731, 57148, 57990, 58407, 61241, 61244, 66651, 67086, 67431, 67432, 67848, 67849, 67913, 67923, 68330, 68335, 68336, 68339, 70386, 70803, 71179, 77068, 77069, 77070, 77486, 77487, 79514, 79543, 79544, 79545, 79960, 79961, 84169, 86627, 86629, 87046, 88701, 88708, 89566, 89567, 91623, 91624, 92452, 93284, 94107, 94524 },
             Mask = new[]
             {
                 "AAAAAAAAAAAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAAAAaAaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaAAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........aaaaaaaaaaaa.................................................................................................................................................................................................................................................",
@@ -7635,6 +7654,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Gogland", 60.05000, 26.98330, 53) },
             Homes = new PlaceHome[] { new PlaceHome("West", "Norfolk", 4279, 0), new PlaceHome("China", "Zhoushan", 7720, 0) },
             MaskKm = 2.0,
+            Islets = new int[] { 253, 256, 482, 923, 7993, 8217, 8218, 8440, 8443, 8666, 9589, 9590, 9609, 9815, 9835, 10640, 11074, 11088, 11090, 11097, 11098, 11109, 11202, 11203, 11300, 11314, 11316, 11335, 11428, 11429, 11461, 11554, 11752, 11788, 12016, 12017, 12668, 12669, 12784, 12893, 12894, 13314, 13383, 13613, 13763, 13764, 13945, 13946, 14171, 15144, 15681, 15908, 16354, 16355, 16356, 16357, 16374, 16600, 17739, 17965, 17972, 17978, 17979, 18198, 18204, 18449, 18675, 19115, 19116, 19120, 19135, 19136, 19137, 19341, 19342, 19346, 19347, 19361, 19363, 19588, 19794, 21189, 21190, 21415, 21643 },
             Mask = new[]
             {
                 "BBBBBBBBBBBBBBBBBBBbBbbbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -7989,6 +8009,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] {  },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 5471, 220), new PlaceHome("East", "Vladivostok", 453, 220), new PlaceHome("China", "Zhoushan", 367, 0) },
             MaskKm = 2.0,
+            Islets = new int[] { 61, 62, 996, 997, 2050, 2204, 2233, 2359, 2360, 2423, 2840, 2994, 4873, 5016, 5792, 5930, 5946, 6731, 6732, 7199, 7353, 7354, 7846, 8000, 8108, 8262, 8437, 8591, 8592, 9070, 9222, 9224, 9225, 9376, 11345, 11346, 11499, 11500, 13887, 13900, 13901, 14029, 14037, 14658, 14812, 14959, 14971, 14973, 15112, 15117, 15574, 15575, 15728, 15729, 17608, 18363, 18364 },
             Mask = new[]
             {
                 ".......................................bbbbbbbbbbbBBBBBBBBbbbbbbbbbbbbbbbbbbbbbbbBbBBBBBBBBbbbbbBBBBBBBBBBBBbbbbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
@@ -8260,6 +8281,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Yeonpyeong", 37.66670, 125.69640, 58), new PlaceSite("Baengnyeong", 37.96670, 124.65000, 69) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 5847, 18), new PlaceHome("East", "Vladivostok", 796, 18), new PlaceHome("China", "Qingdao", 215, 0) },
             MaskKm = 2.0,
+            Islets = new int[] { 85, 193, 210, 323, 451, 1099, 1123, 1227, 1371, 1372, 1378, 1483, 1499, 1500, 1506, 1509, 1611, 1624, 1739, 2138, 2396, 2667, 2766, 2902, 2917, 3030, 3169, 3297, 4184, 4185, 4566, 4926, 4937, 4938, 5452, 5538, 5691, 5716, 5816, 5819, 6591, 6592, 8086, 8087, 8219, 11668, 12835, 12836, 12957 },
             Mask = new[]
             {
                 ".................................................................bbbbbbbbbbbbbbbbbbbbbbBBbbBbBBBBBBBBBBBBBBBBBBbbbbBbbBBBBBBBBBB",
@@ -8669,6 +8691,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Kinmen", 24.44000, 118.33000, 159), new PlaceSite("Penghu", 23.56750, 119.57750, 101) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6204, 277), new PlaceHome("East", "Vladivostok", 1182, 277) },
             MaskKm = 2.0,
+            Islets = new int[] { 1490, 9531, 9755, 10878, 11102, 11526, 11745, 11750, 11968, 11969, 12407, 12408, 12631, 12632, 16679, 16680, 16681, 16905, 17129, 17347, 17350, 17571, 17602, 22880, 24892, 25116, 25564, 25565, 25788, 25789, 33245, 33246, 33892, 34344, 34345, 34569, 34570, 34809, 34810, 35033, 35828, 36165, 36166, 36167, 36168, 36390, 36391, 36392, 36393, 36609, 36614, 36615, 36833, 36843, 37272, 37273, 37274, 37497, 37498, 38393, 38619, 38640, 38646, 38843, 38870, 41328, 41552, 41553, 41992, 41993, 42664, 42665, 42666, 42889, 42890, 45366, 45590, 45591, 48715, 48716, 48945, 49861, 50085, 50733, 50741 },
             Mask = new[]
             {
                 ".................................................................................................................................bbbbbbbbbbbbbbbbbbbbbbbbbBBBBBBBBBBBBBbbbbbbbbbbbb.............................................",
@@ -9220,6 +9243,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Kunashir", 44.11670, 145.85000, 71), new PlaceSite("Iturup", 45.03330, 147.61670, 124), new PlaceSite("Shikotan", 43.80000, 146.75000, 58), new PlaceSite("Habomai Islands", 43.48330, 146.01670, 35) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 4375, 286), new PlaceHome("China", "Zhoushan", 1264, 32) },
             MaskKm = 2.0,
+            Islets = new int[] { 12018, 13235, 13815, 15908, 16160, 16456, 24986, 24987, 25280, 25281, 25282, 25283, 25575, 30419, 33691 },
             Mask = new[]
             {
                 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaa............................................................................................................................................................................",
@@ -9786,6 +9810,7 @@ public static partial class PlaceData
             Disputed = new PlaceSite[] { new PlaceSite("Spratly Island", 8.64470, 111.92000, 31), new PlaceSite("Itu Aba", 10.37690, 114.36580, 131), new PlaceSite("Thitu", 11.05220, 114.28330, 178), new PlaceSite("Southwest Cay", 11.42940, 114.33140, 201), new PlaceSite("Namyit", 10.18170, 114.36000, 131) },
             Homes = new PlaceHome[] { new PlaceHome("West", "San Diego", 6893, 279), new PlaceHome("East", "Vladivostok", 2068, 279), new PlaceHome("China", "Zhanjiang", 539, 261) },
             MaskKm = 2.0,
+            Islets = new int[] { 1046, 1047, 1599, 1600, 4426, 18007, 18571, 23641, 24770, 25334, 33224, 33225, 33253, 43175, 50189, 50752, 50755, 50756, 51319, 51320, 63164, 63165, 63729, 64606, 85470, 90247, 90811, 115090, 116218, 123552, 123553, 124117, 125809, 126373, 129755, 129756, 130319, 130320 },
             Mask = new[]
             {
                 "......................................................................................................................................................................................................................................................................................................................................................................................................................................................................bbbbbbbbbbbbbBbbBBBbbbbbbbbbbbbb..............................................................................",

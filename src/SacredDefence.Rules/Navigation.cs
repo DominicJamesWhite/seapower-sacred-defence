@@ -16,6 +16,7 @@ public sealed class Navigation
     readonly bool[] sea;
     readonly bool[] enemy;
     readonly bool[] defender;
+    readonly HashSet<int> islets;
 
     public Navigation(PlaceCells place)
     {
@@ -25,6 +26,7 @@ public sealed class Navigation
         sea = new bool[rows * cols];
         enemy = new bool[rows * cols];
         defender = new bool[rows * cols];
+        islets = new HashSet<int>(place.Islets ?? System.Array.Empty<int>());
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
@@ -45,6 +47,118 @@ public sealed class Navigation
     {
         int c = Col(x), r = Row(y);
         return !Inside(c, r) || sea[r * cols + c];
+    }
+
+    /// <summary>
+    /// Where ships wait at a point, such as a port, one to a square: the clear squares nearest the point, reached by sea
+    /// from the sea square nearest it. A clear square has sea in all eight squares round it, so a ship there is at least
+    /// one square, 2 km, off land. Searching only by sea keeps ships out of the next bay over. If too few clear squares
+    /// are reached, the rest share the last one. Squares in taken are skipped, and those given are added to it, so two
+    /// fleets whose ports share a body of water do not share squares.
+    /// </summary>
+    public List<(double x, double y)> Berths(double x, double y, int count, HashSet<(double x, double y)> taken = null)
+    {
+        var berths = new List<(double x, double y)>();
+        if (count <= 0) return berths;
+        int start = NearestSea(Col(x), Row(y), count);
+        if (start < 0) { for (int i = 0; i < count; i++) berths.Add((x, y)); return berths; }
+        bool Clear(int c, int r)
+        {
+            if (islets.Contains(r * cols + c)) return false;
+            for (int dr = -1; dr <= 1; dr++)
+                for (int dc = -1; dc <= 1; dc++)
+                    if (Land(c + dc, r + dr)) return false;
+            return true;
+        }
+        (double, double) Centre(int cell) => ((cell % cols + 0.5) * step, (cell / cols + 0.5) * step);
+        double Km2(int cell) { var (cx, cy) = Centre(cell); return (cx - x) * (cx - x) + (cy - y) * (cy - y); }
+        // Breadth first through the sea, until there are enough clear squares and the ring that found the last is done.
+        var seen = new HashSet<int> { start };
+        var ring = new List<int> { start };
+        var clear = new List<int>();
+        while (ring.Count > 0 && clear.Count < count)
+        {
+            foreach (int cell in ring)
+                if (Clear(cell % cols, cell / cols) && taken?.Contains(Centre(cell)) != true) clear.Add(cell);
+            var next = new List<int>();
+            foreach (int cell in ring)
+                for (int dr = -1; dr <= 1; dr++)
+                    for (int dc = -1; dc <= 1; dc++)
+                    {
+                        int c = cell % cols + dc, r = cell / cols + dr;
+                        if (!Inside(c, r) || !sea[r * cols + c] || !seen.Add(r * cols + c)) continue;
+                        next.Add(r * cols + c);
+                    }
+            ring = next;
+        }
+        clear.Sort((a, b) => Km2(a).CompareTo(Km2(b)));
+        foreach (int cell in clear) { if (berths.Count == count) break; berths.Add(Centre(cell)); taken?.Add(Centre(cell)); }
+        var last = berths.Count > 0 ? berths[berths.Count - 1] : Centre(start);
+        while (berths.Count < count) berths.Add(last);
+        return berths;
+    }
+
+    int[] water;
+    int[] clearIn;
+
+    /// <summary>Labels each sea square with its body of water, the squares joined to it by sea, and counts the clear
+    /// squares in each.</summary>
+    void LabelWaters()
+    {
+        water = new int[rows * cols];
+        var counts = new List<int> { 0 };
+        for (int i = 0; i < water.Length; i++)
+        {
+            if (!sea[i] || water[i] != 0) continue;
+            int label = counts.Count, clear = 0;
+            var stack = new Stack<int>();
+            stack.Push(i);
+            water[i] = label;
+            while (stack.Count > 0)
+            {
+                int cell = stack.Pop(), c0 = cell % cols, r0 = cell / cols;
+                bool isClear = true;
+                for (int dr = -1; dr <= 1; dr++)
+                    for (int dc = -1; dc <= 1; dc++)
+                    {
+                        int c = c0 + dc, r = r0 + dr;
+                        if (Land(c, r)) isClear = false;
+                        if (!Inside(c, r) || !sea[r * cols + c] || water[r * cols + c] != 0) continue;
+                        water[r * cols + c] = label;
+                        stack.Push(r * cols + c);
+                    }
+                if (isClear) clear++;
+            }
+            counts.Add(clear);
+        }
+        clearIn = counts.ToArray();
+    }
+
+    /// <summary>The sea square nearest a square, by rings out to 50 squares, in a body of water with room for a number of
+    /// ships: a harbour basin cut off in the mask has too few clear squares. Failing that, the nearest sea square, or -1.</summary>
+    int NearestSea(int c0, int r0, int room)
+    {
+        if (water == null) LabelWaters();
+        int found = NearestSea(c0, r0, cell => clearIn[water[cell]] >= room);
+        return found >= 0 ? found : NearestSea(c0, r0, cell => true);
+    }
+
+    int NearestSea(int c0, int r0, Func<int, bool> fits)
+    {
+        for (int d = 0; d <= 50; d++)
+        {
+            int best = -1;
+            double bestD = double.MaxValue;
+            for (int r = r0 - d; r <= r0 + d; r++)
+                for (int c = c0 - d; c <= c0 + d; c++)
+                {
+                    if (Math.Max(Math.Abs(r - r0), Math.Abs(c - c0)) != d || !Inside(c, r) || !sea[r * cols + c] || !fits(r * cols + c)) continue;
+                    double dd = (c - c0) * (c - c0) + (r - r0) * (r - r0);
+                    if (dd < bestD) { bestD = dd; best = r * cols + c; }
+                }
+            if (best >= 0) return best;
+        }
+        return -1;
     }
 
     double[] fromDefender;

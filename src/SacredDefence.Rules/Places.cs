@@ -89,6 +89,8 @@ public class PlaceCells
     /// </summary>
     public double MaskKm;
     public string[] Mask;
+    /// <summary>Squares of the mask marked sea that hold a small island, as row * columns + column: tools/places.py.</summary>
+    public int[] Islets = System.Array.Empty<int>();
 
     /// <summary>The place with one coast as the player's, the defender's, and the other as the attacker's.</summary>
     public PlaceCells For(bool playerIsA)

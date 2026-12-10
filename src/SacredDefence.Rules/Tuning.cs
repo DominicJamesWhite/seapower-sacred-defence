@@ -197,6 +197,12 @@ public static class Tuning
     // ---------- The clock ----------
 
     public const int MinutesPerDay = 1440;
+
+    /// <summary>The time of day a campaign starts, in minutes after midnight: noon, so the first view is in daylight. A
+
+    /// design choice.</summary>
+
+    public const int StartMinuteOfDay = 12 * 60;
     /// <summary>Days in a month of peace. The model counts 360 days a year.</summary>
     public const int DaysPerMonth = 30;
     /// <summary>Minutes of war in one step of the clock.</summary>
