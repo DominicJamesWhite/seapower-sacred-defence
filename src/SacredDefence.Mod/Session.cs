@@ -116,14 +116,14 @@ static class Session
         $"seed {seed}", $"theatre {scenario.Theatre}", $"side {(scenario.PlayerIsA ? "a" : "b")}",
         $"rank {scenario.Difficulty}", $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
         $"role {(scenario.PlayAttacker ? "attacker" : "defender")}", $"fleet {(scenario.OwnFleet ? "own" : "random")}",
-        $"defcon {scenario.Defcon}",
+        $"tension {scenario.Defcon}",
     };
 
     /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
     /// have only a theatre line, and their player is on side B at the middle rank.</summary>
     static Scenario ReadHeader(string[] saved, out int length)
     {
-        var s = new Scenario();
+        var s = new Scenario().WithDefcon(0);
         length = 1;
         for (; length < saved.Length; length++)
         {
@@ -136,7 +136,9 @@ static class Session
             else if (parts[0] == "opponent") s.Opponent = (Opponent)Enum.Parse(typeof(Opponent), parts[1]);
             else if (parts[0] == "role") s.PlayAttacker = parts[1] == "attacker";
             else if (parts[0] == "fleet") s.OwnFleet = parts[1] == "own";
-            else if (parts[0] == "defcon") s.WithDefcon(int.Parse(parts[1]));
+            // Saves with no tension line, or the earlier defcon line, keep the timing they were played with.
+            else if (parts[0] == "tension") s.WithDefcon(int.Parse(parts[1]));
+            else if (parts[0] == "defcon") { }
             else break;
         }
         return s;

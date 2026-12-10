@@ -43,21 +43,26 @@ public class Scenario
     /// <summary>How many times the player's budget and starting fleet the opponent has, at each rank. A design choice.</summary>
     public static readonly double[] OpponentMultiples = { 2, 3, 4, 6, 8 };
 
-    /// <summary>The starting tension, from 6 (war is years away) to 1 (war could start at any month's end). 6 is the
-    /// default.</summary>
+    /// <summary>The starting tension, from 6 (war is a couple of years away) to 1 (war is hours away). 6 is the
+    /// default. 0 is the timing of saves from before the choice, so they replay as they were played.</summary>
     public int Defcon { get; private set; } = 6;
 
-    /// <summary>For each starting tension, by its number less one: the months from which the neighbour's navy is ready,
-    /// drawn at random between the two, and the months after that by which it attacks whatever the odds. DEFCON 6 is
-    /// the campaign's original timing. All are design choices.</summary>
-    public static readonly (int from, int to, int latest)[] DefconTimings =
-        { (0, 0, 2), (1, 6, 12), (6, 18, 60), (12, 36, 120), (24, 60, 240), (36, 96, 240) };
+    /// <summary>For each starting tension, by its number. At DEFCON 1 to 3 the war starts at a time drawn at
+    /// random between the hours given, whatever the odds. At DEFCON 4 to 6 the neighbour's navy is ready at a month
+    /// drawn between the months given, and the neighbour attacks once it judges the war worth the cost, or the latest
+    /// months after being ready whatever the odds. All are design choices.</summary>
+    public static readonly (int fromHours, int toHours, int fromMonths, int toMonths, int latestMonths)[] DefconTimings =
+    {
+        (0, 0, 36, 96, 240),
+        (2, 12, 0, 0, 0), (48, 168, 0, 0, 0), (168, 672, 0, 0, 0),
+        (0, 0, 2, 6, 6), (0, 0, 9, 15, 12), (0, 0, 18, 30, 24),
+    };
 
     /// <summary>Sets the starting tension, and the latest the neighbour attacks with it.</summary>
     public Scenario WithDefcon(int level)
     {
-        Defcon = System.Math.Clamp(level, 1, DefconTimings.Length);
-        MaxDelayMonths = DefconTimings[Defcon - 1].latest;
+        Defcon = System.Math.Clamp(level, 0, DefconTimings.Length - 1);
+        if (DefconTimings[Defcon].latestMonths > 0) MaxDelayMonths = DefconTimings[Defcon].latestMonths;
         return this;
     }
 
@@ -102,6 +107,22 @@ public partial class Campaign
     public int Month;
     /// <summary>The month the neighbour plans to be ready. Hidden from the player.</summary>
     public readonly int EarliestWarMonth;
+    /// <summary>At DEFCON 1 to 3, the minute of peace, counted from the campaign's start, at which the war starts; -1 at
+    /// other levels.</summary>
+    public readonly int OutbreakMinute = -1;
+    /// <summary>Minutes of peace since the campaign began.</summary>
+    public int PeaceMinutesSoFar => Month * Tuning.DaysPerMonth * Tuning.MinutesPerDay + PeaceMinute;
+    /// <summary>Minutes until a set outbreak, or int.MaxValue if there is none.</summary>
+    public int MinutesToOutbreak => OutbreakMinute < 0 || Phase != Phase.Peace ? int.MaxValue : Math.Max(0, OutbreakMinute - PeaceMinutesSoFar);
+
+    /// <summary>Starts the war if its set time has come. Returns whether it did.</summary>
+    bool Outbreak()
+    {
+        if (OutbreakMinute < 0 || Phase != Phase.Peace || PeaceMinutesSoFar < OutbreakMinute) return false;
+        StartWar();
+        return true;
+    }
+
     /// <summary>Multiplies the neighbour's resolve. Tension events move it.</summary>
     public double Tension = 1;
     public int WarStartMonth = -1;
@@ -174,8 +195,10 @@ public partial class Campaign
         }
         ChooseDistantPower(seed);
         if (Scenario.PlayAttacker) HumanAttackerSuppliers();
-        var timing = Scenario.DefconTimings[Scenario.Defcon - 1];
-        EarliestWarMonth = rng.Next(timing.from, timing.to + 1);
+        // One draw either way, so the rest of the campaign's draws do not depend on the tension.
+        var timing = Scenario.DefconTimings[Scenario.Defcon];
+        if (timing.toHours > 0) OutbreakMinute = rng.Next(timing.fromHours * 60, timing.toHours * 60 + 1);
+        else EarliestWarMonth = rng.Next(timing.fromMonths, timing.toMonths + 1);
         ChooseAim();
         // A neighbour that plans to land buys landing ships.
         if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
@@ -546,6 +569,8 @@ public partial class Campaign
 
     void ConsiderAttack()
     {
+        // A set outbreak comes at its time, whatever the odds.
+        if (OutbreakMinute >= 0) { Outbreak(); return; }
         if (Month < EarliestWarMonth) return;
         double years = (Month - EarliestWarMonth) / 12.0;
         double ratioNeeded = Tuning.AttackValueRatio / Math.Pow(1 + Tuning.ResolveGrowthPerYear, years);

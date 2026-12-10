@@ -192,13 +192,18 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         }).ToList();
         Alignments = new[] { Alignment.NonAligned, Alignment.West, Alignment.East }
             .Select(a => new AlignmentRow(a, a == alignment, () => Choose(() => alignment = a))).ToList();
-        Tensions = Enumerable.Range(1, Scenario.DefconTimings.Length).Reverse().Select(level =>
+        Tensions = Enumerable.Range(1, Scenario.DefconTimings.Length - 1).Reverse().Select(level =>
         {
-            var (from, to, latest) = Scenario.DefconTimings[level - 1];
-            string ready = to == 0 ? "Opponent's navy is ready from the start"
-                : $"Opponent's navy is ready in {Months(from)} to {Months(to)}";
-            return new DefconTab(level, DefconNames[level - 1], new List<string> { ready, $"It attacks within {Months(latest)} of being ready" },
-                level == defcon, () => Choose(() => defcon = level));
+            var t = Scenario.DefconTimings[level];
+            var effects = t.toHours > 0
+                ? new List<string> { $"War starts {Hours(t.fromHours, t.toHours)} in, whatever the odds" }
+                : new List<string>
+                {
+                    $"Opponent's navy is ready {t.fromMonths} to {t.toMonths} months in",
+                    "It attacks when it judges the war worth the cost",
+                    $"It attacks within {Months(t.latestMonths)} of being ready, whatever the odds",
+                };
+            return new DefconTab(level, DefconNames[level - 1], effects, level == defcon, () => Choose(() => defcon = level));
         }).ToList();
         Message = "";
         foreach (var name in new[] { nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
@@ -209,11 +214,16 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     /// <summary>What each starting tension means, by its number less one.</summary>
     static readonly string[] DefconNames =
     {
-        "War could break out any month", "War is months away", "War is a year or two away", "War is a few years away",
-        "War is some years away", "War is years away",
+        "War is hours away", "War is days away", "War is weeks away", "War is months away", "War is a year away",
+        "War is a couple of years away",
     };
 
-    static string Months(int months) => months == 0 ? "0 months" : months % 12 == 0
+    /// <summary>A span of hours in the largest unit that fits the longer end: hours, days or weeks.</summary>
+    static string Hours(int from, int to) => to <= 24 ? $"{from} to {to} hours"
+        : to <= 168 ? $"{from / 24} to {to / 24} days"
+        : $"{from / 168} to {to / 168} weeks";
+
+    static string Months(int months) => months % 12 == 0
         ? (months == 12 ? "1 year" : $"{months / 12} years")
         : (months == 1 ? "1 month" : $"{months} months");
 

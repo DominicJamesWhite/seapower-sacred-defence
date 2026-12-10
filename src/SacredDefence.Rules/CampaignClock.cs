@@ -352,7 +352,8 @@ public partial class Campaign
                 // In war a jump runs in the war's ten-minute steps, to find contact. In peace nothing happens between ships,
                 // so it runs a day at a time.
                 // While a probe sails for the defender's waters, the steps are short, so the jump stops near their edge.
-                step = AtWar ? Tuning.StepMinutes : Math.Min(ProbeSailing ? 30 : Tuning.PeaceJumpMinutes, minutes - done);
+                // A jump in peace stops at a set outbreak.
+                step = AtWar ? Tuning.StepMinutes : Math.Max(1, Math.Min(Math.Min(ProbeSailing ? 30 : Tuning.PeaceJumpMinutes, minutes - done), MinutesToOutbreak));
                 if (AtWar)
                 {
                     if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -455,6 +456,7 @@ public partial class Campaign
         FuelOrders(Neighbour);
         int day = Tuning.MinutesPerDay, before = PeaceMinute;
         PeaceMinute += minutes;
+        if (Outbreak()) return;
         for (int days = PeaceMinute / day - before / day; days > 0; days--)
         {
             SupplyOrders(Player);
