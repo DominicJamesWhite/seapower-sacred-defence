@@ -489,6 +489,10 @@ public class Commands
                     case "cancel":
                         c.EndTactical();
                         break;
+                    case "lost":
+                        // Ships, submarines and shore sites sunk or destroyed in the tactical view, by id, with commas.
+                        c.TacticalLost(w[2].Split(',').Select(int.Parse));
+                        break;
                     case "step":
                         var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),

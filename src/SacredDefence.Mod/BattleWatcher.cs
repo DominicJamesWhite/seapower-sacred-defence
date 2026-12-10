@@ -38,6 +38,8 @@ public class BattleWatcher : MonoBehaviour
         /// <summary>The last waypoint it has left, if any.</summary>
         public double WaypointLat = double.NaN, WaypointLon = double.NaN;
         public bool Ordered;
+        /// <summary>Its loss has been reported to the campaign.</summary>
+        public bool Reported;
     }
 
     List<Watched> watched;
@@ -83,6 +85,7 @@ public class BattleWatcher : MonoBehaviour
             if (!fuelled && Time.realtimeSinceStartup - missionSeenAt < 60f) FuelAircraft();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
+            if (Plan.Campaign) Shipyard.Tick();
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -215,11 +218,19 @@ public class BattleWatcher : MonoBehaviour
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
+        // Units lost since the last step are counted against their side at once, so the campaign's accounts and the
+        // war's end can follow them.
+        var lost = watched.Where(w => w.Sunk && !w.Reported).ToList();
+        if (lost.Count > 0) Session.RunQuietly("tactical lost " + string.Join(",", lost.Select(w => w.Placed.UnitId)));
+        foreach (var w in lost) w.Reported = true;
         Session.RunQuietly("tactical step " + string.Join(" ", at));
         News(c, logBefore, phaseBefore);
+        if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
+        if (phaseBefore == Phase.Peace && c.Phase != Phase.Peace) TimeLimit.Apply(peace: false);
         if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
             Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
+        if (plan.Campaign) Shipyard.Model.Refresh();
         foreach (var u in Session.Commands.Retasked)
         {
             var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
@@ -229,6 +240,19 @@ public class BattleWatcher : MonoBehaviour
             ClearWaypoints(w.Unit);
             w.Ordered = false;
             Order(w);
+        }
+    }
+
+    /// <summary>The war starts: the two sides become hostile, as the mission editor's relations set them.</summary>
+    static void Hostile()
+    {
+        try
+        {
+            Singleton<TaskforceManager>.Instance.Relations.Set(Globals._playerTaskforce, Globals._enemyTaskforce, RelationsState.Hostile);
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogError($"The war could not make the two sides hostile: {e.Message}");
         }
     }
 
@@ -451,6 +475,7 @@ public class BattleWatcher : MonoBehaviour
     void Finish()
     {
         var plan = Plan;
+        Shipyard.Drop();
         var list = watched ?? new List<Watched>();
         Plan = null;
         watched = null;
@@ -506,6 +531,8 @@ public class BattleWatcher : MonoBehaviour
         held.Clear();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
         var c = Session.Commands.Campaign;
+        // Leaving the campaign mission goes back to the main menu. The next load builds the mission again from here.
+        if (plan.Campaign) return;
         MapSession.openingMessage = $"ENEMY SUNK {list.Count(w => w.Sunk && w.Placed.Side == 2)}   "
                                     + $"YOURS LOST {list.Count(w => w.Sunk && w.Placed.Side == 1)}   AIRCRAFT LOST {aircraftLost}";
         MapSession.Open();

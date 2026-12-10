@@ -34,6 +34,8 @@ sealed class Placed
 sealed class BattlePlan
 {
     public int Battle, Zone;
+    /// <summary>The campaign mission, which holds the whole campaign, rather than one battle or visit.</summary>
+    public bool Campaign;
     /// <summary>The map's middle: in km on the theatre's map, and as latitude and longitude.</summary>
     public double X, Y, Lat, Lon;
     /// <summary>Ships, submarines and shore sites, each matched to the unit the game makes for it.</summary>
@@ -126,14 +128,23 @@ static class BattleMission
         var areas = c.Theatre.Areas.Where((a, i) => c.Theatre.IsSea(i)).ToList();
         double x = areas.Average(a => a.X), y = areas.Average(a => a.Y);
         var middle = new Engagement { Id = 0, X = x, Y = y, Zone = c.Theatre.AreaAt(x, y), Minute = c.WarMinute, Units = new List<Unit>() };
-        var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre };
+        var plan = new BattlePlan { Battle = 0, Zone = middle.Zone, X = x, Y = y, Theatre = c.Theatre, Campaign = true };
         (plan.Lat, plan.Lon) = c.Theatre.Place != null ? c.Theatre.LatLonOf(x, y) : (-50.5, -56.5);
         string path = CampaignPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         File.WriteAllText(path, Mission(c, middle, plan, campaign: true));
         IniHandler.invalidateCache(path);
+        // The campaign's clock runs as the mission's time passes. See BattleWatcher.
+        Session.RunQuietly("tactical begin 0");
+        BattleWatcher.Plan = plan;
         Globals.OpenMission(path);
-        MissionManager.DoLoad();
+        try { MissionManager.DoLoad(); }
+        catch
+        {
+            BattleWatcher.Plan = null;
+            Session.RunQuietly("tactical cancel");
+            throw;
+        }
         Entry.Log.LogInfo($"Campaign mission: {plan.Units.Count} units and {plan.Aircraft.Count} aircraft: {path}");
     }
 

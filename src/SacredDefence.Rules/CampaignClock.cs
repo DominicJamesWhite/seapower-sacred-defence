@@ -108,6 +108,24 @@ public partial class Campaign
         TacticalBattle = battle;
     }
 
+    /// <summary>Minutes of the tactical view's time since the last month of peace ended.</summary>
+    public int PeaceMinute;
+
+    /// <summary>Units lost in the tactical view, as it reports them: sunk or destroyed, counted against their side.</summary>
+    public void TacticalLost(IEnumerable<int> ids)
+    {
+        var units = Player.Units.Concat(Neighbour.Units).ToDictionary(u => u.Id);
+        foreach (int id in ids)
+        {
+            if (!units.TryGetValue(id, out var u) || u.Sunk) continue;
+            var side = Player.Units.Contains(u) ? Player : Neighbour;
+            u.Sunk = true;
+            side.ValueLost += u.BookValue;
+            played?.Remove(u);
+            Say(side == Player ? $"{u.Name} lost." : $"Enemy {u.Item.Name} sunk.", LogKind.Battle, u.Zone);
+        }
+    }
+
     /// <summary>Closes the tactical view, as when it fails to open.</summary>
     public void EndTactical() => played = null;
 
@@ -121,12 +139,13 @@ public partial class Campaign
     /// </list>
     /// No battles start. Returns the enemy's ships in the tactical view whose orders changed, so they can be given their new
     /// route there. Ships and submarines that enter service during the step join the tactical view, in TacticalArrivals.
+    /// In peace, a month's accounts are kept every DaysPerMonth days of the tactical view's time, and they may start the war.
     /// </summary>
     public List<Unit> TacticalStep(IEnumerable<(int id, double x, double y)> positions)
     {
         var changed = new List<Unit>();
         TacticalArrivals = new List<Unit>();
-        if (played == null || !AtWar) return changed;
+        if (played == null || Phase == Phase.Over) return changed;
         var byId = played.ToDictionary(u => u.Id);
         double stepHours = Tuning.StepMinutes / 60.0;
         var reported = new HashSet<Unit>();
@@ -168,6 +187,11 @@ public partial class Campaign
             FuelOrders(Neighbour);
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
+        else if (Phase == Phase.Peace && (PeaceMinute += Tuning.StepMinutes) >= Tuning.DaysPerMonth * Tuning.MinutesPerDay)
+        {
+            PeaceMinute = 0;
+            AdvanceMonth();
+        }
         foreach (var side in new[] { Player, Neighbour })
             foreach (var u in Fighters(side).Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u)).ToList())
             {

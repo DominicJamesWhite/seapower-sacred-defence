@@ -197,6 +197,8 @@ public static class Tuning
     // ---------- The clock ----------
 
     public const int MinutesPerDay = 1440;
+    /// <summary>Days in a month of peace. The model counts 360 days a year.</summary>
+    public const int DaysPerMonth = 30;
     /// <summary>Minutes of war in one step of the clock.</summary>
     public const int StepMinutes = 10;
     /// <summary>How long a side keeps acting on what it saw of an enemy ship. A modelling choice: in 6 hours a ship at 15

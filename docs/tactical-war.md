@@ -12,7 +12,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
   - the clock and the weather.
 - **Map size:** a mission covers a square set by its Lambert extent. The mod's battle mission already covers a whole theatre.
 - **Adding and removing units in a running mission:** the game's own calls create and remove units. The Survivors mod already spawns ships and aircraft this way.
-- **Merchant traffic:** a mission can hold civilian routes. Each route has waypoints, the classes and nations allowed, the most units out at once, the time between spawns, and the side the ships belong to. The game has 31 merchant classes, including a Super Tanker, a bulk carrier and a container ship.
+- **Merchant ships:** the game has 31 merchant classes, including a Super Tanker, a bulk carrier and a container ship. A mission's civilian routes spawn aircraft and helicopters only, so merchant ships go in as units of a side with waypoints, as the game's own Hormuz mission places its tankers.
 - **Time:** the game's speed steps go up to ×5000. config.ini caps tactical missions at ×100. The game's own dynamic campaign raises its cap to ×3000.
 
 ## What the game does not do
@@ -23,14 +23,14 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 
 ## What the mod adds
 
-1. **The campaign mission.** One mission for the place, with both sides' forces at their ports and airfields, built from the rules' starting forces. The mod raises the time cap for this mission only, in code, without changing config.ini. Built, untested in the game: the main menu's buttons load it, and the two sides are neutral in peace.
+1. **The campaign mission.** One mission for the place, with both sides' forces at their ports and airfields, built from the rules' starting forces. The mod raises the time cap for this mission only, in code, without changing config.ini. Built, untested in the game: the main menu's buttons load it, and the two sides are neutral in peace. Time runs up to x5000 in peace and x3000 in war.
 2. **The mod's state in each save.** Money, orders on the slipway, politics and the neighbour's plans go into a section of the save file. A Harmony patch on the step that writes the save's last parts adds it, and the mod reads it back from the mission file on load.
-3. **Peace on the clock.** Each game month the rules keep the accounts. New ships appear at the home port when delivered. A ship going into a long refit leaves the mission and comes back when the refit ends. Crew levels apply.
-4. **Screens for buying and upkeep.** A shop, the budget, deliveries and refits, as panels over the Tactical View. They follow the game's own styles and layouts.
-5. **War starting and ending.** The rules decide when. At war, the two sides become hostile and weapons are freed. At a ceasefire, they hold fire.
-6. **The neighbour's commander.** The rules' plans for the attacker become game orders for its groups: waypoints, patrol zones, attacks and returns to port.
-7. **Merchant traffic.** Civilian routes along each place's sea lanes, with each side's trade sailing them. Losses feed the economy and politics. Figures for trade need sources.
-8. **Results.** Each unit lost is reported to the rules, for the accounts, support and the end of the war.
+3. **Peace on the clock.** Built, untested: a month's accounts every 30 game days, which may start the war; new ships appear at their port. Each game month the rules keep the accounts. New ships appear at the home port when delivered. A ship going into a long refit leaves the mission and comes back when the refit ends. Crew levels apply.
+4. **Screens for buying and upkeep.** Built, untested: a shipyard window for new units, opened from a button on the Tactical View's bar of window buttons. Upkeep is not built. A shop, the budget, deliveries and refits, as panels over the Tactical View. They follow the game's own styles and layouts.
+5. **War starting and ending.** Built, untested: the sides turn hostile when the war starts, and hold fire in a ceasefire. The rules decide when. At war, the two sides become hostile and weapons are freed. At a ceasefire, they hold fire.
+6. **The neighbour's commander.** Built for ships, untested: every hour of war, the neighbour's ships that the rules give new orders are sent on their new routes. The rules' plans for the attacker become game orders for its groups: waypoints, patrol zones, attacks and returns to port.
+7. **Merchant traffic.** Each side's merchant ships, added by the mod at one end of a sea lane and removed at the other. Losses feed the economy and politics. Figures for trade need sources.
+8. **Results.** Built, untested: ships and shore sites lost are reported as they go. Each unit lost is reported to the rules, for the accounts, support and the end of the war.
 
 ## What goes
 

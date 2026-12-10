@@ -4,10 +4,22 @@ This file lists what Sacred Defence does not do yet, and what has not been teste
 
 ## Campaign mission
 
-- **The campaign mission is untested in the game.** The main menu's SACRED DEFENCE button and NEW CAMPAIGN now load the campaign as one tactical mission, in place of the campaign map.
-- **Nothing reaches the campaign from the mission yet.** The campaign's clock, accounts, deliveries and losses do not follow the mission. Ending the mission changes nothing in the campaign.
-- **A saved campaign mission loads at the config.ini time limit.** Only the mission file written by the mod runs up to x3000. A save of it has another file name, so it gets x100.
-- **The map is the largest the game allows,** 5,000 nm along its edge, as for battles. A theatre needs only a few hundred km.
+Nothing in this section has been run in the game.
+
+- **The campaign mission replaces the campaign map.** The main menu's SACRED DEFENCE button and NEW CAMPAIGN load the campaign as one tactical mission.
+- **Peace is long.** Across 40 seeds, peace lasts 37 to 96 months before the war, with a median of 68. At x5000 a month takes about 9 real minutes, so the median peace takes about 10 hours.
+- **Time runs up to x5000 in peace and x3000 in war.** The limit is matched by the mission's file name, so a game save of the campaign mission reloads at the config.ini limit, x100 by default.
+- **A game save does not hold the campaign.** The mod keeps the campaign in its own file after every step. Loading a game save of the campaign mission does not reconnect to it. To carry on, press SACRED DEFENCE, which builds the mission again from the campaign.
+- **Leaving the mission and coming back resets details.** The mission is built again from the campaign: ships return to where they last were, but waypoints given in the game are cut to their last point. Damage, rounds and aircraft losses reach the campaign only when the mission is left.
+- **Ships and shore sites lost are reported as they go; aircraft are not.** Aircraft are counted by type only when the mission is left.
+- **Ships in refit stay in the mission.** No rule takes them out yet.
+- **Delivered aircraft wait for the next load.** No safe way has been found to add aircraft to an airfield in a running mission.
+- **The shipyard sells only new units.** Second-hand ships, war stock, mines and fleet upkeep (crews, refits) are not in the Tactical View yet.
+- **The shipyard window takes the game's window template from the Formation Manager's.** If the game does not give it, the window has Noesis's default look, and the log says so.
+- **The shipyard icon is drawn for the mod.** It uses the frame, fill and ship silhouette of the game's Formation Manager icon, with a gantry crane added.
+- **No merchant traffic yet.** The game loads civilian routes for aircraft and helicopters only, so merchant ships must be added as units of a side, as the game's own Hormuz mission does. The number of sailings and the cost of a loss need sources.
+- **The neighbour's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The neighbour's ships take the campaign's orders every hour of war.
+- **The map is the largest the game allows,** 5,000 nm along its edge. A theatre needs only a few hundred km.
 
 ## Tactical view
 
