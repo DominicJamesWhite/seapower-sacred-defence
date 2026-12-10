@@ -625,10 +625,17 @@ public class BattleWatcher : MonoBehaviour
             var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
             var at = u.SitePlaced ? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon)
                 : Geography.ShoreSpot(c, u) ?? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon);
+            // Stand it on the ground, as the game's own spawner does: the terrain height there, never below sea level.
+            // Height 0 puts a site on high ground underground.
+            float ground = TerrainUtils.GetHeightAt(at);
+            at._height = ground > 0f ? ground : 0f;
             var objects = Singleton<ObjectsManager>.Instance;
             var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
             var made = objects.createLandUnit("Variant1", "default", u.Item.Key, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf);
             if (made == null) return;
+            // The game snaps a land unit to the ground on its first frames only with a height correction set. A mission
+            // file's "low" sets it; this call does not, so set it as the game does for its own background land units.
+            made._altitudeCorrection = ObjectBase.AltitudeCorrection.Low;
             var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, GoalLat = at._latitude, GoalLon = at._longitude };
             plan.Units.Add(placed);
             watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) });
