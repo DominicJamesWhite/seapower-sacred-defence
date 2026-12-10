@@ -68,6 +68,23 @@ Nothing in this section has been run in the game.
 - **Each merchant ship hit keeps 1% of sailings away, halving every 30 days.** Both figures are design choices; no source gives a figure for one hit. A ship hit again counts once.
 - **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
 
+### Peacetime tasks
+
+Sources for these figures are in tools/research/peacetime-tasks.md.
+
+- **A distress call comes every 5 days on average.** This is a design choice: no source gives a rate for one sea area. One call is open at a time, and only in peace.
+- **The vessel in distress is any fishing boat or merchant ship on the map, chosen at random.** With none on the map, the call is dropped. Each sinks with the game's own call, and the game decides how many life rafts it puts out: one for a fishing boat.
+- **A call lasts until the coast guard arrives, 2 hours everywhere.** That is the top of Transport Canada's 90 minutes to 2 hours. The call ends sooner when people in water that cold would die, by the low end of the US Coast Guard's survival table: for example 1 hour at 4.4–15.6°C. Water above 26.7°C has no limit. Rafts still afloat when the call ends are taken away.
+- **Sea temperatures are recent and from one website,** for February and August, about 2015–2025. A smooth curve between the two months is a design choice, so Aden's June peak is missed. The Spratly Islands have no figure, so calls there always last 2 hours. Panama uses its Caribbean side.
+- **A rescue adds 3 points of support, and an unchallenged probe costs 5.** Both are design choices: no source puts a number on either.
+- **The computer sends 3 probes a year,** the top of the 2 or 3 US warship visits a year to the Black Sea in the 1980s. A probe sails to the middle of a random area inside the 12 nm limit, then home. It gives up after 3 days if it has not arrived, a design choice.
+- **The 12 nm limit is measured across the map's squares,** which can run up to 8% over the straight line.
+- **A challenge is a defender's warship within 2 nm of the probe by day and 3 nm at night.** These are the distances at which the 1986 UK–Soviet agreement requires radio contact. Day is 06:00 to 18:00, a design choice.
+- **An incident is a human's ship within 500 yards of a computer's warship,** once a day for each pair. 500 yards is the widest close approach a navy called unsafe in the cases found (USS Cowpens, 2013). An incident raises tension by a fifth, as a random tension event does, a design choice.
+- **Shadowing counts a live track held by any of the human's forces,** checked every 10 minutes, so a shore radar or aircraft counts too. Six hours on one warship halves the spread of the estimate of that kind of ship for 12 months. All three figures are design choices.
+- **As the attacker, probes change no figures.** The computer defender sends its nearest free warship to challenge, and the log reports what happened. Shadowing teaches the attacker nothing.
+- **Not yet seen in the game:** the vessel sinking with its rafts, the red ring on the map, the count of people picked up, and the computer's probing ship following its route.
+
 ## Tactical view
 
 - **Your ships keep their orders in the game, except when low on fuel.** A ship that runs low is sent to the nearest friendly port with new waypoints, and the message log says so. Once refuelled it waits there for orders. A ship in a formation is not steered: only the formation's leader takes new waypoints, so the message is the only sign. Other campaign orders to your ships are shown in the log but not steered.

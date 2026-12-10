@@ -514,8 +514,9 @@ public partial class Campaign
         EnemyEstimate.Clear();
         foreach (var group in Neighbour.Afloat.GroupBy(u => u.Item.Kind))
         {
-            double guess = group.Count() * Math.Exp(Gaussian() * spread);
-            EnemyEstimate[group.Key] = ((int)Math.Floor(guess * Math.Exp(-spread)), (int)Math.Ceiling(guess * Math.Exp(spread)));
+            double s = EstimateSpread(group.Key, spread);
+            double guess = group.Count() * Math.Exp(Gaussian() * s);
+            EnemyEstimate[group.Key] = ((int)Math.Floor(guess * Math.Exp(-s)), (int)Math.Ceiling(guess * Math.Exp(s)));
         }
     }
 
@@ -539,6 +540,7 @@ public partial class Campaign
         RecallReservists(Neighbour);
         CallUpConscripts(Neighbour);
         RallyAtWarStart();
+        EndPeaceTasks();
         StartAim();
         ComputerClosesLanes();
         ComputerLaysMines();

@@ -234,7 +234,12 @@ public partial class Campaign
             LayMines();
         }
         if (AtWar) WarMinute += Tuning.StepMinutes;
-        else if (Phase == Phase.Peace) PeaceStep(Tuning.StepMinutes);
+        else if (Phase == Phase.Peace)
+        {
+            PeaceStep(Tuning.StepMinutes);
+            PeaceTasks(Tuning.StepMinutes);
+        }
+        changed.AddRange(TakeTaskRetasked());
         changed.AddRange(sentHome.Where(u => u.Refuelling && !u.Sunk && played.Contains(u)));
         foreach (var (u, goal) in homeward)
             if ((u.Refuelling || u.MineTarget >= 0) && !u.Sunk && played.Contains(u) && (!Same(Goal(u).x, goal.x) || !Same(Goal(u).y, goal.y))) changed.Add(u);
@@ -244,7 +249,7 @@ public partial class Campaign
             var (d, x, y) = before[u];
             if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y)) changed.Add(u);
         }
-        return changed;
+        return changed.Distinct().ToList();
     }
 
     /// <summary>Ships and submarines that left service since the tactical view last stepped leave it, and those that
@@ -336,7 +341,8 @@ public partial class Campaign
                 if (Phase != startPhase) break;
                 // In war a jump runs in the war's ten-minute steps, to find contact. In peace nothing happens between ships,
                 // so it runs a day at a time.
-                step = AtWar ? Tuning.StepMinutes : Math.Min(Tuning.PeaceJumpMinutes, minutes - done);
+                // While a probe sails for the defender's waters, the steps are short, so the jump stops near their edge.
+                step = AtWar ? Tuning.StepMinutes : Math.Min(ProbeSailing ? 30 : Tuning.PeaceJumpMinutes, minutes - done);
                 if (AtWar)
                 {
                     if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -399,11 +405,20 @@ public partial class Campaign
                 {
                     foreach (var side in sides) Move(side, step / 60.0);
                     PeaceStep(step);
+                    // A distress call, a probe setting out or one reaching the defender's waters stops the jump.
+                    if (Phase == startPhase && (PeaceTasks(step) ?? ProbeArrived()) is string why)
+                    {
+                        done += step;
+                        Say($"{why} {Jumped(done)}", LogKind.Sea);
+                        break;
+                    }
                 }
             }
         }
         finally { jumping = wasJumping; }
         SyncPlayed();
+        // Every ship is given its route again after a jump.
+        TakeTaskRetasked();
         return Math.Min(done, minutes);
     }
 

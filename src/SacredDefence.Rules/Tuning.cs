@@ -394,4 +394,32 @@ public static class Tuning
     public const double BuyGoodwill = 0.05, RivalIllwill = 0.03;
     /// <summary>A supplier refuses to sell below this, and may stop spare parts in war below the second.</summary>
     public const double RefuseBelow = 0.0, SparesRiskBelow = 0.3;
+
+    // ---------- Peacetime tasks: rescue, probes and shadowing (tools/research/peacetime-tasks.md) ----------
+
+    /// <summary>Days between distress calls on the map, on average. A design choice: no source gives a rate for one sea
+    /// area. For scale, HM Coastguard handled 4,879 incidents round the whole UK in 1984, most of them small craft.</summary>
+    public const double DistressDaysApart = 5;
+    /// <summary>Hours until the coast guard reaches a distress call: Transport Canada gives its rescue response to a distress
+    /// beacon as 90 minutes to 2 hours (TP 13822, 2003). The upper end is used everywhere.</summary>
+    public const double CoastGuardHours = 2;
+    /// <summary>Support gained when the player's ships pick up survivors. A design choice: no source puts a number on it.</summary>
+    public const double RescueSupport = 0.03;
+    /// <summary>Probes of the defender's waters a year: US warships entered the Black Sea "two or three times a year" in the
+    /// 1980s. The upper end.</summary>
+    public const double ProbesPerYear = 3;
+    /// <summary>Days a probing ship has to reach the defender's waters before it gives up and goes home. A design choice.</summary>
+    public const double ProbeGiveUpDays = 3;
+    /// <summary>The territorial sea: 12 nm, from the UN Convention on the Law of the Sea, in km.</summary>
+    public const double TerritorialSeaKm = 12 * 1.852;
+    /// <summary>Support lost when a probe leaves the defender's waters unchallenged. A design choice: no source puts a
+    /// number on it.</summary>
+    public const double UnchallengedProbeSupport = 0.05;
+    /// <summary>Tension grows by this factor at an incident at sea: the same as a tension event, a design choice.</summary>
+    public const double IncidentTension = 1.2;
+    /// <summary>Hours a side's forces must hold a live track on one rival warship to learn from it. A design choice.</summary>
+    public const double ShadowHoursToStudy = 6;
+    /// <summary>Months a lesson from shadowing lasts: while it does, the estimate of that kind of ship is twice as close.
+    /// A design choice.</summary>
+    public const int StudyMonths = 12;
 }

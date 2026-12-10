@@ -49,6 +49,7 @@ public class BattleWatcher : MonoBehaviour
         Traffic.Drop();
         Minefields.Drop();
         CivilLife.Drop();
+        SeaTasks.Drop();
     }
 
     sealed class Watched
@@ -123,7 +124,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else if (held.Count > 0) ResumeFire();
@@ -264,6 +265,7 @@ public class BattleWatcher : MonoBehaviour
         var lostIds = lost.Select(w => w.Placed.UnitId).Concat(AircraftLost(plan)).ToList();
         if (lostIds.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lostIds));
         Traffic.Report();
+        if (plan.Campaign) SeaTasks.Step(c);
         // Damage and rounds of units whose state changed since the last report. The first report sends every unit.
         var changed = watched.Where(w => !w.Sunk && w.Unit != null
                                          && (Math.Abs(w.Damage - w.ReportedDamage) >= 0.01 || Math.Abs(w.Left - w.ReportedLeft) >= 0.001)).ToList();
@@ -306,6 +308,22 @@ public class BattleWatcher : MonoBehaviour
             w.Ordered = false;
             Order(w);
         }
+    }
+
+    /// <summary>The units in the scene now, by campaign id: side 1 is the human's, 2 the computer's.</summary>
+    internal static IEnumerable<(int id, int side, ObjectBase unit)> LiveUnits() =>
+        Instance?.watched == null ? Enumerable.Empty<(int, int, ObjectBase)>()
+            : Instance.watched.Where(w => w.Unit != null && !w.Sunk && !w.Unit.IsDestroyed).Select(w => (w.Placed.UnitId, w.Placed.Side, w.Unit)).ToList();
+
+    /// <summary>Runs a line the mod writes between steps, and shows its news in the game's message log at once.</summary>
+    internal static void Report(string line)
+    {
+        var c = Session.Commands?.Campaign;
+        if (c == null || Instance == null) return;
+        int before = c.Entries.Count;
+        Session.RunStep(line);
+        Instance.News(c, before, c.Phase);
+        Shipyard.Refresh();
     }
 
     /// <summary>Whether time can be jumped now: in the campaign mission, once its units are found, and not once the war is
@@ -522,7 +540,7 @@ public class BattleWatcher : MonoBehaviour
         try
         {
             foreach (var entry in c.Entries.Skip(logBefore))
-                if (entry.Kind is LogKind.War or LogKind.Delivery or LogKind.Weather or LogKind.Politics)
+                if (entry.Kind is LogKind.War or LogKind.Delivery or LogKind.Weather or LogKind.Politics or LogKind.Sea)
                     Globals._mainGameViewModel?.RaiseAlert("Campaign: " + entry.Text);
         }
         catch (Exception e)

@@ -1,6 +1,6 @@
 # Peacetime tasks
 
-Ideas for things a navy does in peace that the player could take part in. None is built yet. Each one should feed something the campaign already tracks: crew readiness, intelligence on the enemy, how suppliers see the player, money, public support, or tension before the war.
+Things a navy does in peace that the player can take part in. Rescue and probes with shadowing are built; the rest are ideas. Each one should feed something the campaign already tracks: crew readiness, intelligence on the enemy, how suppliers see the player, money, public support, or tension before the war.
 
 Ships burn fuel and use stores in peace, so keeping a ship at sea for a task has a cost. That cost is what makes each task a choice.
 
@@ -25,47 +25,31 @@ Ships burn fuel and use stores in peace, so keeping a ship at sea for a task has
 9. **Evacuating civilians and disaster relief.** The Royal Yacht Britannia took people off the beaches at Aden in 1986. Navies sent ships to help after the Indian Ocean tsunami of 2004.
    - *In play:* rare events that reward having a large ship ready.
 
-## First to build
+## Built: rescue, probes and shadowing
 
-Rescue (4) and probes with shadowing (1 and 8) come first. Fishing patrols, old mines, smugglers, escorts, exercises and relief wait.
+The rules are in src/SacredDefence.Rules/CampaignPeaceTasks.cs, and the game's side in src/SacredDefence.Mod/SeaTasks.cs. The figures and their sources are in tools/research/peacetime-tasks.md. LIMITS.md lists every design choice.
 
 ### How a task reaches the player
 
-- An alert in the game's message log, and a marker drawn on the map with the game's own drawing.
-- A time jump stops at a new task, as it stops at a new contact in war.
-- No new window. The game reports the result: rafts picked up, or a contact held.
+- A line in the game's message log. A distress call is also marked on the map with a red ring, drawn with the game's own drawing.
+- A time jump stops at a distress call, at a probe setting out, and at a probe entering the player's waters.
+- No new window. The game shows the rest: the sinking vessel, its life rafts, and its own alert for each raft picked up.
 
 ### Rescue
 
-- A fishing boat or merchant ship, from the traffic already on the map, sends a distress call and sinks. Its crew take to the game's life rafts.
-- A ship that reaches a raft under 10 knots picks it up. That is the game's own rule, with its own alert.
-- Answering earns public support. A missed call costs nothing: the coast guard is taken to handle it.
-- The time limit is how long people survive in the water there, from a source for the sea's temperature.
+- A fishing boat or merchant ship already on the map sinks, by the game's own call, and its crew take to the game's life rafts.
+- A ship that reaches a raft slowly picks it up, by the game's own rule.
+- The call lasts until the coast guard arrives, or until people in water that cold would die, whichever is sooner.
+- Picking anyone up earns support. A missed call costs nothing.
 
 ### Probes and shadowing
 
-- The rival sends a warship through the player's 12 nm waters on a route the mod sets.
-- Following it while it is inside those waters counts as a challenge. An unchallenged probe costs support, as it shows weakness.
-- Any of the player's ships that keeps a rival warship in contact for some hours adds to intelligence on that navy.
-- Closing too near risks an incident, as when Soviet ships bumped USS Yorktown and USS Caron in 1988. An incident raises tension and can bring the war forward.
-- The player as attacker sends the probes, and the computer defender challenges them.
-
-### Figures still needed
-
-Each needs a source, or a label as a design choice:
-
-- how often distress calls happen in a busy sea area;
-- survival time in the water by sea temperature;
-- how often navies probed claimed waters or shadowed each other in peace;
-- how close counts as following, and how close counts as an incident;
-- how much support, intelligence or tension each outcome is worth.
+- The computer attacker sends a warship into the defender's 12 nm waters and home again, about 3 times a year.
+- A defender's warship that closes to radio-contact distance while the probe is inside challenges it. A probe that leaves unchallenged costs support.
+- Two rival warships within 500 yards make an incident, which raises tension and so brings the war nearer.
+- Holding a live track on one rival warship for 6 hours sharpens the estimate of that kind of ship for a year.
+- When the human is the attacker, its own warships in the defender's waters are the probes, and the computer defender sends a ship to challenge them.
 
 ## Later
 
 Fishing patrols and old mines also run on the game's own units: fishing boats that a nearby warship sends home, and a few game mines that a sweeper under 15 knots disarms. Smugglers would use dhows, as the game has no pirate skiff.
-
-## To do before building
-
-- Find sources for each task's figures, such as how often incidents happened and what they cost. Mark any figure without a source as a design choice.
-- Decide how each task shows on the map and in the message log, following the game's own patterns.
-- Keep every task general, for any region. None should depend on one place.

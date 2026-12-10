@@ -536,6 +536,32 @@ public class Commands
                         // Merchant ships hit in the game by one side's forces: "human" or "computer", then how many.
                         c.MerchantHit(w[2] == "human" ? c.Human : c.Computer, int.Parse(w[3]));
                         break;
+                    case "distress":
+                        // A distress call placed in the game: its number, x km, y km and the vessel's name, or "none".
+                        if (w[3] == "none") c.DistressPlaced(int.Parse(w[2]), 0, 0, null);
+                        else c.DistressPlaced(int.Parse(w[2]), Num(w[3]), Num(w[4]), string.Join(" ", w.Skip(5)));
+                        break;
+                    case "rescued":
+                        // People the human's ships picked up from a distress call's rafts, then how many are still in them.
+                        c.Rescued(int.Parse(w[2]), int.Parse(w[3]), int.Parse(w[4]));
+                        break;
+                    case "probe":
+                        // An attacker's warship in the defender's waters: "in" with x km and y km, or "out".
+                        if (w[3] == "in") c.ProbeIn(int.Parse(w[2]), Num(w[4]), Num(w[5]));
+                        else c.ProbeOut(int.Parse(w[2]));
+                        break;
+                    case "challenged":
+                        // The probing ship's id, then the id of the defender's ship that challenged it.
+                        c.Challenged(int.Parse(w[2]), int.Parse(w[3]));
+                        break;
+                    case "incident":
+                        // The human's ship and the computer's ship that passed within 500 yards.
+                        c.Incident(int.Parse(w[2]), int.Parse(w[3]));
+                        break;
+                    case "shadow":
+                        // Minutes the human's forces held a live track on rival warships, as id:minutes.
+                        c.Shadowed(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), Num(p[1]))).ToList());
+                        break;
                     case "seen":
                         // The human's units the computer's side tracks in the game, by id, with commas.
                         c.TacticalSeen(w.Length > 2 ? w[2].Split(',').Select(int.Parse) : Enumerable.Empty<int>());
@@ -584,6 +610,8 @@ public class Commands
         }
         return true;
     }
+
+    static double Num(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>The shop in the order "buy" numbers it, from 1.</summary>
     public List<Item> ShopList() => c.Catalogue.Where(i => c.Buyable(c.Human, i)).OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();

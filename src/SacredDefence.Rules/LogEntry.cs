@@ -21,6 +21,8 @@ public enum LogKind
     Weather,
     /// <summary>The government and the budget.</summary>
     Politics,
+    /// <summary>Peacetime tasks at sea: distress calls, rival warships in the player's waters, and incidents.</summary>
+    Sea,
 }
 
 /// <summary>One entry in the campaign's log: when, what, what kind, and where, or -1.</summary>
