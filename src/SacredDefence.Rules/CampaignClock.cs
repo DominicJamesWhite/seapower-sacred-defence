@@ -278,9 +278,10 @@ public partial class Campaign
     /// in steps of Tuning.PeaceJumpMinutes, burn fuel and use stores, and head home when either runs low. No aircraft fly:
     /// in the tactical view the game flies them.</item>
     /// <item>The month's accounts and each midnight's are kept as the jump crosses them.</item>
-    /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. A jump in
-    /// war stops at the first battle the rules find with a unit not already in contact as the jump started: the battle is
-    /// then the game's to fight. A stand-off that was there at the start does not stop it.</item>
+    /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. In war it
+    /// also stops when one of the human's ships is hit, when the human first tracks an enemy ship it did not track as the
+    /// jump began, or at a battle with a unit not already in contact then. The rules track surface ships only. Whatever
+    /// follows is the game's to fight.</item>
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
@@ -303,14 +304,18 @@ public partial class Campaign
         }
         var startPhase = Phase;
         var sides = new[] { Player, Neighbour };
-        // Units already in contact as the jump starts, as in a stand-off: they do not stop it again.
+        // Units already in contact as the jump starts, as in a stand-off, and enemy ships the human already tracks: they do
+        // not stop it again.
         var standing = new HashSet<Unit>();
+        var trackedAtStart = new HashSet<Unit>();
         if (Phase == Phase.War)
         {
             FindBattles();
             standing.UnionWith(PendingBattles.SelectMany(e => e.Units));
             PendingBattles.Clear();
+            trackedAtStart.UnionWith(Computer.Afloat.Where(u => u.Item.IsSurface && Tracked(Human, u)));
         }
+        string Jumped(int m) => $"Time jumped {(m + 30) / 60} h.";
         var wasJumping = jumping;
         jumping = true;
         int done = 0;
@@ -345,6 +350,7 @@ public partial class Campaign
                         MinelayingOrders();
                     }
                     double hours = Tuning.StepMinutes / 60.0, share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
+                    var hurt = Human.Afloat.Where(u => !u.Item.IsAircraft && !u.Sunk).ToDictionary(u => u, u => u.Damage);
                     Move(Player, hours);
                     Move(Neighbour, hours);
                     FuelOrders(Player);
@@ -358,14 +364,22 @@ public partial class Campaign
                         FindBattles();
                     }
                     WarMinute += Tuning.StepMinutes;
+                    // The jump stops, in this order, when one of the human's ships is hit, as by a mine; when the human
+                    // first tracks an enemy ship; or at a battle with a unit not in contact as the jump began, as when an
+                    // unseen submarine fires. The battle is fought in the game.
+                    var hit = hurt.Keys.FirstOrDefault(u => u.Sunk || u.Damage > hurt[u] + 1e-9);
+                    var seen = war ? Computer.Afloat.FirstOrDefault(u => u.Item.IsSurface && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
                     var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
                     PendingBattles.Clear();
-                    if (fresh != null)
+                    if (hit != null || seen != null || fresh != null)
                     {
                         done += Tuning.StepMinutes;
-                        var e = fresh;
-                        Say($"Contact near {Theatre.Zones[e.Zone]}. Time jumped {(done + 30) / 60} h.", LogKind.War, e.Zone);
-                        // The battle is fought in the game.
+                        if (hit != null)
+                            Say($"{hit.Name} {(hit.Sunk ? "lost" : "hit")} near {Theatre.Zones[Theatre.AreaAt(hit.X, hit.Y)]}. {Jumped(done)}", LogKind.War, hit.Zone);
+                        else if (seen != null)
+                            Say($"Contact: enemy ship near {Theatre.Zones[seen.Zone]}. {Jumped(done)}", LogKind.War, seen.Zone);
+                        else
+                            Say($"Contact near {Theatre.Zones[fresh.Zone]}. {Jumped(done)}", LogKind.War, fresh.Zone);
                         break;
                     }
                 }
