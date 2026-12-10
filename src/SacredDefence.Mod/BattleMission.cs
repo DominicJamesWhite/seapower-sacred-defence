@@ -149,11 +149,13 @@ static class BattleMission
 
         var sections = new StringBuilder();
         var counts = new Dictionary<string, int>();
+        militaryFields.Clear();
         var formations = new Dictionary<int, List<string>>();
         // The two sides' ships take sea squares from one list, so ports on one body of water do not share squares.
         var taken = new HashSet<(double x, double y)>();
         Forces(c, c.Human, 1, theirs, plan, sections, counts, formations, taken);
         Forces(c, c.Computer, 2, ours, plan, sections, counts, formations, taken);
+        if (campaign) CivilAirfields(c, plan, sections, counts);
 
         var ini = new StringBuilder();
         ini.AppendLine(campaign ? "; Written by Sacred Defence for the campaign." : "; Written by Sacred Defence for one battle; rewritten for every battle.");
@@ -306,6 +308,7 @@ static class BattleMission
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("RadarsActive=True");
+            if (u.Item.IsAirbase) militaryFields.Add(at);
             if (u.Item.IsAirbase && !bases.ContainsKey(u.Zone))
             {
                 bases[u.Zone] = s;
@@ -331,6 +334,7 @@ static class BattleMission
             var s = Open(ini, counts, tf, "LandUnit", Airfield, 0.6);
             if (name != null) ini.AppendLine($"NameOverride={name}");
             ini.AppendLine(Invariant($"GeoPosition={lat:F6},{lon:F6},low"));
+            militaryFields.Add(new GeoPosition(lat, lon));
             ini.AppendLine("Heading=0");
             bases[zone] = s;
             AirGroup(ini, tf, At(zone), plan, tf == 1);
@@ -357,6 +361,46 @@ static class BattleMission
                 plan.Aircraft.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf, Airborne = true, Fuel = f.FuelLeft });
             }
             if (members.Count > 0) Formation(formations, tf, $"{string.Join(",", members)}|Flight {f.Id}|Vic|0.1|OverrideSpawnPositions");
+        }
+    }
+
+    /// <summary>Where each side's airfields stand in the mission being written, so a civil airfield is not put on top of one.</summary>
+    static readonly List<GeoPosition> militaryFields = new List<GeoPosition>();
+
+    /// <summary>Airliners each civil airfield holds at the start, of each type. A design choice: arrivals and departures
+    /// run at the same rate, so the stock stays about this size.</summary>
+    const int AirlinersPerType = 2;
+    /// <summary>A civil airport this near a side's airfield shares it in life. The mission puts the civil airfield
+    /// CivilFieldOffsetKm away instead, inland, so the two do not overlap. Design choices.</summary>
+    const double SharedFieldKm = 5, CivilFieldOffsetKm = 6;
+
+    /// <summary>
+    /// A neutral airfield at each civil airport on the map that airliners fly to, named after it, holding airliners. The
+    /// game's civilian routes land arriving airliners there and launch departing ones from it, as the game's own Hormuz
+    /// mission does for its patrols (SpawnFrom and DespawnAt). See CivilLife.
+    /// </summary>
+    static void CivilAirfields(Campaign c, BattlePlan plan, StringBuilder ini, Dictionary<string, int> counts)
+    {
+        var jets = CivilLife.AirlinerTypes();
+        if (jets.Count == 0) return;
+        foreach (var (l, field) in CivilLife.Airports(c, plan))
+        {
+            var at = CivilLife.CivilFieldAt(c, plan, field, militaryFields, SharedFieldKm, CivilFieldOffsetKm);
+            string key = "NeutralLandUnit";
+            counts[key] = counts.TryGetValue(key, out var n) ? n + 1 : 1;
+            ini.AppendLine();
+            ini.AppendLine($"[{key}{counts[key]}]");
+            ini.AppendLine($"Type={Airfield}");
+            ini.AppendLine("VariantReference=Variant1");
+            ini.AppendLine("CrewSkill=Trained");
+            ini.AppendLine($"NameOverride={l.Name}");
+            ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
+            ini.AppendLine("Heading=0");
+            ini.AppendLine("CustomAirGroup=True");
+            // The game's carrier and airfield AI would send the airliners on its own missions.
+            ini.AppendLine("FlightDeckAIDisabled=True");
+            ini.AppendLine("FlightDeck_AutocalculateAmmo=True");
+            foreach (var t in jets) ini.AppendLine($"{t}=Squadron1,{AirlinersPerType},Trained");
         }
     }
 

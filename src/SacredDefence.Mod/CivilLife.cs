@@ -27,6 +27,8 @@ static class CivilLife
         public CivilianRoute Game;
         public List<GeoPosition> Points;
         public bool Air;
+        /// <summary>For an airliner route: the civil airfield it lands at or takes off from, or null if the map has none.</summary>
+        public ObjectBase Field;
         public SacredDefence.Life Life;
         /// <summary>Hours a boat stops on its ground.</summary>
         public double FishingHours;
@@ -40,6 +42,11 @@ static class CivilLife
     const double GroundKm = 40, RouteKm = 250;
     /// <summary>Fixed bearings each airport's airliners use, one route each way on each. A design choice.</summary>
     const int AirBearings = 3;
+    /// <summary>How far out an arriving airliner's last waypoint lies, on its bearing, before it turns in to land. A
+    /// design choice: it then comes in from its own side, not from overhead.</summary>
+    const double ApproachKm = 30;
+    /// <summary>How near its airport the mission's civil airfield must be to be taken for it.</summary>
+    const double FieldSearchKm = 15;
 
     static readonly List<Route> routes = new List<Route>();
     static bool built;
@@ -55,6 +62,7 @@ static class CivilLife
         boatShare = flightShare = -1;
         ratesAt = default;
         whales.Clear();
+        identified.Clear();
         fishing.Clear();
         outbound.Clear();
     }
@@ -72,6 +80,12 @@ static class CivilLife
         now = c.Now;
         var hour = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
         Fish();
+        if (Time.realtimeSinceStartup >= nextIdentify)
+        {
+            nextIdentify = Time.realtimeSinceStartup + 2f;
+            Identify();
+            Unhome();
+        }
         if (hour != ratesAt || Math.Abs(c.FishingShare - boatShare) > 0.005 || Math.Abs(c.FlightShare - flightShare) > 0.005)
         {
             (boatShare, flightShare) = (c.FishingShare, c.FlightShare);
@@ -89,14 +103,12 @@ static class CivilLife
         if (life.Length == 0) return;
         now = c.Now;
         var t = c.Theatre;
-        var sea = Enumerable.Range(0, t.Areas.Count).Where(a => t.IsSea(a) && !t.IsPort(a)).ToList();
+        var sea = Sea(t);
         if (sea.Count < 3) return;
         GeoPosition At(int a) { var (lat, lon) = plan.LatLonOf(t.Areas[a].X, t.Areas[a].Y); return new GeoPosition(lat, lon); }
-        double Km(int a, double x, double y) => Math.Sqrt((t.Areas[a].X - x) * (t.Areas[a].X - x) + (t.Areas[a].Y - y) * (t.Areas[a].Y - y));
+        double Km(int a, double x, double y) => AreaKm(t, a, x, y);
         int Nearest(double x, double y) => sea.OrderBy(a => Km(a, x, y)).First();
-        // A point is on the map when it lies within two area spacings of a sea area.
-        double spacing = sea.Select(a => sea.Where(b => b != a).Min(b => Km(b, t.Areas[a].X, t.Areas[a].Y))).OrderBy(d => d).ElementAt(sea.Count / 2);
-        bool OnMap(Life l) { var (x, y) = t.KmOf(l.Lat, l.Lon); return Km(Nearest(x, y), x, y) <= 2 * spacing; }
+        bool OnMap(Life l) => OnMapOf(t, sea, l);
         // The outer sea areas, a quarter of them, where boats with no port come and go.
         double cx = sea.Average(a => t.Areas[a].X), cy = sea.Average(a => t.Areas[a].Y);
         var outer = sea.OrderByDescending(a => Km(a, cx, cy)).Take(Math.Max(1, sea.Count / 4)).ToList();
@@ -126,17 +138,27 @@ static class CivilLife
             }
         }
 
-        var jets = Types("aircraft", new[] { "civ_707", "civ_dc-10", "civ_tu-154", "civ_il-62", "civ_il-18" });
+        var jets = AirlinerTypes();
         foreach (var l in life.Where(l => l.Kind == LifeKind.Airport && l.MapFlightsPerDay > 0 && OnMap(l)))
         {
-            var field = new GeoPosition(l.Lat, l.Lon);
+            var airport = new GeoPosition(l.Lat, l.Lon);
+            var deck = FieldNear(airport);
+            var field = deck?._geoPosition ?? airport;
             double first = rnd.NextDouble() * 360;
             for (int i = 0; i < AirBearings; i++)
             {
-                var far = Away(field, first + i * 360.0 / AirBearings, RouteKm);
+                double bearing = first + i * 360.0 / AirBearings;
+                var far = Away(field, bearing, RouteKm);
                 double perDay = l.MapFlightsPerDay / AirBearings / 2;
-                Add($"Airliners to {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { far, field }, perDay, cap: 3, air: true, life: l);
-                Add($"Airliners from {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { field, far }, perDay, cap: 3, air: true, life: l);
+                var to = Add($"Airliners to {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { far, field }, perDay, cap: 3, air: true, life: l);
+                var from = Add($"Airliners from {l.Name} {i + 1}", ObjectBase.ObjectType.Aircraft, jets, new List<GeoPosition> { field, far }, perDay, cap: 3, air: true, life: l);
+                if (deck == null) continue;
+                // Arrivals fly in on their bearing and land; departures take off and fly out. The game's own civilian
+                // routes do both: DespawnAt lands a unit at the end of its route, SpawnFrom launches it from a deck.
+                to.Field = from.Field = deck;
+                Traffic.SetPath(to.Game, far, new List<GeoPosition> { Away(field, bearing, ApproachKm) });
+                (to.Game._destinationObj, to.Game._requiresDestinationObj) = (deck, true);
+                (from.Game._homeBase, from.Game._requiresHomeBase) = (deck, true);
             }
         }
 
@@ -145,7 +167,8 @@ static class CivilLife
         Whales(c, plan);
 
         (boatShare, flightShare) = (c.FishingShare, c.FlightShare);
-        Entry.Log.LogInfo($"Signs of life: {routes.Count(r => !r.Air)} fishing routes, {routes.Count(r => r.Air)} airliner routes"
+        Entry.Log.LogInfo($"Signs of life: {routes.Count(r => !r.Air)} fishing routes, {routes.Count(r => r.Air)} airliner routes, "
+                          + $"{routes.Where(r => r.Field != null).Select(r => r.Field).Distinct().Count()} civil airfields"
                           + (fresh ? $", {Civilians().Count(o => o._obp._objectIniName.StartsWith("civ_fv_"))} boats placed." : "."));
     }
 
@@ -390,6 +413,106 @@ static class CivilLife
         return names.Where(n => data.ContainsKey((folder, n))).ToList();
     }
 
+    /// <summary>The game's airliners the routes fly, those the game has.</summary>
+    internal static List<string> AirlinerTypes() => Types("aircraft", new[] { "civ_707", "civ_dc-10", "civ_tu-154", "civ_il-62", "civ_il-18" });
+
+    static List<int> Sea(Theatre t) => Enumerable.Range(0, t.Areas.Count).Where(a => t.IsSea(a) && !t.IsPort(a)).ToList();
+
+    static double AreaKm(Theatre t, int a, double x, double y) =>
+        Math.Sqrt((t.Areas[a].X - x) * (t.Areas[a].X - x) + (t.Areas[a].Y - y) * (t.Areas[a].Y - y));
+
+    /// <summary>Whether a place is on the map: within two area spacings of a sea area.</summary>
+    static bool OnMapOf(Theatre t, List<int> sea, SacredDefence.Life l)
+    {
+        double spacing = sea.Select(a => sea.Where(b => b != a).Min(b => AreaKm(t, b, t.Areas[a].X, t.Areas[a].Y))).OrderBy(d => d).ElementAt(sea.Count / 2);
+        var (x, y) = t.KmOf(l.Lat, l.Lon);
+        return sea.Min(a => AreaKm(t, a, x, y)) <= 2 * spacing;
+    }
+
+    /// <summary>The civil airports on the map that airliners fly to, each with its place.</summary>
+    internal static List<(SacredDefence.Life life, GeoPosition at)> Airports(Campaign c, BattlePlan plan)
+    {
+        var t = c.Theatre;
+        var sea = Sea(t);
+        if (sea.Count < 3) return new List<(SacredDefence.Life, GeoPosition)>();
+        return c.Life.Where(l => l.Kind == LifeKind.Airport && l.MapFlightsPerDay > 0 && OnMapOf(t, sea, l))
+            .Select(l => (l, new GeoPosition(l.Lat, l.Lon))).ToList();
+    }
+
+    /// <summary>Where the mission puts an airport's civil airfield: at the airport, or, if a side's airfield stands within
+    /// sharedKm of it, offsetKm from that one, on the line from the nearest sea area through the airport, so inland.</summary>
+    internal static GeoPosition CivilFieldAt(Campaign c, BattlePlan plan, GeoPosition airport, List<GeoPosition> military, double sharedKm, double offsetKm)
+    {
+        var near = military.Where(m => airport.HeadingRangeMeters(m).range / 1000 <= sharedKm).ToList();
+        if (near.Count == 0) return airport;
+        var t = c.Theatre;
+        var sea = Sea(t);
+        var (x, y) = t.KmOf(airport._latitude, airport._longitude);
+        double bearing = 0;
+        if (sea.Count > 0)
+        {
+            int a = sea.OrderBy(s => AreaKm(t, s, x, y)).First();
+            var (lat, lon) = plan.LatLonOf(t.Areas[a].X, t.Areas[a].Y);
+            bearing = new GeoPosition(lat, lon).HeadingRangeMeters(airport).heading;
+        }
+        return Away(near[0], bearing, offsetKm);
+    }
+
+    /// <summary>The neutral airfield nearest an airport, within FieldSearchKm, or null.</summary>
+    static ObjectBase FieldNear(GeoPosition airport) =>
+        Singleton<ObjectsManager>.Instance._listOfAllObjects
+            .Where(o => o is LandUnit && o != null && !o.IsDestroyed && o._taskforce == Globals._neutralTaskforce
+                        && o._obp?._flightDeck != null && o._geoPosition != null
+                        && airport.HeadingRangeMeters(o._geoPosition).range / 1000 <= FieldSearchKm)
+            .OrderBy(o => airport.HeadingRangeMeters(o._geoPosition).range).FirstOrDefault();
+
+    static float nextIdentify;
+    /// <summary>The map contact each civilian was last identified on, for each side, so each is done once.</summary>
+    static readonly Dictionary<(ObjectBase, Taskforce), Vehicle> identified = new();
+
+    /// <summary>
+    /// The civilian traffic the campaign runs is expected: merchant ships on their lanes, fishing boats and airliners.
+    /// So once either side's sensors pick one up, the contact is identified at once, in peace and in war, as the game's own
+    /// CAP does when a contact answers its call (Utils.RevealContactToObject, "Comms", identify). Anything else stays
+    /// unknown until the side identifies it.
+    /// </summary>
+    static void Identify()
+    {
+        foreach (var tf in new[] { Globals._playerTaskforce, Globals._enemyTaskforce })
+        {
+            var host = tf?._taskforceUnits?.FirstOrDefault(u => u != null && !u.IsDestroyed && u._geoPosition != null);
+            if (host == null) continue;
+            foreach (var o in Civilians())
+            {
+                if (!(o is Vessel) && !o.IsAirUnit) continue;
+                var seen = o.GetMapVehicle(tf);
+                if (seen == null || seen.Identified.Value) continue;
+                if (identified.TryGetValue((o, tf), out var done) && done == seen) continue;
+                try
+                {
+                    Utils.RevealContactToObject(host, o, "Comms", 3);
+                    identified[(o, tf)] = seen;
+                }
+                catch (Exception e)
+                {
+                    Entry.Log.LogWarning($"Civilian not identified: {e.Message}");
+                    return;
+                }
+            }
+        }
+        foreach (var k in identified.Keys.Where(k => k.Item1 == null || k.Item1.IsDestroyed).ToList()) identified.Remove(k);
+    }
+
+    /// <summary>An airliner that took off from a civil airfield belongs to it, and the game would fly it back there at the
+    /// end of its route. Once in the air it is let go, so it leaves the map instead.</summary>
+    static void Unhome()
+    {
+        foreach (var o in Civilians())
+            if (o is Aircraft { _isInFlight: true } && o._homeBase != null && o.GetNumberOfWaypoints() > 0
+                && o.CurrentOrder.Value?.OrderType != global::SeaPower.Order.Type.ReturnToBase)
+                o._homeBase = null;
+    }
+
     static IEnumerable<ObjectBase> Civilians() =>
         Singleton<ObjectsManager>.Instance._listOfAllObjects.Where(o => o != null && !o.IsDestroyed && o._taskforce == Globals._neutralTaskforce
                                                                         && o._obp?._objectIniName?.StartsWith("civ_") == true);
@@ -398,7 +521,9 @@ static class CivilLife
     internal static void Sweep()
     {
         var sailed = new HashSet<ObjectBase>(routes.SelectMany(r => r.Game.ActiveUnits));
-        foreach (var o in Civilians().Where(o => !o._obp._objectIniName.StartsWith("civ_ms_") && !sailed.Contains(o) && o.GetNumberOfWaypoints() < 1).ToList())
+        // An airliner coming in to land has no waypoints left and no route: the game has handed it to its airfield.
+        foreach (var o in Civilians().Where(o => !o._obp._objectIniName.StartsWith("civ_ms_") && !sailed.Contains(o) && o.GetNumberOfWaypoints() < 1
+                                                 && o.CurrentOrder.Value?.OrderType != global::SeaPower.Order.Type.ReturnToBase).ToList())
             o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
     }
 }
