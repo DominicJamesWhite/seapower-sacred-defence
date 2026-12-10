@@ -101,10 +101,14 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource Name}"/>
-                        <TextBlock Text="{Binding Detail}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    <!-- The name opens the game's unit reference, as the Task Force builder's Unit Reference button does -->
+                    <Button Style="{StaticResource Row}" Background="Transparent" Command="{Binding ReferenceCommand}"
+                            ToolTip="Open the unit reference entry for this unit." HorizontalContentAlignment="Stretch">
+                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource Name}"/>
+                            <TextBlock Text="{Binding Detail}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock Grid.Column="1" Text="{Binding Price}" FontSize="12" VerticalAlignment="Center" Margin="10,0"/>
                     <Button Grid.Column="2" Command="{Binding RemoveCommand}" Content="-" Width="28" Height="28" FontSize="14" Focusable="False"/>
                     <TextBlock Grid.Column="3" Text="{Binding Count}" Width="34" TextAlignment="Center" FontSize="14"
@@ -215,6 +219,21 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- The game's unit reference for the unit clicked, over both panes, with its name and CLOSE above it -->
+        <Border Grid.Row="1" Style="{StaticResource Pane}" Padding="0" Visibility="{Binding ReferenceVisibility}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Margin="15,10">
+                    <TextBlock Text="{Binding ReferenceTitle}" Style="{StaticResource Heading}" VerticalAlignment="Center" Margin="0"/>
+                    <Button Command="{Binding CloseReferenceCommand}" Content="CLOSE" Width="120" Height="30" FontSize="13" HorizontalAlignment="Right"/>
+                </Grid>
+                <ContentControl Grid.Row="1" Content="{Binding Reference}"/>
+            </Grid>
+        </Border>
 
         <Grid Grid.Row="2" Margin="0,10">
             <Grid.ColumnDefinitions>

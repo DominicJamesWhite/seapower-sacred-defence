@@ -34,6 +34,15 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     public ICommand BackCommand { get; }
     public ICommand StartCommand { get; }
+    public ICommand CloseReferenceCommand { get; }
+
+    /// <summary>The game's unit reference for the unit last clicked, as the Task Force builder's Unit Reference button
+    /// opens it, drawn over the page. Null when closed.</summary>
+    public FrameworkElement Reference { get; private set; }
+    public string ReferenceTitle { get; private set; } = "";
+    public Visibility ReferenceVisibility => Reference != null ? Visibility.Visible : Visibility.Collapsed;
+    ObjectInformationViewModel referenceModel;
+    UIElement page;
 
     static readonly (string name, Func<Item, bool> fits)[] TabKinds =
     {
@@ -62,7 +71,8 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     {
         campaign = c;
         this.setup = setup;
-        BackCommand = new DelegateCommand(_ => Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup);
+        BackCommand = new DelegateCommand(_ => { ShowReference(null); Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup; });
+        CloseReferenceCommand = new DelegateCommand(_ => ShowReference(null));
         StartCommand = new DelegateCommand(_ => !starting && Cost <= c.CommissionMoney + 1e-6, _ => Start());
         Refresh();
     }
@@ -71,7 +81,37 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     internal static void Show(Campaign c, object setup)
     {
         var menu = Singleton<MenuSystemViewModel>.Instance;
-        menu.CurrentWindow = new UserControl { Content = Views.Load("Commission.xaml"), DataContext = new CommissionScreen(c, setup) };
+        var screen = new CommissionScreen(c, setup);
+        var control = new UserControl { Content = Views.Load("Commission.xaml"), DataContext = screen };
+        screen.page = control;
+        menu.CurrentWindow = control;
+    }
+
+    /// <summary>Shows the game's reference for a unit type, with its browsing tree, or closes it.</summary>
+    void ShowReference(Item i)
+    {
+        referenceModel?.Dispose();
+        (referenceModel, Reference, ReferenceTitle) = (null, null, "");
+        if (i != null)
+        {
+            try
+            {
+                referenceModel = new ObjectInformationViewModel(page, i.Key, 0, true, null);
+                Reference = new ObjectInformationView { DataContext = referenceModel };
+                ReferenceTitle = i.Name.ToUpperInvariant();
+            }
+            catch (Exception e)
+            {
+                Entry.Log.LogWarning($"The game's reference for {i.Key} did not open: {e.Message}");
+                referenceModel?.Dispose();
+                (referenceModel, Reference) = (null, null);
+                Message = $"The reference for {i.Name} did not open.";
+                Changed(nameof(Message));
+            }
+        }
+        Changed(nameof(Reference));
+        Changed(nameof(ReferenceTitle));
+        Changed(nameof(ReferenceVisibility));
     }
 
     double Cost => counts.Sum(kv => kv.Key.Price * kv.Value);
@@ -117,7 +157,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         string detail = string.Join(" · ", new[] { i.Type, i.Supplier, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
         string each = i.IsAircraft ? $"{Campaign.Money(i.Price * Step(i))} for {Step(i)}" : Campaign.Money(i.Price);
         return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)));
+            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => ShowReference(i));
     }
 
     void Start()
@@ -128,6 +168,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
             string line = ("commission " + string.Join(" ", counts.Select(kv => $"{kv.Key.Key}:{kv.Value}"))).TrimEnd();
+            ShowReference(null);
             Session.RunQuietly(line);
             if (campaign.Commissioning) throw new InvalidOperationException("The navy was not commissioned.");
             BattleMission.LaunchCampaign(campaign);
@@ -175,9 +216,11 @@ public sealed class CommissionRow
     public bool Selected { get; }
     public ICommand AddCommand { get; }
     public ICommand RemoveCommand { get; }
+    public ICommand ReferenceCommand { get; }
 
-    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, Action add, Action remove)
+    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, Action add, Action remove, Action reference)
     {
+        ReferenceCommand = new DelegateCommand(_ => reference());
         (Name, Detail, Price, Count, Selected) = (name, detail, price, count, chosen);
         AddCommand = new DelegateCommand(_ => affordable, _ => add());
         RemoveCommand = new DelegateCommand(_ => chosen, _ => remove());
