@@ -86,12 +86,13 @@ static class Shipyard
             p.Normal ??= Texture($"button_{p.Icon}.png");
             p.Lit ??= Texture($"button_{p.Icon}_lit.png");
             p.Image = new Image { Width = 30, Height = 31, Stretch = Stretch.None, Source = p.Normal, VerticalAlignment = VerticalAlignment.Center };
-            // The icon with its name beside it, in the game's own button style.
-            var label = new TextBlock { Text = p.Header, FontSize = 12, Margin = new Thickness(2, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            // The icon and its name on one framed button, as the Task Force campaign's buttons that open its managers. The
+            // game's toolbar style has no frame, which suits an icon alone but leaves a name floating on the map.
+            var label = new TextBlock { Text = p.Header, FontSize = 12, FontWeight = FontWeight.Bold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var content = new StackPanel { Orientation = Orientation.Horizontal };
             content.Children.Add(p.Image);
             content.Children.Add(label);
-            p.Button = new ToggleButton { Focusable = false, Height = 32, Margin = new Thickness(2, 0, 2, 0), Style = anchor.Style, Content = content, ToolTip = p.Tip };
+            p.Button = new ToggleButton { Focusable = false, Height = 35, Padding = new Thickness(1, 1, 10, 1), Margin = new Thickness(3, 0, 3, 0), Content = content, ToolTip = p.Tip };
             var panel = p;
             p.Button.Checked += (s, e) => Open(panel);
             p.Button.Unchecked += (s, e) => Close(panel);
