@@ -336,3 +336,9 @@ Not found. The search budget ran out before this could be looked up.
 No figures were found for sailors' pay in smaller countries in the 1980s. The mod uses prices instead: the World Bank's purchasing power rate divided by its market exchange rate, for 1990. Among 128 countries with less than half the US income per head in 1985, the middle figure is 44% of the US price level, and the middle half run from 31% to 61%. Countries that later adopted the euro come out wrong in this data, which lowers the result slightly.
 
 Sources: https://data.worldbank.org/indicator/PA.NUS.PPP, https://data.worldbank.org/indicator/PA.NUS.FCRF and https://data.worldbank.org/indicator/NY.GDP.PCAP.CD
+
+## Carrier aircraft, and US ships in one series
+
+- **Carrier aircraft.** CBO 1982, "Costs of Expanding and Modernizing the Navy's Carrier-Based Air Forces", table B-6, gives one air wing's yearly personnel, operation and maintenance cost with its training squadrons, in millions of 1983 dollars: 24 F-14 $57m, 24 F/A-18 $44m, 14 A-6 and KA-6 $34m, 4 E-2C $12m, 10 S-3A $27m. The yearly cost without pay is 4% to 10% of the aircraft's price; the middle figure is about 7%. IDA's costs per flying hour give a fifth to a third of this, because they leave out costs that do not depend on hours flown. Confidence: high for the carrier types, low for any other.
+- **US ships.** The NPS thesis ADA363539 gives mean yearly costs for 1984 to 1996 by class, at 1998 prices, from the Navy's cost database. Its scanned columns are out of line, so each figure was checked against the logarithm printed on the same row.
+- **Carriers.** The GAO totals of $222m and $298m include indirect support, which other ships' figures do not. Nimitz without it is $233.5m (11,677 of 14,882 over the life of the ship).

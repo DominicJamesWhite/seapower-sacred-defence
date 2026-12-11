@@ -39,7 +39,7 @@
 #   differ, the first source (Navypedia); where it gives a range, the middle. The model adds ground crew for each aircraft.
 # crew_measure: source, or guess where no source was found. The guesses:
 #   Tu-95RT 10: the same crew as the Tu-142M, the Tu-95 version found.
-#   Shore batteries 30: the size of the one sourced missile battery, an SA-6 battery of 4 launchers and a radar.
+#   Shore batteries 8: each is one launcher. A guess, scaled from an SA-6 battery of 4 launchers, a radar and 30 people.
 #   SA-2 site 60, SA-3 site 50, Hawk battery 50: fixed sites with more launchers and radars than an SA-6 battery; the SA-2 is
 #   the largest. Rapier 10: one fire unit and its crew travel in 2 Land Rovers. Radars 20: one radar running all day in shifts.
 #   Airbase 200: the people who run the base itself; each aircraft's own ground crew is counted with the aircraft.
@@ -117,10 +117,10 @@ ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,so
 wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source,30
 wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source,10
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source,
-arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,30,guess,,,,,,,,,
-pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,,
-wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,,
-wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order,,,,,,30,guess,,,,,,,,,
+arg_itb_exocet,Exocet shore launcher,battery,France,1,order,,,,,,8,guess,,,,,,,,,
+pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,8,guess,,,,,,,,,
+wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order,,,,,,8,guess,,,,,,,,,
+wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order,,,,,,8,guess,,,,,,,,,
 minefield,50 contact mines,minefield,Local,1,assumed,,,,,,,,,,,,,,,,
 wp_tu-16k,Tu-16K missile bomber,strike,USSR,,,,Strike,11,,,7,source,,,,,,,,,
 wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10,,,4,source,,,,,,,,,
@@ -185,7 +185,7 @@ ara_dd_comodoro_py,Gearing destroyer (Argentine),destroyer,USA,,,,,,,,275,source
 ara_dd_sumner_fram2,Sumner destroyer,destroyer,USA,,,,,,,,291,source,6.9,source,,,,,20,source,,only
 ara_ddg_hercules,Hércules destroyer,destroyer,UK,74,order,,,,,,270,source,9.3,source,yes,,,,18,source,,
 ara_fs_drummond,Drummond corvette,frigate,France,32,order,,,,,,95,source,12.5,source,,,,,15,source,15,
-jmsdf_dd_hatsuyuki,Hatsuyuki destroyer,destroyer,Japan,35,keel,,,,,,170,source,11.5,source,,,,,20,source,,
+jmsdf_dd_hatsuyuki,Hatsuyuki destroyer,destroyer,Japan,35,keel,,,,,,195,source,11.5,source,,,,,20,source,,
 jmsdf_dd_minegumo,Minegumo destroyer,destroyer,Japan,22,keel,,,,,,205,source,14.6,source,,,,,20,source,,
 jmsdf_dd_takatsuki,Takatsuki destroyer,destroyer,Japan,26,keel,,,,,,270,source,14.6,source,,,,,20,source,,
 jmsdf_dd_takatsuki_84,Takatsuki 1984 destroyer,destroyer,Japan,26,keel,,,,,,260,source,14.6,source,,,,,20,source,,

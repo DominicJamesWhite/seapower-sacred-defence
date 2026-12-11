@@ -1,7 +1,7 @@
 # What items cost to run each year, in the currency and year of the figure. Sources: tools/research/running-costs.md.
 # key: a vessel or aircraft ini name.
 # amount: millions a year for a ship; for an aircraft, dollars per flying hour (measure hour).
-# measure: year (yearly cost of one ship) or hour (cost of one flying hour, fuel, parts and repair, no pay).
+# measure: year (yearly cost of one ship), air (yearly cost of one aircraft, crews and pay included) or hour (cost of one flying hour, fuel, parts and repair, no pay).
 # Ship figures are the earliest of each series: Royal Navy figures at September 1980 prices without major refits
 # (Hansard 9 June 1981), and US Navy figures from the Navy's cost database for 1996 (FAS copy of VAMOSC), the only
 # US figures per ship found. Items with no row here get a guess worked out in tools/catalogue.py.
@@ -11,13 +11,6 @@ rn_ff_amazon,5.6,GBP,1980,year,high,Type 21 with helicopter (Hansard 9 Jun 1981)
 rn_ddg_sheffield,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 9 Jun 1981)
 rn_ss_oberon,3.4,GBP,1980,year,high,Oberon (Hansard 9 Jun 1981)
 rn_lpd_fearless,12.5,GBP,1987,year,high,running and upkeep 1986-87 (Hansard 22 Jan 1987)
-usn_ffg_oliver_hazard_perry,13.95,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_dd_spruance,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_ddg_kidd,25,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_cg_ticonderoga,28,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_lst_newport,13.0,USD,1992,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_lpd_austin,22.5,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_lha_tarawa,75,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
 usn_f-14a,2885,USD,1980,hour,high,IDA 1984 cost per flying hour
 usn_a-6e,1876,USD,1980,hour,medium,IDA 1984 cost per flying hour; scan hard to read
 usn_a-7e,1229,USD,1980,hour,high,IDA 1984 cost per flying hour
@@ -27,11 +20,7 @@ usn_e-2c,1073,USD,1980,hour,high,IDA 1984 cost per flying hour
 usn_sh-3h,716,USD,1980,hour,high,IDA 1984 cost per flying hour
 usaf_f-4e,2710,USD,1980,hour,high,IDA 1984 cost per flying hour
 usaf_e-3a,5489,USD,1980,hour,high,IDA 1984 cost per flying hour
-usn_cv_forrestal_75,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
-usn_cv_kitty_hawk,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
-usn_cv_america_79,222,USD,1997,year,high,average conventional carrier without its air wing (GAO NSIAD-98-1 table 3.1)
 usn_cvn_enterprise,220,USD,1996,year,medium,Enterprise (FAS copy of FY1996 VAMOSC)
-usn_cvn_nimitz,298,USD,1997,year,high,average nuclear carrier without its air wing (GAO NSIAD-98-1 table 3.1)
 rn_cv_centaur,39.8,GBP,1980,year,high,Hermes with her aircraft; the aircraft are counted again when bought (Hansard 9 Jun 1981)
 rn_cvs_invincible,34.6,GBP,1981,year,high,Invincible with her aircraft at 1981-82 prices; the aircraft are counted again when bought (Hansard 16 Jul 1982)
 # Sources: tools/research/more-ships-*.md. Bristol is left out: the figure found excludes refits.
@@ -41,10 +30,8 @@ rn_ddg_sheffield_batch2,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 
 rn_ff_broadsword,10.1,GBP,1980,year,high,Type 22 with helicopter (Hansard 9 Jun 1981)
 rn_ff_leander_batch1,6.8,GBP,1981,year,medium,Leander class with helicopter (Hansard 16 Jul 1982)
 rn_ff_leander_batch2,6.8,GBP,1981,year,medium,Leander class with helicopter (Hansard 16 Jul 1982)
-rn_ff_rothesay,5.5,GBP,1987,year,medium,"Rothesay, running and upkeep (Hansard 22 Jan 1987)"
 usn_bb_iowa,58,USD,1990,year,medium,yearly running cost (GAO 1990 via en.wikipedia)
 usn_cg_belknap,41.5,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
-usn_cg_bunker_hill,28,USD,1996,year,medium,"all VAMOSC costs, whole Ticonderoga class (FAS copy of FY1996 VAMOSC)"
 usn_cg_leahy,41.6,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
 usn_cgn_california,40,USD,1996,year,medium,"all VAMOSC costs, approximate (FAS copy of FY1996 VAMOSC)"
 usn_cgn_virginia,40,USD,1996,year,medium,"all VAMOSC costs, approximate (FAS copy of FY1996 VAMOSC)"
@@ -60,9 +47,6 @@ usn_ssn_permit,10,USD,1996,year,low,"FAS SSN-594 page, seen in a search summary"
 usn_ssn_permit_68,10,USD,1996,year,low,"FAS SSN-594 page, seen in a search summary"
 usn_ssn_sturgeon,11,USD,1996,year,medium,VAMOSC annual average (FAS SSN-637 page)
 usn_ssn_sturgeon_72,11,USD,1996,year,medium,VAMOSC annual average (FAS SSN-637 page)
-usn_dd_spruance_abl,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_dd_spruance_vls,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
-usn_ffg_oliver_hazard_perry_longhull,13.95,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
 rn_ddg_county_batch2,7.0,GBP,1981,year,high,"County, 1981-82 prices (Hansard 16 Jul 1982)"
 rn_ddg_sheffield_batch0,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 9 Jun 1981)
 rn_ss_porpoise,3.4,GBP,1980,year,medium,sister class Oberon (Hansard 9 Jun 1981)
@@ -89,3 +73,35 @@ usn_ddg_adams_late_68,26.3,USD,1998,year,medium,same class: Adams
 usn_ddg_coontz_68,31.8,USD,1998,year,medium,same class: Coontz
 fgs_ddg_lutjens,26.3,USD,1998,year,medium,a version of the Adams class
 ran_ddg_perth,26.3,USD,1998,year,medium,a version of the Adams class
+# US ships and carriers from one series, so that they compare.
+usn_ffg_oliver_hazard_perry,17.71,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ffg_oliver_hazard_perry_longhull,17.71,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_dd_spruance,40.48,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_dd_spruance_abl,40.48,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_dd_spruance_vls,40.48,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ddg_kidd,37.63,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cg_ticonderoga,29.15,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cg_bunker_hill,29.15,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_lst_newport,16.47,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_lpd_austin,27.53,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_lha_tarawa,75.59,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_lka_charleston,20.41,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ae_kilauea,24.15,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_aoe_sacramento,34.09,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_mso_aggressive,5.12,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ff_knox_84,20.6,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ff_knox,20.6,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ff_knox_72,20.6,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cv_forrestal_75,186.53,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cv_kitty_hawk,179.37,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cv_america_79,179.37,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cvn_nimitz,233.5,USD,1997,year,high,"average nuclear carrier without its air wing, direct costs only (GAO NSIAD-98-1 table 3.1)"
+usn_ssn_los_angeles,21,USD,1996,year,medium,VAMOSC annual average (FAS SSN-688 page)
+usn_ssn_los_angeles_76,21,USD,1996,year,medium,VAMOSC annual average (FAS SSN-688 page)
+rn_ff_rothesay,5.2,GBP,1980,year,medium,"85% of a Leander, as in Hansard 22 Jan 1987, of the 1980 Leander figure"
+# Carrier aircraft: one year of one aircraft with its crew, from one air wing and its training squadrons (CBO 1982, table B-6).
+usn_f-14a,2.375,USD,1983,air,high,$57m for 24
+usn_fa-18a,1.833,USD,1983,air,high,$44m for 24
+usn_a-6e,2.429,USD,1983,air,high,"$34m for 14, tankers included"
+usn_e-2c,3,USD,1983,air,high,$12m for 4
+usn_s-3a,2.7,USD,1983,air,high,$27m for 10

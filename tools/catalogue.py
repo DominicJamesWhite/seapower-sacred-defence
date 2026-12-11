@@ -120,6 +120,9 @@ GROUND_CREW_PER_AIRCRAFT = 19
 # Hours each aircraft flies a year, for its running cost. A guess: the NATO minimum for a combat pilot, about 180 hours,
 # between Soviet pilots' 100 to 160 and US pilots' 150 to 230 (tools/research/crews.md). No figure per aircraft was found.
 FLYING_HOURS_PER_YEAR = 180
+# What a shore site, boat or minesweeper costs to run a year beside its people's pay, as a share of its price without
+# missiles. A guess: it puts an Aggressive-class minesweeper within 5% of its sourced cost.
+SMALL_UPKEEP_SHARE = 0.1
 # What one person costs a year in pay, allowances, food and clothing: about 9,500 pounds in the Royal Navy in 1981-82
 # (Hansard 9 June 1981, tools/research/running-costs.md).
 PERSON_COST = (0.0095, "GBP", 1981)
@@ -399,12 +402,12 @@ def _guesses(key, item, sections, guessed):
 
 
 def read_running():
-    """Sourced yearly running costs of ships, in millions of today's dollars, and aircraft costs per flying hour, in today's dollars."""
-    yearly, hourly = {}, {}
+    """Sourced yearly running costs of ships and of aircraft, in millions of today's dollars, and aircraft costs per flying hour, in today's dollars."""
+    yearly, hourly, flying = {}, {}, {}
     for row in read_rows("running.csv"):
         dollars = today(float(row["amount"]), row["currency"], int(row["year"]))
-        (yearly if row["measure"] == "year" else hourly)[row["key"]] = dollars
-    return yearly, hourly
+        {"year": yearly, "hour": hourly, "air": flying}[row["measure"]][row["key"]] = dollars
+    return yearly, hourly, flying
 
 
 def people(item):
@@ -417,17 +420,20 @@ def running_costs(catalogue, rows):
     """
     Each item's yearly running cost, in millions of today's dollars, and whether it is a guess.
     - A ship with a sourced yearly cost uses it.
-    - An aircraft with a sourced cost per flying hour flies FLYING_HOURS_PER_YEAR hours, plus the pay of its people.
-    - Any other aircraft: its cost per hour is guessed from its price, plus the pay of its people. The guess follows the line
-      of best fit through the sourced aircraft, on logarithmic scales: an aircraft of twice the price costs about a third
-      more to fly, not twice as much.
+    - An aircraft with a sourced yearly cost uses it.
+    - Any other aircraft: the pay of its people, plus a share of its price: the median of the aircraft with sourced yearly
+      costs, or for early warning aircraft the one of those. That is a guess. It is never less than the fuel and parts of
+      FLYING_HOURS_PER_YEAR hours, where a cost per hour is sourced: a cost per hour leaves out what does not depend on
+      hours flown.
+    - Shore missile sites and radars, boats and sweepers: the pay of their people, plus SMALL_UPKEEP_SHARE of their price
+      without its missiles.
     - Any other submarine or carrier: its people times the median yearly cost per person of the sourced ones of its kind.
-    - Any other ship, shore site or airbase: its people times the median of all the sourced ships, or the line of best fit
+    - Any other ship, or an airbase: its people times the median of all the sourced ships, or the line of best fit
       through the sourced surface ships but carriers, on logarithmic scales, if that is lower. Big crews cost less a head:
       Iowa half what a frigate does. The line is not used for small crews: the smallest ships sourced but one have 184.
     Gives for each (cost, part of it that is pay, whether it is a guess). Pay is PERSON_COST a head, and no more than 70%.
     """
-    yearly, hourly = read_running()
+    yearly, hourly, flying = read_running()
     person = today(*PERSON_COST)
     by_key = {c["key"]: c for c in catalogue}
     crew_of = {r["key"]: people(r) for r in rows}
@@ -439,9 +445,9 @@ def running_costs(catalogue, rows):
     # Sisters with the same crew and cost count once in the fit.
     fitted = sorted({(crew_of[k], round(yearly[k], 2)) for k in ships if kind_of[k] not in per_kind})
     fit_slope, fit_base = statistics.linear_regression([math.log(n) for n, _ in fitted], [math.log(c) for _, c in fitted])
-    flown = [(math.log(by_key[k]["price"]), math.log(hourly[k])) for k in hourly if by_key.get(k, {}).get("price")]
-    mean_price, mean_hour = (sum(v) / len(flown) for v in zip(*flown))
-    slope = sum((p - mean_price) * (h - mean_hour) for p, h in flown) / sum((p - mean_price) ** 2 for p, _ in flown)
+    share_of = {k: (cost - crew_of[k] * person) / by_key[k]["price"] for k, cost in flying.items()}
+    air_share = middle(list(share_of.values()))
+    warning_share = middle([s for k, s in share_of.items() if by_key[k]["kind"] == "aew"])
     result = {}
     for r in rows:
         k, n = r["key"], crew_of[r["key"]]
@@ -450,11 +456,17 @@ def running_costs(catalogue, rows):
         elif k in yearly:
             result[k] = (yearly[k], False)
         elif r["kind"] in AIR_KINDS:
-            price = by_key[k]["price"] or 0
-            hour, guess = (hourly[k], False) if k in hourly else (math.exp(mean_hour + slope * (math.log(price) - mean_price)) if price else 0, True)
-            result[k] = (hour * FLYING_HOURS_PER_YEAR / 1e6 + n * person, guess)
+            if k in flying:
+                result[k] = (flying[k], False)
+                continue
+            share = warning_share if r["kind"] == "aew" else air_share
+            result[k] = (max((by_key[k]["price"] or 0) * share, hourly.get(k, 0) * FLYING_HOURS_PER_YEAR / 1e6) + n * person, True)
+        elif r["kind"] in ("battery", "samsite", "radar", "boat", "sweeper"):
+            result[k] = (n * person + SMALL_UPKEEP_SHARE * (by_key[k]["hull"] or 0), True)
         else:
             each = per_kind.get(r["kind"])
+            if r["kind"] == "submarine" and by_key[k]["displacement"] > 3000:
+                each = max(each, min(yearly[s] for s in ships if kind_of[s] == "submarine") / n)  # none under the cheapest sourced
             cost = n * each if each else min(n * per_crew, math.exp(fit_base) * n ** fit_slope) if n else 0.0
             result[k] = (cost, True)
     return {k: (cost, min(crew_of[k] * person, 0.7 * cost), guess) for k, (cost, guess) in result.items()}

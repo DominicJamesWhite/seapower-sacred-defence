@@ -28,6 +28,9 @@ Nothing in this section has been run in the game.
 - **Classes no longer built in 1985 cannot be ordered new.** They come only in a starting navy, up to the number built, or second-hand. The limit holds for each side, not for both together.
 - **An old unit serves at least five more years.** The five years is a guess. Old ships cost no more to run than new ones, because no figures were found for how much more.
 - **The smaller country pays its people 44% of what the larger power does.** The larger power pays US and British rates. The 44% is how much cheaper living was in poorer countries in 1990; that pay follows it is a design choice. Fuel and repairs cost both the same.
+- **Most running costs are estimates.** Ships without a sourced figure are costed by crew, from the sourced ships. Soviet and Chinese ships use Western rates, so they may be too dear. Aircraft cost the pay of their people plus about 7% of their price, the middle figure for US carrier aircraft. Boats, minesweepers and shore sites cost pay plus 10% of their price, a guess.
+- **British ships cost less than they should next to American ones.** The British figures leave out major refits; the American ones include overhauls. Hermes and Invincible include their aircraft, which are counted again when bought.
+- **The airbase's running cost is too low for its price.** It is based on 200 people, a guess, but its price is for a complete main base.
 - **A starting fleet the computer builds costs at most 60% of its budget to run.** This is a design choice, so cheap old ships do not bankrupt it. What it cannot use goes into its treasury. Your own fleet has no such cap: the commissioning page shows the running cost.
 - **A Soviet or Chinese second-hand ship is priced by age too.** In fact the USSR charged one list price for new and used ships. This is a design choice.
 - **Saves from before the commissioning page keep their random fleets.**
