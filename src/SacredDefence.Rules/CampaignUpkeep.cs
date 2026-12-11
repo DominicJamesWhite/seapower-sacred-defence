@@ -42,14 +42,26 @@ public partial class Campaign
     public static double ServiceLifeYears(Item item) =>
         item.IsAircraft ? Tuning.AircraftLifeYears : item.Kind == "boat" ? Tuning.SmallCraftLifeYears : Tuning.ShipLifeYears;
 
-    /// <summary>Sets a new unit's age and refit date. A starting unit has a random age, up to half its life, and a random
-    /// point in its refit cycle.</summary>
+    /// <summary>Sets a new unit's age and refit date. A starting unit has a random age between its class's newest and
+    /// oldest, or up to half its life if the class has no dates, and a random point in its refit cycle. It costs what its
+    /// class does at its middle age.</summary>
     void StartLife(Unit u, bool starting)
     {
-        int age = starting ? rng.Next((int)(ServiceLifeYears(u.Item) * 360 / 2)) : 0;
+        int youngest = u.Item.FirstYear > 0 ? (int)(u.Item.YoungestAge * 360) : 0;
+        int oldest = u.Item.FirstYear > 0 ? (int)(u.Item.OldestAge * 360) : (int)(ServiceLifeYears(u.Item) * 360 / 2);
+        int age = starting ? youngest + rng.Next(Math.Max(1, oldest - youngest)) : 0;
         u.CommissionDay = Today - age;
         u.RefitDueDay = Today + (starting ? rng.Next(Tuning.RefitIntervalDays) : Tuning.RefitIntervalDays);
         u.AgeYears = age / 360.0;
+        if (starting) BoughtAt(u, u.Item.StartPrice);
+    }
+
+    /// <summary>Records what was paid for a unit at its age now, and how long it will serve.</summary>
+    static void BoughtAt(Unit u, double price)
+    {
+        u.Cost = price;
+        u.CostAgeYears = u.AgeYears;
+        u.LifeYears = Math.Max(ServiceLifeYears(u.Item), u.AgeYears + Tuning.MinLifeLeftYears);
     }
 
     /// <summary>A ship whose refit is over leaves it, on the day it ends.</summary>
@@ -69,7 +81,7 @@ public partial class Campaign
         foreach (var u in side.Afloat.ToList())
         {
             u.AgeYears = (Today - u.CommissionDay) / 360.0;
-            if (Phase == Phase.Peace && u.AgeYears >= ServiceLifeYears(u.Item))
+            if (Phase == Phase.Peace && u.AgeYears >= u.LifeYears)
             {
                 u.Retired = true;
                 if (side == Human) Say($"{u.Name} reaches the end of its service life and is retired.", LogKind.Fleet);

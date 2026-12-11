@@ -20,7 +20,7 @@ public class Offer
     public int DeliveryMonths;
     /// <summary>Months left before the supplier withdraws the offer.</summary>
     public int MonthsLeft;
-    /// <summary>The discount off the new price, for a sale on Soviet terms.</summary>
+    /// <summary>The discount off what a hull of its age is worth, for a sale on Soviet terms.</summary>
     public double Discount;
 }
 
@@ -35,11 +35,11 @@ public class Debt
 /// <summary>
 /// The second-hand market. Each year, suppliers offer some of their older hulls. Either side can buy them.
 /// <list type="bullet">
-/// <item>Western sellers price a hull by its condition, as the US did from 1982: its new cost times 5% to 50%
-/// (tools/research/second-hand-west.md). Old US destroyers and landing ships sold for 1% to 5% of new.</item>
-/// <item>The USSR charged the same list price for new and used ships, less a discount that depended on the buyer, on long
-/// cheap credit: none off for India, about 25% for Indonesia, 48% to 63% for Egypt, Syria and Algeria, over 10 years at 2%
-/// (tools/research/second-hand-east.md). China's terms were not found; China sells on the same terms here, a guess.</item>
+/// <item>A hull's price falls with its age as Item.ValueAt gives it (tools/research/depreciation.md).</item>
+/// <item>The USSR takes a discount off that, which depends on the buyer, and gives long cheap credit: none off for India,
+/// about 25% for Indonesia, 48% to 63% for Egypt, Syria and Algeria, over 10 years at 2%
+/// (tools/research/second-hand-east.md). In fact it charged one list price for new and used ships; here age counts too, a
+/// design choice. China's terms were not found; China sells on the same terms here, a guess.</item>
 /// <item>A ship arrives as it stands, with its refit due. In peace it goes into the usual year-long refit, or the buyer
 /// puts the refit off and its readiness falls.</item>
 /// <item>A crew new to a supplier's ships trains with the seller first: 6 to 18 months for the first Soviet crews.</item>
@@ -56,13 +56,6 @@ public partial class Campaign
 
     static bool Hull(Item i) => i.IsSurface || i.IsSubmarine;
 
-    /// <summary>A Western hull's price as a share of new, by age: 50% up to 10 years old, falling evenly to 5% at 25.
-    /// The two ends are the US rule's range; the line between them is a guess.</summary>
-    public static double ConditionShare(double ageYears) =>
-        ageYears <= Tuning.UsedYoungYears ? Tuning.UsedYoungShare
-        : ageYears >= Tuning.UsedOldYears ? Tuning.UsedOldShare
-        : Tuning.UsedYoungShare + (Tuning.UsedOldShare - Tuning.UsedYoungShare) * (ageYears - Tuning.UsedYoungYears) / (Tuning.UsedOldYears - Tuning.UsedYoungYears);
-
     /// <summary>The Soviet discount for a buyer, from none for a supplier that likes it least to 60% for one that likes it most.
     /// The ends are the discounts found; tying them to how much the supplier likes the buyer is a guess.</summary>
     public static double SovietDiscount(double relation) =>
@@ -76,8 +69,11 @@ public partial class Campaign
         if ((Month + 1) % 12 == 0) NewOffers();
     }
 
-    /// <summary>Whether a hull may be offered second-hand.</summary>
-    static bool Offerable(Item i) => i.SecondHand != "no";
+    /// <summary>Years since the campaign began.</summary>
+    double YearsIn => Today / 360.0;
+
+    /// <summary>Whether a hull may be offered second-hand: the class is old enough by now.</summary>
+    bool Offerable(Item i) => i.SecondHand != "no" && i.FirstYear > 0 && Tuning.StartYear + YearsIn - i.FirstYear >= Tuning.UsedMinAgeYears;
 
     /// <summary>A year's offers: up to a few hulls from each supplier. The USSR and China never sold a carrier in this era.</summary>
     void NewOffers()
@@ -93,8 +89,10 @@ public partial class Campaign
             for (int n = 0; n < count; n++)
             {
                 var item = hulls[marketRng.Next(hulls.Count)];
-                double life = ServiceLifeYears(item);
-                double age = Math.Round(Tuning.UsedMinAgeYears + marketRng.NextDouble() * Math.Max(0, life - Tuning.UsedMinLifeLeftYears - Tuning.UsedMinAgeYears));
+                // An age its class can have by now, between its newest hull and its oldest.
+                double oldest = Tuning.StartYear + YearsIn - item.FirstYear;
+                double newest = Math.Max(Tuning.UsedMinAgeYears, item.InProduction ? 0 : Tuning.StartYear + YearsIn - item.LastYear);
+                double age = Math.Round(newest + marketRng.NextDouble() * (oldest - newest));
                 Offers.Add(new Offer { Id = nextOfferId++, Item = item, AgeYears = age, MonthsLeft = 12 });
             }
         }
@@ -107,14 +105,14 @@ public partial class Campaign
         if (OnSovietTerms(o.Item.Supplier))
         {
             t.Discount = SovietDiscount(side.RelationWith(o.Item.Supplier));
-            double principal = o.Item.Price * (1 - t.Discount);
+            double principal = o.Item.ValueAt(o.AgeYears) * (1 - t.Discount);
             double r = Tuning.UsedCreditRate / 12;
             t.Payments = Tuning.UsedCreditYears * 12;
             t.MonthlyPayment = principal * r / (1 - Math.Pow(1 + r, -t.Payments));
             t.Price = t.MonthlyPayment * t.Payments;
             t.Credit = true;
         }
-        else t.Price = o.Item.SecondHand == "only" ? o.Item.Price : o.Item.Price * ConditionShare(o.AgeYears);
+        else t.Price = o.Item.ValueAt(o.AgeYears);
         bool knows = side.Afloat.Any(u => u.Item.Supplier == o.Item.Supplier && Hull(u.Item))
                      || side.Orders.Any(x => x.Item.Supplier == o.Item.Supplier && Hull(x.Item));
         t.DeliveryMonths = Tuning.UsedHandoverMonths + (knows ? 0 : Tuning.UsedNewSupplierTrainingMonths);
@@ -162,7 +160,7 @@ public partial class Campaign
         }
     }
 
-    /// <summary>The neighbour buys a used hull from its bloc when one is cheap for what it is: a chance each month.</summary>
+    /// <summary>The neighbour buys a used hull from its bloc when one is cheapest for its age: a chance each month.</summary>
     void NeighbourBuysUsed()
     {
         if (marketRng == null || marketRng.NextDouble() >= Tuning.NeighbourUsedChance) return;
@@ -172,7 +170,7 @@ public partial class Campaign
                                      && CanCrew(Neighbour, o.Item, 1))
             .Select(o => (o, t: TermsFor(Neighbour, o)))
             .Where(x => (x.t.Credit ? x.t.MonthlyPayment : x.t.Price) <= Neighbour.Treasury - reserve)
-            .OrderBy(x => x.t.Price / x.o.Item.Price).FirstOrDefault();
+            .OrderBy(x => x.t.Price / x.o.Item.ValueAt(x.o.AgeYears)).FirstOrDefault();
         if (best.o == null) return;
         BuyUsed(Neighbour, best.o.Id);
     }

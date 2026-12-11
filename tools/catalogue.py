@@ -625,6 +625,15 @@ def main():
             c["guessed"] = sorted(set(c["guessed"]) | {"crew"})
         if r.get("endurance_measure") == "guess":
             c["guessed"] = sorted(set(c["guessed"]) | {"endurance"})
+    ages = {r["key"]: r for r in read_rows("ages.csv")}
+    for c in catalogue:
+        r = ages.get(c["key"])
+        c["first_year"], c["last_year"], c["built"] = (int(r[k] or 0) for k in ("first_year", "last_year", "built")) if r else (0, 0, 0)
+        c["in_production"] = not r or r["open_1985"] == "yes"
+        if r and r["confidence"] == "guess":
+            c["guessed"] = sorted(set(c["guessed"]) | {"age"})
+        if not r and c["kind"] not in ("battery", "samsite", "radar", "airbase", "minefield"):
+            problems.append(f"{c['key']}: no age")
     add_fuel(catalogue)
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")
     print(f"{'':28}{'price':>9}{'months':>7}{'ship':>6}{'air':>5}{'sub':>5}  supplier")

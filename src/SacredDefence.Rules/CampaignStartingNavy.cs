@@ -45,7 +45,8 @@ public partial class Campaign
         {
             // Open doctrines: those whose core role the navy can afford from its suppliers.
             var open = NavyDoctrine.Attacker.Where(d => Catalogue.Any(i => computerAllowed(i) && d.Roles[0].Fits(i)
-                                                                         && i.Price <= d.Roles[0].Share * computerValue)).ToList();
+                                                                         && i.StartPrice <= d.Roles[0].Share * computerValue
+                                                                         && i.StartRunningCost <= Tuning.StartRunningShareMax * Scenario.NeighbourBudget / 2)).ToList();
             doctrine = open.Count > 0 ? open[rng.Next(open.Count)] : NavyDoctrine.Attacker.Last();
             if (Scenario.Doctrine != null) doctrine = open.FirstOrDefault(d => d.Name == Scenario.Doctrine) ?? doctrine;
             // A neighbour that plans to land gives a tenth of its money to landing ships, taken from every other role alike.
@@ -65,53 +66,62 @@ public partial class Campaign
     /// Fills a doctrine's roles in order. Each role has its share of the money and whatever the roles before it left. It
     /// picks a class at random from its two best that it can afford, or from its three dearest if it prefers none, buys
     /// as many as the money and the class limit allow, then a second class with what is left. Carrier aircraft fill only
-    /// the room in the carriers bought. Money left at the end tops up the classes bought, and the rest goes into the treasury.
+    /// the room in the carriers bought. The fleet must cost no more to run than a share of the yearly budget, divided
+    /// between the roles as the money is, though the first role may have one unit that takes up to half of it all. Money left at the end tops up the classes bought, and the rest goes into the treasury.
     /// </summary>
     void BuildToDoctrine(Side side, NavyDoctrine doctrine, double value, Func<Item, bool> allowed, int port)
     {
-        double carry = 0;
+        double carry = 0, runCarry = 0;
+        double runTotal = Tuning.StartRunningShareMax * side.BudgetPerYear;
         int wingRoom = 0;
         foreach (var role in doctrine.Roles)
         {
-            double money = role.Share * value + carry;
+            double money = role.Share * value + carry, run = role.Share * runTotal + runCarry;
+            bool core = role == doctrine.Roles[0];
+            bool CanRun(Item i) => i.StartRunningCost <= run || (core && !side.Units.Any() && i.StartRunningCost <= runTotal / 2);
             var used = new HashSet<Item>();
             for (int cls = 0; cls < 2; cls++)
             {
-                var options = Catalogue.Where(i => allowed(i) && role.Fits(i) && i.Price <= money && !used.Contains(i)).ToList();
+                var options = Catalogue.Where(i => allowed(i) && role.Fits(i) && i.StartPrice <= money && CanRun(i) && !used.Contains(i)).ToList();
                 if (role.AirWing && wingRoom <= 0) options.Clear();
                 if (options.Count == 0) break;
                 options = role.Prefer != null
                     ? options.OrderByDescending(role.Prefer).ThenBy(i => i.Key).Take(2).ToList()
-                    : options.OrderByDescending(i => i.Price).ThenBy(i => i.Key).Take(3).ToList();
+                    : options.OrderByDescending(i => i.StartPrice).ThenBy(i => i.Key).Take(3).ToList();
                 var item = options[rng.Next(options.Count)];
                 used.Add(item);
-                int n = (int)(money / item.Price);
+                int n = (int)(money / item.StartPrice);
                 if (item.IsAircraft)
                 {
                     int size = OrderSize(item);
                     n = Math.Min(n >= size ? n / size * size : n, size * MostAircraftUnitsOfClass);
                 }
                 else n = Math.Min(n, MostShipsOfClass);
+                n = Math.Min(n, item.MostAtStart);
+                if (item.StartRunningCost > 0) n = Math.Min(n, Math.Max(1, (int)(run / item.StartRunningCost)));
                 if (role.AirWing) n = Math.Min(n, wingRoom);
                 for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
-                money -= n * item.Price;
+                money -= n * item.StartPrice;
+                run -= n * item.StartRunningCost;
                 if (role.AirWing) wingRoom -= n;
                 if (item.IsCarrier) wingRoom += n * item.AirWing;
             }
             carry = money;
+            runCarry = run;
         }
         // What the class limits left over tops up the classes already bought, dearest first, one ship or one unit of
         // aircraft each round, so the navy is worth what it should be. Carrier aircraft stay within their room.
-        var classes = side.Units.Select(u => u.Item).Distinct().Where(i => !i.CarrierCapable || !i.IsAircraft).OrderByDescending(i => i.Price).ToList();
+        var classes = side.Units.Select(u => u.Item).Distinct().Where(i => !i.CarrierCapable || !i.IsAircraft).OrderByDescending(i => i.StartPrice).ToList();
         for (bool added = true; added && classes.Count > 0;)
         {
             added = false;
             foreach (var item in classes)
             {
                 int n = item.IsAircraft ? OrderSize(item) : 1;
-                if (n * item.Price > carry) continue;
+                if (n * item.StartPrice > carry || n * item.StartRunningCost > runCarry || side.Units.Count(u => u.Item == item) + n > item.MostAtStart) continue;
                 for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
-                carry -= n * item.Price;
+                carry -= n * item.StartPrice;
+                runCarry -= n * item.StartRunningCost;
                 added = true;
             }
         }
@@ -124,7 +134,9 @@ public partial class Campaign
         if (!Commissioning) return "The starting navy is already commissioned.";
         var list = choices.Where(c => c.count > 0).ToList();
         if (list.Any(c => !Commissionable(c.item))) return "Something chosen is not for sale to you.";
-        double cost = list.Sum(c => c.item.Price * c.count);
+        foreach (var (item, count) in list)
+            if (count > item.MostAtStart) return $"Only {item.MostAtStart} of the {item.Name} were built.";
+        double cost = list.Sum(c => c.item.StartPrice * c.count);
         if (cost > CommissionMoney + 1e-6) return $"That costs {Money(cost)}; you have {Money(CommissionMoney)}.";
         int port = HomePort(Human);
         foreach (var (item, count) in list)

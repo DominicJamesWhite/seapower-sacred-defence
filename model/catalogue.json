@@ -54,6 +54,10 @@
   "top_knots": 38.0,
   "cruise_knots": 11.8,
   "running": 3.402,
+  "first_year": 1959,
+  "last_year": 1965,
+  "built": 110,
+  "in_production": false,
   "fuel_points": [
    [
     11.8,
@@ -124,6 +128,10 @@
   "top_knots": 42.0,
   "cruise_knots": 14.0,
   "running": 5.804,
+  "first_year": 1965,
+  "last_year": 1984,
+  "built": 120,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -195,6 +203,10 @@
   "top_knots": 36.0,
   "cruise_knots": 15.0,
   "running": 6.205,
+  "first_year": 1977,
+  "last_year": 1981,
+  "built": 12,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -257,6 +269,10 @@
   "top_knots": 36.0,
   "cruise_knots": 15.0,
   "running": 6.004,
+  "first_year": 1972,
+  "last_year": 1975,
+  "built": 20,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -324,6 +340,10 @@
   "top_knots": 40.0,
   "cruise_knots": 17.5,
   "running": 9.007,
+  "first_year": 1973,
+  "last_year": 1980,
+  "built": 10,
+  "in_production": true,
   "fuel_points": [
    [
     17.5,
@@ -392,6 +412,10 @@
   "top_knots": 39.0,
   "cruise_knots": 30.0,
   "running": 5.604,
+  "first_year": 1965,
+  "last_year": 1985,
+  "built": 119,
+  "in_production": true,
   "fuel_points": [
    [
     30.0,
@@ -454,6 +478,10 @@
   "top_knots": 16.0,
   "cruise_knots": 8.0,
   "running": 15.411,
+  "first_year": 1958,
+  "last_year": 1983,
+  "built": 75,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -512,6 +540,10 @@
   "top_knots": 13.0,
   "cruise_knots": 9.0,
   "running": 11.608,
+  "first_year": 1965,
+  "last_year": 1987,
+  "built": 106,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -570,6 +602,10 @@
   "top_knots": 16.0,
   "cruise_knots": 7.5,
   "running": 9.007,
+  "first_year": 1964,
+  "last_year": 1970,
+  "built": 11,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -628,6 +664,10 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 26.72,
+  "first_year": 1960,
+  "last_year": 1967,
+  "built": 13,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -685,6 +725,10 @@
   "top_knots": 21.5,
   "cruise_knots": 10.0,
   "running": 6.205,
+  "first_year": 1974,
+  "last_year": 2001,
+  "built": 27,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -742,6 +786,10 @@
   "top_knots": 18.0,
   "cruise_knots": 7.0,
   "running": 12.009,
+  "first_year": 1980,
+  "last_year": 2000,
+  "built": 43,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -801,6 +849,10 @@
   "top_knots": 14.0,
   "cruise_knots": 10.0,
   "running": 7.806,
+  "first_year": 1953,
+  "last_year": 1978,
+  "built": 202,
+  "in_production": false,
   "fuel_points": [
    [
     10.0,
@@ -866,6 +918,10 @@
   "top_knots": 14.0,
   "cruise_knots": 12.0,
   "running": 14.01,
+  "first_year": 1953,
+  "last_year": 1958,
+  "built": 53,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -929,6 +985,10 @@
   "top_knots": 21.0,
   "cruise_knots": 10.0,
   "running": 13.009,
+  "first_year": 1948,
+  "last_year": 1953,
+  "built": 59,
+  "in_production": false,
   "fuel_points": [
    [
     10.0,
@@ -994,6 +1054,10 @@
   "top_knots": 26.0,
   "cruise_knots": 18.0,
   "running": 38.028,
+  "first_year": 1975,
+  "last_year": 1984,
+  "built": 16,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -1057,6 +1121,10 @@
   "top_knots": 29.0,
   "cruise_knots": 14.0,
   "running": 21.215,
+  "first_year": 1966,
+  "last_year": 1972,
+  "built": 23,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -1119,6 +1187,10 @@
   "top_knots": 28.0,
   "cruise_knots": 15.0,
   "running": 47.939,
+  "first_year": 1963,
+  "last_year": 1973,
+  "built": 26,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -1179,6 +1251,10 @@
   "top_knots": 37.0,
   "cruise_knots": 17.0,
   "running": 44.009,
+  "first_year": 1974,
+  "last_year": 1978,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     17.0,
@@ -1250,6 +1326,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 44.833,
+  "first_year": 1969,
+  "last_year": 1974,
+  "built": 46,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -1312,6 +1392,10 @@
   "top_knots": 32.0,
   "cruise_knots": 14.0,
   "running": 38.428,
+  "first_year": 1970,
+  "last_year": 1981,
+  "built": 21,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -1384,6 +1468,10 @@
   "top_knots": 29.0,
   "cruise_knots": 20.0,
   "running": 30.008,
+  "first_year": 1977,
+  "last_year": 1983,
+  "built": 21,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -1450,6 +1538,10 @@
   "top_knots": 34.0,
   "cruise_knots": 18.0,
   "running": 53.239,
+  "first_year": 1962,
+  "last_year": 1972,
+  "built": 19,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -1527,6 +1619,10 @@
   "top_knots": 38.0,
   "cruise_knots": 18.0,
   "running": 60.444,
+  "first_year": 1971,
+  "last_year": 1987,
+  "built": 15,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -1587,6 +1683,10 @@
   "top_knots": 30.0,
   "cruise_knots": 13.8,
   "running": 73.873,
+  "first_year": 1976,
+  "last_year": 1979,
+  "built": 5,
+  "in_production": true,
   "fuel_points": [
    [
     13.8,
@@ -1651,6 +1751,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 75.289,
+  "first_year": 1975,
+  "last_year": 1983,
+  "built": 31,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -1715,6 +1819,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 53.778,
+  "first_year": 1981,
+  "last_year": 1982,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -1781,6 +1889,10 @@
   "top_knots": 34.0,
   "cruise_knots": 18.0,
   "running": 62.445,
+  "first_year": 1967,
+  "last_year": 1969,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -1847,6 +1959,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 85.062,
+  "first_year": 1971,
+  "last_year": 1979,
+  "built": 7,
+  "in_production": false,
   "fuel_points": [
    [
     18.05,
@@ -1913,6 +2029,10 @@
   "top_knots": 33.0,
   "cruise_knots": 18.0,
   "running": 466.838,
+  "first_year": 1955,
+  "last_year": 1959,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -1973,6 +2093,10 @@
   "top_knots": 33.0,
   "cruise_knots": 18.0,
   "running": 466.838,
+  "first_year": 1961,
+  "last_year": 1961,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -2045,6 +2169,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 466.838,
+  "first_year": 1965,
+  "last_year": 1965,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -2117,6 +2245,10 @@
   "top_knots": 33.0,
   "cruise_knots": 14.0,
   "running": 473.247,
+  "first_year": 1961,
+  "last_year": 1961,
+  "built": 1,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -2172,6 +2304,10 @@
   "top_knots": 32.0,
   "cruise_knots": 14.0,
   "running": 626.656,
+  "first_year": 1975,
+  "last_year": 2009,
+  "built": 10,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2229,6 +2365,10 @@
   "top_knots": 28.0,
   "cruise_knots": 18.0,
   "running": 312.78,
+  "first_year": 1959,
+  "last_year": 1959,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -2291,6 +2431,10 @@
   "top_knots": 28.0,
   "cruise_knots": 18.0,
   "running": 238.569,
+  "first_year": 1980,
+  "last_year": 1985,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -2354,6 +2498,10 @@
   "top_knots": 24.0,
   "cruise_knots": 14.0,
   "running": 200.146,
+  "first_year": 1945,
+  "last_year": 1945,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -2416,6 +2564,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 372.871,
+  "first_year": 1975,
+  "last_year": 1982,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -2483,6 +2635,10 @@
   "top_knots": 29.0,
   "cruise_knots": 18.0,
   "running": 140.102,
+  "first_year": 1967,
+  "last_year": 1969,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     19.5,
@@ -2551,6 +2707,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 60.231,
+  "first_year": 1983,
+  "last_year": 1987,
+  "built": 5,
+  "in_production": true,
   "fuel_points": [
    [
     20.0,
@@ -2619,6 +2779,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 6.004,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2679,6 +2843,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 6.004,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2738,6 +2906,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 6.004,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2797,6 +2969,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 6.004,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2837,6 +3013,10 @@
   ],
   "running": 0.0,
   "crew": 0,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -2894,6 +3074,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.73,
+  "first_year": 1958,
+  "last_year": 1963,
+  "built": 216,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -2951,6 +3135,10 @@
   "top_knots": 0.0,
   "cruise_knots": 575.5,
   "running": 3.448,
+  "first_year": 1972,
+  "last_year": 1984,
+  "built": 211,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3008,6 +3196,10 @@
   "top_knots": 0.0,
   "cruise_knots": 555.7,
   "running": 2.55,
+  "first_year": 1974,
+  "last_year": 1983,
+  "built": 500,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3063,6 +3255,10 @@
   "top_knots": 0.0,
   "cruise_knots": 476.3,
   "running": 2.759,
+  "first_year": 1972,
+  "last_year": 1992,
+  "built": 445,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3096,7 +3292,9 @@
    "antiair": 18.5,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 92.0,
   "sonar_km": 0.0,
   "seeker_km": 0.0,
@@ -3118,6 +3316,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.216,
+  "first_year": 1969,
+  "last_year": 1981,
+  "built": 529,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3152,6 +3354,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -3175,6 +3378,10 @@
   "top_knots": 0.0,
   "cruise_knots": 476.3,
   "running": 1.672,
+  "first_year": 1957,
+  "last_year": 1960,
+  "built": 16,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3230,6 +3437,10 @@
   "top_knots": 0.0,
   "cruise_knots": 555.7,
   "running": 4.384,
+  "first_year": 1973,
+  "last_year": 1973,
+  "built": 24,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3287,6 +3498,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.701,
+  "first_year": 1978,
+  "last_year": 1983,
+  "built": 71,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3321,6 +3536,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -3344,6 +3560,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 3.039,
+  "first_year": 1979,
+  "last_year": 1992,
+  "built": 228,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3401,6 +3621,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.578,
+  "first_year": 1978,
+  "last_year": 1988,
+  "built": 57,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3458,6 +3682,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.709,
+  "first_year": 1978,
+  "last_year": 1987,
+  "built": 77,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3492,6 +3720,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 324.0,
@@ -3515,6 +3744,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.593,
+  "first_year": 1985,
+  "last_year": 1990,
+  "built": 30,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3572,6 +3805,10 @@
   "top_knots": 0.0,
   "cruise_knots": 555.7,
   "running": 1.983,
+  "first_year": 1970,
+  "last_year": 2012,
+  "built": 1300,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3606,6 +3843,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -3629,6 +3867,10 @@
   "top_knots": 0.0,
   "cruise_knots": 450.0,
   "running": 1.643,
+  "first_year": 1952,
+  "last_year": 1958,
+  "built": 8045,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3686,6 +3928,10 @@
   "top_knots": 0.0,
   "cruise_knots": 621.8,
   "running": 1.993,
+  "first_year": 1959,
+  "last_year": 1986,
+  "built": 10645,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3743,6 +3989,10 @@
   "top_knots": 0.0,
   "cruise_knots": 615.2,
   "running": 2.049,
+  "first_year": 1973,
+  "last_year": 1978,
+  "built": 134,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3776,7 +4026,9 @@
    "antiair": 203.7,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 0.0,
   "sonar_km": 0.0,
   "seeker_km": 0.0,
@@ -3798,6 +4050,10 @@
   "top_knots": 0.0,
   "cruise_knots": 602.0,
   "running": 3.503,
+  "first_year": 1972,
+  "last_year": 1987,
+  "built": 478,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3831,7 +4087,9 @@
    "antiair": 70.4,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 110.0,
   "sonar_km": 0.0,
   "seeker_km": 0.0,
@@ -3853,6 +4111,10 @@
   "top_knots": 0.0,
   "cruise_knots": 588.7,
   "running": 3.374,
+  "first_year": 1967,
+  "last_year": 1976,
+  "built": 993,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -3887,6 +4149,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -3910,6 +4173,10 @@
   "top_knots": 0.0,
   "cruise_knots": 568.9,
   "running": 2.134,
+  "first_year": 1973,
+  "last_year": 1989,
+  "built": 792,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -3944,6 +4211,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -3967,6 +4235,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.257,
+  "first_year": 1961,
+  "last_year": 1973,
+  "built": 287,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4024,6 +4296,10 @@
   "top_knots": 0.0,
   "cruise_knots": 450.0,
   "running": 1.835,
+  "first_year": 1957,
+  "last_year": 1969,
+  "built": 767,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4081,6 +4357,10 @@
   "top_knots": 0.0,
   "cruise_knots": 621.8,
   "running": 1.987,
+  "first_year": 1989,
+  "last_year": 1996,
+  "built": 17,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4114,7 +4394,9 @@
    "antiair": 0.0,
    "antisub": 9.3
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 370.0,
   "sonar_km": 0.0,
   "seeker_km": 37.0,
@@ -4136,6 +4418,10 @@
   "top_knots": 0.0,
   "cruise_knots": 377.1,
   "running": 2.913,
+  "first_year": 1969,
+  "last_year": 1990,
+  "built": 267,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4191,6 +4477,10 @@
   "top_knots": 0.0,
   "cruise_knots": 404.8,
   "running": 2.577,
+  "first_year": 1974,
+  "last_year": 1978,
+  "built": 187,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4225,6 +4515,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 370.0,
@@ -4248,6 +4539,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 3.679,
+  "first_year": 1969,
+  "last_year": 1975,
+  "built": 35,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4306,6 +4601,10 @@
   "top_knots": 0.0,
   "cruise_knots": 284.4,
   "running": 2.472,
+  "first_year": 1967,
+  "last_year": 1972,
+  "built": 58,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4364,6 +4663,10 @@
   "top_knots": 0.0,
   "cruise_knots": 443.2,
   "running": 2.997,
+  "first_year": 1975,
+  "last_year": 1994,
+  "built": 82,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4398,6 +4701,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "crew",
    "running cost"
   ],
@@ -4422,6 +4726,10 @@
   "top_knots": 0.0,
   "cruise_knots": 476.3,
   "running": 2.997,
+  "first_year": 1966,
+  "last_year": 1969,
+  "built": 40,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4455,7 +4763,9 @@
    "antiair": 0.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 463.0,
   "sonar_km": 0.0,
   "seeker_km": 0.0,
@@ -4477,6 +4787,10 @@
   "top_knots": 0.0,
   "cruise_knots": 256.0,
   "running": 2.363,
+  "first_year": 1973,
+  "last_year": 1988,
+  "built": 55,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4532,6 +4846,10 @@
   "top_knots": 0.0,
   "cruise_knots": 357.2,
   "running": 6.602,
+  "first_year": 1977,
+  "last_year": 1984,
+  "built": 34,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4566,6 +4884,7 @@
    "antisub": 5.1
   },
   "guessed": [
+   "age",
    "cruise speed",
    "running cost"
   ],
@@ -4590,6 +4909,10 @@
   "top_knots": 0.0,
   "cruise_knots": 134.0,
   "running": 2.354,
+  "first_year": 1965,
+  "last_year": 1970,
+  "built": 26,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4624,6 +4947,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "cruise speed",
    "running cost"
   ],
@@ -4648,6 +4972,10 @@
   "top_knots": 0.0,
   "cruise_knots": 125.0,
   "running": 2.372,
+  "first_year": 1977,
+  "last_year": 1981,
+  "built": 60,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4682,6 +5010,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "cruise speed",
    "running cost"
   ],
@@ -4706,6 +5035,10 @@
   "top_knots": 0.0,
   "cruise_knots": 112.0,
   "running": 2.405,
+  "first_year": 1969,
+  "last_year": 1986,
+  "built": 85,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4740,6 +5073,7 @@
    "antisub": 14.8
   },
   "guessed": [
+   "age",
    "cruise speed"
   ],
   "surface_radar_km": 0.0,
@@ -4763,6 +5097,10 @@
   "top_knots": 0.0,
   "cruise_knots": 120.0,
   "running": 2.034,
+  "first_year": 1961,
+  "last_year": 1970,
+  "built": 163,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -4822,6 +5160,10 @@
   "top_knots": 0.0,
   "cruise_knots": 124.0,
   "running": 2.173,
+  "first_year": 1976,
+  "last_year": 1986,
+  "built": 273,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4880,6 +5222,10 @@
   "top_knots": 0.0,
   "cruise_knots": 157.0,
   "running": 2.058,
+  "first_year": 1982,
+  "last_year": 2010,
+  "built": 267,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4939,6 +5285,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 12.009,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -4999,6 +5349,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 10.007,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5058,6 +5412,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 6.004,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5117,6 +5475,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 10.007,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5176,6 +5538,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 2.001,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5234,6 +5600,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 0.6,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5293,6 +5663,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 4.003,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5352,6 +5726,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 4.003,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5411,6 +5789,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 40.029,
+  "first_year": 0,
+  "last_year": 0,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -5470,6 +5852,10 @@
   "top_knots": 22.0,
   "cruise_knots": 14.0,
   "running": 31.273,
+  "first_year": 1969,
+  "last_year": 1972,
+  "built": 20,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -5534,6 +5920,10 @@
   "top_knots": 20.0,
   "cruise_knots": 16.0,
   "running": 66.849,
+  "first_year": 1968,
+  "last_year": 1970,
+  "built": 5,
+  "in_production": false,
   "fuel_points": [
    [
     16.0,
@@ -5597,6 +5987,10 @@
   "top_knots": 21.0,
   "cruise_knots": 20.0,
   "running": 48.4,
+  "first_year": 1965,
+  "last_year": 1971,
+  "built": 12,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -5660,6 +6054,10 @@
   "top_knots": 24.0,
   "cruise_knots": 20.0,
   "running": 161.334,
+  "first_year": 1976,
+  "last_year": 1980,
+  "built": 5,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -5724,6 +6122,10 @@
   "top_knots": 17.0,
   "cruise_knots": 15.0,
   "running": 13.61,
+  "first_year": 1964,
+  "last_year": 1968,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -5787,6 +6189,10 @@
   "top_knots": 21.0,
   "cruise_knots": 20.0,
   "running": 56.622,
+  "first_year": 1965,
+  "last_year": 1967,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -5851,6 +6257,10 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 19.614,
+  "first_year": 1974,
+  "last_year": 1988,
+  "built": 25,
+  "in_production": true,
   "fuel_points": [
    [
     12.0,
@@ -5923,6 +6333,10 @@
   "top_knots": 18.0,
   "cruise_knots": 16.0,
   "running": 13.81,
+  "first_year": 1966,
+  "last_year": 1975,
+  "built": 14,
+  "in_production": false,
   "fuel_points": [
    [
     9.0,
@@ -5995,6 +6409,10 @@
   "top_knots": 17.0,
   "cruise_knots": 14.0,
   "running": 50.036,
+  "first_year": 1978,
+  "last_year": 1990,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     14.38,
@@ -6065,6 +6483,10 @@
   "top_knots": 18.0,
   "cruise_knots": 14.0,
   "running": 26.019,
+  "first_year": 1978,
+  "last_year": 1982,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -6128,6 +6550,10 @@
   "top_knots": 26.0,
   "cruise_knots": 17.0,
   "running": 120.087,
+  "first_year": 1964,
+  "last_year": 1970,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     17.0,
@@ -6195,6 +6621,10 @@
   "top_knots": 0.0,
   "cruise_knots": 0.0,
   "running": 11.208,
+  "first_year": 1960,
+  "last_year": 1984,
+  "built": 8,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -6253,6 +6683,10 @@
   "top_knots": 32.0,
   "cruise_knots": 15.0,
   "running": 173.726,
+  "first_year": 1937,
+  "last_year": 1939,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -6316,6 +6750,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 55.04,
+  "first_year": 1945,
+  "last_year": 1945,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6355,6 +6793,7 @@
    "antisub": 6.0
   },
   "guessed": [
+   "age",
    "fuel use by speed",
    "running cost"
   ],
@@ -6379,6 +6818,10 @@
   "top_knots": 34.0,
   "cruise_knots": 20.0,
   "running": 58.242,
+  "first_year": 1944,
+  "last_year": 1945,
+  "built": 33,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6442,6 +6885,10 @@
   "top_knots": 30.0,
   "cruise_knots": 18.0,
   "running": 54.039,
+  "first_year": 1976,
+  "last_year": 1981,
+  "built": 2,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -6505,6 +6952,10 @@
   "top_knots": 24.0,
   "cruise_knots": 15.0,
   "running": 19.014,
+  "first_year": 1978,
+  "last_year": 1981,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     15.0,
@@ -6568,6 +7019,10 @@
   "top_knots": 30.0,
   "cruise_knots": 20.0,
   "running": 34.025,
+  "first_year": 1982,
+  "last_year": 1987,
+  "built": 12,
+  "in_production": true,
   "fuel_points": [
    [
     20.0,
@@ -6631,6 +7086,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 41.03,
+  "first_year": 1968,
+  "last_year": 1970,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6694,6 +7153,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 54.039,
+  "first_year": 1967,
+  "last_year": 1970,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6757,6 +7220,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 52.038,
+  "first_year": 1967,
+  "last_year": 1968,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6820,6 +7287,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 42.031,
+  "first_year": 1966,
+  "last_year": 1978,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -6883,6 +7354,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 55.44,
+  "first_year": 1976,
+  "last_year": 1983,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -6946,6 +7421,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 55.44,
+  "first_year": 1976,
+  "last_year": 1983,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -7012,6 +7491,10 @@
   "top_knots": 32.0,
   "cruise_knots": 19.4,
   "running": 68.05,
+  "first_year": 1973,
+  "last_year": 1974,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     19.4,
@@ -7075,6 +7558,10 @@
   "top_knots": 32.0,
   "cruise_knots": 14.0,
   "running": 33.624,
+  "first_year": 1957,
+  "last_year": 1958,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -7138,6 +7625,10 @@
   "top_knots": 26.0,
   "cruise_knots": 18.0,
   "running": 35.025,
+  "first_year": 1982,
+  "last_year": 1988,
+  "built": 9,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -7201,6 +7692,10 @@
   "top_knots": 26.0,
   "cruise_knots": 18.0,
   "running": 33.624,
+  "first_year": 1986,
+  "last_year": 1990,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -7264,6 +7759,10 @@
   "top_knots": 28.0,
   "cruise_knots": 14.0,
   "running": 37.027,
+  "first_year": 1975,
+  "last_year": 1977,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -7327,6 +7826,10 @@
   "top_knots": 31.0,
   "cruise_knots": 14.0,
   "running": 15.611,
+  "first_year": 1964,
+  "last_year": 1985,
+  "built": 117,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -7390,6 +7893,10 @@
   "top_knots": 30.0,
   "cruise_knots": 18.0,
   "running": 81.459,
+  "first_year": 1973,
+  "last_year": 1973,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -7453,6 +7960,10 @@
   "top_knots": 30.0,
   "cruise_knots": 18.0,
   "running": 81.459,
+  "first_year": 1973,
+  "last_year": 1973,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -7515,6 +8026,10 @@
   "top_knots": 30.0,
   "cruise_knots": 20.0,
   "running": 48.265,
+  "first_year": 1962,
+  "last_year": 1963,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -7577,6 +8092,10 @@
   "top_knots": 30.0,
   "cruise_knots": 20.0,
   "running": 48.265,
+  "first_year": 1966,
+  "last_year": 1970,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -7639,6 +8158,10 @@
   "top_knots": 30.0,
   "cruise_knots": 13.8,
   "running": 73.873,
+  "first_year": 1980,
+  "last_year": 1983,
+  "built": 4,
+  "in_production": true,
   "fuel_points": [
    [
     13.8,
@@ -7701,6 +8224,10 @@
   "top_knots": 30.0,
   "cruise_knots": 18.0,
   "running": 79.374,
+  "first_year": 1979,
+  "last_year": 1982,
+  "built": 4,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -7763,6 +8290,10 @@
   "top_knots": 28.0,
   "cruise_knots": 15.0,
   "running": 46.886,
+  "first_year": 1963,
+  "last_year": 1965,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -7825,6 +8356,10 @@
   "top_knots": 27.0,
   "cruise_knots": 15.0,
   "running": 46.886,
+  "first_year": 1963,
+  "last_year": 1967,
+  "built": 7,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -7887,6 +8422,10 @@
   "top_knots": 30.0,
   "cruise_knots": 12.0,
   "running": 24.913,
+  "first_year": 1960,
+  "last_year": 1961,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -7949,6 +8488,10 @@
   "top_knots": 32.0,
   "cruise_knots": 15.0,
   "running": 149.775,
+  "first_year": 1943,
+  "last_year": 1944,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -8012,6 +8555,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 85.931,
+  "first_year": 1964,
+  "last_year": 1967,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8072,6 +8619,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 60.231,
+  "first_year": 1986,
+  "last_year": 1994,
+  "built": 22,
+  "in_production": true,
   "fuel_points": [
    [
     20.0,
@@ -8139,6 +8690,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 86.138,
+  "first_year": 1962,
+  "last_year": 1964,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8178,6 +8733,7 @@
    "antisub": 14.8
   },
   "guessed": [
+   "age",
    "cruise speed",
    "endurance",
    "running cost"
@@ -8203,6 +8759,10 @@
   "top_knots": 33.0,
   "cruise_knots": 18.6,
   "running": 114.483,
+  "first_year": 1982,
+  "last_year": 1986,
+  "built": 0,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -8261,6 +8821,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 86.045,
+  "first_year": 1974,
+  "last_year": 1975,
+  "built": 2,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -8319,6 +8883,10 @@
   "top_knots": 30.0,
   "cruise_knots": 16.9,
   "running": 174.127,
+  "first_year": 1961,
+  "last_year": 1961,
+  "built": 1,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -8377,6 +8945,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 86.045,
+  "first_year": 1976,
+  "last_year": 1980,
+  "built": 4,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -8434,6 +9006,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 60.444,
+  "first_year": 1944,
+  "last_year": 1947,
+  "built": 16,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -8498,6 +9074,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 54.457,
+  "first_year": 1960,
+  "last_year": 1962,
+  "built": 13,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -8562,6 +9142,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 54.457,
+  "first_year": 1962,
+  "last_year": 1964,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -8629,6 +9213,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 65.846,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8692,6 +9280,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 65.846,
+  "first_year": 1960,
+  "last_year": 1960,
+  "built": 1,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8754,6 +9346,10 @@
   "top_knots": 29.0,
   "cruise_knots": 20.0,
   "running": 43.69,
+  "first_year": 1964,
+  "last_year": 1968,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8816,6 +9412,10 @@
   "top_knots": 29.0,
   "cruise_knots": 20.0,
   "running": 46.382,
+  "first_year": 1966,
+  "last_year": 1968,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -8876,6 +9476,10 @@
   "top_knots": 48.0,
   "cruise_knots": 11.0,
   "running": 12.217,
+  "first_year": 1977,
+  "last_year": 1982,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     11.0,
@@ -8942,6 +9546,10 @@
   "top_knots": 34.0,
   "cruise_knots": 18.0,
   "running": 59.443,
+  "first_year": 1960,
+  "last_year": 1961,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     18.0,
@@ -9009,6 +9617,10 @@
   "top_knots": 34.0,
   "cruise_knots": 18.0,
   "running": 64.047,
+  "first_year": 1964,
+  "last_year": 1973,
+  "built": 6,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -9071,6 +9683,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 77.056,
+  "first_year": 1969,
+  "last_year": 1977,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     9.25,
@@ -9149,6 +9765,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 58.643,
+  "first_year": 1980,
+  "last_year": 1992,
+  "built": 12,
+  "in_production": true,
   "fuel_points": [
    [
     6.0,
@@ -9223,6 +9843,10 @@
   "top_knots": 33.0,
   "cruise_knots": 18.0,
   "running": 59.243,
+  "first_year": 1980,
+  "last_year": 2000,
+  "built": 19,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -9289,6 +9913,10 @@
   "top_knots": 32.0,
   "cruise_knots": 17.0,
   "running": 254.185,
+  "first_year": 1952,
+  "last_year": 1955,
+  "built": 14,
+  "in_production": false,
   "fuel_points": [
    [
     17.0,
@@ -9363,6 +9991,10 @@
   "top_knots": 32.0,
   "cruise_knots": 14.0,
   "running": 16.612,
+  "first_year": 1975,
+  "last_year": 1985,
+  "built": 21,
+  "in_production": true,
   "fuel_points": [
    [
     10.0,
@@ -9433,6 +10065,10 @@
   "top_knots": 38.5,
   "cruise_knots": 12.0,
   "running": 12.009,
+  "first_year": 1970,
+  "last_year": 1984,
+  "built": 27,
+  "in_production": true,
   "fuel_points": [
    [
     12.0,
@@ -9507,6 +10143,10 @@
   "top_knots": 41.0,
   "cruise_knots": 14.0,
   "running": 8.206,
+  "first_year": 1979,
+  "last_year": 1986,
+  "built": 13,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -9574,6 +10214,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 151.911,
+  "first_year": 1980,
+  "last_year": 1998,
+  "built": 4,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -9631,6 +10275,10 @@
   "top_knots": 34.0,
   "cruise_knots": 18.0,
   "running": 60.844,
+  "first_year": 1962,
+  "last_year": 1965,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     14.3,
@@ -9701,6 +10349,10 @@
   "top_knots": 32.0,
   "cruise_knots": 18.0,
   "running": 97.071,
+  "first_year": 1982,
+  "last_year": 1989,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -9771,6 +10423,10 @@
   "top_knots": 32.0,
   "cruise_knots": 14.0,
   "running": 39.229,
+  "first_year": 1975,
+  "last_year": 1981,
+  "built": 11,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -9822,6 +10478,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "price",
    "running cost",
    "weapon price"
@@ -9847,6 +10504,10 @@
   "top_knots": 18.0,
   "cruise_knots": 10.0,
   "running": 12.009,
+  "first_year": 1945,
+  "last_year": 1948,
+  "built": 13,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -9904,6 +10565,10 @@
   "top_knots": 32.0,
   "cruise_knots": 0.0,
   "running": 28.221,
+  "first_year": 1976,
+  "last_year": 1985,
+  "built": 31,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -9961,6 +10626,10 @@
   "top_knots": 32.0,
   "cruise_knots": 0.0,
   "running": 28.221,
+  "first_year": 1976,
+  "last_year": 1981,
+  "built": 12,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -10019,6 +10688,10 @@
   "top_knots": 29.0,
   "cruise_knots": 0.0,
   "running": 21.511,
+  "first_year": 1962,
+  "last_year": 1968,
+  "built": 13,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10078,6 +10751,10 @@
   "top_knots": 29.0,
   "cruise_knots": 0.0,
   "running": 21.511,
+  "first_year": 1962,
+  "last_year": 1968,
+  "built": 13,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10136,6 +10813,10 @@
   "top_knots": 28.0,
   "cruise_knots": 0.0,
   "running": 17.012,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 6,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10195,6 +10876,10 @@
   "top_knots": 28.0,
   "cruise_knots": 0.0,
   "running": 17.012,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 6,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10229,6 +10914,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "endurance"
   ],
   "surface_radar_km": 80.0,
@@ -10252,6 +10938,10 @@
   "top_knots": 26.0,
   "cruise_knots": 0.0,
   "running": 23.662,
+  "first_year": 1967,
+  "last_year": 1975,
+  "built": 37,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10286,6 +10976,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "endurance",
    "weapon price"
   ],
@@ -10310,6 +11001,10 @@
   "top_knots": 26.0,
   "cruise_knots": 0.0,
   "running": 23.662,
+  "first_year": 1967,
+  "last_year": 1972,
+  "built": 28,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10371,6 +11066,10 @@
   "top_knots": 20.0,
   "cruise_knots": 20.0,
   "running": 82.26,
+  "first_year": 1968,
+  "last_year": 1972,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -10435,6 +11134,10 @@
   "top_knots": 20.0,
   "cruise_knots": 12.0,
   "running": 32.023,
+  "first_year": 1941,
+  "last_year": 1946,
+  "built": 35,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -10499,6 +11202,10 @@
   "top_knots": 20.0,
   "cruise_knots": 12.0,
   "running": 32.023,
+  "first_year": 1943,
+  "last_year": 1944,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -10563,6 +11270,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 77.657,
+  "first_year": 1964,
+  "last_year": 1967,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -10627,6 +11338,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 75.455,
+  "first_year": 1962,
+  "last_year": 1964,
+  "built": 9,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -10692,6 +11407,10 @@
   "top_knots": 30.0,
   "cruise_knots": 16.9,
   "running": 221.561,
+  "first_year": 1961,
+  "last_year": 1961,
+  "built": 1,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -10752,6 +11471,10 @@
   "top_knots": 32.0,
   "cruise_knots": 15.0,
   "running": 276.601,
+  "first_year": 1944,
+  "last_year": 1958,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -10816,6 +11539,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 62.045,
+  "first_year": 1944,
+  "last_year": 1949,
+  "built": 79,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -10880,6 +11607,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 60.444,
+  "first_year": 1943,
+  "last_year": 1944,
+  "built": 85,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -10940,6 +11671,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 75.289,
+  "first_year": 1978,
+  "last_year": 1980,
+  "built": 7,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11004,6 +11739,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 75.289,
+  "first_year": 1975,
+  "last_year": 1983,
+  "built": 24,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11072,6 +11811,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 68.45,
+  "first_year": 1960,
+  "last_year": 1962,
+  "built": 13,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11135,6 +11878,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 68.45,
+  "first_year": 1962,
+  "last_year": 1964,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11199,6 +11946,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 72.052,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11262,6 +12013,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 44.833,
+  "first_year": 1969,
+  "last_year": 1974,
+  "built": 46,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11325,6 +12080,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 44.833,
+  "first_year": 1969,
+  "last_year": 1974,
+  "built": 46,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11385,6 +12144,10 @@
   "top_knots": 29.0,
   "cruise_knots": 20.0,
   "running": 30.008,
+  "first_year": 1979,
+  "last_year": 1989,
+  "built": 30,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -11453,6 +12216,10 @@
   "top_knots": 13.0,
   "cruise_knots": 12.0,
   "running": 12.009,
+  "first_year": 1944,
+  "last_year": 1945,
+  "built": 558,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -11518,6 +12285,10 @@
   "top_knots": 22.0,
   "cruise_knots": 11.0,
   "running": 3.002,
+  "first_year": 1959,
+  "last_year": 1970,
+  "built": 59,
+  "in_production": false,
   "fuel_points": [
    [
     11.0,
@@ -11557,6 +12328,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "fuel use by speed",
    "price",
    "running cost",
@@ -11583,6 +12355,10 @@
   "top_knots": 35.5,
   "cruise_knots": 20.0,
   "running": 55.64,
+  "first_year": 1944,
+  "last_year": 1948,
+  "built": 24,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11647,6 +12423,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 40.83,
+  "first_year": 1944,
+  "last_year": 1946,
+  "built": 26,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11715,6 +12495,10 @@
   "top_knots": 32.0,
   "cruise_knots": 20.0,
   "running": 40.83,
+  "first_year": 1944,
+  "last_year": 1944,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11781,6 +12565,10 @@
   "top_knots": 30.0,
   "cruise_knots": 20.0,
   "running": 48.265,
+  "first_year": 1966,
+  "last_year": 1970,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -11841,6 +12629,10 @@
   "top_knots": 30.0,
   "cruise_knots": 13.8,
   "running": 73.873,
+  "first_year": 1975,
+  "last_year": 1975,
+  "built": 1,
+  "in_production": true,
   "fuel_points": [
    [
     13.8,
@@ -11907,6 +12699,10 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 26.72,
+  "first_year": 1958,
+  "last_year": 1961,
+  "built": 8,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -11965,6 +12761,10 @@
   "top_knots": 30.0,
   "cruise_knots": 0.0,
   "running": 52.654,
+  "first_year": 1970,
+  "last_year": 1971,
+  "built": 3,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12023,6 +12823,10 @@
   "top_knots": 28.0,
   "cruise_knots": 0.0,
   "running": 52.654,
+  "first_year": 1970,
+  "last_year": 1971,
+  "built": 3,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12081,6 +12885,10 @@
   "top_knots": 29.0,
   "cruise_knots": 0.0,
   "running": 52.654,
+  "first_year": 1966,
+  "last_year": 1967,
+  "built": 2,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12139,6 +12947,10 @@
   "top_knots": 29.0,
   "cruise_knots": 0.0,
   "running": 52.654,
+  "first_year": 1973,
+  "last_year": 1981,
+  "built": 6,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12197,6 +13009,10 @@
   "top_knots": 32.0,
   "cruise_knots": 0.0,
   "running": 52.654,
+  "first_year": 1983,
+  "last_year": 1991,
+  "built": 7,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -12254,6 +13070,10 @@
   "top_knots": 13.0,
   "cruise_knots": 9.2,
   "running": 11.608,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 20,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12312,6 +13132,10 @@
   "top_knots": 16.0,
   "cruise_knots": 7.0,
   "running": 16.212,
+  "first_year": 1973,
+  "last_year": 1982,
+  "built": 18,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12371,6 +13195,10 @@
   "top_knots": 26.0,
   "cruise_knots": 0.0,
   "running": 17.213,
+  "first_year": 1967,
+  "last_year": 1972,
+  "built": 11,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12429,6 +13257,10 @@
   "top_knots": 24.0,
   "cruise_knots": 0.0,
   "running": 16.812,
+  "first_year": 1973,
+  "last_year": 1980,
+  "built": 6,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12487,6 +13319,10 @@
   "top_knots": 22.0,
   "cruise_knots": 0.0,
   "running": 20.815,
+  "first_year": 1963,
+  "last_year": 1968,
+  "built": 29,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12545,6 +13381,10 @@
   "top_knots": 32.0,
   "cruise_knots": 0.0,
   "running": 18.814,
+  "first_year": 1980,
+  "last_year": 1983,
+  "built": 2,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -12603,6 +13443,10 @@
   "top_knots": 41.0,
   "cruise_knots": 0.0,
   "running": 6.205,
+  "first_year": 1971,
+  "last_year": 1981,
+  "built": 7,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12661,6 +13505,10 @@
   "top_knots": 30.0,
   "cruise_knots": 0.0,
   "running": 20.815,
+  "first_year": 1959,
+  "last_year": 1964,
+  "built": 13,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12719,6 +13567,10 @@
   "top_knots": 33.5,
   "cruise_knots": 0.0,
   "running": 13.61,
+  "first_year": 1967,
+  "last_year": 1974,
+  "built": 15,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12778,6 +13630,10 @@
   "top_knots": 32.0,
   "cruise_knots": 0.0,
   "running": 18.213,
+  "first_year": 1972,
+  "last_year": 1978,
+  "built": 7,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -12836,6 +13692,10 @@
   "top_knots": 31.0,
   "cruise_knots": 0.0,
   "running": 18.413,
+  "first_year": 1977,
+  "last_year": 1985,
+  "built": 21,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -12894,6 +13754,10 @@
   "top_knots": 30.0,
   "cruise_knots": 0.0,
   "running": 18.413,
+  "first_year": 1987,
+  "last_year": 1992,
+  "built": 5,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -12952,6 +13816,10 @@
   "top_knots": 21.0,
   "cruise_knots": 10.0,
   "running": 13.61,
+  "first_year": 1952,
+  "last_year": 1958,
+  "built": 76,
+  "in_production": false,
   "fuel_points": [
    [
     10.0,
@@ -13019,6 +13887,10 @@
   "top_knots": 21.0,
   "cruise_knots": 15.0,
   "running": 4.803,
+  "first_year": 1969,
+  "last_year": 1970,
+  "built": 21,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -13084,6 +13956,10 @@
   "top_knots": 18.0,
   "cruise_knots": 15.0,
   "running": 6.004,
+  "first_year": 1971,
+  "last_year": 1973,
+  "built": 30,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -13123,6 +13999,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -13149,6 +14026,10 @@
   "top_knots": 18.0,
   "cruise_knots": 15.0,
   "running": 6.004,
+  "first_year": 1971,
+  "last_year": 1973,
+  "built": 30,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -13212,6 +14093,10 @@
   "top_knots": 18.0,
   "cruise_knots": 12.0,
   "running": 70.051,
+  "first_year": 1958,
+  "last_year": 1962,
+  "built": 7,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -13251,6 +14136,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -13277,6 +14163,10 @@
   "top_knots": 30.0,
   "cruise_knots": 13.0,
   "running": 1.801,
+  "first_year": 1969,
+  "last_year": 1976,
+  "built": 100,
+  "in_production": true,
   "fuel_points": [
    [
     13.0,
@@ -13316,6 +14206,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -13342,6 +14233,10 @@
   "top_knots": 30.0,
   "cruise_knots": 13.0,
   "running": 1.801,
+  "first_year": 1976,
+  "last_year": 2000,
+  "built": 200,
+  "in_production": true,
   "fuel_points": [
    [
     13.0,
@@ -13407,6 +14302,10 @@
   "top_knots": 48.0,
   "cruise_knots": 34.0,
   "running": 1.001,
+  "first_year": 1974,
+  "last_year": 1977,
+  "built": 30,
+  "in_production": false,
   "fuel_points": [
    [
     34.0,
@@ -13471,6 +14370,10 @@
   "top_knots": 55.0,
   "cruise_knots": 35.0,
   "running": 1.401,
+  "first_year": 1944,
+  "last_year": 1955,
+  "built": 336,
+  "in_production": false,
   "fuel_points": [
    [
     35.0,
@@ -13534,6 +14437,10 @@
   "top_knots": 47.0,
   "cruise_knots": 14.0,
   "running": 2.802,
+  "first_year": 1949,
+  "last_year": 1960,
+  "built": 421,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -13602,6 +14509,10 @@
   "top_knots": 38.5,
   "cruise_knots": 13.0,
   "running": 4.203,
+  "first_year": 1960,
+  "last_year": 1970,
+  "built": 80,
+  "in_production": false,
   "fuel_points": [
    [
     13.0,
@@ -13649,6 +14560,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "price",
    "running cost"
@@ -13674,6 +14586,10 @@
   "top_knots": 38.5,
   "cruise_knots": 13.0,
   "running": 4.203,
+  "first_year": 1965,
+  "last_year": 1967,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     13.0,
@@ -13721,6 +14637,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "price",
    "running cost"
@@ -13746,6 +14663,10 @@
   "top_knots": 38.5,
   "cruise_knots": 13.0,
   "running": 4.203,
+  "first_year": 1975,
+  "last_year": 1978,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     13.0,
@@ -13817,6 +14738,10 @@
   "top_knots": 38.0,
   "cruise_knots": 11.4,
   "running": 6.205,
+  "first_year": 1967,
+  "last_year": 1989,
+  "built": 137,
+  "in_production": true,
   "fuel_points": [
    [
     11.4,
@@ -13889,6 +14814,10 @@
   "top_knots": 44.0,
   "cruise_knots": 14.0,
   "running": 5.004,
+  "first_year": 1970,
+  "last_year": 1985,
+  "built": 40,
+  "in_production": true,
   "fuel_points": [
    [
     14.0,
@@ -13957,6 +14886,10 @@
   "top_knots": 49.3,
   "cruise_knots": 16.0,
   "running": 4.003,
+  "first_year": 1972,
+  "last_year": 1973,
+  "built": 8,
+  "in_production": false,
   "fuel_points": [
    [
     16.0,
@@ -14020,6 +14953,10 @@
   "top_knots": 38.5,
   "cruise_knots": 14.0,
   "running": 5.604,
+  "first_year": 1960,
+  "last_year": 1973,
+  "built": 157,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -14087,6 +15024,10 @@
   "top_knots": 41.0,
   "cruise_knots": 13.0,
   "running": 8.206,
+  "first_year": 1981,
+  "last_year": 1999,
+  "built": 25,
+  "in_production": true,
   "fuel_points": [
    [
     13.0,
@@ -14154,6 +15095,10 @@
   "top_knots": 29.0,
   "cruise_knots": 14.0,
   "running": 21.215,
+  "first_year": 1968,
+  "last_year": 1978,
+  "built": 14,
+  "in_production": false,
   "fuel_points": [
    [
     14.0,
@@ -14216,6 +15161,10 @@
   "top_knots": 16.0,
   "cruise_knots": 12.0,
   "running": 16.812,
+  "first_year": 1970,
+  "last_year": 1978,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -14283,6 +15232,10 @@
   "top_knots": 14.0,
   "cruise_knots": 12.0,
   "running": 8.806,
+  "first_year": 1954,
+  "last_year": 1958,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -14346,6 +15299,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 66.648,
+  "first_year": 1969,
+  "last_year": 1970,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -14409,6 +15366,10 @@
   "top_knots": 17.0,
   "cruise_knots": 10.0,
   "running": 4.203,
+  "first_year": 1962,
+  "last_year": 1969,
+  "built": 11,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14468,6 +15429,10 @@
   "top_knots": 17.0,
   "cruise_knots": 6.0,
   "running": 4.403,
+  "first_year": 1973,
+  "last_year": 1975,
+  "built": 18,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14527,6 +15492,10 @@
   "top_knots": 20.0,
   "cruise_knots": 9.0,
   "running": 10.808,
+  "first_year": 1977,
+  "last_year": 1978,
+  "built": 4,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -14586,6 +15555,10 @@
   "top_knots": 14.0,
   "cruise_knots": 10.0,
   "running": 7.806,
+  "first_year": 1953,
+  "last_year": 1955,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     10.0,
@@ -14649,6 +15622,10 @@
   "top_knots": 17.0,
   "cruise_knots": 8.0,
   "running": 3.402,
+  "first_year": 1964,
+  "last_year": 1967,
+  "built": 15,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14707,6 +15684,10 @@
   "top_knots": 16.0,
   "cruise_knots": 7.5,
   "running": 10.007,
+  "first_year": 1967,
+  "last_year": 1969,
+  "built": 4,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14766,6 +15747,10 @@
   "top_knots": 16.0,
   "cruise_knots": 10.0,
   "running": 16.412,
+  "first_year": 1945,
+  "last_year": 1945,
+  "built": 2,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14800,6 +15785,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "running cost"
@@ -14825,6 +15811,10 @@
   "top_knots": 36.0,
   "cruise_knots": 15.0,
   "running": 5.404,
+  "first_year": 1982,
+  "last_year": 1983,
+  "built": 10,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -14888,6 +15878,10 @@
   "top_knots": 16.0,
   "cruise_knots": 7.5,
   "running": 10.007,
+  "first_year": 1970,
+  "last_year": 1970,
+  "built": 3,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -14947,6 +15941,10 @@
   "top_knots": 20.0,
   "cruise_knots": 9.0,
   "running": 11.008,
+  "first_year": 1979,
+  "last_year": 1980,
+  "built": 2,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -15005,6 +16003,10 @@
   "top_knots": 27.8,
   "cruise_knots": 12.0,
   "running": 28.02,
+  "first_year": 1958,
+  "last_year": 1959,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -15069,6 +16071,10 @@
   "top_knots": 40.0,
   "cruise_knots": 15.0,
   "running": 7.606,
+  "first_year": 1967,
+  "last_year": 1969,
+  "built": 12,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15134,6 +16140,10 @@
   "top_knots": 40.0,
   "cruise_knots": 15.0,
   "running": 7.606,
+  "first_year": 1967,
+  "last_year": 1968,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15199,6 +16209,10 @@
   "top_knots": 40.0,
   "cruise_knots": 15.0,
   "running": 7.606,
+  "first_year": 1969,
+  "last_year": 1969,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15265,6 +16279,10 @@
   "top_knots": 33.0,
   "cruise_knots": 17.0,
   "running": 10.608,
+  "first_year": 1980,
+  "last_year": 1980,
+  "built": 2,
+  "in_production": true,
   "fuel_points": [
    [
     17.0,
@@ -15331,6 +16349,10 @@
   "top_knots": 33.0,
   "cruise_knots": 17.0,
   "running": 9.007,
+  "first_year": 1981,
+  "last_year": 1982,
+  "built": 2,
+  "in_production": true,
   "fuel_points": [
    [
     17.0,
@@ -15395,6 +16417,10 @@
   "top_knots": 17.0,
   "cruise_knots": 5.0,
   "running": 4.403,
+  "first_year": 1976,
+  "last_year": 1977,
+  "built": 3,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -15454,6 +16480,10 @@
   "top_knots": 39.0,
   "cruise_knots": 15.0,
   "running": 27.02,
+  "first_year": 1971,
+  "last_year": 1972,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15518,6 +16548,10 @@
   "top_knots": 20.0,
   "cruise_knots": 15.0,
   "running": 28.02,
+  "first_year": 1964,
+  "last_year": 1969,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15557,6 +16591,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -15583,6 +16618,10 @@
   "top_knots": 21.0,
   "cruise_knots": 15.0,
   "running": 3.002,
+  "first_year": 1956,
+  "last_year": 1959,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15622,6 +16661,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -15649,6 +16689,10 @@
   "top_knots": 21.0,
   "cruise_knots": 15.0,
   "running": 3.002,
+  "first_year": 1956,
+  "last_year": 1959,
+  "built": 4,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -15713,6 +16757,10 @@
   "top_knots": 22.0,
   "cruise_knots": 10.0,
   "running": 4.003,
+  "first_year": 1967,
+  "last_year": 1970,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     10.0,
@@ -15780,6 +16828,10 @@
   "top_knots": 18.0,
   "cruise_knots": 14.0,
   "running": 16.012,
+  "first_year": 1966,
+  "last_year": 1969,
+  "built": 4,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -15838,6 +16890,10 @@
   "top_knots": 20.0,
   "cruise_knots": 12.0,
   "running": 16.012,
+  "first_year": 1971,
+  "last_year": 1978,
+  "built": 7,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -15899,6 +16955,10 @@
   "top_knots": 20.0,
   "cruise_knots": 10.0,
   "running": 16.012,
+  "first_year": 1980,
+  "last_year": 1989,
+  "built": 10,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -15959,6 +17019,10 @@
   "top_knots": 16.0,
   "cruise_knots": 11.0,
   "running": 11.809,
+  "first_year": 1980,
+  "last_year": 1982,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     11.0,
@@ -16023,6 +17087,10 @@
   "top_knots": 21.0,
   "cruise_knots": 10.0,
   "running": 16.012,
+  "first_year": 1958,
+  "last_year": 1990,
+  "built": 29,
+  "in_production": true,
   "fuel_points": [
    [
     10.0,
@@ -16088,6 +17156,10 @@
   "top_knots": 28.5,
   "cruise_knots": 16.5,
   "running": 7.205,
+  "first_year": 1963,
+  "last_year": 1988,
+  "built": 350,
+  "in_production": true,
   "fuel_points": [
    [
     16.5,
@@ -16127,6 +17199,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "fuel use by speed",
    "price",
@@ -16153,6 +17226,10 @@
   "top_knots": 28.5,
   "cruise_knots": 16.5,
   "running": 7.205,
+  "first_year": 1963,
+  "last_year": 1988,
+  "built": 350,
+  "in_production": true,
   "fuel_points": [
    [
     16.5,
@@ -16217,6 +17294,10 @@
   "top_knots": 38.0,
   "cruise_knots": 24.0,
   "running": 3.402,
+  "first_year": 1965,
+  "last_year": 1976,
+  "built": 90,
+  "in_production": false,
   "fuel_points": [
    [
     24.0,
@@ -16260,6 +17341,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "price",
    "running cost"
@@ -16285,6 +17367,10 @@
   "top_knots": 13.0,
   "cruise_knots": 9.0,
   "running": 11.608,
+  "first_year": 1984,
+  "last_year": 1984,
+  "built": 1,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -16345,6 +17431,10 @@
   "top_knots": 24.0,
   "cruise_knots": 12.0,
   "running": 15.011,
+  "first_year": 1974,
+  "last_year": 1990,
+  "built": 5,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -16402,6 +17492,10 @@
   "top_knots": 33.0,
   "cruise_knots": 20.0,
   "running": 68.45,
+  "first_year": 1965,
+  "last_year": 1967,
+  "built": 3,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -16472,6 +17566,10 @@
   "top_knots": 29.0,
   "cruise_knots": 20.0,
   "running": 40.229,
+  "first_year": 1980,
+  "last_year": 1983,
+  "built": 3,
+  "in_production": true,
   "fuel_points": [
    [
     18.0,
@@ -16539,6 +17637,10 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 12.809,
+  "first_year": 1967,
+  "last_year": 1978,
+  "built": 6,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -16596,6 +17698,10 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 12.809,
+  "first_year": 1965,
+  "last_year": 1968,
+  "built": 3,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -16655,6 +17761,10 @@
   "top_knots": 27.0,
   "cruise_knots": 20.0,
   "running": 51.237,
+  "first_year": 1973,
+  "last_year": 1976,
+  "built": 5,
+  "in_production": false,
   "fuel_points": [
    [
     20.0,
@@ -16718,6 +17828,10 @@
   "top_knots": 20.0,
   "cruise_knots": 9.0,
   "running": 10.808,
+  "first_year": 1983,
+  "last_year": 1986,
+  "built": 4,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -16776,6 +17890,10 @@
   "top_knots": 16.0,
   "cruise_knots": 7.5,
   "running": 9.407,
+  "first_year": 1973,
+  "last_year": 1975,
+  "built": 4,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -16835,6 +17953,10 @@
   "top_knots": 25.0,
   "cruise_knots": 15.0,
   "running": 30.022,
+  "first_year": 1966,
+  "last_year": 1967,
+  "built": 5,
+  "in_production": false,
   "fuel_points": [
    [
     15.0,
@@ -16902,6 +18024,10 @@
   "top_knots": 20.0,
   "cruise_knots": 12.0,
   "running": 12.609,
+  "first_year": 1965,
+  "last_year": 1967,
+  "built": 2,
+  "in_production": false,
   "fuel_points": [
    [
     12.0,
@@ -16969,6 +18095,10 @@
   "top_knots": 32.5,
   "cruise_knots": 13.5,
   "running": 4.403,
+  "first_year": 1977,
+  "last_year": 1980,
+  "built": 14,
+  "in_production": false,
   "fuel_points": [
    [
     34.0,
@@ -17037,6 +18167,10 @@
   "top_knots": 30.0,
   "cruise_knots": 12.5,
   "running": 3.803,
+  "first_year": 1970,
+  "last_year": 1971,
+  "built": 6,
+  "in_production": false,
   "fuel_points": [
    [
     32.0,
@@ -17099,6 +18233,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.304,
+  "first_year": 1971,
+  "last_year": 1974,
+  "built": 39,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17157,6 +18295,10 @@
   "top_knots": 0.0,
   "cruise_knots": 114.0,
   "running": 1.637,
+  "first_year": 1956,
+  "last_year": 1975,
+  "built": 394,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17215,6 +18357,10 @@
   "top_knots": 0.0,
   "cruise_knots": 114.0,
   "running": 1.859,
+  "first_year": 1961,
+  "last_year": 1985,
+  "built": 2000,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17249,6 +18395,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -17272,6 +18419,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.516,
+  "first_year": 1973,
+  "last_year": 1983,
+  "built": 160,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17306,6 +18457,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 111.0,
@@ -17329,6 +18481,10 @@
   "top_knots": 0.0,
   "cruise_knots": 496.1,
   "running": 2.516,
+  "first_year": 1978,
+  "last_year": 1989,
+  "built": 209,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17363,6 +18519,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "cruise speed",
    "running cost"
   ],
@@ -17387,6 +18544,10 @@
   "top_knots": 0.0,
   "cruise_knots": 152.0,
   "running": 2.146,
+  "first_year": 1974,
+  "last_year": 1978,
+  "built": 202,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17444,6 +18605,10 @@
   "top_knots": 0.0,
   "cruise_knots": 588.7,
   "running": 3.374,
+  "first_year": 1971,
+  "last_year": 1981,
+  "built": 140,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17478,6 +18643,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "build_months",
    "cruise speed"
   ],
@@ -17502,6 +18668,10 @@
   "top_knots": 0.0,
   "cruise_knots": 115.0,
   "running": 2.273,
+  "first_year": 1964,
+  "last_year": 1990,
+  "built": 167,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17560,6 +18730,10 @@
   "top_knots": 0.0,
   "cruise_knots": 284.4,
   "running": 3.722,
+  "first_year": 1971,
+  "last_year": 1978,
+  "built": 21,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17594,6 +18768,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "running cost"
   ],
@@ -17618,6 +18793,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.666,
+  "first_year": 1969,
+  "last_year": 1987,
+  "built": 120,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17652,6 +18831,7 @@
    "antisub": 6.0
   },
   "guessed": [
+   "age",
    "crew",
    "cruise speed",
    "running cost"
@@ -17677,6 +18857,10 @@
   "top_knots": 0.0,
   "cruise_knots": 134.0,
   "running": 2.492,
+  "first_year": 1989,
+  "last_year": 2007,
+  "built": 20,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17734,6 +18918,10 @@
   "top_knots": 0.0,
   "cruise_knots": 284.4,
   "running": 2.904,
+  "first_year": 1986,
+  "last_year": 1986,
+  "built": 4,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17791,6 +18979,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.459,
+  "first_year": 1969,
+  "last_year": 1986,
+  "built": 118,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -17849,6 +19041,10 @@
   "top_knots": 0.0,
   "cruise_knots": 114.0,
   "running": 1.88,
+  "first_year": 1963,
+  "last_year": 1968,
+  "built": 150,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17906,6 +19102,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.852,
+  "first_year": 1961,
+  "last_year": 1963,
+  "built": 34,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -17940,6 +19140,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 370.8,
@@ -17963,6 +19164,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.813,
+  "first_year": 1960,
+  "last_year": 1965,
+  "built": 89,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18020,6 +19225,10 @@
   "top_knots": 0.0,
   "cruise_knots": 476.3,
   "running": 2.079,
+  "first_year": 1967,
+  "last_year": 1971,
+  "built": 20,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18054,6 +19263,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -18077,6 +19287,10 @@
   "top_knots": 0.0,
   "cruise_knots": 410.1,
   "running": 2.26,
+  "first_year": 1951,
+  "last_year": 1962,
+  "built": 901,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18111,6 +19325,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 150.0,
@@ -18134,6 +19349,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 3.639,
+  "first_year": 1969,
+  "last_year": 1975,
+  "built": 46,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18168,6 +19387,7 @@
    "antisub": 5.6
   },
   "guessed": [
+   "age",
    "cruise speed",
    "running cost"
   ],
@@ -18192,6 +19412,10 @@
   "top_knots": 0.0,
   "cruise_knots": 104.0,
   "running": 1.923,
+  "first_year": 1963,
+  "last_year": 1968,
+  "built": 98,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18226,6 +19450,7 @@
    "antisub": 9.3
   },
   "guessed": [
+   "age",
    "build_months",
    "crew",
    "cruise speed",
@@ -18252,6 +19477,10 @@
   "top_knots": 0.0,
   "cruise_knots": 115.0,
   "running": 2.165,
+  "first_year": 1960,
+  "last_year": 1967,
+  "built": 46,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18286,6 +19515,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "cruise speed",
    "running cost"
@@ -18311,6 +19541,10 @@
   "top_knots": 0.0,
   "cruise_knots": 115.0,
   "running": 1.991,
+  "first_year": 1963,
+  "last_year": 1968,
+  "built": 101,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18368,6 +19602,10 @@
   "top_knots": 0.0,
   "cruise_knots": 509.4,
   "running": 6.371,
+  "first_year": 1956,
+  "last_year": 1958,
+  "built": 170,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18426,6 +19664,10 @@
   "top_knots": 0.0,
   "cruise_knots": 509.4,
   "running": 3.588,
+  "first_year": 1959,
+  "last_year": 1961,
+  "built": 193,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18481,6 +19723,10 @@
   "top_knots": 0.0,
   "cruise_knots": 628.4,
   "running": 3.904,
+  "first_year": 1979,
+  "last_year": 1985,
+  "built": 483,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -18514,7 +19760,9 @@
    "antiair": 50.0,
    "antisub": 0.0
   },
-  "guessed": [],
+  "guessed": [
+   "age"
+  ],
   "surface_radar_km": 110.0,
   "sonar_km": 0.0,
   "seeker_km": 0.0,
@@ -18536,6 +19784,10 @@
   "top_knots": 0.0,
   "cruise_knots": 588.7,
   "running": 3.337,
+  "first_year": 1966,
+  "last_year": 1968,
+  "built": 793,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18591,6 +19843,10 @@
   "top_knots": 0.0,
   "cruise_knots": 568.9,
   "running": 1.756,
+  "first_year": 1964,
+  "last_year": 1972,
+  "built": 624,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18625,6 +19881,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 0.0,
@@ -18648,6 +19905,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.411,
+  "first_year": 1971,
+  "last_year": 1976,
+  "built": 47,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18682,6 +19943,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 370.0,
@@ -18705,6 +19967,10 @@
   "top_knots": 0.0,
   "cruise_knots": 404.8,
   "running": 2.56,
+  "first_year": 1957,
+  "last_year": 1961,
+  "built": 164,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18760,6 +20026,10 @@
   "top_knots": 0.0,
   "cruise_knots": 588.7,
   "running": 3.034,
+  "first_year": 1966,
+  "last_year": 1972,
+  "built": 522,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18817,6 +20087,10 @@
   "top_knots": 0.0,
   "cruise_knots": 588.7,
   "running": 2.908,
+  "first_year": 1980,
+  "last_year": 1987,
+  "built": 380,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -18851,6 +20125,7 @@
    "antisub": 5.6
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 460.0,
@@ -18874,6 +20149,10 @@
   "top_knots": 0.0,
   "cruise_knots": 256.0,
   "running": 2.734,
+  "first_year": 1954,
+  "last_year": 1962,
+  "built": 287,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18908,6 +20187,7 @@
    "antisub": 5.6
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 370.0,
@@ -18931,6 +20211,10 @@
   "top_knots": 0.0,
   "cruise_knots": 256.0,
   "running": 2.533,
+  "first_year": 1962,
+  "last_year": 1967,
+  "built": 252,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -18965,6 +20249,7 @@
    "antisub": 14.8
   },
   "guessed": [
+   "age",
    "cruise speed"
   ],
   "surface_radar_km": 139.0,
@@ -18988,6 +20273,10 @@
   "top_knots": 0.0,
   "cruise_knots": 138.0,
   "running": 1.973,
+  "first_year": 1962,
+  "last_year": 1989,
+  "built": 130,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -19047,6 +20336,10 @@
   "top_knots": 0.0,
   "cruise_knots": 118.0,
   "running": 2.161,
+  "first_year": 1966,
+  "last_year": 1975,
+  "built": 460,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19081,6 +20374,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "cruise speed",
    "price",
@@ -19107,6 +20401,10 @@
   "top_knots": 0.0,
   "cruise_knots": 118.0,
   "running": 2.123,
+  "first_year": 1966,
+  "last_year": 1975,
+  "built": 50,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19168,6 +20466,10 @@
   "top_knots": 0.0,
   "cruise_knots": 157.0,
   "running": 2.059,
+  "first_year": 1985,
+  "last_year": 1991,
+  "built": 59,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -19225,6 +20527,10 @@
   "top_knots": 0.0,
   "cruise_knots": 450.0,
   "running": 1.644,
+  "first_year": 1961,
+  "last_year": 1964,
+  "built": 110,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19282,6 +20588,10 @@
   "top_knots": 0.0,
   "cruise_knots": 615.2,
   "running": 2.124,
+  "first_year": 1976,
+  "last_year": 1984,
+  "built": 560,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19316,6 +20626,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "build_months",
    "price",
    "running cost"
@@ -19341,6 +20652,10 @@
   "top_knots": 0.0,
   "cruise_knots": 645.0,
   "running": 2.465,
+  "first_year": 1982,
+  "last_year": 1985,
+  "built": 40,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -19398,6 +20713,10 @@
   "top_knots": 0.0,
   "cruise_knots": 645.0,
   "running": 2.456,
+  "first_year": 1978,
+  "last_year": 1984,
+  "built": 104,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19432,6 +20751,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 75.0,
@@ -19455,6 +20775,10 @@
   "top_knots": 0.0,
   "cruise_knots": 645.0,
   "running": 2.411,
+  "first_year": 1970,
+  "last_year": 1982,
+  "built": 220,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19512,6 +20836,10 @@
   "top_knots": 0.0,
   "cruise_knots": 595.4,
   "running": 2.128,
+  "first_year": 1975,
+  "last_year": 1983,
+  "built": 764,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -19571,6 +20899,10 @@
   "top_knots": 0.0,
   "cruise_knots": 555.7,
   "running": 2.112,
+  "first_year": 1967,
+  "last_year": 1979,
+  "built": 1290,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19605,6 +20937,7 @@
    "antisub": 0.0
   },
   "guessed": [
+   "age",
    "running cost"
   ],
   "surface_radar_km": 150.0,
@@ -19628,6 +20961,10 @@
   "top_knots": 0.0,
   "cruise_knots": 555.7,
   "running": 2.661,
+  "first_year": 1979,
+  "last_year": 1993,
+  "built": 770,
+  "in_production": true,
   "fuel_points": []
  },
  {
@@ -19685,6 +21022,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.732,
+  "first_year": 1954,
+  "last_year": 1962,
+  "built": 1509,
+  "in_production": false,
   "fuel_points": []
  },
  {
@@ -19743,6 +21084,10 @@
   "top_knots": 0.0,
   "cruise_knots": 529.2,
   "running": 2.11,
+  "first_year": 1976,
+  "last_year": 1981,
+  "built": 143,
+  "in_production": true,
   "fuel_points": []
  }
 ]
