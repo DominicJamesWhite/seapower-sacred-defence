@@ -9,13 +9,13 @@ public static class Suppliers
     /// <summary>A nation's own factories. They never refuse and never cut spare parts.</summary>
     public const string Local = "Local";
 
-    public static readonly string[] All = { "USA", "UK", "France", "West Germany", "Israel", "USSR", "China", "Japan" };
+    public static readonly string[] All = { "USA", "UK", "France", "West Germany", "Israel", "USSR", "China", "Japan", "Norway", "Spain" };
 
     /// <summary>Pairs that dislike each other's customers. China and the USSR were split from 1960.</summary>
     static readonly (string, string)[] Rivals =
     {
         ("USSR", "USA"), ("USSR", "UK"), ("USSR", "France"), ("USSR", "West Germany"), ("USSR", "Israel"),
-        ("USSR", "Japan"),
+        ("USSR", "Japan"), ("USSR", "Norway"), ("USSR", "Spain"),
         ("USSR", "China"),
     };
 
@@ -23,7 +23,7 @@ public static class Suppliers
         Rivals.Where(r => r.Item1 == supplier).Select(r => r.Item2)
             .Concat(Rivals.Where(r => r.Item2 == supplier).Select(r => r.Item1));
 
-    public static readonly string[] West = { "USA", "UK", "France", "West Germany", "Israel", "Japan" };
+    public static readonly string[] West = { "USA", "UK", "France", "West Germany", "Israel", "Japan", "Norway", "Spain" };
 
     /// <summary>
     /// A supplier's view of the player on the first day. A design choice: the player's own bloc starts warm, the other
@@ -50,7 +50,7 @@ public static class Suppliers
     public static readonly string[][] Blocs =
     {
         new[] { "USSR" },
-        new[] { "USA", "UK", "France", "West Germany", "Japan" },
+        new[] { "USA", "UK", "France", "West Germany", "Japan", "Norway", "Spain" },
         new[] { "China" },
     };
 }

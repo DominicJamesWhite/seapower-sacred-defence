@@ -71,3 +71,13 @@ rn_ssn_churchill_late,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980
 rn_ssn_valiant,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
 rn_ssn_swiftsure,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
 rn_ssn_trafalgar,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+# Sources: tools/research/other-aircraft.md and other-ships-europe.md.
+jasdf_f-4ej,2710,USD,1980,hour,high,"US F-4E figure, IDA 1984, tools/research/running-costs.md"
+jmsdf_hss-2,1039,USD,1980,hour,high,"US SH-3D figure, IDA 1984, tools/research/running-costs.md"
+usaf_b-52d,6420,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+usaf_f-15c,3518,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+usaf_f-4d,2660,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+usaf_f-5a,326,USD,1973,hour,high,"Knaack, Encyclopedia of US Air Force Aircraft vol. 1 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeOne)"
+usn_f-4j,2250,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+usn_sh-2f,722,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+raaf_f-111c,4080,USD,1980,hour,medium,"IDA 1984 cost per flying hour of the F-111A, a close relative (running-costs.md)"

@@ -9,7 +9,7 @@ static class Names
     static readonly Dictionary<string, string> Flags = new Dictionary<string, string>
     {
         ["USA"] = "US", ["UK"] = "GB", ["France"] = "FR", ["West Germany"] = "DE", ["Israel"] = "IL", ["USSR"] = "SU",
-        ["China"] = "CN", ["Japan"] = "JP", ["Local"] = "--",
+        ["China"] = "CN", ["Japan"] = "JP", ["Norway"] = "NO", ["Spain"] = "ES", ["Local"] = "--",
     };
 
     /// <summary>Each kind of unit: its heading in a list, in the order lists show them, and its name for one unit.</summary>

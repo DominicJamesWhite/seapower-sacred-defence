@@ -20,6 +20,7 @@ static class Art
     {
         ["USA"] = "USA", ["UK"] = "UK", ["France"] = "France", ["West Germany"] = "Germany", ["Israel"] = "Israel",
         ["USSR"] = "Soviet", ["China"] = "China", ["Japan"] = "Japan",
+        ["Norway"] = "Norway", ["Spain"] = "Spain",
     };
 
     /// <summary>A unit type's silhouette, or null if the game has none.</summary>

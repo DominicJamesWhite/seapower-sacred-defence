@@ -66,8 +66,8 @@
 #   Hawk 20: six towed launchers, three radars and a control centre; Israel's 18 to 21.
 #   Airbase 36: Israel's crash programme for Ovda and Ramon took 27 to first landing against a target of 36.
 # The Yukan's build time is a guess: as a Ropucha of the same size, 14 months from keel-laying plus 12 to order it.
-# second_hand: price where the price is already that of a second-hand sale, so age does not cut it again; only for such a hull
-#   that comes up only on the second-hand list, never in a starting navy; no for a hull
+# second_hand: only where the price is already that of a second-hand sale. Age does not cut it again, and the hull comes up
+#   only on the second-hand list, never in a starting navy. no for a hull
 #   never offered second-hand, such as one never built. Empty otherwise.
 # cruise_kn: a ship's economical cruising speed in knots: the speed its published range is given at, from
 #   tools/research/logistics.md, and tools/research/carriers.md for carriers (GAO 1998: conventional carriers 8,600 nm at 18 kt).
@@ -113,7 +113,7 @@ usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,sou
 usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source,
 rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source,
 rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source,
-ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,,price
+ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,,only
 wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source,30
 wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source,10
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source,
@@ -122,7 +122,7 @@ pla_hy-2_launcher,HY-2 shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,
 wp_silkworm_launcher,Silkworm shore battery,battery,China,12,order,,,,,,30,guess,,,,,,,,,
 wp_asc_rubezh,Rubezh shore battery,battery,USSR,12,order,,,,,,30,guess,,,,,,,,,
 minefield,50 contact mines,minefield,Local,1,assumed,,,,,,,,,,,,,,,,
-wp_tu-16k,Tu-16K missile bomber,strike,USSR,12,order,,Strike,11,,,7,source,,,,,,,,,
+wp_tu-16k,Tu-16K missile bomber,strike,USSR,,,,Strike,11,,,7,source,,,,,,,,,
 wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10,,,4,source,,,,,,,,,
 wp_su-24a,Su-24 strike aircraft,strike,USSR,22,order,,AntiShip,,,,2,source,,,,,,,,,
 usn_a-6e,A-6E Intruder,strike,USA,,,,AntiShipHeavy,10,,,2,source,,,,,yes,,,,
@@ -180,9 +180,9 @@ plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,g
 usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,17,source,
 rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,,,,,guess,
 # Sources: tools/research/more-ships-usa.md, -ussr.md, -uk.md and -asia.md.
-ara_cl_belgrano,Brooklyn cruiser,cruiser,USA,,,,,,,,868,source,21.1,source,,,,,15,source,,price
-ara_dd_comodoro_py,Gearing destroyer (Argentine),destroyer,USA,,,,,,,,275,source,8.3,source,,,,,20,source,,price
-ara_dd_sumner_fram2,Sumner destroyer,destroyer,USA,,,,,,,,291,source,6.9,source,,,,,20,source,,price
+ara_cl_belgrano,Brooklyn cruiser,cruiser,USA,,,,,,,,868,source,21.1,source,,,,,15,source,,only
+ara_dd_comodoro_py,Gearing destroyer (Argentine),destroyer,USA,,,,,,,,275,source,8.3,source,,,,,20,source,,only
+ara_dd_sumner_fram2,Sumner destroyer,destroyer,USA,,,,,,,,291,source,6.9,source,,,,,20,source,,only
 ara_ddg_hercules,Hércules destroyer,destroyer,UK,74,order,,,,,,270,source,9.3,source,yes,,,,18,source,,
 ara_fs_drummond,Drummond corvette,frigate,France,32,order,,,,,,95,source,12.5,source,,,,,15,source,15,
 jmsdf_dd_hatsuyuki,Hatsuyuki destroyer,destroyer,Japan,35,keel,,,,,,170,source,11.5,source,,,,,20,source,,
@@ -346,3 +346,59 @@ ran_ddg_perth,Perth destroyer,destroyer,USA,42,order,,,,,,342,source,9.4,source,
 ran_ffg_adelaide_shorthull,Adelaide frigate,frigate,USA,57,order,,,,,,201,source,9.4,source,yes,,,,20,source,,
 ran_ss_oberon,Oxley submarine,submarine,UK,33,keel,,,,,50,64,source,31.3,source,,,,,12,source,,
 rcn_ss_oberon,Ojibwa submarine,submarine,UK,36,keel,,,,,50,64,source,31.3,source,,,,,12,source,,
+# Norway and Spain: tools/research/other-ships-europe.md. Aircraft: tools/research/other-aircraft.md. Aircraft long out of
+#   production have no build time, so they can only be in a starting navy.
+es_ffg_baleares,Baleares frigate,frigate,Spain,58,keel,,,,,,256,source,9.4,source,yes,,,,20,source,,
+es_ss_galerna,Galerna submarine,submarine,Spain,99,order,,,,,,54,source,45,source,,,,,9,source,,
+es_ssk_delfin,Delfín submarine,submarine,Spain,72,order,,,,,,47,source,24,source,,,,,7.5,source,,
+knm_ffg_oslo,Oslo frigate,frigate,Norway,32,keel,,,,,,150,source,12.5,source,,,,,15,source,,
+knm_fs_sleipner,Sleipner corvette,frigate,Norway,27,keel,,,,,,63,source,7,guess,,,,,15,guess,,
+knm_ptg_hauk,Hauk missile boat,boat,Norway,26,order,,,,,,22,source,2,guess,,,,,15,guess,,
+knm_ptg_snogg,Snøgg missile boat,boat,Norway,22,guess,,,,,,19,source,2,guess,,,,,15,guess,,
+ara_dagger,Dagger A (second-hand),strike,Israel,,,,Strike+AirToAir,6,,,1,source,,,,,,,,,,
+fr_alouette_II,Alouette II,helicopter,France,12,order,,AntiShip,,,,1,source,,,,,,,,,,
+fr_alouette_III,Alouette III,helicopter,France,12,order,,AntiShip+ASW,,,,2,source,,,,,yes,,,,,
+fr_f1c,Mirage F1C,fighter,France,24,order,,AirToAir+AntiShip,,,,1,source,,,,,,,,,,
+fr_f1e,Mirage F1E,strike,France,36,order,,AntiShip+Strike+AirToAir,,,,1,source,,,,,,,,,,
+iriaf_ah-1j,AH-1J SeaCobra,helicopter,USA,24,order,,AntiShip,,,,2,source,,,,,,,,,,
+jasdf_f-4ej,F-4EJ Phantom II,fighter,Japan,24,guess,,AirToAir,,,,2,source,,,,,,,,,,
+jmsdf_hss-2,HSS-2 Sea King,helicopter,Japan,24,guess,,ASW+ASWKiller,,,,4,source,,,,,yes,,,,,
+jmsdf_ps-1,PS-1 flying boat,patrol,Japan,36,guess,,ASW,,,,12,source,,,,,,,,,,
+pla_h-6a,H-6A bomber,strike,China,12,guess,,StrikeHeavy,,,,6,source,,,,,,,,,,
+pla_z-8,Z-8 helicopter,helicopter,China,,,,ASWKiller,,,,5,guess,,,,,yes,,,,,
+plan_sh-5,SH-5 flying boat,patrol,China,,,,ASW+AntiShip,,,,8,source,,,,,,,,,,
+raf_gr3,Harrier GR3,strike,UK,36,order,,Strike+StrikeHeavy+AirToAir,,,,1,source,,,,,yes,,,,,
+raf_scout_ah1,Scout AH1,helicopter,UK,12,order,,AntiShip,,,,2,source,,,,,,,,,,
+raf_victor,Victor B2 bomber,strike,UK,,,,StrikeHeavy,,,,5,source,,,,,,,,,,
+raf_vulcan,Vulcan B2 bomber,strike,UK,,,,StrikeHeavy,,,,5,source,,,,,,,,,,
+ran_a-4g,A-4G Skyhawk,strike,USA,,,,Strike+AntiShip+AirToAir,,,,1,source,,,,,yes,,,,,
+rn_canberra,Canberra bomber,strike,UK,,,,Strike,,,,3,source,,,,,,,,,,
+rn_nimrod_mr1,Nimrod MR1,patrol,UK,44,order,,ASW,,,,13,source,,,,,,,,,,
+rn_wasp_has1,Wasp HAS1,helicopter,UK,7,order,,ASW+AntiShip,,,,2,source,,,,,yes,,,,,
+rn_wessex_has3,Wessex HAS3,helicopter,UK,12,guess,,ASW,,,,4,guess,,,,,yes,,,,,
+rn_wessex_hu5,Wessex HU5,helicopter,UK,12,guess,,AntiShip,,,,2,source,,,,,yes,,,,,
+usaf_b-52d,B-52D bomber,strike,USA,,,,StrikeHeavy,,,,6,guess,,,,,,,,,,
+usaf_b-52g,B-52G bomber,strike,USA,,,,AntiShipHeavy+StrikeHeavy,,,,6,guess,,,,,,,,,,
+usaf_f-15c,F-15C Eagle,fighter,USA,36,order,,AirToAir,,,,1,source,,,,,,,,,,
+usaf_f-4d,F-4D Phantom II,strike,USA,,,,Strike+AirToAir,,,,2,source,,,,,,,,,,
+usaf_f-5a,F-5A Freedom Fighter,fighter,USA,,,,AirToAir+Strike,,,,1,source,,,,,,,,,,
+usmc_av-8a,AV-8C Harrier,strike,UK,24,order,,Strike+AntiShip+AirToAir,,,,1,source,,,,,yes,,,,,
+usn_a-3b,A-3B Skywarrior,strike,USA,,,,Strike,,,,3,source,,,,,yes,,,,,
+usn_f-4j,F-4J Phantom II,fighter,USA,,,,AirToAir,12,,,2,source,,,,,yes,,,,,
+usn_fa-18a,F/A-18A Hornet,strike,USA,30,order,,AntiShip+Strike+AirToAir,12,,,1,source,,,,,yes,,,,,
+usn_p-2h,P-2H Neptune,patrol,USA,,,,ASW+StrikeHeavy,,,,8,source,,,,,,,,,,
+usn_s-2e,S-2E Tracker,patrol,USA,,,,ASW+ASWBomb,,,,4,source,,,,,yes,,,,,
+usn_sh-2f,SH-2F Seasprite,helicopter,USA,24,order,,ASW,,,,3,source,,,,,yes,,,,,
+wp_ka-25,Ka-25PL helicopter,helicopter,USSR,12,order,,ASWKiller+ASWBomb,,,,4,source,,,,,yes,,,,,
+wp_ka-25ts,Ka-25TS targeting helicopter,helicopter,USSR,12,guess,,AEW,,,,4,source,,,,,yes,,,,,
+wp_ka-29,Ka-29 assault helicopter,helicopter,USSR,18,guess,,Strike,,,,3,guess,,,,,yes,,,,,
+wp_lim-6,Lim-6 fighter-bomber,strike,USSR,,,,Strike+StrikeHeavy,,,,1,source,,,,,,,,,,
+wp_mig-23mld,MiG-23MLD,fighter,USSR,12,order,,AirToAir,,,,1,source,,,,,,,,,,
+wp_mig-25bm,MiG-25BM,strike,USSR,12,guess,,SEAD,,,,1,source,,,,,,,,,,
+wp_mig-25pd,MiG-25PD,fighter,USSR,12,order,,AirToAirIntercept,,,,1,source,,,,,,,,,,
+wp_mig-25rb,MiG-25RB,strike,USSR,12,order,,Strike+Recon,,,,1,source,,,,,,,,,,
+wp_mig-27,MiG-27,strike,USSR,12,order,,AntiShip,,,,1,source,,,,,,,,,,
+wp_su-15,Su-15,fighter,USSR,18,guess,,AirToAir,,,,1,source,,,,,,,,,,
+wp_su-24m,Su-24M,strike,USSR,12,order,,AntiShip,,,,2,source,,,,,,,,,,
+wp_tu-16,Tu-16 bomber,strike,USSR,,,,StrikeHeavy+Strike,11,,,7,source,,,,,,,,,,
+wp_yak-38,Yak-38,strike,USSR,18,guess,,Strike+AntiShip+AirToAir,12,,,1,source,,,,,yes,,,,,

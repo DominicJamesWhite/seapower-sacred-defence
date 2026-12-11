@@ -135,6 +135,22 @@
     24.3,
     58.5
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6573,
+   "entry": [
+    24.3,
+    58.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 5326,
+   "entry": [
+    24.3,
+    58.5
+   ]
   }
  },
  "Strait of Gibraltar": {
@@ -269,6 +285,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 7934,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 1767,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 520,
    "entry": [
     36.9,
     -6.7
@@ -411,6 +443,22 @@
     35.1,
     15.5
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 2601,
+   "entry": [
+    37.3,
+    9.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1353,
+   "entry": [
+    37.3,
+    9.5
+   ]
   }
  },
  "Strait of Otranto": {
@@ -548,6 +596,22 @@
    "entry": [
     39.7,
     20.1
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 3036,
+   "entry": [
+    39.7,
+    17.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1788,
+   "entry": [
+    39.7,
+    17.1
    ]
   }
  },
@@ -687,6 +751,22 @@
     35.3,
     29.7
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 3262,
+   "entry": [
+    36.7,
+    22.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 2014,
+   "entry": [
+    36.7,
+    22.9
+   ]
   }
  },
  "Strait of Dover": {
@@ -825,6 +905,22 @@
     51.5,
     1.7
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 550,
+   "entry": [
+    51.5,
+    2.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 445,
+   "entry": [
+    48.9,
+    -2.5
+   ]
   }
  },
  "Danish Straits": {
@@ -961,6 +1057,22 @@
    "nm": 6680,
    "entry": [
     57.9,
+    9.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 96,
+   "entry": [
+    57.9,
+    10.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1145,
+   "entry": [
+    57.1,
     9.5
    ]
   }
@@ -1101,6 +1213,22 @@
     11.9,
     44.1
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 4999,
+   "entry": [
+    15.3,
+    40.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 3752,
+   "entry": [
+    15.3,
+    40.9
+   ]
   }
  },
  "Gulf of Suez and Strait of Tiran": {
@@ -1239,6 +1367,22 @@
     25.9,
     36.7
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 3922,
+   "entry": [
+    30.3,
+    32.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 2675,
+   "entry": [
+    30.3,
+    32.3
+   ]
   }
  },
  "Shatt al-Arab": {
@@ -1373,6 +1517,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 6222,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 7100,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 5853,
    "entry": [
     28.7,
     50.5
@@ -1515,6 +1675,22 @@
     8.1,
     81.3
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 7342,
+   "entry": [
+    8.1,
+    77.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 6095,
+   "entry": [
+    8.1,
+    77.9
+   ]
   }
  },
  "Gulf of Tonkin": {
@@ -1649,6 +1825,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 1330,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8028,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 8726,
    "entry": [
     21.3,
     110.7
@@ -1791,6 +1983,22 @@
     3.5,
     104.7
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8783,
+   "entry": [
+    3.5,
+    100.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 7536,
+   "entry": [
+    3.5,
+    100.1
+   ]
   }
  },
  "Sulu and Celebes Seas": {
@@ -1929,6 +2137,22 @@
     7.5,
     122.1
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8218,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 8754,
+   "entry": [
+    6.7,
+    117.5
+   ]
   }
  },
  "Florida Straits": {
@@ -2063,6 +2287,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 8550,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 4301,
+   "entry": [
+    26.3,
+    -79.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 3685,
    "entry": [
     26.3,
     -79.5
@@ -2205,6 +2445,22 @@
     7.9,
     -80.1
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 4905,
+   "entry": [
+    11.3,
+    -75.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 4083,
+   "entry": [
+    11.3,
+    -75.3
+   ]
   }
  },
  "San Andrés": {
@@ -2341,6 +2597,22 @@
    "nm": 8689,
    "entry": [
     11.5,
+    -80.1
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 4883,
+   "entry": [
+    14.7,
+    -80.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 4159,
+   "entry": [
+    14.7,
     -80.1
    ]
   }
@@ -2481,6 +2753,22 @@
     -55.5,
     -68.9
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8108,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 6869,
+   "entry": [
+    -54.5,
+    -66.3
+   ]
   }
  },
  "Falkland Islands": {
@@ -2619,6 +2907,22 @@
     -55.1,
     -69.7
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 7728,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 6488,
+   "entry": [
+    -50.7,
+    -57.3
+   ]
   }
  },
  "Gulf of Finland": {
@@ -2753,6 +3057,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 7314,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 696,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1792,
    "entry": [
     58.9,
     22.3
@@ -2895,6 +3215,22 @@
     32.9,
     129.9
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6577,
+   "entry": [
+    35.7,
+    131.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 7274,
+   "entry": [
+    35.7,
+    131.1
+   ]
   }
  },
  "Northern Limit Line": {
@@ -3029,6 +3365,22 @@
   "Mitsubishi, Nagasaki": {
    "bloc": "yard:Japan",
    "nm": 350,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6950,
+   "entry": [
+    36.9,
+    126.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 7647,
    "entry": [
     36.9,
     126.5
@@ -3171,6 +3523,22 @@
     26.3,
     121.9
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 7309,
+   "entry": [
+    26.3,
+    121.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 8007,
+   "entry": [
+    26.3,
+    121.9
+   ]
   }
  },
  "La Pérouse Strait": {
@@ -3309,6 +3677,22 @@
     43.3,
     140.9
    ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 5495,
+   "entry": [
+    47.3,
+    148.3
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 6193,
+   "entry": [
+    47.3,
+    148.3
+   ]
   }
  },
  "Spratly Islands": {
@@ -3446,6 +3830,22 @@
    "entry": [
     12.5,
     118.9
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8065,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 8348,
+   "entry": [
+    8.5,
+    108.9
    ]
   }
  }

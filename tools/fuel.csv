@@ -252,3 +252,8 @@ ran_ddg_perth,20,4500,medium,navypedia
 ran_ddg_perth,30,2000,medium,en.wikipedia (Jane's 1998-99)
 ran_ffg_adelaide_shorthull,18,5000,medium,navypedia
 ran_ffg_adelaide_shorthull,20,4500,medium,en.wikipedia
+# Norway and Spain: tools/research/other-ships-europe.md.
+es_ffg_baleares,20,4500,medium,navypedia; en.wikipedia
+knm_ffg_oslo,15,4500,medium,navypedia; no.wikipedia
+knm_ptg_hauk,34,440,medium,navypedia; en.wikipedia gives 30 knots
+knm_ptg_snogg,32,550,medium,navypedia

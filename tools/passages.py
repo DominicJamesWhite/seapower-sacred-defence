@@ -58,6 +58,8 @@ YARDS = {
     "USSR": ("Admiralty Shipyard, Leningrad", (59.919, 30.273)),
     "China": ("Jiangnan Shipyard, Shanghai", (31.197, 121.490)),
     "Japan": ("Mitsubishi, Nagasaki", (32.738, 129.860)),
+    "Norway": ("Navy Main Yard, Horten", (59.433, 10.490)),
+    "Spain": ("Bazán, Ferrol", (43.480, -8.237)),
 }
 
 # Waterways narrower than a square, opened along lines through these points.

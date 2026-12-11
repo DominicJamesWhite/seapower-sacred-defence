@@ -18,6 +18,7 @@ import collections
 import csv
 import fnmatch
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -416,8 +417,9 @@ def running_costs(catalogue, rows):
     Each item's yearly running cost, in millions of today's dollars, and whether it is a guess.
     - A ship with a sourced yearly cost uses it.
     - An aircraft with a sourced cost per flying hour flies FLYING_HOURS_PER_YEAR hours, plus the pay of its people.
-    - Any other aircraft: its cost per hour is guessed from its price, at the median ratio of cost per hour to price of the
-      sourced aircraft, plus the pay of its people.
+    - Any other aircraft: its cost per hour is guessed from its price, plus the pay of its people. The guess follows the line
+      of best fit through the sourced aircraft, on logarithmic scales: an aircraft of twice the price costs about a third
+      more to fly, not twice as much.
     - Any other ship, shore site or airbase: its people times the median yearly cost per crew member of the sourced ships.
       Pay is a third to two-fifths of a ship's running cost, so this carries fuel and repairs in the same share.
     """
@@ -427,8 +429,9 @@ def running_costs(catalogue, rows):
     crew_of = {r["key"]: people(r) for r in rows}
     per_crew = sorted(yearly[k] / crew_of[k] for k in yearly if crew_of.get(k))
     per_crew = per_crew[len(per_crew) // 2]
-    ratios = sorted(hourly[k] / by_key[k]["price"] for k in hourly if by_key.get(k, {}).get("price"))
-    ratio = ratios[len(ratios) // 2]
+    flown = [(math.log(by_key[k]["price"]), math.log(hourly[k])) for k in hourly if by_key.get(k, {}).get("price")]
+    mean_price, mean_hour = (sum(v) / len(flown) for v in zip(*flown))
+    slope = sum((p - mean_price) * (h - mean_hour) for p, h in flown) / sum((p - mean_price) ** 2 for p, _ in flown)
     result = {}
     for r in rows:
         k, n = r["key"], crew_of[r["key"]]
@@ -438,7 +441,7 @@ def running_costs(catalogue, rows):
             result[k] = (yearly[k], False)
         elif r["kind"] in AIR_KINDS:
             price = by_key[k]["price"] or 0
-            hour, guess = (hourly[k], False) if k in hourly else (ratio * price, True)
+            hour, guess = (hourly[k], False) if k in hourly else (math.exp(mean_hour + slope * (math.log(price) - mean_price)) if price else 0, True)
             result[k] = (hour * FLYING_HOURS_PER_YEAR / 1e6 + n * person, guess)
         else:
             result[k] = (n * per_crew, True)
@@ -519,7 +522,13 @@ def main():
         overfly = False
         # A ship or site carries one set of rounds. An aircraft carries the largest load of each class across its
         # stock loadouts, since it flies whichever its mission needs; its price includes its costliest loadout.
+        # Anti-ship missiles come first: if any loadout has them, the loadouts of bombs alone do not count.
         carried = [rounds(sections)] if not aircraft else [loadout_rounds(sections, l) for l in item["loadouts"].split("+") if l]
+        if aircraft:
+            def strikes(counts, bomb):
+                return any(weapon_class(a, submarine, True)[0] == "antiship" and (ammo_type(a) == "Bomb") == bomb for a in counts)
+            if any(strikes(c, False) for c in carried):
+                carried = [c for c in carried if strikes(c, False) or not strikes(c, True)]
         for counts in carried:
             this = {c: [0, 0.0, 0.0] for c in CLASSES}
             cost, bombs, missiles = 0.0, 0, 0

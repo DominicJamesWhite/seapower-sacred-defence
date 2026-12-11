@@ -2346,7 +2346,7 @@
   "crew": 1000,
   "endurance_days": 36.0,
   "reload_at_sea": false,
-  "second_hand": "price",
+  "second_hand": "only",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 14,
@@ -2845,10 +2845,10 @@
   "kind": "strike",
   "type": "Bomber",
   "supplier": "USSR",
-  "build_months": 12,
-  "hull": 8.72,
+  "build_months": null,
+  "hull": 24.02,
   "armament": 0.0,
-  "price": 8.72,
+  "price": 24.02,
   "displacement": 0.0,
   "load": {
    "antiship": 2,
@@ -2893,7 +2893,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 529.2,
-  "running": 1.849,
+  "running": 2.73,
   "fuel_points": []
  },
  {
@@ -2950,7 +2950,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 575.5,
-  "running": 3.546,
+  "running": 3.448,
   "fuel_points": []
  },
  {
@@ -3007,7 +3007,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 555.7,
-  "running": 1.94,
+  "running": 2.55,
   "fuel_points": []
  },
  {
@@ -3174,7 +3174,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 476.3,
-  "running": 1.338,
+  "running": 1.672,
   "fuel_points": []
  },
  {
@@ -3208,9 +3208,7 @@
    "antiair": 18.5,
    "antisub": 0.0
   },
-  "guessed": [
-   "running cost"
-  ],
+  "guessed": [],
   "surface_radar_km": 300.0,
   "sonar_km": 0.0,
   "seeker_km": 37.0,
@@ -3231,7 +3229,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 555.7,
-  "running": 3.438,
+  "running": 4.384,
   "fuel_points": []
  },
  {
@@ -3288,7 +3286,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 496.1,
-  "running": 2.18,
+  "running": 2.701,
   "fuel_points": []
  },
  {
@@ -3345,7 +3343,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 529.2,
-  "running": 2.75,
+  "running": 3.039,
   "fuel_points": []
  },
  {
@@ -3402,7 +3400,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 529.2,
-  "running": 1.997,
+  "running": 2.578,
   "fuel_points": []
  },
  {
@@ -3459,7 +3457,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 496.1,
-  "running": 2.192,
+  "running": 2.709,
   "fuel_points": []
  },
  {
@@ -3516,7 +3514,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 529.2,
-  "running": 1.969,
+  "running": 2.593,
   "fuel_points": []
  },
  {
@@ -3573,7 +3571,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 555.7,
-  "running": 1.446,
+  "running": 1.983,
   "fuel_points": []
  },
  {
@@ -3630,7 +3628,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 450.0,
-  "running": 1.333,
+  "running": 1.643,
   "fuel_points": []
  },
  {
@@ -3687,7 +3685,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 621.8,
-  "running": 1.452,
+  "running": 1.993,
   "fuel_points": []
  },
  {
@@ -3744,7 +3742,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 615.2,
-  "running": 1.483,
+  "running": 2.049,
   "fuel_points": []
  },
  {
@@ -3911,7 +3909,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 568.9,
-  "running": 1.539,
+  "running": 2.134,
   "fuel_points": []
  },
  {
@@ -3968,7 +3966,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 496.1,
-  "running": 1.635,
+  "running": 2.257,
   "fuel_points": []
  },
  {
@@ -4025,7 +4023,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 450.0,
-  "running": 1.382,
+  "running": 1.835,
   "fuel_points": []
  },
  {
@@ -4082,7 +4080,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 621.8,
-  "running": 1.448,
+  "running": 1.987,
   "fuel_points": []
  },
  {
@@ -4249,7 +4247,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 529.2,
-  "running": 3.307,
+  "running": 3.679,
   "fuel_points": []
  },
  {
@@ -4307,7 +4305,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 284.4,
-  "running": 1.894,
+  "running": 2.472,
   "fuel_points": []
  },
  {
@@ -4365,7 +4363,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 443.2,
-  "running": 2.374,
+  "running": 2.997,
   "fuel_points": []
  },
  {
@@ -4423,7 +4421,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 476.3,
-  "running": 2.374,
+  "running": 2.997,
   "fuel_points": []
  },
  {
@@ -4591,7 +4589,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 134.0,
-  "running": 1.772,
+  "running": 2.354,
   "fuel_points": []
  },
  {
@@ -4649,7 +4647,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 125.0,
-  "running": 1.753,
+  "running": 2.372,
   "fuel_points": []
  },
  {
@@ -4707,7 +4705,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 112.0,
-  "running": 1.792,
+  "running": 2.405,
   "fuel_points": []
  },
  {
@@ -4775,8 +4773,8 @@
   "supplier": "USSR",
   "build_months": null,
   "hull": 6.9,
-  "armament": 0.0,
-  "price": 6.9,
+  "armament": 1.07,
+  "price": 7.97,
   "displacement": 0.0,
   "load": {
    "antiship": 0,
@@ -4791,7 +4789,7 @@
   "reload": {
    "antiship": 0.0,
    "antiair": 0.0,
-   "antisub": 0.0
+   "antisub": 0.536
   },
   "range_km": {
    "antiship": 0.0,
@@ -4823,7 +4821,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 124.0,
-  "running": 1.622,
+  "running": 2.173,
   "fuel_points": []
  },
  {
@@ -4881,7 +4879,7 @@
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 157.0,
-  "running": 1.55,
+  "running": 2.058,
   "fuel_points": []
  },
  {
@@ -6247,7 +6245,7 @@
   "crew": 868,
   "endurance_days": 21.1,
   "reload_at_sea": false,
-  "second_hand": "price",
+  "second_hand": "only",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -6310,7 +6308,7 @@
   "crew": 275,
   "endurance_days": 8.3,
   "reload_at_sea": false,
-  "second_hand": "price",
+  "second_hand": "only",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -6373,7 +6371,7 @@
   "crew": 291,
   "endurance_days": 6.9,
   "reload_at_sea": false,
-  "second_hand": "price",
+  "second_hand": "only",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -15899,7 +15897,7 @@
   "air_wing": 0,
   "beam_m": 9.9,
   "top_knots": 20.0,
-  "cruise_knots": 11.1,
+  "cruise_knots": 10.0,
   "running": 16.012,
   "fuel_points": []
  },
@@ -16345,7 +16343,7 @@
   "air_wing": 0,
   "beam_m": 9.0,
   "top_knots": 24.0,
-  "cruise_knots": 13.3,
+  "cruise_knots": 12.0,
   "running": 15.011,
   "fuel_points": []
  },
@@ -16598,6 +16596,3153 @@
   "top_knots": 17.0,
   "cruise_knots": 12.0,
   "running": 12.809,
+  "fuel_points": []
+ },
+ {
+  "key": "es_ffg_baleares",
+  "name": "Baleares frigate",
+  "kind": "frigate",
+  "type": "FFG",
+  "supplier": "Spain",
+  "build_months": 70,
+  "hull": 402.7,
+  "armament": 32.97,
+  "price": 435.66,
+  "displacement": 4130.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 26
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 24.0,
+   "antisub": 19.5
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.049,
+   "antisub": 0.622
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 46.3,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 444.5,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 256,
+  "endurance_days": 9.4,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.3,
+  "top_knots": 27.0,
+  "cruise_knots": 20.0,
+  "running": 51.237,
+  "fuel_points": [
+   [
+    20.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "es_ss_galerna",
+  "name": "Galerna submarine",
+  "kind": "submarine",
+  "type": "SS",
+  "supplier": "Spain",
+  "build_months": 99,
+  "hull": 254.62,
+  "armament": 34.78,
+  "price": 289.4,
+  "displacement": 1760.0,
+  "load": {
+   "antiship": 20,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 44.5,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 1.739,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 29.6,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost",
+   "weapon price"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 10.0,
+  "seeker_km": 1.9,
+  "visual_id_km": 9.3,
+  "air_radar_km": 46.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 54,
+  "endurance_days": 45.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 6.8,
+  "top_knots": 20.0,
+  "cruise_knots": 9.0,
+  "running": 10.808,
+  "fuel_points": []
+ },
+ {
+  "key": "es_ssk_delfin",
+  "name": "Delf\u00edn submarine",
+  "kind": "submarine",
+  "type": "SS",
+  "supplier": "Spain",
+  "build_months": 72,
+  "hull": 127.38,
+  "armament": 11.29,
+  "price": 138.68,
+  "displacement": 1038.0,
+  "load": {
+   "antiship": 12,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 65.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 12.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost",
+   "weapon price"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 10.0,
+  "seeker_km": 1.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 46.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 47,
+  "endurance_days": 24.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 6.8,
+  "top_knots": 16.0,
+  "cruise_knots": 7.5,
+  "running": 9.407,
+  "fuel_points": []
+ },
+ {
+  "key": "knm_ffg_oslo",
+  "name": "Oslo frigate",
+  "kind": "frigate",
+  "type": "FFG",
+  "supplier": "Norway",
+  "build_months": 44,
+  "hull": 192.8,
+  "armament": 30.69,
+  "price": 223.49,
+  "displacement": 2100.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 16,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 33.0,
+   "antiair": 19.0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 3.767,
+   "antiair": 0.427,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 35.2,
+   "antiair": 8.3,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 24.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 16.7,
+  "air_radar_km": 200.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 150,
+  "endurance_days": 12.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 11.2,
+  "top_knots": 25.0,
+  "cruise_knots": 15.0,
+  "running": 30.022,
+  "fuel_points": [
+   [
+    15.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "knm_fs_sleipner",
+  "name": "Sleipner corvette",
+  "kind": "frigate",
+  "type": "FS",
+  "supplier": "Norway",
+  "build_months": 39,
+  "hull": 74.0,
+  "armament": 1.25,
+  "price": 75.25,
+  "displacement": 800.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance",
+   "fuel range",
+   "fuel use by speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 32.0,
+  "sonar_km": 24.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 27.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 63,
+  "endurance_days": 7.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 7.9,
+  "top_knots": 20.0,
+  "cruise_knots": 12.0,
+  "running": 12.609,
+  "fuel_points": [
+   [
+    12.0,
+    2016
+   ]
+  ]
+ },
+ {
+  "key": "knm_ptg_hauk",
+  "name": "Hauk missile boat",
+  "kind": "boat",
+  "type": "PTG",
+  "supplier": "Norway",
+  "build_months": 26,
+  "hull": 56.48,
+  "armament": 23.96,
+  "price": 80.45,
+  "displacement": 160.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 42.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.996,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 35.2,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance",
+   "fuel use by speed",
+   "price",
+   "running cost",
+   "weapon price"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 0.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 13.9,
+  "air_radar_km": 27.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 22,
+  "endurance_days": 2.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 6.2,
+  "top_knots": 32.5,
+  "cruise_knots": 13.5,
+  "running": 4.403,
+  "fuel_points": [
+   [
+    34.0,
+    440.0
+   ]
+  ]
+ },
+ {
+  "key": "knm_ptg_snogg",
+  "name": "Sn\u00f8gg missile boat",
+  "kind": "boat",
+  "type": "PTG",
+  "supplier": "Norway",
+  "build_months": 22,
+  "hull": 50.15,
+  "armament": 17.79,
+  "price": 67.94,
+  "displacement": 140.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 51.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.224,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 35.2,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "cruise speed",
+   "endurance",
+   "fuel use by speed",
+   "price",
+   "running cost",
+   "weapon price"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 0.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 13.9,
+  "air_radar_km": 27.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 19,
+  "endurance_days": 2.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 6.0,
+  "top_knots": 30.0,
+  "cruise_knots": 12.5,
+  "running": 3.803,
+  "fuel_points": [
+   [
+    32.0,
+    550.0
+   ]
+  ]
+ },
+ {
+  "key": "ara_dagger",
+  "name": "Dagger A (second-hand)",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "Israel",
+  "build_months": null,
+  "hull": 21.74,
+  "armament": 0.35,
+  "price": 22.09,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.174,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1667,
+  "overfly": true,
+  "unit_size": 6,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 496.1,
+  "running": 2.304,
+  "fuel_points": []
+ },
+ {
+  "key": "fr_alouette_II",
+  "name": "Alouette II",
+  "kind": "helicopter",
+  "type": "Utility Helicopter",
+  "supplier": "France",
+  "build_months": 12,
+  "hull": 1.13,
+  "armament": 0.16,
+  "price": 1.29,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 16.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.078,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 7.4,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 507,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 114.0,
+  "running": 1.637,
+  "fuel_points": []
+ },
+ {
+  "key": "fr_alouette_III",
+  "name": "Alouette III",
+  "kind": "helicopter",
+  "type": "Utility Helicopter",
+  "supplier": "France",
+  "build_months": 12,
+  "hull": 2.42,
+  "armament": 1.07,
+  "price": 3.5,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 16.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.078,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 7.4,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 507,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 114.0,
+  "running": 1.859,
+  "fuel_points": []
+ },
+ {
+  "key": "fr_f1c",
+  "name": "Mirage F1C",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "France",
+  "build_months": 24,
+  "hull": 33.65,
+  "armament": 2.58,
+  "price": 36.23,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 1,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.645,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 64.8,
+   "antiair": 40.7,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 111.0,
+  "cruise_range_km": 1667,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 496.1,
+  "running": 2.516,
+  "fuel_points": []
+ },
+ {
+  "key": "fr_f1e",
+  "name": "Mirage F1E",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "France",
+  "build_months": 36,
+  "hull": 33.65,
+  "armament": 2.58,
+  "price": 36.23,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 1,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.645,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 64.8,
+   "antiair": 40.7,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 111.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 111.0,
+  "cruise_range_km": 1667,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 496.1,
+  "running": 2.516,
+  "fuel_points": []
+ },
+ {
+  "key": "iriaf_ah-1j",
+  "name": "AH-1J SeaCobra",
+  "kind": "helicopter",
+  "type": "Attack Helicopter",
+  "supplier": "USA",
+  "build_months": 24,
+  "hull": 11.17,
+  "armament": 0.37,
+  "price": 11.54,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 23.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.184,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 31.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 576,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 152.0,
+  "running": 2.146,
+  "fuel_points": []
+ },
+ {
+  "key": "jasdf_f-4ej",
+  "name": "F-4EJ Phantom II",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "Japan",
+  "build_months": 24,
+  "hull": 32.27,
+  "armament": 3.53,
+  "price": 35.8,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 14.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.441,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 50.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months"
+  ],
+  "surface_radar_km": 110.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 110.0,
+  "cruise_range_km": 2343,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 588.7,
+  "running": 3.374,
+  "fuel_points": []
+ },
+ {
+  "key": "jmsdf_hss-2",
+  "name": "HSS-2 Sea King",
+  "kind": "helicopter",
+  "type": "ASW Helicopter",
+  "supplier": "Japan",
+  "build_months": 24,
+  "hull": 15.17,
+  "armament": 2.33,
+  "price": 17.5,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 4
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 25.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.582
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "build_months",
+   "cruise speed"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 20.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1004,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 115.0,
+  "running": 2.273,
+  "fuel_points": []
+ },
+ {
+  "key": "jmsdf_ps-1",
+  "name": "PS-1 flying boat",
+  "kind": "patrol",
+  "type": "Maritime Patrol",
+  "supplier": "Japan",
+  "build_months": 36,
+  "hull": 83.4,
+  "armament": 2.55,
+  "price": 85.94,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 4
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "build_months",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 14.8,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 9501,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 31,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 284.4,
+  "running": 3.722,
+  "fuel_points": []
+ },
+ {
+  "key": "pla_h-6a",
+  "name": "H-6A bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "China",
+  "build_months": 12,
+  "hull": 24.02,
+  "armament": 0.11,
+  "price": 24.14,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 18,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "running cost"
+  ],
+  "surface_radar_km": 324.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 7201,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 25,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.666,
+  "fuel_points": []
+ },
+ {
+  "key": "pla_z-8",
+  "name": "Z-8 helicopter",
+  "kind": "helicopter",
+  "type": "Heavy Lift Helicopter",
+  "supplier": "China",
+  "build_months": null,
+  "hull": 16.09,
+  "armament": 2.07,
+  "price": 18.16,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 1.035
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 6.0
+  },
+  "guessed": [
+   "crew",
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 32.0,
+  "sonar_km": 7.5,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 820,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 24,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 134.0,
+  "running": 2.492,
+  "fuel_points": []
+ },
+ {
+  "key": "plan_sh-5",
+  "name": "SH-5 flying boat",
+  "kind": "patrol",
+  "type": "Maritime Patrol",
+  "supplier": "China",
+  "build_months": null,
+  "hull": 24.87,
+  "armament": 6.21,
+  "price": 31.08,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 52.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 1.427,
+   "antiair": 0.0,
+   "antisub": 1.035
+  },
+  "range_km": {
+   "antiship": 74.1,
+   "antiair": 0.0,
+   "antisub": 6.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 120.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 14.8,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 9501,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 27,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 284.4,
+  "running": 2.904,
+  "fuel_points": []
+ },
+ {
+  "key": "raf_gr3",
+  "name": "Harrier GR3",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "UK",
+  "build_months": 36,
+  "hull": 31.67,
+  "armament": 0.35,
+  "price": 32.02,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 5,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.174,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1333,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.459,
+  "fuel_points": []
+ },
+ {
+  "key": "raf_scout_ah1",
+  "name": "Scout AH1",
+  "kind": "helicopter",
+  "type": "Helicopter",
+  "supplier": "UK",
+  "build_months": 12,
+  "hull": 3.75,
+  "armament": 0.16,
+  "price": 3.91,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 16.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.078,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 7.4,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 507,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 114.0,
+  "running": 1.88,
+  "fuel_points": []
+ },
+ {
+  "key": "raf_victor",
+  "name": "Victor B2 bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 42.04,
+  "armament": 0.13,
+  "price": 42.17,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 20,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 370.8,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 18.5,
+  "cruise_range_km": 9662,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 24,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.852,
+  "fuel_points": []
+ },
+ {
+  "key": "raf_vulcan",
+  "name": "Vulcan B2 bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 38.86,
+  "armament": 0.13,
+  "price": 39.0,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 21,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 370.8,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 18.5,
+  "cruise_range_km": 9260,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 24,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.813,
+  "fuel_points": []
+ },
+ {
+  "key": "ran_a-4g",
+  "name": "A-4G Skyhawk",
+  "kind": "strike",
+  "type": "Attack",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 10.77,
+  "armament": 0.7,
+  "price": 11.47,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 3,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.174,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 10.2,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 100.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 100.0,
+  "cruise_range_km": 2037,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 476.3,
+  "running": 2.079,
+  "fuel_points": []
+ },
+ {
+  "key": "rn_canberra",
+  "name": "Canberra bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "UK",
+  "build_months": null,
+  "hull": 13.44,
+  "armament": 0.05,
+  "price": 13.49,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 4926,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 410.1,
+  "running": 2.26,
+  "fuel_points": []
+ },
+ {
+  "key": "rn_nimrod_mr1",
+  "name": "Nimrod MR1",
+  "kind": "patrol",
+  "type": "Maritime Patrol",
+  "supplier": "UK",
+  "build_months": 44,
+  "hull": 62.32,
+  "armament": 5.65,
+  "price": 67.97,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 9
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 150.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 9260,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 32,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 3.639,
+  "fuel_points": []
+ },
+ {
+  "key": "rn_wasp_has1",
+  "name": "Wasp HAS1",
+  "kind": "helicopter",
+  "type": "ASW Helicopter",
+  "supplier": "UK",
+  "build_months": 7,
+  "hull": 3.75,
+  "armament": 1.07,
+  "price": 4.82,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 16.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.078,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 7.4,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 487,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 104.0,
+  "running": 1.923,
+  "fuel_points": []
+ },
+ {
+  "key": "rn_wessex_has3",
+  "name": "Wessex HAS3",
+  "kind": "helicopter",
+  "type": "ASW Helicopter",
+  "supplier": "UK",
+  "build_months": 12,
+  "hull": 6.46,
+  "armament": 1.25,
+  "price": 7.72,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "build_months",
+   "crew",
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 100.0,
+  "sonar_km": 12.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 574,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 115.0,
+  "running": 2.165,
+  "fuel_points": []
+ },
+ {
+  "key": "rn_wessex_hu5",
+  "name": "Wessex HU5",
+  "kind": "helicopter",
+  "type": "Medium Lift Helicopter",
+  "supplier": "UK",
+  "build_months": 12,
+  "hull": 6.46,
+  "armament": 0.04,
+  "price": 6.5,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 8.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.018,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 3.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 18.5,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 574,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 115.0,
+  "running": 1.991,
+  "fuel_points": []
+ },
+ {
+  "key": "usaf_b-52d",
+  "name": "B-52D bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 81.65,
+  "armament": 0.68,
+  "price": 82.33,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 108,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 28.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "crew"
+  ],
+  "surface_radar_km": 277.8,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 18.5,
+  "cruise_range_km": 16668,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 25,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 509.4,
+  "running": 6.371,
+  "fuel_points": []
+ },
+ {
+  "key": "usaf_b-52g",
+  "name": "B-52G bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 88.89,
+  "armament": 34.77,
+  "price": 123.66,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 12,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "crew",
+   "running cost"
+  ],
+  "surface_radar_km": 277.8,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 18.5,
+  "cruise_range_km": 16668,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 25,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 509.4,
+  "running": 3.588,
+  "fuel_points": []
+ },
+ {
+  "key": "usaf_f-15c",
+  "name": "F-15C Eagle",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "USA",
+  "build_months": 36,
+  "hull": 67.41,
+  "armament": 3.43,
+  "price": 70.84,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 14.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.429,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 70.4,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 175.0,
+  "cruise_range_km": 2130,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 628.4,
+  "running": 3.904,
+  "fuel_points": []
+ },
+ {
+  "key": "usaf_f-4d",
+  "name": "F-4D Phantom II",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 16.62,
+  "armament": 3.53,
+  "price": 20.15,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 41.0,
+   "antiair": 14.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.441,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 50.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 110.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 110.0,
+  "cruise_range_km": 2343,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 588.7,
+  "running": 3.337,
+  "fuel_points": []
+ },
+ {
+  "key": "usaf_f-5a",
+  "name": "F-5A Freedom Fighter",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 8.1,
+  "armament": 0.3,
+  "price": 8.4,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 28.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.149,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 100.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 100.0,
+  "cruise_range_km": 891,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 568.9,
+  "running": 1.756,
+  "fuel_points": []
+ },
+ {
+  "key": "usmc_av-8a",
+  "name": "AV-8C Harrier",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "UK",
+  "build_months": 24,
+  "hull": 28.28,
+  "armament": 0.42,
+  "price": 28.69,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 3,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 28.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.208,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 18.5,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1333,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.411,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_a-3b",
+  "name": "A-3B Skywarrior",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 29.9,
+  "armament": 0.04,
+  "price": 29.94,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 5121,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 404.8,
+  "running": 2.56,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_f-4j",
+  "name": "F-4J Phantom II",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 26.53,
+  "armament": 3.43,
+  "price": 29.96,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 14.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.429,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 70.4,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 185.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 185.0,
+  "cruise_range_km": 2343,
+  "overfly": false,
+  "unit_size": 12,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 588.7,
+  "running": 3.034,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_fa-18a",
+  "name": "F/A-18A Hornet",
+  "kind": "strike",
+  "type": "Fighter",
+  "supplier": "USA",
+  "build_months": 30,
+  "hull": 66.82,
+  "armament": 7.51,
+  "price": 74.33,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 11.5,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.318,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 70.4,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 185.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 185.0,
+  "cruise_range_km": 1852,
+  "overfly": false,
+  "unit_size": 12,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 588.7,
+  "running": 2.908,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_p-2h",
+  "name": "P-2H Neptune",
+  "kind": "patrol",
+  "type": "Maritime Patrol",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 18.36,
+  "armament": 2.14,
+  "price": 20.5,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 4
+  },
+  "warhead": {
+   "antiship": 62.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 460.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.9,
+  "air_radar_km": 460.0,
+  "cruise_range_km": 2700,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 27,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 256.0,
+  "running": 2.734,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_s-2e",
+  "name": "S-2E Tracker",
+  "kind": "patrol",
+  "type": "ASW Aircraft",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 22.91,
+  "armament": 1.07,
+  "price": 23.98,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.9,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 2700,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 256.0,
+  "running": 2.533,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_sh-2f",
+  "name": "SH-2F Seasprite",
+  "kind": "helicopter",
+  "type": "ASW Helicopter",
+  "supplier": "USA",
+  "build_months": 24,
+  "hull": 41.31,
+  "armament": 1.25,
+  "price": 42.56,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "cruise speed"
+  ],
+  "surface_radar_km": 139.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 424,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 138.0,
+  "running": 1.973,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_ka-25",
+  "name": "Ka-25PL helicopter",
+  "kind": "helicopter",
+  "type": "ASW Helicopter",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 6.53,
+  "armament": 1.07,
+  "price": 7.6,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 33.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 5.0
+  },
+  "guessed": [
+   "cruise speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 200.0,
+  "sonar_km": 6.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 491,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 118.0,
+  "running": 2.161,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_ka-25ts",
+  "name": "Ka-25TS targeting helicopter",
+  "kind": "helicopter",
+  "type": "MPA Helicopter",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 6.53,
+  "armament": 0.0,
+  "price": 6.53,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "cruise speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 250.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 491,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 23,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 118.0,
+  "running": 2.123,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_ka-29",
+  "name": "Ka-29 assault helicopter",
+  "kind": "helicopter",
+  "type": "Attack Helicopter",
+  "supplier": "USSR",
+  "build_months": 18,
+  "hull": 6.53,
+  "armament": 0.04,
+  "price": 6.56,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 30.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "crew",
+   "cruise speed",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 885,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 22,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 157.0,
+  "running": 2.059,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_lim-6",
+  "name": "Lim-6 fighter-bomber",
+  "kind": "strike",
+  "type": "Fighter Bomber",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 1.35,
+  "armament": 0.01,
+  "price": 1.36,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 30.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1982,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 450.0,
+  "running": 1.644,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_mig-23mld",
+  "name": "MiG-23MLD",
+  "kind": "fighter",
+  "type": "Fighter",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 12.05,
+  "armament": 1.23,
+  "price": 13.28,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 6,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 11.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.205,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 50.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 80.0,
+  "cruise_range_km": 1450,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 615.2,
+  "running": 2.124,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_mig-25bm",
+  "name": "MiG-25BM",
+  "kind": "strike",
+  "type": "Attack",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 28.68,
+  "armament": 3.74,
+  "price": 32.42,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 37.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.936,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 159.3,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 250.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 110.0,
+  "cruise_range_km": 1859,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 645.0,
+  "running": 2.465,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_mig-25pd",
+  "name": "MiG-25PD",
+  "kind": "fighter",
+  "type": "Interceptor",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 28.68,
+  "armament": 3.11,
+  "price": 31.78,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 18.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.776,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 68.5,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 165.0,
+  "cruise_range_km": 1859,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 645.0,
+  "running": 2.456,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_mig-25rb",
+  "name": "MiG-25RB",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 28.68,
+  "armament": 0.05,
+  "price": 28.73,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 43.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1865,
+  "overfly": true,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 645.0,
+  "running": 2.411,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_mig-27",
+  "name": "MiG-27",
+  "kind": "strike",
+  "type": "Attack",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 12.55,
+  "armament": 0.87,
+  "price": 13.42,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 54.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.314,
+   "antiair": 0.123,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 30.0,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 1809,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 595.4,
+  "running": 2.128,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_su-15",
+  "name": "Su-15",
+  "kind": "fighter",
+  "type": "Interceptor",
+  "supplier": "USSR",
+  "build_months": 18,
+  "hull": 11.47,
+  "armament": 1.29,
+  "price": 12.76,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 4,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.322,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 46.3,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "price",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 35.0,
+  "cruise_range_km": 1270,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 555.7,
+  "running": 2.112,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_su-24m",
+  "name": "Su-24M",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USSR",
+  "build_months": 12,
+  "hull": 41.48,
+  "armament": 1.16,
+  "price": 42.63,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 5,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 48.6,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.182,
+   "antiair": 0.123,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 30.0,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 150.0,
+  "sonar_km": 0.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 2500,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 555.7,
+  "running": 2.661,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_tu-16",
+  "name": "Tu-16 bomber",
+  "kind": "strike",
+  "type": "Bomber",
+  "supplier": "USSR",
+  "build_months": null,
+  "hull": 24.02,
+  "armament": 0.15,
+  "price": 24.17,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 24,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 30.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 324.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 7201,
+  "overfly": true,
+  "unit_size": 11,
+  "troops": 0,
+  "mines": 0,
+  "crew": 26,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.732,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_yak-38",
+  "name": "Yak-38",
+  "kind": "strike",
+  "type": "VTOL",
+  "supplier": "USSR",
+  "build_months": 18,
+  "hull": 12.44,
+  "armament": 0.25,
+  "price": 12.69,
+  "displacement": 0.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 2,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 30.0,
+   "antiair": 9.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.006,
+   "antiair": 0.123,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 18.5,
+   "antiair": 12.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "build_months",
+   "running cost"
+  ],
+  "surface_radar_km": 0.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 9.3,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 593,
+  "overfly": true,
+  "unit_size": 12,
+  "troops": 0,
+  "mines": 0,
+  "crew": 20,
+  "endurance_days": 0.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": true,
+  "air_wing": 0,
+  "beam_m": 0.0,
+  "top_knots": 0.0,
+  "cruise_knots": 529.2,
+  "running": 2.11,
   "fuel_points": []
  }
 ]

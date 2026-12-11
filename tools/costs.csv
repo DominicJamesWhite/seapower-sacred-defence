@@ -35,15 +35,11 @@ usn_bb_iowa,425,USD,1984,medium,1980s reactivation; $1.7bn for four
 usn_cgn_alaska,1371,USD,1977,medium,strike cruiser lead-ship estimate (Friedman via Wikipedia)
 
 # ---- United States: aircraft ----
-usn_f-4j,9.3,USD,1988,medium,average flyaway in 1988 dollars (CBO Naval Combat Aircraft 1987)
 usn_a-7e,2.9,USD,1969,low,by analogy with the A-7D flyaway
 usn_e-2c,65,USD,1988,high,unit procurement (CBO 1987)
 usn_f-14a,33,USD,1988,medium,average flyaway in 1988 dollars (CBO 1987)
 usn_a-6e,25,USD,1988,high,average flyaway (CBO 1987)
-usn_fa-18a,26.4,USD,1988,high,unit procurement (CBO 1987)
-usaf_f-15c,29.9,USD,1998,low,USAF fact sheet flyaway
 usn_p-3c,36,USD,1987,high,Navy fact file
-usn_s-2e,0.2,USD,1978,low,Argentina's six ex-US Navy aircraft; estimate
 
 # ---- United States: weapons ----
 w:usn_?gm-84*,0.892,USD,1984,medium,Harpoon; FY1984 request $294m for 330 (Aviation Week)
@@ -89,14 +85,9 @@ wp_takr_kiev,260,SUR,1975,low,no published cost; 8500 roubles a tonne between Ka
 
 # ---- Soviet Union: aircraft. Rouble prices; only the MiG-25 and Tu-22M have a published one ----
 wp_mig-23ms,1.1,SUR,1973,low,no published price; between the MiG-21 (0.5m in 1971) and MiG-25. CIA: $5m in 1973 dollars
-wp_mig-23mld,1.9,SUR,1984,low,no published price; estimate
-wp_mig-25pd,3,SUR,1970,medium,factory price of the early MiG-25 (ru.wikipedia)
-wp_yak-38,1.5,SUR,1978,low,no published price; estimate
 wp_su-24a,4,SUR,1978,low,no published price; estimate
-wp_su-24m,5,SUR,1985,low,no published price; estimate
 wp_tu-95rt,2.5,SUR,1964,low,no published price; above the Tu-114 at 2.1m in the 1961 list
 wp_tu-22m2,12,SUR,1970,medium,wholesale price of the 1969-70 aircraft (ru.wikipedia). CIA: $15m in 1973 prices
-wp_ka-25ts,0.3,SUR,1970,low,no published price; estimate
 wp_ka-27,1,SUR,1982,low,no published price; estimate
 
 # ---- Soviet Union: weapons; all by Western equivalent ----
@@ -149,9 +140,7 @@ rn_cvs_invincible,184.5,GBP,1980,high,Hansard 9 Jun 1981
 
 # ---- United Kingdom: aircraft ----
 rn_frs1,5.2,GBP,1980,medium,£178m for 34 at 1980 prices (Hansard 30 Mar 1981)
-raf_gr3,5,GBP,1982,medium,press replacement cost (Christian Science Monitor 18 Jun 1982)
 rn_nimrod_mr2,12,GBP,1984,high,unit production cost (Hansard 22 Apr 1985)
-raf_vulcan,1,GBP,1963,high,Hansard 27 Feb 1963
 raf_fg1,1.4,GBP,1968,high,Hansard 1 May 1968
 rn_sea_king_has5,2.5,GBP,1982,medium,press replacement cost (Christian Science Monitor 18 Jun 1982)
 
@@ -172,7 +161,6 @@ ara_dd_comodoro_py,0.49,USD,1972,medium,ceiling for purchase and fitting-out (De
 ara_fs_drummond,45,USD,1978,low,estimate from the French A69 unit cost with Exocet
 ara_ddg_hercules,23.2,GBP,1975,medium,as HMS Sheffield
 ara_cv_veinticinco_de_mayo,9.5,NLG,1968,high,bought from the Netherlands as she lay; refit before delivery not included (Decreto S 6568/1968)
-ara_dagger,4.2,USD,1978,medium,$109.2m for 26 overhauled aircraft (contract DAG/I of 10 Aug 1978)
 ara_a-4q,0.2,USD,1971,low,ex-US Navy A-4B; estimate from the 1965 A-4P price
 ara_a-4p,0.142,USD,1965,medium,$7.1m for 50 refurbished A-4Bs
 ara_b-707,15.75,USD,1975,medium,TC-91 bought new
@@ -196,8 +184,6 @@ plan_ptg_type_021,4,USD,1980,low,estimate below Western missile boats
 plan_k_type_037,4,CNY,1980,low,Jianghu scaled by displacement
 pla_j-7c,2.6,USD,1985,low,export list price
 pla_q-5a,2,USD,1983,low,estimate between J-6 and J-7 export prices
-plan_sh-5,5,CNY,1984,low,nearly 5 million yuan (Guancha)
-pla_h-6a,2,USD,1957,low,as a B-47E
 pla_h-6d,8,USD,1986,low,estimate
 w:plan_sy-1*,0.3,USD,1985,low,estimate
 w:plan_hy-1*,0.3,USD,1985,low,estimate
@@ -218,9 +204,7 @@ jmsdf_ddg_tachikaze,18500,JPY,1971,high,lead ship
 jmsdf_ddg_tachikaze_84,18500,JPY,1971,high,lead ship
 jmsdf_ddg_tachikaze_84,3000,JPY,1983,low,Harpoon and Phalanx refit; estimate
 jmsdf_dd_hatsuyuki,30000,JPY,1977,high,class unit cost
-jasdf_f-4ej,2000,JPY,1969,medium,ja.wikipedia
 jasdf_f-1,2650,JPY,1977,medium,average over 77 built
-jmsdf_ps-1,4000,JPY,1975,low,estimate
 jasdf_f-15j,7000,JPY,1978,high,initial unit price
 jmsdf_p-3c,10000,JPY,1982,medium,commonly quoted
 w:jasdf_asm-1,0.445,USD,1986,low,foreign estimate (Encyclopedia Astronautica)
@@ -250,8 +234,7 @@ wp_ss_foxtrot,8.8,USD,1965,high,"list price (CIA export price catalogue ER H 70-
 
 # Aircraft, anti-air sites, radars and airbases for Sacred Defence.
 # Sources and checks: tools/research/prices-aircraft-east.md, prices-aircraft-west.md and prices-radars.md.
-wp_tu-16,0.8005,SUR,1967,medium,unit cost 800500 roubles in 1967 (ru.wikipedia infobox; no footnote)
-wp_tu-16k,0.8005,SUR,1967,medium,as the Tu-16; unit cost 800500 roubles in 1967 (ru.wikipedia infobox; no footnote)
+wp_tu-16k,2.0,USD,1957,low,"as the H-6A, a Chinese copy: B-47E; the 800500 roubles in ru.wikipedia has no footnote"
 wp_mig-21,0.8,USD,1966,medium,Soviet export price; 26 delivered to North Vietnam in 1966 valued at $20.8m (CIA-RDP70S00385R000100340001-3 table 5)
 wp_mig-17,0.13,USD,1966,medium,Soviet export price; 42 MiG-15/17 delivered to North Vietnam in 1966 valued at $5.5m (CIA-RDP70S00385R000100340001-3 table 5)
 pla_j-5,0.447,CNY,1958,medium,factory unit cost in 1958 when 429 were built; 1.07m in 1956 and 0.432m in 1959 (Zhongguo Feiji Quanshu via bilibili cv7580307)
@@ -259,24 +242,15 @@ pla_q-5,2.6,USD,1985,low,export price quoted to a US civil buyer about 1985; sam
 wp_sam_site_sa-2,2.9,USD,1966,medium,"Soviet export price of a firing battalion: $4.4m with spares and first missiles (15 for $66m in 1965), less 50 missiles at $30000 (CIA-RDP70S00385R000100340001-3; CIA-RDP85T00875R001700050054-6)"
 w:wp_sa-2,0.03,USD,1966,medium,Soviet export price of one missile (CIA-RDP70S00385R000100340001-3)
 usn_s-3a,10.31,USD,1974,medium,FY1974 Navy programme 45 aircraft for $463.8m; total programme cost / 45 (Senate DoD Appropriations FY1975 hearings pt 3 p. 810)
-usn_sh-2f,11.81,USD,1982,medium,FY1982 amended request 18 new SH-2F for $212.6m net; flyaway and support / 18 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)
 usn_sh-3h,6.4,USD,1997,low,Navy Fact File unit cost; dollar year not stated and 1997 is the earliest archived copy; SH-3Hs were mostly rebuilt older Sea Kings
 usn_ea-6b,38.25,USD,1982,medium,FY1982 amended request 6 for $229.5m net; flyaway and support / 6 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)
 usaf_e-3a,82,USD,1977,high,unit procurement cost from the SAR of 31 Mar 1977 for a 28-aircraft programme; programme unit cost $125.6m (CRS fact sheet in Senate hearing Sale of AWACS to Iran 1977)
 usaf_f-4e,3.71,USD,1970,high,FMS flyaway unit price for aircraft ordered before 31 Dec 1970 (FRUS 1969-76 vol E-4 doc 103)
 usaf_f-5e,1.64,USD,1972,medium,flyaway cost of 28 F-5E from US production $45.9m / 28 (FRUS 1969-76 vol XVII doc 268)
-usmc_av-8a,3.72,USD,1973,medium,FY1973 programme 30 aircraft for $111.6m; total programme cost / 30 (Senate DoD Appropriations FY1975 hearings pt 3 p. 809)
-usaf_b-52g,7.69,USD,1959,high,flyaway cost per production aircraft (Knaack Post-World War II Bombers 1988 p. 281)
 rn_lynx_has2,20.7,FRF,1979,medium,French Navy 14 Lynx for 290 MFRF programme authorisation; spares separate (French Senate report no. 77 1978-79 annex 8)
-rn_wasp_has1,0.25,USD,1968,low,analogy with the Alouette III; both are light turbine naval helicopters (CIA ER IM 72-151 Oct 1972)
-rn_wessex_has3,0.259,AUP,1962,low,"RAN 27 Wessex 31 for A£7m including spares; a HAS.1-type export, not the HAS.3 (Australian Aviation ADF series no. 7)"
-rn_nimrod_mr1,12,GBP,1985,low,stands in with the Nimrod MR2 unit production cost; the MR2 is a converted MR1 (Hansard 22 Apr 1985)
 raf_gr1,13,GBP,1982,high,unit production cost excluding support weapons and spares at Sep 1982 prices (Hansard 28 Mar 1983)
-rn_canberra,0.294,GBP,1957,medium,Indian contract £20m for 68 Canberras / 68 (Flight Feb 1957 via FlightGlobal 20 Feb 2007)
-fr_alouette_III,0.25,USD,1968,medium,South Africa 32 Alouettes for $8.0m / 32 (CIA ER IM 72-151 Oct 1972)
 fr_sa-321,1.0,USD,1967,medium,South Africa 16 Super Frelons for $16.0m / 16 (CIA ER IM 72-151 Oct 1972)
 raaf_f-111c,10.87,AUD,1973,medium,final programme cost A$260.963m / 24; programme unit cost with spares and training (Australian Hansard HoR 15 Apr 1980)
-ran_a-4g,0.92,AUP,1965,medium,10 Skyhawks including 2 trainers for £9.2m / 10 (Navy Minister Chaney 26 Oct 1965 via Australian Aviation)
 usa_mim-23_launcher,30,USD,1979,high,One Hawk battery of six launchers costs about dols 30 million; missiles priced separately (FRUS 1977-80 vol XVIII doc 32)
 raf_rapier_launcher,19.9,CHF,1980,medium,"Swiss credit 1192m CHF for 60 fire units / 60; includes missiles, training and support, so a ceiling (Nationalrat 20 Sep 1984)"
 fr_sam_roland_launcher,6.6,USD,1982,low,US Roland FY1982 plan $500.3m for 1230 missiles and 51 fire units less missiles costed at the FY1983 rate (HASC 96-57 1980)
@@ -446,7 +420,6 @@ ran_ss_oberon,4.0,GBP,1965,medium,as its sister: £28m for seven export boats fo
 rcn_ss_oberon,4.0,GBP,1965,medium,as its sister: £28m for seven export boats for Australia and Canada (Hansard 18 May 1965); an export order value
 wp_pkr_moskva,88.22,USD,1970,guess,estimate from tools/price_model.py; the CIA figure found leaves out weapons and electronics
 w:fr_e15,0.15,USD,1975,guess,"an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
-w:fr_f17_mod1,0.675,USD,1985,medium,$650000-700000 in mid-1980s dollars (Forecast International; prices-weapons-2.md)
 w:fr_l3,0.15,USD,1975,guess,"an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
 w:fr_l5_mod3,0.5,USD,1989,guess,as the German Seal; no source found
 w:ger_dm1,0.25,USD,1989,guess,half the Seal: the same guidance in a body about half the size; no source found
@@ -486,3 +459,75 @@ w:wp_53-56v,0.01463,USD,1966,high,"list price, India; CIA export price catalogue
 w:wp_65-76,0.04,SUR,1985,guess,"the 53-65K's 0.019m, a similar wake-homing torpedo, doubled for twice the weight; no source found"
 w:wp_sa-n-5,0.02,USD,1980,low,"as the SA-N-10 row, a shoulder-launched missile"
 w:wp_ss-n-7,0.4,USD,1975,guess,"as the SS-N-9, its successor; no source found"
+
+# ---- Norway, Spain and more aircraft ----
+es_ffg_baleares,39.851,USD,1967,guess,estimate from tools/price_model.py; no source found
+es_ss_galerna,72.8,USD,1982,low,"Spanish boats 8000m pesetas of 1982, read as each boat, at 110 pesetas to the dollar (es.wikipedia Clase Agosta); Chile's two Type 209/1400 at $159m (SIPRI) support that reading"
+es_ssk_delfin,11.7,USD,1964,medium,"700m pesetas each for the first two, at 60 pesetas to the dollar; the third rose to 1040m (es.wikipedia Clase Daphné)"
+knm_ffg_oslo,19.079,USD,1967,guess,estimate from tools/price_model.py; no source found
+knm_fs_sleipner,7.323,USD,1967,guess,estimate from tools/price_model.py; no source found
+knm_ptg_hauk,20.5,DEM,1970,guess,"Tiger at 35m DM (costs.csv) scaled by full displacement, 155 t to 265 t; no source found"
+knm_ptg_snogg,18.2,DEM,1970,guess,"Tiger at 35m DM (costs.csv) scaled by full displacement, 138 t to 265 t; no source found"
+ara_dagger,4.2,USD,1978,medium,already in tools/costs.csv: $109.2m for 26 overhauled aircraft (contract DAG/I of 10 Aug 1978)
+fr_alouette_II,0.109,USD,1966,medium,Greece bought 8 SA-318C for $0.87m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)
+fr_alouette_III,0.25,USD,1968,medium,already in tools/costs.csv: South Africa 32 Alouettes for $8.0m / 32 (CIA ER IM 72-151 Oct 1972)
+fr_f1c,6.5,USD,1978,low,"existing fr_mirage_f1 row, flyaway estimate"
+fr_f1e,6.5,USD,1978,low,"existing fr_mirage_f1 row, flyaway estimate"
+iriaf_ah-1j,1.47,USD,1973,medium,"US Marine Corps FY1973 flyaway, 20 for $29.474m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+jasdf_f-4ej,3.71,USD,1970,low,as the F-4E (costs.csv); licence building in Japan may have cost more
+jmsdf_hss-2,1.65,USD,1969,low,as the Sea King: West Germany bought 23 Mk 41 for $38m; licence-built aircraft probably cost more; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)
+jmsdf_ps-1,4000.0,JPY,1975,low,already in tools/costs.csv: estimate
+pla_h-6a,2.0,USD,1957,low,already in tools/costs.csv: as a B-47E
+pla_z-8,1.75,USD,1969,low,the Super Frelon it copies: Iran bought 16 for $28m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)
+plan_sh-5,5.0,CNY,1984,low,already in tools/costs.csv: nearly 5 million yuan (Guancha)
+raf_gr3,5.0,GBP,1982,medium,already in tools/costs.csv: press replacement cost (Christian Science Monitor 18 Jun 1982)
+raf_scout_ah1,0.35,USD,1965,low,"as the Wasp, its naval version; converted as for the Wasp"
+raf_victor,1.0,GBP,1960,high,"""About £1 million"" for the latest type (https://api.parliament.uk/historic-hansard/commons/1960/dec/05/victor-bomber)"
+raf_vulcan,1.0,GBP,1963,high,already in tools/costs.csv: Hansard 27 Feb 1963
+ran_a-4g,1.037,USD,1966,medium,"A-4F FY1966 flyaway 47.691/46, TASC/MCR handbook"
+rn_canberra,0.294,GBP,1957,medium,already in tools/costs.csv: Indian contract £20m for 68 Canberras / 68 (Flight Feb 1957 via FlightGlobal 20 Feb 2007)
+rn_nimrod_mr1,12.0,GBP,1985,low,already in tools/costs.csv: stands in with the Nimrod MR2 unit production cost; the MR2 is a converted MR1 (Hansard 22 Apr 1985)
+rn_wasp_has1,0.35,USD,1965,medium,"New Zealand bought 2 for NZ£0.25m, at US$2.78 to the pound; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers). Replaces the $0.25m analogy in costs.csv"
+rn_wessex_has3,0.259,AUP,1962,low,"already in tools/costs.csv: RAN 27 Wessex 31 for A£7m including spares; a HAS.1-type export, not the HAS.3 (Australian Aviation ADF series no. 7)"
+rn_wessex_hu5,0.259,AUP,1962,low,as the HAS1 sold to Australia; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)
+usaf_b-52d,6.58,USD,1956,high,"flyaway; Knaack, Encyclopedia of US Air Force Aircraft vol. 2 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeTwo)"
+usaf_b-52g,7.69,USD,1959,high,already in tools/costs.csv: flyaway cost per production aircraft (Knaack Post-World War II Bombers 1988 p. 281)
+usaf_f-15c,14.5,USD,1979,high,"FY1979 flyaway, 78 for $1130.8m, the year the C began; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035). Replaces the undated fact-sheet $29.9m in costs.csv"
+usaf_f-4d,1.6,USD,1966,high,"FY1966 flyaway, 519 for $831.7m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035); Knaack gives $1.7m average"
+usaf_f-5a,0.756,USD,1965,high,"flyaway; year taken as the middle of its buys; Knaack, Encyclopedia of US Air Force Aircraft vol. 1 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeOne). The Philippines got 22 for $13.3m in 1964 (SIPRI)"
+usmc_av-8a,3.72,USD,1973,medium,already in tools/costs.csv: FY1973 programme 30 aircraft for $111.6m; total programme cost / 30 (Senate DoD Appropriations FY1975 hearings pt 3 p. 809)
+usn_a-3b,2.41,USD,1956,high,"FY1956 flyaway, 40 for about $96.2m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+usn_f-4j,9.3,USD,1988,medium,already in tools/costs.csv: average flyaway in 1988 dollars (CBO Naval Combat Aircraft 1987)
+usn_fa-18a,17.995,USD,1981,high,"FY1982 lot of 65, flyaway in FY1981 dollars, TASC/MCR handbook (DTIC ADA136035)"
+usn_p-2h,1.61,USD,1960,high,"FY1960 flyaway, 26 for $41.953m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+usn_s-2e,1.97,AUD,1966,medium,"Australia: A$46m for 14 S-2E and 10 A-4G, less the A-4Gs at £9.2m (A$18.4m), over 14; may include spares; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers). The $0.2m in costs.csv is for second-hand aircraft"
+usn_sh-2f,11.81,USD,1982,medium,already in tools/costs.csv: FY1982 amended request 18 new SH-2F for $212.6m net; flyaway and support / 18 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)
+wp_ka-25,1.0,SUR,1982,guess,as the Ka-27
+wp_ka-25ts,1.0,SUR,1982,guess,as the Ka-27
+wp_ka-29,1.0,SUR,1982,guess,"as the Ka-27 estimate in tools/costs.csv, the same airframe"
+wp_lim-6,0.13,USD,1966,low,"as the MiG-17, which it copies: CIA value in tools/costs.csv"
+wp_mig-23mld,1.9,SUR,1984,low,already in tools/costs.csv: no published price; estimate
+wp_mig-25bm,3.0,SUR,1970,guess,"as the interceptor; factory price of the early MiG-25, in tools/costs.csv (ru.wikipedia)"
+wp_mig-25pd,3.0,SUR,1970,medium,already in tools/costs.csv: factory price of the early MiG-25 (ru.wikipedia)
+wp_mig-25rb,3.0,SUR,1970,low,"as the interceptor; factory price of the early MiG-25, in tools/costs.csv (ru.wikipedia)"
+wp_mig-27,4.0,USD,1985,low,"middle of ""$3-5 million per unit (1980s values)"", the Indian MiG-27M (https://idrw.org/mig-23-and-mig-27-how-indias-flawed-procurement-choices-hastened-iaf-squadron-decline/)"
+wp_su-15,1.2,SUR,1970,guess,above the MiG-21 at 0.5m roubles in 1971 and well below the MiG-25 at 3m
+wp_su-24m,5.0,SUR,1978,low,"Su-24A estimate of 4m roubles, times 5/4"
+wp_tu-16,2.0,USD,1957,low,as the H-6A: B-47E
+wp_yak-38,1.5,SUR,1978,low,already in tools/costs.csv: no published price; estimate
+w:fr_as11,0.0019,USD,1968,low,"SS.11, about $1,900 in the late 1960s (https://weaponsystems.net/system/1468-Nord+SS.11)"
+w:fr_as12,0.008,USD,1968,guess,"about four times the AS.11, a missile well under half its weight"
+w:fr_super-530f,0.275,USD,1980,low,the existing w:fr_super530* row does not match this name because of the hyphen
+w:fr_samp_*,0.001,USD,1975,low,as the other iron bombs in costs.csv
+w:usa_bgm-71a,0.0039,USD,1972,medium,Netherlands bought 5376 for $21m; SIPRI
+w:usn_agm-65*,0.0228,USD,1972,medium,"Iran bought 2500 for $57m; SIPRI. A 1984 US list gives $17,033 (https://www.bulletpicker.com/pdf/Weapons-File-1984.pdf)"
+w:usn_agm-88*,0.288,USD,1984,medium,US Weapons File 1984 (https://www.bulletpicker.com/pdf/Weapons-File-1984.pdf)
+w:usaf_aim-9[ej],0.0267,USD,1977,medium,Greece bought 300 AIM-9J for $8m; SIPRI. The AIM-9E should cost less
+w:usn_mk13,0.05,USD,1965,guess,as the Mk 44; the Mk 13 was a wartime torpedo out of production
+w:is_gabriel_3as,0.2,USD,1982,guess,as the Exocet
+w:wp_at-1,0.05,USD,1965,guess,as the Mk 44
+w:wp_aa-3*,0.06,USD,1970,guess,two-thirds of the AA-7 estimate in costs.csv
+w:wp_as-11,0.288,USD,1984,guess,as the HARM
+w:pla_yj-1,0.5,USD,1988,guess,as the YJ-8 estimate in costs.csv
+w:fr_f17*,0.675,USD,1985,medium,$650000-700000 in mid-1980s dollars (Forecast International; prices-weapons-2.md)
+w:knm_penguin*,1.566,USD,1992,low,"US Navy production unit cost for 101 helicopter Mk 2 Mod 7, then-year dollars, year assumed (GAO NSIAD-95-95); a small late run, so likely high"

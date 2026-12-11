@@ -12,6 +12,8 @@ Each arms supplier hands over a new ship at one real shipyard. The ship then sai
 | USSR | Zelenodolsk Shipyard (Gorky yard) | Zelenodolsk, on the Volga | 55.835 | 48.507 |
 | China | Jiangnan Shipyard, old Huangpu River site | Shanghai | 31.197 | 121.490 |
 | Japan | Mitsubishi Heavy Industries, Nagasaki Shipyard | Nagasaki | 32.738 | 129.860 |
+| Norway | Navy Main Yard (Marinens Hovedverft) | Horten | 59.433 | 10.490 |
+| Spain | Bazán | Ferrol | 43.480 | -8.237 |
 
 The game uses the Admiralty Shipyard, Leningrad (59.919, 30.273), for the USSR in place of Zelenodolsk, because Leningrad is a sea port. Its export sources are weaker: see the USSR section.
 
@@ -109,3 +111,11 @@ Exports:
 Position: in 1960 to 1985 the yard was on the Huangpu River in central Shanghai. It moved to Changxing Island in 2008 to 2010 (https://en.wikipedia.org/wiki/Jiangnan_Shipyard). Wikipedia's coordinates (31.354, 121.738) are the new island site, so they are not used. The China Ship Pavilion of Expo 2010 was built from an old Jiangnan Shipyard workshop (https://covid-19.chinadaily.com.cn/cndy/2010-06/11/content_9963815.htm). OSM places it at 31.1980, 121.4887 (https://www.openstreetmap.org/way/307448822). The Huangpu River edge is 160 m away at 31.1970, 121.4900 (https://www.openstreetmap.org/way/71118319).
 
 Why this yard: it is the only Chinese yard found with sourced export warships in the period. Some sources name Hudong as the main Jianghu builder (https://www.deagel.com/Navies/Type%20053H/a001839), but none found ties Hudong to an export ship before 1986. Chinese exports of Shanghai and Hainan patrol boats in the 1970s were not traced to a yard.
+
+## Norway: Navy Main Yard, Horten
+
+The Navy Main Yard built Oslo-class frigates. Position: Karljohansvern, the naval base it stood in (https://en.wikipedia.org/wiki/Karljohansvern). No export ships were looked for.
+
+## Spain: Bazán, Ferrol
+
+Bazán built the Baleares frigates at Ferrol. Position: Ferrol Naval Base, beside the yard (https://en.wikipedia.org/wiki/Ferrol_Naval_Base). No export ships were looked for.

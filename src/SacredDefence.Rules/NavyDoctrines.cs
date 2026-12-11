@@ -50,7 +50,9 @@ public sealed class NavyDoctrine
         i => i.Kind is "destroyer" or "frigate", i => (Get(i.Load, WeaponClass.AntiSub) > 0 ? 1000 : 0) + i.SonarKm);
     static NavyRole MissileBoats(double s) => new("Missile boats", s, i => i.Kind == "boat", i => Get(i.Load, WeaponClass.AntiShip) > 0 ? 1 : 0);
     static NavyRole Submarines(double s) => new("Submarines", s, i => i.IsSubmarine);
-    static NavyRole LongRangeStrike(double s) => new("Long-range strike aircraft", s, i => i.Kind == "strike", i => i.CruiseRangeKm);
+    // Aircraft with anti-ship missiles come before bombers, which must fly over the ships they attack.
+    static NavyRole LongRangeStrike(double s) => new("Long-range strike aircraft", s, i => i.Kind == "strike",
+        i => (Get(i.RangeKm, WeaponClass.AntiShip) > 0 && !i.Overfly ? 100000 : 0) + i.CruiseRangeKm);
     static NavyRole Strike(double s) => new("Strike aircraft", s, i => i.Kind == "strike");
     static NavyRole Fighters(double s) => new("Fighters", s, i => i.Kind == "fighter");
     static NavyRole Patrol(double s) => new("Maritime patrol aircraft", s, i => i.Kind == "patrol", i => i.CruiseRangeKm);
