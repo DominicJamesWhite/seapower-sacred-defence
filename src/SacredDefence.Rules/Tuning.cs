@@ -136,6 +136,24 @@ public static class Tuning
     /// <summary>Hours the computer defender keeps its ships out after it last tracked a landing ship, before they go back
     /// to their stations. A design choice.</summary>
     public const int DefenderGiveUpHours = 6;
+    /// <summary>The computer defender's ships sail out against a force of warships when they are worth at least this
+    /// share of it, and it is within this many areas of the objective or of their port. Design choices.</summary>
+    public const double SortieOdds = 0.8;
+    public const int SortieSteps = 1;
+    /// <summary>The computer attacker's main force gathers until this share of it, by strength, is there, or for these
+    /// hours at most. Design choices.</summary>
+    public const double GatheredShare = 0.8;
+    public const int GatherHours = 24;
+    /// <summary>One in this many of its frigates, destroyers and cruisers escorts its carriers and supply ships, and as many
+    /// its landing ships, up to MaxEscorts for each. Design choices.</summary>
+    public const int WarshipsPerEscort = 4, MaxEscorts = 4;
+    /// <summary>The computer's ships form groups of up to this many. A ship joins a group within the first distance of its
+    /// leader, and leaves it beyond the second, in km. Design choices.</summary>
+    public const int GroupSize = 8;
+    public const double GroupKm = 40, GroupLostKm = 80;
+    /// <summary>The computer attacker's submarines patrol areas within this many of its goal or of the defender's waters. A
+    /// design choice.</summary>
+    public const int SubmarineSpreadSteps = 2;
 
     /// <summary>The step a time jump in peace runs in, in minutes: two hours. Nothing happens between ships in peace, but
     /// ships burn fuel: a short step keeps a fast boat from burning past its reserve within one step. A design choice.</summary>
@@ -391,7 +409,8 @@ public static class Tuning
     /// <summary>The attacker's will to fight falls each day, and recovers by this much in a ceasefire. The recovery must stay below
     /// the loss between ceasefires (DaysToCeasefire x WillLossPerDay), or a war can run for ever.</summary>
     public const double WillLossPerDay = 0.004, WillRecovery = 0.1;
-    /// <summary>The attacker retreats to repair below this share of its fleet's strength, and returns above the second.</summary>
+    /// <summary>The attacker's fleet, or any ship of it, goes home to repair below the first share of its strength. The fleet
+    /// sails again once its fit ships are home, mended of light damage and armed, each to the second share.</summary>
     public const double RetreatBelow = 0.5, ReturnAbove = 0.85;
     /// <summary>Chance per day that a supplier on bad terms stops sending spare parts, and the readiness lost each day after.</summary>
     public const double SparesCutChancePerDay = 1.0 / 60, SparesCutReadinessLossPerDay = 0.004;

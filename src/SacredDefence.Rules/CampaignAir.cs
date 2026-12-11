@@ -259,15 +259,29 @@ public partial class Campaign
     /// its side covers with its radar, or -1.</summary>
     int SearchArea(Side side, Unit plane)
     {
+        // Waters another patrol's radar already covers need no second patrol.
+        var covered = Flights.Where(f => f.Side == side && f.Mission == Mission.Patrol && !f.Homeward && f.Planes.Count > 0)
+            .Select(f => (f.Station, f.Planes.Max(Reach)));
+        return SearchArea(side, plane, covered);
+    }
+
+    /// <summary>The area a patrol aircraft of a type next searches in the tactical view, with others of its side sent to some
+    /// areas already, or -1.</summary>
+    public int SearchArea(Side side, string type, IEnumerable<int> sent)
+    {
+        var plane = side.Afloat.FirstOrDefault(u => u.Item.IsAircraft && u.Item.Key == type);
+        return plane == null ? -1 : SearchArea(side, plane, sent.Select(a => (a, Reach(plane))));
+    }
+
+    int SearchArea(Side side, Unit plane, IEnumerable<(int station, double reach)> searching)
+    {
         if (!searchOrder.TryGetValue(side, out var order))
         {
             int enemyPort = HomePort(Enemy(side));
             searchOrder[side] = order = Theatre.SeaAreas.Where(z => !Theatre.IsPort(z))
                 .OrderBy(z => Theatre.Steps(z, Theatre.Objective)).ThenBy(z => Theatre.Steps(z, enemyPort)).ToList();
         }
-        // Waters another patrol's radar already covers need no second patrol.
-        var covered = Flights.Where(f => f.Side == side && f.Mission == Mission.Patrol && !f.Homeward && f.Planes.Count > 0)
-            .Select(f => (station: f.Station, reach: f.Planes.Max(Reach))).ToList();
+        var covered = searching.ToList();
         foreach (int z in order)
             if (!covered.Any(c => Theatre.DistanceKm(c.station, z) <= c.reach) && Reaches(side, plane, z)) return z;
         return -1;

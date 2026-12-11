@@ -160,13 +160,13 @@ public partial class Campaign
         return FreeSlot(side, u, berths);
     }
 
-    /// <summary>Where a ship sent to its home port goes: a free anchorage slot while it has rounds to take on, then a free
-    /// berth. Null if the harbour has no berths in the data.</summary>
+    /// <summary>Where a ship sent to its home port goes: a free anchorage slot while the war stock has rounds for it, then a
+    /// free berth. Null if the harbour has no berths in the data.</summary>
     public (double x, double y)? HarbourGoal(Unit u)
     {
         var side = SideOf(u);
         if (u.Destination != HomePort(side) || !Berthed(u.Item) || Theatre.HarbourOf(HomePort(side)) is not Theatre.Harbour h) return null;
-        if (u.RearmCost() > 0)
+        if (CanTakeRounds(side, u))
             return HoldsSlot(side, u, h.AnchorageSlots) ? (u.X, u.Y) : FreeSlot(side, u, h.AnchorageSlots);
         return BerthFor(u);
     }

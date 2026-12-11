@@ -261,8 +261,9 @@ An enemy is not a full copy of the player's economy. Each generated enemy has:
 
 1. **A budget and a doctrine,** for example carrier-led, submarine-heavy or coastal defence. The doctrine sets what it buys.
 2. **A purchase plan that reacts to yours.** If you buy submarines, it buys more anti-submarine ships within a year or two.
-3. **An attack decision based on cost.** Each month it compares the cost of attacking with what it would gain.
-4. **Tension events** that move the war date earlier or later.
+3. **A fleet that keeps together.** In war its main force gathers before it sails and moves in escorted groups. Carriers and supply ships stay behind it. Submarines spread out.
+4. **An attack decision based on cost.** Each month it compares the cost of attacking with what it would gain.
+5. **Tension events** that move the war date earlier or later.
 
 ## Intelligence
 

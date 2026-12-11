@@ -44,6 +44,7 @@ public class BattleWatcher : MonoBehaviour
         w.airborne.Clear();
         w.missing.Clear();
         w.airLost.Clear();
+        EnemyAirStaff.Drop();
         Shipyard.Drop();
         JumpButtons.Drop();
         Traffic.Drop();
@@ -129,7 +130,11 @@ public class BattleWatcher : MonoBehaviour
             if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
-            else if (held.Count > 0) ResumeFire();
+            else
+            {
+                if (held.Count > 0) ResumeFire();
+                FreeComputer();
+            }
             if (InContact()) lastContact = elapsed;
             while (elapsed - stepped >= StepSeconds)
             {
@@ -300,16 +305,38 @@ public class BattleWatcher : MonoBehaviour
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         LandDeliveries(c, plan);
         if (plan.Campaign) Shipyard.Refresh();
-        foreach (var u in Session.Commands.Retasked)
+        var orders = Session.Commands.Retasked.ToList();
+        if (c.Phase == Phase.War) orders = orders.Union(FormComputer(c)).ToList();
+        foreach (var u in orders)
         {
             var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
             if (w == null) continue;
             w.Placed.Path.Clear();
             foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
+            if (w.Placed.Side == 2) w.Placed.Knots = Campaign.CruiseKnots(u);
             ClearWaypoints(w.Unit);
             w.Ordered = false;
             Order(w);
         }
+        if (c.Phase == Phase.War) EnemyAirStaff.Step(c, plan);
+    }
+
+    /// <summary>Puts the computer's ships in formations by their campaign groups. Returns the ships that have begun to lead or
+    /// to sail alone, which need a route of their own.</summary>
+    List<Unit> FormComputer(Campaign c)
+    {
+        var units = c.Computer.Units.ToDictionary(u => u.Id);
+        var ships = watched.Where(w => w.Placed.Side == 2 && w.Unit is Vessel && !w.Sunk && !w.Unit.IsDestroyed && units.ContainsKey(w.Placed.UnitId))
+            .Select(w => (watched: w, unit: units[w.Placed.UnitId])).ToList();
+        Formations.Match(c, ships.Select(s => (s.unit, s.watched.Unit)).ToList());
+        var leading = new List<Unit>();
+        foreach (var (w, u) in ships)
+        {
+            bool leads = !w.Unit.IsFormationWingman;
+            if (leads && !w.Placed.Leads) leading.Add(u);
+            w.Placed.Leads = leads;
+        }
+        return leading;
     }
 
     /// <summary>Gives each ship in the scene its campaign name, as the game does one that a mission names.</summary>
@@ -415,6 +442,7 @@ public class BattleWatcher : MonoBehaviour
         {
             SceneJump.Run(Session.Commands.Jumped);
             AirJump.LandAll();
+            EnemyAirStaff.Drop();
             AirJump.FlyFlights(c, plan);
         }
 
@@ -597,9 +625,42 @@ public class BattleWatcher : MonoBehaviour
         foreach (var o in objects)
         {
             if (o == null || o.IsDestroyed || (o._taskforce != Globals._playerTaskforce && o._taskforce != Globals._enemyTaskforce)) continue;
-            if (!held.ContainsKey(o)) held[o] = o._weaponStatus;
+            if (!held.ContainsKey(o))
+            {
+                bool loaded = Loaded(o);
+                held[o] = loaded ? ObjectBase.WeaponStatus.Free : o._weaponStatus;
+                if (loaded && o._ai != null) o._ai._goesActiveOnAlert = true;
+            }
             o._weaponStatus = ObjectBase.WeaponStatus.Hold;
         }
+    }
+
+    /// <summary>Whether a computer's ship, submarine or site is on hold from a game save made while the fighting was
+    /// stopped. The game never holds the fire of one itself. Such a save also stops it raising the alarm when attacked.</summary>
+    static bool Loaded(ObjectBase o) =>
+        o._taskforce == Globals._enemyTaskforce && !o.IsAirUnit && o._weaponStatus == ObjectBase.WeaponStatus.Hold;
+
+    /// <summary>In war, any of the computer's units still on hold from a game save may fire.</summary>
+    static void FreeComputer()
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null) return;
+        foreach (var o in objects)
+        {
+            if (o == null || o.IsDestroyed || o._ai == null || !Loaded(o)) continue;
+            o._weaponStatus = ObjectBase.WeaponStatus.Free;
+            o._ai._goesActiveOnAlert = true;
+        }
+    }
+
+    /// <summary>As the game saves the campaign mission, units take back the settings they had before the fighting stopped,
+    /// so the save does not keep the hold as their own. The next tick holds their fire again.</summary>
+    internal static void BeforeSave() => Instance?.ResumeFire();
+
+    /// <summary>Holds fire again at once after a save, if the fighting is stopped.</summary>
+    internal static void AfterSave()
+    {
+        if (Instance != null && Session.Commands?.Campaign is Campaign { Phase: not Phase.War }) Instance.HoldFire();
     }
 
     void ResumeFire()
@@ -861,6 +922,7 @@ public class BattleWatcher : MonoBehaviour
     void Finish()
     {
         var plan = Plan;
+        EnemyAirStaff.Drop();
         Shipyard.Drop();
         var list = watched ?? new List<Watched>();
         Traffic.Drop();

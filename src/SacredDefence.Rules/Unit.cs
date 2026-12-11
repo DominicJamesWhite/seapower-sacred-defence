@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SacredDefence;
 
@@ -91,6 +92,8 @@ public class Unit
     /// <summary>For the human's ship in a time jump: the speed ordered in the tactical view, in knots, which it sails at
     /// through the jump in place of its cruising speed. NaN for none.</summary>
     public double OrderedKnots = double.NaN;
+    /// <summary>For the computer's ship sailing in a group: the group's speed, in knots. NaN for none.</summary>
+    public double FleetKnots = double.NaN;
     /// <summary>The patrol zone it is assigned to, by number, or 0 for none.</summary>
     public int PatrolZone;
     /// <summary>For the player's aircraft: handed to the Air Staff, which chooses its missions. An aircraft in no patrol zone
@@ -159,6 +162,9 @@ public class Unit
             cost += (Item.LoadOf(c) - RoundsOf(c)) * Item.RoundPriceOf(c);
         return cost;
     }
+
+    /// <summary>What it would cost to fill every magazine from empty.</summary>
+    public double FullRearmCost => Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>().Sum(c => Item.LoadOf(c) * Item.RoundPriceOf(c));
 
     public double TargetReadiness => InRefit ? 0 : Math.Max(0, 1 - OverdueYears * Tuning.OverdueReadinessLossPerYear) * Crew switch
     {

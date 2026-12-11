@@ -199,7 +199,7 @@ public partial class Campaign
             Burn(Player.Units.Contains(u) ? Player : Neighbour, u, 0, stepHours);
 
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
-        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
+        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY, u.FleetKnots, u.Group));
         // The human's ships the rules send home for fuel in this step get a route there too, and so do those on
         // their way whose goal in the harbour changes, as from the anchorage to a berth once rearmed.
         var sentHome = played.Where(u => Human.Units.Contains(u) && !u.Refuelling).ToList();
@@ -246,8 +246,8 @@ public partial class Campaign
         SyncPlayed();
         foreach (var u in enemy)
         {
-            var (d, x, y) = before[u];
-            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y)) changed.Add(u);
+            var (d, x, y, knots, group) = before[u];
+            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y) || !Same(u.FleetKnots, knots) || u.Group != group) changed.Add(u);
         }
         return changed.Distinct().ToList();
     }
@@ -502,14 +502,14 @@ public partial class Campaign
                 u.Route.Clear();
             }
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
-        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY));
+        var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY, u.FleetKnots, u.Group));
         PeaceMinute %= Tuning.MinutesPerDay;
         AdvanceMonth();
         SyncPlayed();
         foreach (var u in enemy)
         {
-            var (d, x, y) = before[u];
-            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y)) changed.Add(u);
+            var (d, x, y, knots, group) = before[u];
+            if (u.Destination != d || !Same(u.GoX, x) || !Same(u.GoY, y) || !Same(u.FleetKnots, knots) || u.Group != group) changed.Add(u);
         }
         return changed;
     }
@@ -746,7 +746,10 @@ public partial class Campaign
     public static double CruiseKnots(Unit u) => Knots(u);
 
     /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>
-    static double Knots(Unit u) => u.OrderedKnots > 0.5 ? u.OrderedKnots : u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots;
+    static double Knots(Unit u) => u.OrderedKnots > 0.5 ? u.OrderedKnots : u.FleetKnots > 0.5 ? u.FleetKnots : OwnKnots(u);
+
+    /// <summary>A unit's own cruising speed, whatever speed it is ordered to or its group sails at.</summary>
+    static double OwnKnots(Unit u) => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots;
 
     static double KmPerDay(Unit u) => Knots(u) * Tuning.KmPerNauticalMile * 24;
 

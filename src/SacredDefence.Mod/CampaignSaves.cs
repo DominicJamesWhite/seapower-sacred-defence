@@ -15,9 +15,19 @@ static class CampaignSaves
 {
     internal static string CopyOf(string save) => save + ".sacred";
 
+    static void Prefix()
+    {
+        if (!CampaignMission.InCampaign) return;
+        try { BattleWatcher.BeforeSave(); }
+        catch (Exception e) { Entry.Log.LogWarning($"Units' weapon settings were not given back before the save: {e.Message}"); }
+    }
+
     static void Postfix(string __result)
     {
-        if (!CampaignMission.InCampaign || string.IsNullOrEmpty(__result)) return;
+        if (!CampaignMission.InCampaign) return;
+        try { BattleWatcher.AfterSave(); }
+        catch (Exception e) { Entry.Log.LogWarning($"Fire was not held again after the save: {e.Message}"); }
+        if (string.IsNullOrEmpty(__result)) return;
         try { Session.CopyTo(CopyOf(__result)); }
         catch (Exception e) { Entry.Log.LogError($"The campaign was not copied beside the game save: {e.Message}"); }
     }

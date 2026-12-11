@@ -9,7 +9,7 @@ Nothing in this section has been run in the game.
 - **The whole campaign is one tactical mission.** NEW CAMPAIGN opens the setup screen, whose START loads it. CONTINUE loads the saved campaign.
 - **The setup screen has not been seen in the game.** Its view and map textures are built from code; only the maps were checked, by drawing them outside the game.
 - **An attacking player has not been seen in the game.** The console plays it: ordered landings win, and a fleet left idle never lands. The shipyard's GOVERNMENT page and the setup screen's Role choice are built from code only.
-- **The computer defender meets landings, and nothing else.** It buys by one of three doctrines, and each month puts shore sites and submarines at the objective, surface ships in home waters and minelayers on a minefield. Once its ships track one of your landing ships, by the game's sensors or in a jump by the rules' search, its warships make for it and its submarines for a point in its path. Six hours after it last tracked one, they go back to their stations; the six hours are a design choice. It does not raid your ports or shipping lanes. Not yet seen in the game or the console.
+- **The computer defender does not raid your ports or shipping lanes.** It buys by one of three doctrines, and each month puts shore sites and submarines at the objective, surface ships in home waters and minelayers on a minefield. Once its ships track one of your landing ships, by the game's sensors or in a jump by the rules' search, its warships make for it and its submarines for a point in its path. Its warships also sail against your warships it tracks near the objective, its port or its coast, and to break a blockade, if they are at least 0.8 times as strong. Once a blockade is half won, they go whatever the odds. Six hours after the last threat, they go back to their stations. These figures are design choices. Checked in the console only.
 - **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war and recovers 10% in each ceasefire, so an idle attacker's war runs for years.
 - **Both sides lay mines, anywhere shallow enough at sea.** The computer attacker marks one field on the route from its base to the defender's port when the war starts, and sends its minelayers. A minelayer sunk before it reaches the field lays nothing.
 - **A field's mines are spread evenly.** The rules do not place single mines. A ship's chance of a hit depends on its beam and the mines in the swept lane, not on where in the field it sails.
@@ -86,7 +86,8 @@ Nothing in this section has been run in the game.
 - **Two lanes share one count at Haiphong and Panama.** Each gets half, a design choice.
 - **The computer does not attack merchant ships yet.** The game's AI never fires at the neutral side, and no order makes it. Its blockade plan closes the lanes on the first day of war instead.
 - **Each merchant ship hit keeps 1% of sailings away, halving every 30 days.** Both figures are design choices; no source gives a figure for one hit. A ship hit again counts once.
-- **The computer's aircraft fly by the game's flight deck AI,** not by the campaign's air staff. The computer's ships take the campaign's orders every hour of war.
+- **The game's flight deck AI still flies the computer's fighters, radar aircraft and helicopters.** The mod plans only its air strikes and patrol aircraft searches, every 10 game minutes of war. A strike uses bases within 150 nm of the one nearest the target. Not yet seen in the game.
+- **The computer's ships sail in groups of up to 8.** The attacker's main force waits up to 24 hours to gather outside its port. A carrier leads its group; a second carrier in the group sails beside it under its own lead. These figures are design choices.
 
 ### Peacetime tasks
 
@@ -128,7 +129,9 @@ Sources for these figures are in tools/research/peacetime-tasks.md.
 Nothing in the campaign mission has run in the game yet. These are the most likely to fail:
 
 - **Setting an aircraft's fuel.** The mod writes each aircraft's fuel once it has spawned. It is not known whether the game accepts that.
-- **Holding fire.** During a ceasefire, every unit's weapons are set to hold. The enemy's units may set their weapons free again.
+- **Holding fire.** During a ceasefire, every unit's weapons are set to hold. The enemy's units may set their weapons free again. A game saved in a ceasefire and loaded in war should leave no enemy unit on hold.
+- **The enemy's formations.** Each group of enemy ships should sail as a formation, 2 nm apart. It is not known whether the ships keep station once the fighting starts.
+- **The enemy's strikes and searches.** It is not known whether a strike from several bases forms up as planned, or whether a patrol aircraft goes home when its fuel runs low.
 - **Ship names.** Each ship takes a name from its nation's list, and FLEET's RENAME should open the game's own naming box. A new name should show on the ship's label at once.
 - **The newest 172 ships and 47 aircraft.** None has been used in a campaign yet. They include the Iowa, the Kirov, the Gearing, nuclear submarines and the first Japanese ships.
 - **Ships left out of the shop.** Ballistic missile submarines, as the campaign has no use for their missiles. Swedish and Pakistani ships, and Brazilian, Argentine, Italian and Australian aircraft, as those countries are not suppliers. Aircraft that copy one already sold, or carry nothing the campaign counts, such as the EA-6B. Also the T2 tanker, the Algol, the Hai Shih and the unbuilt Orel, which lack figures or a use.

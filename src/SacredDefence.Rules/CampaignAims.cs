@@ -102,16 +102,20 @@ public partial class Campaign
     /// <summary>Landing ships back in the attacker's port take on troops again, whoever gives their orders.</summary>
     void Reembark() => unloaded.RemoveWhere(s => s.Zone == Theatre.AttackerPort);
 
-    /// <summary>Moves the attacker's landing ships: into the objective once the player no longer controls it, home to embark more troops after they unload.</summary>
+    /// <summary>Moves the attacker's landing ships: into the objective once the player no longer controls it, home to embark
+    /// more troops after they unload. Their escorts sail with them, and stay out while any is out.</summary>
     void LandingOrders()
     {
         bool safe = Controls.GetValueOrDefault(Theatre.Objective) != Control.Player
                     && Neighbour.Afloat.Any(u => u.Zone == Theatre.Objective && u.Item.IsSurface && !u.Item.IsLanding);
-        foreach (var ship in Neighbour.Afloat.Where(u => u.Item.IsLanding))
-        {
-            bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
-            ship.Destination = unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : Theatre.Objective;
-        }
+        bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
+        var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && CanSail(u)).ToList();
+        foreach (var ship in ships) Send(ship, unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : Theatre.Objective);
+        var escorts = Neighbour.Afloat.Where(u => EscortType(u) && jobs.GetValueOrDefault(u, FleetJob.Main) == FleetJob.Landing && CanSail(u)).ToList();
+        bool going = ships.Any(u => u.Destination == Theatre.Objective);
+        foreach (var u in escorts) Send(u, going ? Theatre.Objective : Theatre.AttackerPort);
+        FormUp(Neighbour, ships.Concat(escorts), "Landing force");
+        foreach (var u in Neighbour.Afloat.Where(u => u.Item.IsLanding && !CanSail(u))) LeaveGroup(u);
     }
 
     /// <summary>Landing ships at the objective put their troops ashore, unless the player controls the waters there.</summary>

@@ -22,7 +22,7 @@ namespace SacredDefence.Mod;
 static class AirJump
 {
     /// <summary>The height in the game's units of a height in feet, as the game reads mission files.</summary>
-    const double UnityPerFoot = 0.004535709973424673;
+    internal const double UnityPerFoot = 0.004535709973424673;
 
     /// <summary>Half the side of the square a flight on station flies round, in km. A modelling choice: about the size of a
     /// patrol box, and small for a helicopter, which works close in.</summary>
