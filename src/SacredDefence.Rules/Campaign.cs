@@ -239,16 +239,18 @@ public partial class Campaign
 
     void StartingFleet(Side side, double value, Dictionary<string, double> weights, int port, Func<Item, bool> allowed)
     {
-        double left = value;
+        double left = value, run = Tuning.StartRunningShareMax * side.BudgetPerYear;
         for (int tries = 0; tries < 200 && left > 0; tries++)
         {
-            var item = Choose(weights, i => allowed(i) && i.StartPrice <= left);
+            var item = Choose(weights, i => allowed(i) && i.StartPrice <= left && i.StartRunningCost <= run);
             if (item == null) break;
             // Aircraft come in the air arm's real unit size, or as many of one as the money allows.
             int count = item.IsAircraft ? Math.Max(1, Math.Min(OrderSize(item), (int)(left / item.StartPrice))) : 1;
+            if (item.StartRunningCost > 0) count = Math.Min(count, Math.Max(1, (int)(run / item.StartRunningCost)));
             for (int n = 0; n < count; n++)
             {
                 left -= item.StartPrice;
+                run -= item.StartRunningCost;
                 StartLife(AddUnit(side, item, 1.0, port), starting: true);
             }
         }
