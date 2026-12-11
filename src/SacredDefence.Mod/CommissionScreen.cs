@@ -197,7 +197,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         return windowStyles;
     }
 
-    double Cost => counts.Sum(kv => kv.Key.Price * kv.Value);
+    double Cost => counts.Sum(kv => kv.Key.StartPrice * kv.Value);
 
     void Add(Item i, int n)
     {
@@ -216,14 +216,14 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         Tabs = TabKinds.Select((t, n) => new CommissionTab(t.name, n == tab, sale.Any(t.fits), () => { tab = n; Refresh(); })).ToList();
         double left = c.CommissionMoney - Cost;
         Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
-            .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.Price)
-                .Select(i => Row(i, Step(i) * i.Price <= left + 1e-6)).ToList()))
+            .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice)
+                .Select(i => Row(i, Step(i) * i.StartPrice <= left + 1e-6)).ToList()))
             .ToList();
-        Chosen = counts.OrderByDescending(kv => kv.Key.Price * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.Price <= left + 1e-6)).ToList();
+        Chosen = counts.OrderByDescending(kv => kv.Key.StartPrice * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.StartPrice <= left + 1e-6)).ToList();
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
         Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";
-        double running = counts.Sum(kv => kv.Key.RunningCost * kv.Value);
+        double running = counts.Sum(kv => kv.Key.StartRunningCost * kv.Value);
         Running = $"{Campaign.Money(running)} a year, of a budget of {Campaign.Money(c.Human.BudgetPerYear)}";
         Crew = counts.Sum(kv => kv.Key.Crew * kv.Value).ToString("N0", CultureInfo.InvariantCulture);
         Opponent = $"{c.Foe(true)} starts with a navy worth about {Campaign.Money(c.PlayAttacker ? c.Scenario.PlayerStartFleet : c.Scenario.NeighbourStartFleet)}.";
@@ -238,10 +238,10 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         bool sells = campaign.Commissionable(i);
         string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
             .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
-        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
-        string each = i.IsAircraft ? $"{Campaign.Money(i.Price * Step(i))} for {Step(i)}" : Campaign.Money(i.Price);
+        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.StartAge >= 1 ? $"{i.StartAge:0} years old" : null, i.Crew > 0 ? $"crew {i.Crew}" : null, i.MostAtStart < int.MaxValue ? $"{i.MostAtStart} built" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
+        string each = i.IsAircraft ? $"{Campaign.Money(i.StartPrice * Step(i))} for {Step(i)}" : Campaign.Money(i.StartPrice);
         return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable && sells, n > 0, sells ? 1 : 0.5, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
+            affordable && sells && n + Step(i) <= i.MostAtStart, n > 0, sells ? 1 : 0.5, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
     }
 
     void Start()

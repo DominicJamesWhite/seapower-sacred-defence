@@ -239,16 +239,18 @@ public partial class Campaign
 
     void StartingFleet(Side side, double value, Dictionary<string, double> weights, int port, Func<Item, bool> allowed)
     {
-        double left = value;
+        double left = value, run = Tuning.StartRunningShareMax * side.BudgetPerYear;
         for (int tries = 0; tries < 200 && left > 0; tries++)
         {
-            var item = Choose(weights, i => allowed(i) && i.Price <= left);
+            var item = Choose(weights, i => allowed(i) && i.StartPrice <= left && i.StartRunningCost <= run);
             if (item == null) break;
             // Aircraft come in the air arm's real unit size, or as many of one as the money allows.
-            int count = item.IsAircraft ? Math.Max(1, Math.Min(OrderSize(item), (int)(left / item.Price))) : 1;
+            int count = item.IsAircraft ? Math.Max(1, Math.Min(OrderSize(item), (int)(left / item.StartPrice))) : 1;
+            if (item.StartRunningCost > 0) count = Math.Min(count, Math.Max(1, (int)(run / item.StartRunningCost)));
             for (int n = 0; n < count; n++)
             {
-                left -= item.Price;
+                left -= item.StartPrice;
+                run -= item.StartRunningCost;
                 StartLife(AddUnit(side, item, 1.0, port), starting: true);
             }
         }
@@ -285,6 +287,7 @@ public partial class Campaign
     public string WhyNotBuy(Side side, Item item, int count = 1)
     {
         if (Phase == Phase.Over) return "The campaign is over.";
+        if (!item.InProduction) return $"The {item.Name} is no longer built.";
         if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
         if (!Buyable(side, item)) return "Shore sites and mines are for the defender's coast only.";
@@ -434,8 +437,7 @@ public partial class Campaign
                 unit.CommissionDay = Today - (int)(order.UsedAgeYears * 360);
                 unit.AgeYears = order.UsedAgeYears;
                 unit.RefitDueDay = Today;
-                unit.Cost = order.UsedPrice;
-                unit.CostAgeYears = order.UsedAgeYears;
+                BoughtAt(unit, order.UsedPrice);
             }
             if (side == Human && yard != null)
                 Say(crew == Crew.None ? $"{unit.Name} delivered at {yard.Name}. No crew: it waits there."

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SacredDefence;
@@ -20,8 +21,16 @@ public class Item
     /// is sold no other way and so never in a starting navy, "no" if never offered, or empty.</summary>
     public string SecondHand = "";
     public int BuildMonths;
-    /// <summary>Millions of today's US dollars: hull plus the missiles and torpedoes it carries.</summary>
+    /// <summary>Millions of today's US dollars, new: hull plus the missiles and torpedoes it carries.</summary>
     public double Price;
+    /// <summary>The missiles' and torpedoes' part of the price. It does not fall with age.</summary>
+    public double Armament;
+    /// <summary>The years the first and last of the class entered service, or 0 if not known, as for shore sites.</summary>
+    public int FirstYear, LastYear;
+    /// <summary>How many were built, or 0 if not known.</summary>
+    public int Built;
+    /// <summary>Whether it was still being built when the campaign starts.</summary>
+    public bool InProduction = true;
     public double Displacement;
     /// <summary>Rounds carried, by weapon class.</summary>
     public Dictionary<WeaponClass, int> Load = new Dictionary<WeaponClass, int>();
@@ -94,7 +103,28 @@ public class Item
     /// <summary>Things that stand on the coast: shore batteries, anti-air sites, radars and airbases.</summary>
     public bool IsShore => IsBattery || IsSamSite || IsRadarSite || IsAirbase;
     /// <summary>Whether it can be ordered: it needs a sourced or marked build time.</summary>
-    public bool CanOrder => BuildMonths > 0;
+    public bool CanOrder => BuildMonths > 0 && InProduction;
+
+    /// <summary>Ages of the newest and the oldest of the class when the campaign starts, in years, and the middle.</summary>
+    public double YoungestAge => FirstYear == 0 ? 0 : Math.Max(0, Tuning.StartYear - LastYear);
+    public double OldestAge => FirstYear == 0 ? 0 : Math.Max(0, Tuning.StartYear - FirstYear);
+    public double StartAge => (YoungestAge + OldestAge) / 2;
+
+    /// <summary>The share of its value the hull or airframe loses each year.</summary>
+    double LossPerYear => !IsAircraft ? Tuning.ShipLossPerYear
+        : Type == "Bomber" || Kind is "patrol" or "aew" ? Tuning.LargeAircraftLossPerYear : Tuning.AircraftLossPerYear;
+
+    /// <summary>What one of an age is worth, in millions of today's dollars: the hull loses the same share of its value
+    /// every year, and the weapons aboard none. A price that is already a second-hand one does not fall.</summary>
+    public double ValueAt(double ageYears) => IsShore || SecondHand == "only" ? Price
+        : Armament + (Price - Armament) * Math.Pow(1 - LossPerYear, Math.Max(0, ageYears));
+
+    /// <summary>What one costs in a starting navy, and costs to run for a year, at the middle age of its class.</summary>
+    public double StartPrice => ValueAt(StartAge);
+    public double StartRunningCost => RunningCost * Unit.AgeCostFactorAt(StartAge);
+
+    /// <summary>The most of it one starting navy may have: as many as were built, if no more are being.</summary>
+    public int MostAtStart => InProduction || Built <= 0 ? int.MaxValue : Built;
 
     /// <summary>How far it flies to attack or search and still come home, in km.</summary>
     public double RadiusKm => CruiseRangeKm * Tuning.RadiusShareOfRange;

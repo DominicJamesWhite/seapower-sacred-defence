@@ -70,11 +70,9 @@ public class Unit
     public double LifeYears = 30;
 
     /// <summary>
-    /// What it is worth now: what was paid, written off evenly over the service life it had left when bought, as
-    /// straight-line depreciation does. A ship bought new loses a thirtieth of its price a year; one bought used loses
-    /// what was paid for it over the years it has left.
+    /// What it is worth now: what was paid, falling with its age as Item.ValueAt does.
     /// </summary>
-    public double BookValue => Cost * Math.Clamp((LifeYears - AgeYears) / Math.Max(1, LifeYears - CostAgeYears), 0, 1);
+    public double BookValue => Cost * Math.Min(1, Item.ValueAt(AgeYears) / Math.Max(1e-9, Item.ValueAt(CostAgeYears)));
 
     /// <summary>The player's task force or submarine group it belongs to, or 0 for none: then it is unassigned.</summary>
     public int Group;
@@ -175,7 +173,11 @@ public class Unit
     };
 
     /// <summary>Maintenance costs more as a unit ages: the maintenance share of its running cost grows each year.</summary>
-    public double AgeCostFactor => 1 + Tuning.MaintenanceShare * (Math.Pow(1 + Tuning.MaintenanceGrowthPerYear, AgeYears) - 1);
+    public double AgeCostFactor => AgeCostFactorAt(AgeYears);
+
+    /// <summary>The growth stops at a ship's service life: no figures were found for older ships.</summary>
+    public static double AgeCostFactorAt(double ageYears) =>
+        1 + Tuning.MaintenanceShare * (Math.Pow(1 + Tuning.MaintenanceGrowthPerYear, Math.Min(ageYears, Tuning.ShipLifeYears)) - 1);
 
     /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
     public double RunningCostPerYear => Item.RunningCost * AgeCostFactor * Crew switch

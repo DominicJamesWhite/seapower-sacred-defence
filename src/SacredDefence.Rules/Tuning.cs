@@ -50,6 +50,19 @@ public static class Tuning
     /// <summary>Service lives in years. Ships 30: hull and machinery (CBO, 1981). Small craft 23: Osa boats built 1960 to
     /// 1973 were mostly gone by about 1990 (worked out, middle of 17 to 30). Aircraft 15: the US planning figure (CBO, 1982).</summary>
     public const double ShipLifeYears = 30, SmallCraftLifeYears = 23, AircraftLifeYears = 15;
+    /// <summary>The fewest years a unit bought old still serves. A guess.</summary>
+    public const double MinLifeLeftYears = 5;
+    /// <summary>The computer's starting fleet costs at most this share of its yearly budget to run, so a fleet of cheap old
+    /// ships does not bankrupt it. A design choice.</summary>
+    public const double StartRunningShareMax = 0.6;
+    /// <summary>The year the campaign starts in, at 1 January.</summary>
+    public const int StartYear = 1985;
+    /// <summary>The share of its value a ship or submarine loses each year. Second-hand sales of US Perry and Dutch
+    /// Kortenaer frigates fit 8.4%, with a likely range of 5.9% to 11.1% (tools/research/depreciation.md).</summary>
+    public const double ShipLossPerYear = 0.084;
+    /// <summary>The same for fighters, strike aircraft and helicopters, and for bombers, patrol and early warning aircraft:
+    /// the US government's rates for its own (tools/research/depreciation.md).</summary>
+    public const double AircraftLossPerYear = 0.0825, LargeAircraftLossPerYear = 0.066;
     /// <summary>Damage up to this share of a ship's hit points is light, and mended in port in this many days: HMS Plymouth
     /// was back in action about 6 days after bomb damage in 1982. The share is a choice.</summary>
     public const double LightDamageShare = 0.25, LightRepairDays = 6;
@@ -184,11 +197,8 @@ public static class Tuning
     /// <summary>How many times likelier a hull no longer built new is to be offered than one still in production. Carriers
     /// are no likelier. A choice, so the market sells mostly old ships.</summary>
     public const int UsedOldHullWeight = 4;
-    /// <summary>The youngest hull offered, and the fewest years of life it must have left. Choices.</summary>
-    public const double UsedMinAgeYears = 8, UsedMinLifeLeftYears = 5;
-    /// <summary>Western prices as a share of new: the US rule from 1982 priced a used hull at its cost times 5% to 50% by
-    /// condition. Which age gets which share is a guess: 50% up to 10 years old, 5% from 25.</summary>
-    public const double UsedYoungShare = 0.5, UsedOldShare = 0.05, UsedYoungYears = 10, UsedOldYears = 25;
+    /// <summary>The youngest hull offered. A choice.</summary>
+    public const double UsedMinAgeYears = 8;
     /// <summary>The largest Soviet discount found was 63%, for Egypt, Syria and Algeria; 60% here. Credit over 10 years at
     /// 2%, as India had.</summary>
     public const double UsedMaxDiscount = 0.6, UsedCreditRate = 0.02;

@@ -762,7 +762,7 @@ public class Commands
     /// <summary>One used hull on offer, with its terms for the player.</summary>
     public static string Describe(Offer t) =>
         $"{t.Id,3} {t.Item.Name}, {t.AgeYears:0} years old, from {t.Item.Supplier}: "
-        + (t.Credit ? $"{Campaign.Money(t.MonthlyPayment)} a month for {t.Payments / 12} years, {Campaign.Money(t.Price)} in all ({t.Discount:P0} off the new price)"
+        + (t.Credit ? $"{Campaign.Money(t.MonthlyPayment)} a month for {t.Payments / 12} years, {Campaign.Money(t.Price)} in all ({t.Discount:P0} off its worth at that age)"
                     : $"{Campaign.Money(t.Price)} ({t.Price / t.Item.Price:P0} of new)")
         + $". Arrives in {Months(t.DeliveryMonths)}" + (t.DeliveryMonths > Tuning.UsedHandoverMonths ? ", after your crew trains with the seller" : "")
         + $". Offer open {Months(t.MonthsLeft)} more.";

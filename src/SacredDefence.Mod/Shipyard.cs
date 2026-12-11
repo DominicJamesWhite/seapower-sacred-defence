@@ -600,7 +600,7 @@ public sealed class ShipyardModel : Observable
                 DetailFacts = new List<Fact>
                 {
                     t.Credit
-                        ? new Fact { Label = "PAYMENTS", Value = $"{t.Payments / 12} years", Tip = $"{Campaign.Money(t.Price)} in all, {t.Discount:P0} off the new price." }
+                        ? new Fact { Label = "PAYMENTS", Value = $"{t.Payments / 12} years", Tip = $"{Campaign.Money(t.Price)} in all, {t.Discount:P0} off what it is worth at its age." }
                         : new Fact { Label = "SHARE OF NEW PRICE", Value = $"{t.Price / t.Item.Price:P0}" },
                     new Fact { Label = "NEW PRICE", Value = Campaign.Money(t.Item.Price) },
                     new Fact { Label = "DELIVERY", Value = $"{t.DeliveryMonths} months", Tip = t.DeliveryMonths > Tuning.UsedHandoverMonths ? "Includes the crew's training with the seller." : null },
