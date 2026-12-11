@@ -8,7 +8,8 @@ public enum Waters : byte { None, OwnLand, EnemyLand, OwnSea, EnemySea }
 
 /// <summary>
 /// Each side's land and 12 nm territorial sea on a real place, as shapes to tint on the map. The squares come from the
-/// place's mask (tools/places.py). Sea within 12 nm of both sides goes to the side with the nearer coast, which is the
+/// place's wider mask (tools/places.py), which runs on past the place's box so the countries end at their own borders.
+/// Sea within 12 nm of both sides goes to the side with the nearer coast, which is the
 /// median line of the UN Convention on the Law of the Sea, Article 15.
 /// <para>
 /// The game's map fills a polygon with no holes, so each side's squares are cut into strips. A strip is a run of squares
@@ -29,7 +30,7 @@ public static class Territory
     /// has no mask with both sides on it.</summary>
     public static Waters[,] Squares(PlaceCells place)
     {
-        var mask = place?.SidesMask;
+        var mask = place?.TintMask ?? place?.SidesMask;
         if (mask == null || mask.Length == 0) return null;
         int rows = mask.Length, cols = mask[0].Length;
         char ownLand = place.PlayerIsA ? 'A' : 'B', enemyLand = place.PlayerIsA ? 'B' : 'A';
@@ -80,6 +81,8 @@ public static class Territory
         if (squares == null) return shapes;
         double step = place.MaskKm;
         int rows = squares.GetLength(0), cols = squares.GetLength(1);
+        // The wider mask starts TintPad squares south and west of the place's own.
+        int pad = place.TintMask != null ? place.TintPad : 0;
 
         // Runs of one kind in each row, as first column and the column after the last.
         var runs = new List<(int c0, int c1, Waters w)>[rows];
@@ -147,6 +150,8 @@ public static class Territory
             }
             Along(k, list[0].c0, list[0].c1, row, step);
             if (k.Count > 1 && k[k.Count - 1] == k[0]) k.RemoveAt(k.Count - 1);
+            if (pad > 0)
+                for (int i = 0; i < k.Count; i++) k[i] = (k[i].x - pad * step, k[i].y - pad * step);
             shapes.Add(shape);
         }
         return shapes;

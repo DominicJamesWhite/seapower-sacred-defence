@@ -177,6 +177,11 @@ BEND_WAVES_KM = (60, 25, 10)
 # farthest from the two sides' coasts, ports and airfields first, and each holds the stretch of the edge nearest its
 # middle. Their land is no side's, so each side's land ends at a border, never at the edge of the map. Design choices.
 NEIGHBOUR_SPACING_KM = 200
+# The countries are grown and their waters marked over the place's box widened by TINT_PAD_KM on every side, so they
+# run on past the box as real countries would, and end at a border or the open sea well outside it. The rules' mask is
+# the box cut out of the wider one; the map's tint shows all of it. A design choice: wide enough to take in a country
+# whose coast runs along the box, such as Cuba's.
+TINT_PAD_KM = 150
 # A side's coast within EDGE_COAST_KM of where a coastline leaves the map is not held for it, so a neighbour's border
 # can reach the coast there, and the side's land ends at a border well before the edge. A coast that runs along the
 # edge stays its side's. Neighbours may also take land in the band between the two sides within EDGE_COAST_KM of the
@@ -556,7 +561,8 @@ def mark_waters(mask, land_side):
     Each sea square within TERRITORIAL_NM of a coast square of one side, measured between the squares' middles, becomes
     'a' or 'b', or 'x' within reach of both. Islands count as their side's coast. Land of neither side stays '#'. Sea
     nearer a neighbour's coast than either side's stays '.', so a side's waters end off the coast at the median line
-    with a neighbour, as between the two sides (UN Convention on the Law of the Sea, Article 15)."""
+    with a neighbour, as between the two sides (UN Convention on the Law of the Sea, Article 15). The mask's edge counts
+    as a neighbour's coast."""
     rows = [list(r) for r in mask]
     height, width = len(rows), len(rows[0])
     reach = TERRITORIAL_NM * 1.852 / MASK_KM
@@ -585,7 +591,9 @@ def mark_waters(mask, land_side):
                         best[side] = d
     for (r, c), best in nearest.items():
         sides = [k for k in ("a", "b") if k in best]
-        if not sides or best.get("n", math.inf) < min(best[k] for k in sides):
+        # The mask's edge counts as a neighbour's coast, so a side's waters never run off the mask in a straight line.
+        edge = min(r, c, height - 1 - r, width - 1 - c) + 0.5
+        if not sides or min(best.get("n", math.inf), edge) < min(best[k] for k in sides):
             continue
         rows[r][c] = "x" if len(sides) == 2 else sides[0]
     return ["".join(r) for r in rows]
@@ -662,9 +670,17 @@ def build(place):
             best = group
     keep = sorted(best, key=lambda c: (c[1], c[0]))
 
-    raw, partly_land, square_heights = game_mask(south, west, kx, ky, width_km, height_km)
-    land_side = grow_borders(raw, square_heights, sides, divide, south, west, kx, ky, place["name"])
-    mask = mark_waters(raw, land_side)
+    # The countries over the wider box, then the place's own box cut out of it.
+    pad = round(TINT_PAD_KM / MASK_KM)
+    rows, cols = math.ceil(height_km / MASK_KM), math.ceil(width_km / MASK_KM)
+    wide_south, wide_west = south - pad * MASK_KM / ky, west - pad * MASK_KM / kx
+    raw, wide_partly, wide_heights = game_mask(wide_south, wide_west, kx, ky, width_km + 2 * pad * MASK_KM, height_km + 2 * pad * MASK_KM)
+    wide_side = grow_borders(raw, wide_heights, sides, divide, wide_south, wide_west, kx, ky, place["name"])
+    tint = mark_waters(raw, wide_side)
+    inside = lambda k: pad <= k[0] < pad + rows and pad <= k[1] < pad + cols
+    mask = [row[pad:pad + cols] for row in tint[pad:pad + rows]]
+    land_side = {(r - pad, c - pad): s for (r, c), s in wide_side.items() if inside((r, c))}
+    partly_land = {(r - pad, c - pad) for r, c in wide_partly if inside((r, c))}
 
     # A cell is a side's coast if that side's land lies in it or in a land cell next to it. A point on land takes the
     # side of its mask square, or by the drawn line where that square is mostly sea.
@@ -719,7 +735,7 @@ def build(place):
     return {"name": place["name"], "kind": place["kind"],
             "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
-            "mask": mask, "islets": islets(mask, partly_land),
+            "mask": mask, "islets": islets(mask, partly_land), "tint": tint, "tint_pad": pad,
             "harbours": {side: harbour(*sites[side]["ports"][0][1]) for side in ("a", "b")}}
 
 
@@ -797,6 +813,12 @@ def write(built):
         lines.append("            Mask = new[]")
         lines.append("            {")
         for row in b["mask"]:
+            lines.append(f'                "{row}",')
+        lines.append("            },")
+        lines.append(f"            TintPad = {b['tint_pad']},")
+        lines.append("            TintMask = new[]")
+        lines.append("            {")
+        for row in b["tint"]:
             lines.append(f'                "{row}",')
         lines.append("            },")
         lines.append("        },")
