@@ -1,0 +1,364 @@
+{
+ "rn_ddg_bristol": {
+  "build_months": 78,
+  "measure": "order",
+  "crew": 407,
+  "crew_measure": "source",
+  "endurance_days": 11.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    5000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": [
+   6.5,
+   "GBP",
+   1988,
+   "low",
+   "Type 82, no refit or repair (Hansard 5 Mar 1990)"
+  ]
+ },
+ "rn_ddg_bristol_73": {
+  "build_months": 78,
+  "measure": "order",
+  "crew": 407,
+  "crew_measure": "source",
+  "endurance_days": 11.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    5000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": [
+   6.5,
+   "GBP",
+   1988,
+   "low",
+   "Type 82, no refit or repair (Hansard 5 Mar 1990)"
+  ]
+ },
+ "rn_ddg_county_batch1": {
+  "build_months": 82,
+  "measure": "order",
+  "crew": 456,
+  "crew_measure": "source",
+  "endurance_days": 7.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    3500,
+    "low",
+    "globalsecurity"
+   ]
+  ],
+  "running": [
+   7.0,
+   "GBP",
+   1981,
+   "high",
+   "County with helicopter (Hansard 16 Jul 1982)"
+  ]
+ },
+ "rn_ddg_county_batch2_75": {
+  "build_months": 61,
+  "measure": "order",
+  "crew": 456,
+  "crew_measure": "source",
+  "endurance_days": 7.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    3500,
+    "low",
+    "globalsecurity"
+   ]
+  ],
+  "running": [
+   7.0,
+   "GBP",
+   1981,
+   "high",
+   "County with helicopter (Hansard 16 Jul 1982)"
+  ]
+ },
+ "rn_ddg_sheffield_batch2": {
+  "build_months": 64,
+  "measure": "order",
+  "crew": 253,
+  "crew_measure": "source",
+  "endurance_days": 12.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 13.8,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13.8,
+    4200,
+    "medium",
+    "en.wikipedia"
+   ]
+  ],
+  "running": [
+   9.4,
+   "GBP",
+   1980,
+   "high",
+   "Type 42 with helicopter (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ff_broadsword": {
+  "build_months": 56,
+  "measure": "order",
+  "crew": 239,
+  "crew_measure": "source",
+  "endurance_days": 10.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    4500,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": [
+   10.1,
+   "GBP",
+   1980,
+   "high",
+   "Type 22 with helicopter (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ff_leander_batch1": {
+  "build_months": 37,
+  "measure": "keel",
+  "crew": 257,
+  "crew_measure": "source",
+  "endurance_days": 11.1,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    4000,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": [
+   6.8,
+   "GBP",
+   1981,
+   "medium",
+   "Leander class with helicopter (Hansard 16 Jul 1982)"
+  ]
+ },
+ "rn_ff_leander_batch2": {
+  "build_months": 33,
+  "measure": "keel",
+  "crew": 223,
+  "crew_measure": "source",
+  "endurance_days": 11.1,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    4000,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": [
+   6.8,
+   "GBP",
+   1981,
+   "medium",
+   "Leander class with helicopter (Hansard 16 Jul 1982)"
+  ]
+ },
+ "rn_ff_rothesay": {
+  "build_months": 40,
+  "measure": "keel",
+  "crew": 235,
+  "crew_measure": "source",
+  "endurance_days": 15.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    4500,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": [
+   5.5,
+   "GBP",
+   1987,
+   "medium",
+   "Rothesay, running and upkeep (Hansard 22 Jan 1987)"
+  ]
+ },
+ "ara_cl_belgrano": {
+  "build_months": null,
+  "measure": "",
+  "crew": 868,
+  "crew_measure": "source",
+  "endurance_days": 21.1,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    7600,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "ara_dd_comodoro_py": {
+  "build_months": null,
+  "measure": "",
+  "crew": 275,
+  "crew_measure": "source",
+  "endurance_days": 8.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "ara_dd_sumner_fram2": {
+  "build_months": null,
+  "measure": "",
+  "crew": 291,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    3300,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "ara_ddg_hercules": {
+  "build_months": 74,
+  "measure": "order",
+  "crew": 270,
+  "crew_measure": "source",
+  "endurance_days": 9.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    4000,
+    "medium",
+    "navypedia; globalsecurity"
+   ]
+  ],
+  "running": null
+ },
+ "ara_fs_drummond": {
+  "build_months": 32,
+  "measure": "order",
+  "crew": 95,
+  "crew_measure": "source",
+  "endurance_days": 12.5,
+  "endurance_measure": "source",
+  "stores_days": 15,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    4500,
+    "high",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ }
+}

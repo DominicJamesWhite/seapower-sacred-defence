@@ -201,7 +201,11 @@ def rounds(sections):
         m = sections.get(magazine, {})
         for i in range(1, int(m.get("NumberOfAmmunitionTypes", "1") or 1) + 1):
             if f"Ammunition{i}" in m:
-                counts[m[f"Ammunition{i}"]] += int(re.sub(r"\D", "", m.get(f"Ammunition{i}_Count", "0")) or 0)
+                ammo = m[f"Ammunition{i}"]
+                if ammo.startswith("DateBased_"):      # a weapon that depends on the year
+                    systems = sections.get("WeaponSystems", {})
+                    ammo = _dated(systems.get(ammo, ""), int(systems.get("LoadoutDate_Default", LOADOUT_YEAR)))
+                counts[ammo] += int(re.sub(r"\D", "", m.get(f"Ammunition{i}_Count", "0")) or 0)
     return counts
 
 
@@ -236,6 +240,9 @@ def weapon_class(ammo, submarine, aircraft=False):
     sections = read_ini(path)
     general = sections.get("General", {})
     kind, target = general.get("Type", ""), general.get("TargetType", "")
+    # A land-attack missile, such as the Tomahawk TLAM-C, cannot hit a ship.
+    if target == "ASuW" and any("Vessel" in s.get("CanNotAttackTypes", "") for s in sections.values()):
+        target = ""
     power = float(sections.get("WarheadData", {}).get("Power", "0") or 0)
     if kind == "Torpedo" and submarine:
         return "antiship", power
@@ -454,7 +461,7 @@ def weapon_price(ammo, weapons):
 
 
 # Nuclear ships burn no fuel. They keep counting days at sea against endurance_days.
-NUCLEAR = {"usn_cvn_enterprise", "usn_cvn_nimitz", "usn_cgn_alaska", "usn_cgn_california", "usn_cgn_long_beach_83", "usn_cgn_virginia", "wp_rkr_kirov"}
+NUCLEAR = {"usn_cvn_enterprise", "usn_cvn_nimitz", "usn_cgn_alaska", "usn_cgn_california", "usn_cgn_long_beach_83", "usn_cgn_virginia", "wp_rkr_kirov", "usn_cgn_long_beach_73"}
 
 
 def add_fuel(catalogue):

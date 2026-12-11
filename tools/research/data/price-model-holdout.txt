@@ -1,0 +1,20 @@
+# Classes held out of price_model.py. Drawn at random within kind, side and country (seed 20261211) before any fit.
+Adams
+Austin
+Broadsword
+Don
+Foxtrot
+Hatsuyuki
+Hermes
+Kara
+Kitty Hawk
+Oscar
+P-4
+Petya
+Sacramento
+Sverdlov
+Trafalgar
+Tribal
+Uzushio
+Valiant and Churchill
+Yamagumo

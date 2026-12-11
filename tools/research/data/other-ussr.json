@@ -1,0 +1,1356 @@
+{
+ "wp_ss_romeo": {
+  "name": "Romeo submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    5.4,
+    "USD",
+    1963,
+    "low",
+    "between the Whiskey at $3.87m (1962) and Foxtrot at $8.8m (1965), each scaled by surfaced displacement to 1330 t: $4.9m and $5.9m (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 15,
+  "measure": "keel",
+  "crew": 58,
+  "crew_measure": "source",
+  "endurance_days": 33.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 28,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9.2,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9.2,
+    7400,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    15.2,
+    2400,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_ss_tango": {
+  "name": "Tango submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    54,
+    "USD",
+    1984,
+    "guess",
+    "no source; midway between the Foxtrot list price ($8.8m in 1965, CIA) scaled to 2640 t and US inflation to 1984 ($39m) and the Kilo export price ($61.5m in 1984) scaled from 2325 t ($70m)"
+   ]
+  ],
+  "build_months": 13,
+  "measure": "keel",
+  "crew": 81,
+  "crew_measure": "source",
+  "endurance_days": 80,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 24,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 7,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    7,
+    14000,
+    "medium",
+    "russianships.info; navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_ssbn_delta3": {
+  "name": "Delta III ballistic missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    131.7,
+    "SUR",
+    1978,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 10600 t"
+   ]
+  ],
+  "build_months": 31,
+  "measure": "keel",
+  "crew": 130,
+  "crew_measure": "source",
+  "endurance_days": 80,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssbn_yankee": {
+  "name": "Yankee ballistic missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    51.2,
+    "SUR",
+    1968,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 7766 t"
+   ]
+  ],
+  "build_months": 23,
+  "measure": "keel",
+  "crew": 114,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssgn_charlie1": {
+  "name": "Charlie I missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    25.1,
+    "SUR",
+    1969,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 3574 t"
+   ]
+  ],
+  "build_months": 35,
+  "measure": "keel",
+  "crew": 86,
+  "crew_measure": "source",
+  "endurance_days": 60,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssgn_charlie2": {
+  "name": "Charlie II missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    44.9,
+    "SUR",
+    1975,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 4372 t"
+   ]
+  ],
+  "build_months": 23,
+  "measure": "keel",
+  "crew": 84,
+  "crew_measure": "source",
+  "endurance_days": 60,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssgn_echo2": {
+  "name": "Echo II missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    21.6,
+    "SUR",
+    1963,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 4500 t"
+   ]
+  ],
+  "build_months": 21,
+  "measure": "keel",
+  "crew": 104,
+  "crew_measure": "source",
+  "endurance_days": 50,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssgn_oscar1": {
+  "name": "Oscar I missile submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    226,
+    "SUR",
+    1985,
+    "medium",
+    "the slightly larger Project 949A in the mid-1980s (deepstorm.ru via ru.wikipedia). Strana Rosatom (19 Feb 2021) gives 283.5m"
+   ]
+  ],
+  "build_months": 60,
+  "measure": "keel",
+  "crew": 94,
+  "crew_measure": "source",
+  "endurance_days": 120,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_alfa": {
+  "name": "Alfa submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    57.2,
+    "SUR",
+    1978,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 2300 t, doubled for the titanium hull and liquid-metal reactor"
+   ]
+  ],
+  "build_months": 113,
+  "measure": "keel",
+  "crew": 31,
+  "crew_measure": "source",
+  "endurance_days": 50,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 24,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_november": {
+  "name": "November submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    12.4,
+    "SUR",
+    1960,
+    "medium",
+    "early series Project 627A boats, without the lead boat (Strana Rosatom 19 Feb 2021); price year not stated"
+   ]
+  ],
+  "build_months": 16,
+  "measure": "keel",
+  "crew": 104,
+  "crew_measure": "source",
+  "endurance_days": 50,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_victor1": {
+  "name": "Victor I submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    24.6,
+    "SUR",
+    1969,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 3500 t"
+   ]
+  ],
+  "build_months": 26,
+  "measure": "keel",
+  "crew": 68,
+  "crew_measure": "source",
+  "endurance_days": 50,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 36,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_victor2": {
+  "name": "Victor II submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    40.9,
+    "SUR",
+    1974,
+    "guess",
+    "guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 4245 t"
+   ]
+  ],
+  "build_months": 21,
+  "measure": "keel",
+  "crew": 91,
+  "crew_measure": "source",
+  "endurance_days": 60,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 36,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_victor3": {
+  "name": "Victor III submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    89,
+    "SUR",
+    1985,
+    "medium",
+    "Project 671RTMK in the 1980s (Strana Rosatom 19 Feb 2021); the basic RTM taken as the same"
+   ]
+  ],
+  "build_months": 17,
+  "measure": "keel",
+  "crew": 92,
+  "crew_measure": "source",
+  "endurance_days": 80,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 36,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_ssn_victor3_imp": {
+  "name": "Improved Victor III submarine",
+  "kind": "submarine",
+  "supplier": "USSR",
+  "price": [
+   [
+    89,
+    "SUR",
+    1985,
+    "medium",
+    "Project 671RTMK in the 1980s (Strana Rosatom 19 Feb 2021)"
+   ]
+  ],
+  "build_months": 19,
+  "measure": "keel",
+  "crew": 92,
+  "crew_measure": "source",
+  "endurance_days": 80,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 36,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "wp_cv_orel": {
+  "name": "Orel nuclear carrier",
+  "kind": "carrier",
+  "supplier": "USSR",
+  "price": [
+   [
+    502,
+    "SUR",
+    1975,
+    "guess",
+    "never built; the Kiev estimate of 260m roubles (itself low) scaled by full displacement, 80000 t to 41400 t; no source found"
+   ]
+  ],
+  "build_months": 84,
+  "measure": "guess",
+  "crew": null,
+  "crew_measure": "",
+  "endurance_days": 23,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "wp_msc_T43K": {
+  "name": "T-43K minesweeper",
+  "kind": "sweeper",
+  "supplier": "USSR",
+  "price": [
+   [
+    1.444,
+    "USD",
+    1966,
+    "high",
+    "list price of a T-43 for Iraq (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 11,
+  "measure": "keel",
+  "crew": 68,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "source",
+  "stores_days": 7,
+  "reload_at_sea": false,
+  "mines": 16,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    3200,
+    "medium",
+    "russianships.info (254K)"
+   ]
+  ],
+  "running": null
+ },
+ "wp_msc_kondor": {
+  "name": "Kondor I minesweeper",
+  "kind": "sweeper",
+  "supplier": "East Germany",
+  "price": [
+   [
+    6.6,
+    "DEM",
+    1971,
+    "guess",
+    "Kondor II at about 8.7m East German marks (CGTrader page for Project 89.2, unsourced), counted as West German marks at the official 1:1; scaled by displacement, 339 t to 449 t"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "crew": 24,
+  "crew_measure": "source",
+  "endurance_days": 5.3,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 28,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "guess",
+  "fuel": [
+   [
+    15,
+    1900,
+    "low",
+    "en.wikipedia; speed not given, taken as the Kondor II's 15"
+   ]
+  ],
+  "running": null
+ },
+ "wp_msc_kondor_II": {
+  "name": "Kondor II minesweeper",
+  "kind": "sweeper",
+  "supplier": "East Germany",
+  "price": [
+   [
+    8.7,
+    "DEM",
+    1971,
+    "low",
+    "Kondor II at about 8.7m East German marks (CGTrader page for Project 89.2, unsourced), counted as West German marks at the official 1:1"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "crew": 30,
+  "crew_measure": "source",
+  "endurance_days": 5.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    2000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_msc_kondor_II_85": {
+  "name": "Kondor II minesweeper (1985)",
+  "kind": "sweeper",
+  "supplier": "East Germany",
+  "price": [
+   [
+    8.7,
+    "DEM",
+    1971,
+    "low",
+    "Kondor II at about 8.7m East German marks (CGTrader page for Project 89.2, unsourced), counted as West German marks at the official 1:1"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "crew": 30,
+  "crew_measure": "source",
+  "endurance_days": 5.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    2000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pb_don": {
+  "name": "Don submarine tender",
+  "kind": "supply",
+  "supplier": "USSR",
+  "price": [
+   [
+    15.31,
+    "USD",
+    1960,
+    "high",
+    "list price, Indonesia (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 30,
+  "measure": "keel",
+  "crew": 350,
+  "crew_measure": "source",
+  "endurance_days": 10.4,
+  "endurance_measure": "source",
+  "stores_days": 40,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": true,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    3000,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pb_zhuk": {
+  "name": "Zhuk patrol boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.3,
+    "USD",
+    1966,
+    "guess",
+    "between the P-4 ($0.27m), PO-2 ($0.29m) and Poluchat ($0.26m) list prices (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 9,
+  "crew_measure": "source",
+  "endurance_days": 1.4,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    450,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pb_zhuk_ME": {
+  "name": "Zhuk ME patrol boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.3,
+    "USD",
+    1966,
+    "guess",
+    "between the P-4 ($0.27m), PO-2 ($0.29m) and Poluchat ($0.26m) list prices (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 9,
+  "crew_measure": "source",
+  "endurance_days": 1.4,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    450,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_libelle": {
+  "name": "Libelle torpedo boat",
+  "kind": "boat",
+  "supplier": "East Germany",
+  "price": [
+   [
+    0.4,
+    "USD",
+    1966,
+    "guess",
+    "between the P-4 ($0.27m, 20 t) and P-6 ($0.58m, 67 t) list prices for its 35 t (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 5,
+  "crew_measure": "source",
+  "endurance_days": 0.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 34,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    34,
+    300,
+    "low",
+    "en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_p4": {
+  "name": "P-4 torpedo boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.2695,
+    "USD",
+    1966,
+    "high",
+    "list price, Tanzania (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 7,
+  "crew_measure": "source",
+  "endurance_days": 0.5,
+  "endurance_measure": "source",
+  "stores_days": 1.5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 35,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    35,
+    450,
+    "medium",
+    "russianships.info; ru.wikipedia (123K)"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_p6": {
+  "name": "P-6 torpedo boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.583,
+    "USD",
+    1960,
+    "high",
+    "middle of list prices for Indonesia $562280 and Iraq $603820 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 14,
+  "crew_measure": "source",
+  "endurance_days": 3,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1000,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ],
+   [
+    33,
+    600,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_shershen": {
+  "name": "Shershen torpedo boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1966,
+    "guess",
+    "161 t at $12300 a tonne, midway between the P-6 and Osa list prices (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 21,
+  "crew_measure": "source",
+  "endurance_days": 5,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": 6,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    1700,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    30,
+    800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    35,
+    600,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_shershen-e": {
+  "name": "Shershen-E patrol boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1966,
+    "guess",
+    "161 t at $12300 a tonne, midway between the P-6 and Osa list prices (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found; same for the version without torpedo tubes"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 21,
+  "crew_measure": "source",
+  "endurance_days": 5,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    1700,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    30,
+    800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    35,
+    600,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_shershen-er": {
+  "name": "Mol patrol boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1966,
+    "guess",
+    "161 t at $12300 a tonne, midway between the P-6 and Osa list prices (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5); no source found; same for the version without torpedo tubes"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 21,
+  "crew_measure": "source",
+  "endurance_days": 5,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    1700,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    30,
+    800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    35,
+    600,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_stenka": {
+  "name": "Stenka patrol boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.3,
+    "USD",
+    1969,
+    "guess",
+    "as an Osa: the same hull, engines, guns and radar, with sonar and torpedoes for missile launchers; no source found"
+   ]
+  ],
+  "build_months": 16,
+  "measure": "keel",
+  "crew": 31,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 11.4,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    11.4,
+    1910,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    20,
+    800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    35.6,
+    490,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_turya": {
+  "name": "Turya hydrofoil torpedo boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    4.0,
+    "USD",
+    1969,
+    "guess",
+    "Osa list price of $3.33m scaled by displacement, 250 t to 209 t; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 25,
+  "crew_measure": "source",
+  "endurance_days": 4.3,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1450,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    37,
+    600,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pt_wisla": {
+  "name": "Wisla torpedo boat",
+  "kind": "boat",
+  "supplier": "Poland",
+  "price": [
+   [
+    1.6,
+    "USD",
+    1966,
+    "guess",
+    "the Shershen guess scaled by displacement, 128 t to 161 t; no source found"
+   ]
+  ],
+  "build_months": 27,
+  "measure": "keel",
+  "crew": 20,
+  "crew_measure": "source",
+  "endurance_days": 1.1,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 16,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    16,
+    410,
+    "medium",
+    "pl.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_ptg_osa1": {
+  "name": "Osa I missile boat",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.33,
+    "USD",
+    1969,
+    "high",
+    "list price, India, without missiles; Finland was offered $3.125m in 1965 and Indonesia $3.64m in 1964 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 28,
+  "crew_measure": "source",
+  "endurance_days": 5,
+  "endurance_measure": "source",
+  "stores_days": 5,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    30,
+    800,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_ptg_tarantul_re": {
+  "name": "Tarantul I missile corvette",
+  "kind": "boat",
+  "supplier": "USSR",
+  "price": [
+   [
+    30,
+    "USD",
+    1991,
+    "low",
+    "India's licence-built boats, about $30m each in the early 1990s (en.wikipedia)"
+   ]
+  ],
+  "build_months": 20,
+  "measure": "guess",
+  "crew": 41,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13,
+    2200,
+    "medium",
+    "ru.wikipedia (1241RE)"
+   ],
+   [
+    36,
+    400,
+    "medium",
+    "ru.wikipedia (1241RE)"
+   ]
+  ],
+  "running": null
+ },
+ "wp_skr_petya3": {
+  "name": "Petya III frigate",
+  "kind": "frigate",
+  "supplier": "USSR",
+  "price": [
+   [
+    8.03,
+    "USD",
+    1965,
+    "high",
+    "list price, India, which was sold the 159AE export type; the catalogue calls it 159A. Iraq paid $10m in 1966 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+   ]
+  ],
+  "build_months": 17,
+  "measure": "keel",
+  "crew": 106,
+  "crew_measure": "source",
+  "endurance_days": 5.4,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": 22,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1800,
+    "medium",
+    "russianships.info (159AE)"
+   ]
+  ],
+  "running": null
+ },
+ "wp_vt_boris_chilikin": {
+  "name": "Boris Chilikin oiler",
+  "kind": "supply",
+  "supplier": "USSR",
+  "price": [
+   [
+    13.4,
+    "SUR",
+    1970,
+    "low",
+    "CIA rouble model for a Soviet merchant tanker of 6950 t light, between 11.1m at 4860 t and 14.6m at 8100 t; no guns or replenishment gear (CIA SR 77-10069 (1977) tables C and E, CIA-RDP79B00457A001300010001-8)"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "keel",
+  "crew": 84,
+  "crew_measure": "source",
+  "endurance_days": 41.7,
+  "endurance_measure": "source",
+  "stores_days": 90,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": true,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    12000,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    16,
+    10000,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_vt_kazbek": {
+  "name": "Kazbek tanker",
+  "kind": "supply",
+  "supplier": "USSR",
+  "price": [
+   [
+    10.7,
+    "SUR",
+    1970,
+    "low",
+    "CIA rouble model for a Soviet merchant tanker of 4450 t light, extended from 11.1m at 4860 t; first-of-class cost, so a long series was cheaper (CIA SR 77-10069 (1977) tables C and E, CIA-RDP79B00457A001300010001-8)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "keel",
+  "crew": 44,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    10000,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_pkr_moskva": {
+  "name": "Moskva helicopter cruiser",
+  "kind": "carrier",
+  "supplier": "USSR",
+  "price": [
+   [
+    73.3,
+    "SUR",
+    1970,
+    "medium",
+    "CIA rouble estimate of the ship without weapons and electronics (CIA SR 77-10069 (1977) tables C and E, CIA-RDP79B00457A001300010001-8); for other classes it is close to the published cost of the whole ship"
+   ]
+  ]
+ },
+ "_weapons": {
+  "wp_53-38": [
+   0.01325,
+   "USD",
+   1960,
+   "high",
+   "list price, Indonesia 1958-61 ('52-38' in the source); CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+  ],
+  "wp_53-56*": [
+   0.01463,
+   "USD",
+   1966,
+   "high",
+   "list price, India; CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+  ],
+  "wp_45-36*": [
+   0.010951,
+   "USD",
+   1966,
+   "high",
+   "list price, Tanzania; CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+  ],
+  "wp_65-76": [
+   0.04,
+   "SUR",
+   1985,
+   "guess",
+   "the 53-65K's 0.019m, a similar wake-homing torpedo, doubled for twice the weight; no source found"
+  ],
+  "wp_ss-n-7": [
+   0.4,
+   "USD",
+   1975,
+   "guess",
+   "as the SS-N-9, its successor; no source found"
+  ],
+  "wp_sa-n-5": [
+   0.02,
+   "USD",
+   1980,
+   "low",
+   "as the SA-N-10 row, a shoulder-launched missile"
+  ],
+  "wp_sa-n-7": [
+   0.3,
+   "USD",
+   1985,
+   "low",
+   "as the SA-N-12 row, its successor"
+  ]
+ }
+}

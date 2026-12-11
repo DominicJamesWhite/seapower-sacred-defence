@@ -214,8 +214,8 @@ public partial class Campaign
         // A neighbour that plans to land buys landing ships.
         if (WarPlan == Plan.Land) doctrineWeights = new Dictionary<string, double>(doctrineWeights) { ["landing"] = 1.5 };
 
-        Func<Item, bool> playerAllowed = i => i.Supplier != Suppliers.Local && !i.IsMinefield && Player.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow;
-        Func<Item, bool> neighbourAllowed = i => NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips);
+        Func<Item, bool> playerAllowed = i => i.SecondHand != "only" && i.Supplier != Suppliers.Local && !i.IsMinefield && Player.RelationWith(i.Supplier) >= Tuning.SparesRiskBelow;
+        Func<Item, bool> neighbourAllowed = i => i.SecondHand != "only" && NeighbourBloc.Contains(i.Supplier) && (!i.IsLanding || WantsLandingShips);
         if (Scenario.OwnFleet) StartingNavies(playerAllowed, neighbourAllowed);
         else
         {

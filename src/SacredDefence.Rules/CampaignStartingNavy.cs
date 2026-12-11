@@ -31,7 +31,7 @@ public partial class Campaign
     public bool Commissionable(Item i) => CommissionListed(i) && Human.WillSell(i);
 
     /// <summary>What the commissioning page lists: everything the human could commission if its supplier would sell to it.</summary>
-    public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && Buyable(Human, i);
+    public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && i.SecondHand != "only" && Buyable(Human, i);
 
     /// <summary>Both starting navies in a campaign from the setup screen: the computer's by doctrine, the human's left to it.</summary>
     void StartingNavies(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)

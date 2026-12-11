@@ -1,0 +1,287 @@
+{
+ "jmsdf_dd_hatsuyuki": {
+  "build_months": 35,
+  "measure": "keel",
+  "crew": 170,
+  "crew_measure": "source",
+  "endurance_days": 11.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    5500,
+    "high",
+    "ja.wikipedia (Koda 2015); navypedia 5590"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_dd_minegumo": {
+  "build_months": 22,
+  "measure": "keel",
+  "crew": 205,
+  "crew_measure": "source",
+  "endurance_days": 14.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    7000,
+    "high",
+    "navypedia; ja.wikipedia (Sharpe 1989)"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_dd_takatsuki": {
+  "build_months": 26,
+  "measure": "keel",
+  "crew": 270,
+  "crew_measure": "source",
+  "endurance_days": 14.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    7000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_dd_takatsuki_84": {
+  "build_months": 26,
+  "measure": "keel",
+  "crew": 260,
+  "crew_measure": "source",
+  "endurance_days": 14.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    7000,
+    "low",
+    "navypedia (whole class)"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_dd_yamagumo": {
+  "build_months": 25,
+  "measure": "keel",
+  "crew": 210,
+  "crew_measure": "source",
+  "endurance_days": 14.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    7000,
+    "high",
+    "navypedia; ja.wikipedia (Koda 2015)"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ddg_tachikaze": {
+  "build_months": 34,
+  "measure": "keel",
+  "crew": 277,
+  "crew_measure": "source",
+  "endurance_days": 16.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    7000,
+    "low",
+    "globalmilitary.net"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ddg_tachikaze_84": {
+  "build_months": 34,
+  "measure": "keel",
+  "crew": 277,
+  "crew_measure": "source",
+  "endurance_days": 16.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    7000,
+    "low",
+    "globalmilitary.net"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ddh_haruna": {
+  "build_months": 34,
+  "measure": "keel",
+  "crew": 340,
+  "crew_measure": "source",
+  "endurance_days": 12.5,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 20,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "plan_ff_chengdu": {
+  "build_months": 26,
+  "measure": "keel",
+  "crew": 168,
+  "crew_measure": "source",
+  "endurance_days": 6.0,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": 26,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    2000,
+    "medium",
+    "zh.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ff_jianghu2": {
+  "build_months": 24,
+  "measure": "keel",
+  "crew": 175,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": 15,
+  "reload_at_sea": false,
+  "mines": 24,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    3000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ff_jianghu3": {
+  "build_months": 37,
+  "measure": "order",
+  "crew": 168,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    3000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ffg_jiangdong": {
+  "build_months": 62,
+  "measure": "keel",
+  "crew": 185,
+  "crew_measure": "source",
+  "endurance_days": 11.0,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    3700,
+    "high",
+    "navypedia; zh.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_k_type_037": {
+  "build_months": 19,
+  "measure": "keel",
+  "crew": 78,
+  "crew_measure": "source",
+  "endurance_days": 5.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 10,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1800,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "_japan_yard": {
+  "name": "Mitsubishi Heavy Industries, Nagasaki Shipyard",
+  "town": "Nagasaki",
+  "lat": 32.738,
+  "lon": 129.86
+ }
+}

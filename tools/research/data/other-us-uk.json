@@ -1,0 +1,1693 @@
+{
+ "usn_ss_balao_guppy_ii": {
+  "name": "GUPPY II submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    0.18,
+    "USD",
+    1975,
+    "guess",
+    "second-hand; Gearing destroyers sold for about $0.25m in 1974-76 (second-hand-west.md), priced near scrap value, scaled by displacement 2440 t to 3460 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 60,
+  "crew_measure": "source",
+  "endurance_days": 45.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 40,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    11000,
+    "medium",
+    "navypedia; en.wikipedia; Balao class as built"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ssbn_lafayette": {
+  "name": "Lafayette missile submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    116.2,
+    "USD",
+    1963,
+    "low",
+    "nuclearcompanion.com: \"about 116.2 million\" for a Lafayette; no year or source given; year is the lead ship's delivery; missiles not stated"
+   ]
+  ],
+  "build_months": 35,
+  "measure": "order",
+  "crew": 140,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssbn_james_madison": {
+  "name": "James Madison missile submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    116.2,
+    "USD",
+    1963,
+    "low",
+    "nuclearcompanion.com: \"about 116.2 million\" for a Lafayette; no year or source given; year is the lead ship's delivery; missiles not stated"
+   ]
+  ],
+  "build_months": 37,
+  "measure": "order",
+  "crew": 140,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssbn_franklin": {
+  "name": "Benjamin Franklin missile submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    116.2,
+    "USD",
+    1963,
+    "low",
+    "nuclearcompanion.com: \"about 116.2 million\" for a Lafayette; no year or source given; year is the lead ship's delivery; missiles not stated"
+   ]
+  ],
+  "build_months": 37,
+  "measure": "order",
+  "crew": 140,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssn_los_angeles": {
+  "name": "Los Angeles submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    434,
+    "USD",
+    1982,
+    "low",
+    "programme average 56 submarines for $24.3bn (Selected Acquisition Report of 30 Sep 1982, quoted by GAO; seen only in a search summary)"
+   ]
+  ],
+  "build_months": 86,
+  "measure": "order",
+  "crew": 141,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssn_los_angeles_76": {
+  "name": "Los Angeles submarine (early)",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    434,
+    "USD",
+    1982,
+    "low",
+    "programme average 56 submarines for $24.3bn (Selected Acquisition Report of 30 Sep 1982, quoted by GAO; seen only in a search summary)"
+   ]
+  ],
+  "build_months": 85,
+  "measure": "order",
+  "crew": 141,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssn_permit": {
+  "name": "Permit submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    49,
+    "USD",
+    1961,
+    "guess",
+    "Skipjack at $40m scaled by displacement, 4300 t to 3500 t"
+   ]
+  ],
+  "build_months": 70,
+  "measure": "order",
+  "crew": 94,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   10,
+   "USD",
+   1996,
+   "low",
+   "FAS SSN-594 page, seen in a search summary"
+  ]
+ },
+ "usn_ssn_permit_68": {
+  "name": "Permit submarine (early)",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    49,
+    "USD",
+    1961,
+    "guess",
+    "Skipjack at $40m scaled by displacement, 4300 t to 3500 t"
+   ]
+  ],
+  "build_months": 70,
+  "measure": "order",
+  "crew": 94,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   10,
+   "USD",
+   1996,
+   "low",
+   "FAS SSN-594 page, seen in a search summary"
+  ]
+ },
+ "usn_ssn_skipjack": {
+  "name": "Skipjack submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    40,
+    "USD",
+    1959,
+    "low",
+    "\"around $40 million\" a hull (Wikipedia; no citation)"
+   ]
+  ],
+  "build_months": 47,
+  "measure": "order",
+  "crew": 85,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssn_skipjack_68": {
+  "name": "Skipjack submarine (early)",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    40,
+    "USD",
+    1959,
+    "low",
+    "\"around $40 million\" a hull (Wikipedia; no citation)"
+   ]
+  ],
+  "build_months": 47,
+  "measure": "order",
+  "crew": 85,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ssn_sturgeon": {
+  "name": "Sturgeon submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    75,
+    "USD",
+    1966,
+    "medium",
+    "Navy-yard price of Guitarro, Hawkbill, Pintado and Drum; Grayling and Sand Lance $73m (Shipbuilding History)"
+   ]
+  ],
+  "build_months": 61,
+  "measure": "order",
+  "crew": 99,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   11,
+   "USD",
+   1996,
+   "medium",
+   "VAMOSC annual average (FAS SSN-637 page)"
+  ]
+ },
+ "usn_ssn_sturgeon_72": {
+  "name": "Sturgeon submarine (early)",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    75,
+    "USD",
+    1966,
+    "medium",
+    "Navy-yard price of Guitarro, Hawkbill, Pintado and Drum; Grayling and Sand Lance $73m (Shipbuilding History)"
+   ]
+  ],
+  "build_months": 61,
+  "measure": "order",
+  "crew": 99,
+  "crew_measure": "source",
+  "endurance_days": 70,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   11,
+   "USD",
+   1996,
+   "medium",
+   "VAMOSC annual average (FAS SSN-637 page)"
+  ]
+ },
+ "usn_ae_kilauea": {
+  "name": "Kilauea ammunition ship",
+  "kind": "supply",
+  "supplier": "USA",
+  "price": [
+   [
+    25.5,
+    "USD",
+    1961,
+    "guess",
+    "Sacramento at $66m scaled by displacement, 20500 t to 53000 t"
+   ]
+  ],
+  "build_months": 40,
+  "measure": "order",
+  "crew": 411,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": true,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [],
+  "running": null
+ },
+ "usn_ao_t2": {
+  "name": "T2 tanker",
+  "kind": "supply",
+  "supplier": "USA",
+  "price": [
+   [
+    3,
+    "USD",
+    1944,
+    "medium",
+    "\"just over $3 million\" each (McNamara, FreightWaves 27 Oct 2020); year is the middle of building"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 48,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_avp_barnegat": {
+  "name": "Barnegat frigate",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    0.17,
+    "USD",
+    1975,
+    "guess",
+    "second-hand; Gearing destroyers at about $0.25m in 1974-76, near scrap value, scaled by displacement 2300 t to 3460 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 160,
+  "crew_measure": "source",
+  "endurance_days": 20.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    6000,
+    "low",
+    "en.wikipedia; navypedia gives 18000"
+   ]
+  ],
+  "running": null
+ },
+ "usn_avp_barnegat_mod": {
+  "name": "Barnegat frigate (modified)",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    0.17,
+    "USD",
+    1975,
+    "guess",
+    "as usn_avp_barnegat; the Harpoon and helicopter deck fit is not priced"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 160,
+  "crew_measure": "source",
+  "endurance_days": 20.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    6000,
+    "low",
+    "en.wikipedia; navypedia gives 18000"
+   ]
+  ],
+  "running": null
+ },
+ "usn_cg_belknap_72": {
+  "name": "Belknap cruiser (early)",
+  "kind": "cruiser",
+  "supplier": "USA",
+  "price": [
+   [
+    41.5,
+    "USD",
+    1963,
+    "low",
+    "as usn_cg_belknap in costs.csv"
+   ]
+  ],
+  "build_months": 56,
+  "measure": "order",
+  "crew": 388,
+  "crew_measure": "source",
+  "endurance_days": 14.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    7100,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_cg_leahy_68": {
+  "name": "Leahy cruiser (early)",
+  "kind": "cruiser",
+  "supplier": "USA",
+  "price": [
+   [
+    41.6,
+    "USD",
+    1960,
+    "low",
+    "as usn_cg_leahy in costs.csv"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 377,
+  "crew_measure": "source",
+  "endurance_days": 16.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    8000,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_cgn_long_beach_73": {
+  "name": "Long Beach cruiser (early)",
+  "kind": "cruiser",
+  "supplier": "USA",
+  "price": [
+   [
+    320,
+    "USD",
+    1961,
+    "high",
+    "cost at commissioning, as usn_cgn_long_beach_83 in costs.csv without the 1982 refit"
+   ]
+  ],
+  "build_months": 59,
+  "measure": "order",
+  "crew": 1107,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "usn_clg_oklahoma_city": {
+  "name": "Galveston cruiser",
+  "kind": "cruiser",
+  "supplier": "USA",
+  "price": [
+   [
+    22,
+    "USD",
+    1943,
+    "guess",
+    "hull; Iowa at $100m scaled by displacement, about 10000 t to 45000 t"
+   ],
+   [
+    36.1,
+    "USD",
+    1968,
+    "guess",
+    "Talos conversion; the price of the Leahy's own modernisation in 1967-68 (Jane's via Wikipedia)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 1382,
+  "crew_measure": "source",
+  "endurance_days": 30.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    11000,
+    "medium",
+    "navypedia; en.wikipedia; Cleveland class as built"
+   ]
+  ],
+  "running": null
+ },
+ "usn_dd_gearing": {
+  "name": "Gearing destroyer (FRAM I)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    8,
+    "USD",
+    1945,
+    "low",
+    "construction, as usn_dd_gearing_fram2 in costs.csv"
+   ],
+   [
+    4.5,
+    "USD",
+    1961,
+    "guess",
+    "FRAM I at the FRAM II price in costs.csv; FRAM I was the larger refit, so likely too low"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 310,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "medium",
+    "navypedia; en.wikipedia; as built"
+   ]
+  ],
+  "running": null
+ },
+ "usn_dd_gearing_fram2_mod": {
+  "name": "Edsall frigate (Tran Khanh Du)",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    0.25,
+    "USD",
+    1976,
+    "guess",
+    "second-hand; two Gearing destroyers sold at $0.25m each in 1976 (second-hand-west.md)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 302,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "low",
+    "navypedia; Gearing as built"
+   ]
+  ],
+  "running": null
+ },
+ "usn_dd_spruance_abl": {
+  "name": "Spruance destroyer (Tomahawk box launchers)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    110,
+    "USD",
+    1975,
+    "low",
+    "as usn_dd_spruance in costs.csv; the Tomahawk launcher refit is not priced"
+   ]
+  ],
+  "build_months": 63,
+  "measure": "order",
+  "crew": 353,
+  "crew_measure": "source",
+  "endurance_days": 12.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    6000,
+    "high",
+    "FAS; NavSource; navypedia"
+   ],
+   [
+    30,
+    3300,
+    "low",
+    "cmano-db; Wikipedia talk page"
+   ]
+  ],
+  "running": [
+   35,
+   "USD",
+   1996,
+   "medium",
+   "all VAMOSC costs (FAS copy of FY1996 VAMOSC)"
+  ]
+ },
+ "usn_dd_spruance_vls": {
+  "name": "Spruance destroyer (vertical launchers)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    110,
+    "USD",
+    1975,
+    "low",
+    "as usn_dd_spruance in costs.csv; the Tomahawk launcher refit is not priced"
+   ]
+  ],
+  "build_months": 63,
+  "measure": "order",
+  "crew": 353,
+  "crew_measure": "source",
+  "endurance_days": 12.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    6000,
+    "high",
+    "FAS; NavSource; navypedia"
+   ],
+   [
+    30,
+    3300,
+    "low",
+    "cmano-db; Wikipedia talk page"
+   ]
+  ],
+  "running": [
+   35,
+   "USD",
+   1996,
+   "medium",
+   "all VAMOSC costs (FAS copy of FY1996 VAMOSC)"
+  ]
+ },
+ "usn_ddg_adams_early_68": {
+  "name": "Charles F. Adams destroyer (early)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    30,
+    "USD",
+    1960,
+    "low",
+    "as usn_ddg_adams in costs.csv"
+   ]
+  ],
+  "build_months": 48,
+  "measure": "order",
+  "crew": 342,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ddg_adams_late_68": {
+  "name": "Charles F. Adams destroyer (Mk 13, early)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    30,
+    "USD",
+    1960,
+    "low",
+    "as usn_ddg_adams in costs.csv"
+   ]
+  ],
+  "build_months": 44,
+  "measure": "order",
+  "crew": 342,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ddg_coontz_68": {
+  "name": "Coontz destroyer (early)",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    38,
+    "USD",
+    1959,
+    "low",
+    "as usn_ddg_coontz in costs.csv"
+   ]
+  ],
+  "build_months": 59,
+  "measure": "order",
+  "crew": 360,
+  "crew_measure": "source",
+  "endurance_days": 10.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    5000,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ff_knox": {
+  "name": "Knox frigate",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    31,
+    "USD",
+    1967,
+    "medium",
+    "as usn_ff_knox_84 in costs.csv"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 224,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "medium",
+    "en.wikipedia; navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ff_knox_72": {
+  "name": "Knox frigate (early)",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    31,
+    "USD",
+    1967,
+    "medium",
+    "as usn_ff_knox_84 in costs.csv"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 224,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "medium",
+    "en.wikipedia; navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "usn_ffg_oliver_hazard_perry_longhull": {
+  "name": "Oliver Hazard Perry frigate (long hull)",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    194,
+    "USD",
+    1980,
+    "high",
+    "programme average, as usn_ffg_oliver_hazard_perry in costs.csv"
+   ]
+  ],
+  "build_months": 55,
+  "measure": "order",
+  "crew": 217,
+  "crew_measure": "source",
+  "endurance_days": 8.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    5000,
+    "low",
+    "en.wikipedia"
+   ],
+   [
+    20,
+    4500,
+    "medium",
+    "en.wikipedia; navypedia gives 4200"
+   ]
+  ],
+  "running": [
+   13.95,
+   "USD",
+   1996,
+   "medium",
+   "all VAMOSC costs (FAS copy of FY1996 VAMOSC)"
+  ]
+ },
+ "usn_lsm_lsm1": {
+  "name": "LSM-1 landing ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "price": [
+   [
+    0.07,
+    "USD",
+    1976,
+    "guess",
+    "second-hand; tank landing ships sold at $0.38m (second-hand-west.md), scaled by displacement 1095 t to about 5800 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 60,
+  "crew_measure": "source",
+  "endurance_days": 17,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": 51,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    4900,
+    "medium",
+    "navypedia; en.wikipedia gives 5000 at 7 kt"
+   ]
+  ],
+  "running": null
+ },
+ "usn_pb_pgm-39": {
+  "name": "PGM-39 patrol boat",
+  "kind": "boat",
+  "supplier": "USA",
+  "price": [
+   [
+    1.1,
+    "USD",
+    1952,
+    "guess",
+    "Adjutant minesweeper at $2.99m scaled by displacement, 150 t to 400 t"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 15,
+  "crew_measure": "source",
+  "endurance_days": 5.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 11,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    11,
+    1400,
+    "medium",
+    "navypedia; Philippine boats"
+   ]
+  ],
+  "running": null
+ },
+ "usn_takr_algol": {
+  "name": "Algol fast sealift ship",
+  "kind": "landing",
+  "supplier": "USA",
+  "price": [
+   [
+    34.6,
+    "USD",
+    1981,
+    "medium",
+    "second-hand; Navy bought six for $207.5m with containers, chassis and spares (Maritime Reporter 15 Sep 1981)"
+   ],
+   [
+    50,
+    "USD",
+    1983,
+    "low",
+    "conversion; contracts of $200m for four ships (Maritime Reporter 15 Dec 1983, headline)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 42,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": null
+ },
+ "rn_dd_battle": {
+  "name": "Battle destroyer",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "price": [
+   [
+    3.2,
+    "USD",
+    1939,
+    "guess",
+    "K-class destroyer at £0.5m (Hansard 15 Mar 1939), at about $4.68 to the pound, scaled by standard displacement 2315 t to 1690 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 278,
+  "crew_measure": "source",
+  "endurance_days": 9.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4400,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "rn_dd_c-class": {
+  "name": "C-class destroyer",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "price": [
+   [
+    2.4,
+    "USD",
+    1939,
+    "guess",
+    "K-class destroyer at £0.5m (Hansard 15 Mar 1939), at about $4.68 to the pound, scaled by standard displacement 1720 t to 1690 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 204,
+  "crew_measure": "source",
+  "endurance_days": 9.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4675,
+    "medium",
+    "navypedia; en.wikipedia"
+   ],
+   [
+    32,
+    1400,
+    "low",
+    "en.wikipedia; C class"
+   ]
+  ],
+  "running": null
+ },
+ "rn_dd_z-class": {
+  "name": "Z-class destroyer",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "price": [
+   [
+    2.4,
+    "USD",
+    1939,
+    "guess",
+    "K-class destroyer at £0.5m (Hansard 15 Mar 1939), at about $4.68 to the pound, scaled by standard displacement 1720 t to 1690 t"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 204,
+  "crew_measure": "source",
+  "endurance_days": 9.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4675,
+    "medium",
+    "navypedia; en.wikipedia"
+   ],
+   [
+    32,
+    1400,
+    "low",
+    "en.wikipedia; C class"
+   ]
+  ],
+  "running": null
+ },
+ "rn_ddg_county_batch2": {
+  "name": "County destroyer (Batch 2)",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "price": [
+   [
+    15.25,
+    "GBP",
+    1967,
+    "medium",
+    "as rn_ddg_county_batch2_75 in costs.csv; the four ships cost £14.1m to £16.9m"
+   ]
+  ],
+  "build_months": 61,
+  "measure": "order",
+  "crew": 456,
+  "crew_measure": "source",
+  "endurance_days": 7.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    3500,
+    "low",
+    "GlobalSecurity; navypedia gives 28 kt"
+   ]
+  ],
+  "running": [
+   7.0,
+   "GBP",
+   1981,
+   "high",
+   "County, 1981-82 prices (Hansard 16 Jul 1982)"
+  ]
+ },
+ "rn_ddg_sheffield_batch0": {
+  "name": "Sheffield destroyer (HMS Sheffield)",
+  "kind": "destroyer",
+  "supplier": "UK",
+  "price": [
+   [
+    23.2,
+    "GBP",
+    1975,
+    "high",
+    "HMS Sheffield (Hansard 23 Oct 1989)"
+   ]
+  ],
+  "build_months": 75,
+  "measure": "order",
+  "crew": 253,
+  "crew_measure": "source",
+  "endurance_days": 12.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 13.8,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    13.8,
+    4200,
+    "medium",
+    "en.wikipedia; seaforces"
+   ],
+   [
+    18,
+    4000,
+    "low",
+    "losbarcosdeeugenio"
+   ]
+  ],
+  "running": [
+   9.4,
+   "GBP",
+   1980,
+   "high",
+   "Type 42 with helicopter (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ss_porpoise": {
+  "name": "Porpoise submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    2.34,
+    "GBP",
+    1959,
+    "medium",
+    "HMS Cachalot (The Times 8 Apr 1961 p. 6 via Wikipedia)"
+   ]
+  ],
+  "build_months": 38,
+  "measure": "keel",
+  "crew": 71,
+  "crew_measure": "source",
+  "endurance_days": 31.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 50,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    9000,
+    "high",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": [
+   3.4,
+   "GBP",
+   1980,
+   "medium",
+   "sister class Oberon (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ssn_churchill": {
+  "name": "Churchill submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    24.858,
+    "GBP",
+    1971,
+    "high",
+    "HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 103,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   6.7,
+   "GBP",
+   1980,
+   "high",
+   "nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ssn_churchill_late": {
+  "name": "Churchill submarine (late)",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    24.858,
+    "GBP",
+    1971,
+    "high",
+    "HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 103,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   6.7,
+   "GBP",
+   1980,
+   "high",
+   "nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ssn_valiant": {
+  "name": "Valiant submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    23.4,
+    "GBP",
+    1967,
+    "high",
+    "middle of Valiant £25.3m and Warspite £21.455m (Defence Estimates via Wikipedia)"
+   ]
+  ],
+  "build_months": 61,
+  "measure": "order",
+  "crew": 103,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   6.7,
+   "GBP",
+   1980,
+   "high",
+   "nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ssn_swiftsure": {
+  "name": "Swiftsure submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    41.3,
+    "GBP",
+    1976,
+    "high",
+    "HMS Superb, near the middle of £31.1m to £97m (Hansard 23 Oct 1989)"
+   ]
+  ],
+  "build_months": 70,
+  "measure": "order",
+  "crew": 97,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   6.7,
+   "GBP",
+   1980,
+   "high",
+   "nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+  ]
+ },
+ "rn_ssn_trafalgar": {
+  "name": "Trafalgar submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    200,
+    "GBP",
+    1984,
+    "medium",
+    "class average at 1984-85 prices (Jane's 1986-87 via Wikipedia)"
+   ]
+  ],
+  "build_months": 74,
+  "measure": "order",
+  "crew": 97,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": null,
+  "cruise_measure": "",
+  "fuel": [],
+  "running": [
+   6.7,
+   "GBP",
+   1980,
+   "high",
+   "nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+  ]
+ },
+ "_weapons": {
+  "usn_mk48_mod4_adcap": [
+   3.5,
+   "USD",
+   1988,
+   "medium",
+   "Mk 48 ADCAP (FAS via Wikipedia); must come before usn_mk48*"
+  ],
+  "usn_mk48*": [
+   0.894,
+   "USD",
+   1978,
+   "medium",
+   "Mk 48 (Polmar in Proceedings Nov 1978 via Wikipedia)"
+  ],
+  "usn_mk37*": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "costs.csv prices the Soviet SET-40 at this, as a Mk 37"
+  ],
+  "usn_mk16*": [
+   0.075,
+   "USD",
+   1975,
+   "guess",
+   "half a Mk 37: larger but with no homing head"
+  ],
+  "usn_ugm-109*": [
+   1.4,
+   "USD",
+   1986,
+   "medium",
+   "as Tomahawk in costs.csv"
+  ],
+  "usn_rim-2f": [
+   0.06,
+   "USD",
+   1957,
+   "low",
+   "Terrier, estimate (Popular Mechanics Jul 1957 p. 115 via Wikipedia); an early version"
+  ],
+  "usn_rim-8": [
+   0.155,
+   "USD",
+   1955,
+   "low",
+   "early Talos (GlobalSecurity via Wikipedia); the price fell later"
+  ],
+  "usn_rgm-8h": [
+   0.155,
+   "USD",
+   1955,
+   "guess",
+   "anti-radar Talos, as the standard Talos"
+  ],
+  "usn_rim-24*": [
+   0.06,
+   "USD",
+   1965,
+   "guess",
+   "Tartar; costs.csv prices the SA-N-1 at this, as a Tartar"
+  ],
+  "rn_mark24*": [
+   0.483,
+   "GBP",
+   1985,
+   "low",
+   "Tigerfish; £1055m programme to March 1986 (Hansard 3 Jul 1986) / 2184 made (Wikipedia); includes development"
+  ],
+  "rn_mark8*": [
+   0.04,
+   "USD",
+   1975,
+   "guess",
+   "about half a Mk 16: a simpler pre-war design"
+  ],
+  "rn_mark9*": [
+   0.04,
+   "USD",
+   1975,
+   "guess",
+   "as Mk 8"
+  ],
+  "rn_mark20s": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "homing torpedo, as a Mk 37"
+  ],
+  "rn_mark23": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "homing torpedo, as a Mk 37"
+  ]
+ }
+}

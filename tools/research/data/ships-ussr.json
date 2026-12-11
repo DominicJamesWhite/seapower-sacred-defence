@@ -1,0 +1,431 @@
+{
+ "wp_bpk_kanin": {
+  "build_months": 56,
+  "measure": "keel",
+  "crew": 297,
+  "crew_measure": "source",
+  "endurance_days": 7.1,
+  "endurance_measure": "source",
+  "stores_days": 20,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    3060,
+    "medium",
+    "navypedia; russianships.info"
+   ],
+   [
+    32,
+    700,
+    "low",
+    "russianships.info (as built, Project 57bis)"
+   ]
+  ],
+  "running": null
+ },
+ "wp_bpk_kashin_mod": {
+  "build_months": 60,
+  "measure": "keel",
+  "crew": 320,
+  "crew_measure": "source",
+  "endurance_days": 10.7,
+  "endurance_measure": "source",
+  "stores_days": 25,
+  "reload_at_sea": false,
+  "mines": 18,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    4640,
+    "medium",
+    "russianships.info; navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_bpk_kresta2": {
+  "build_months": 39,
+  "measure": "keel",
+  "crew": 385,
+  "crew_measure": "source",
+  "endurance_days": 12.0,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9.25,
+    5125,
+    "low",
+    "ru.wikipedia"
+   ],
+   [
+    13.9,
+    6100,
+    "medium",
+    "ru.wikipedia"
+   ],
+   [
+    17.8,
+    5200,
+    "medium",
+    "ru.wikipedia"
+   ],
+   [
+    29.9,
+    2700,
+    "medium",
+    "ru.wikipedia"
+   ],
+   [
+    31.95,
+    1955,
+    "medium",
+    "ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_bpk_udaloy": {
+  "build_months": 42,
+  "measure": "keel",
+  "crew": 293,
+  "crew_measure": "source",
+  "endurance_days": 9.3,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": 26,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    6,
+    13000,
+    "low",
+    "russianships.info"
+   ],
+   [
+    14,
+    7120,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    18,
+    4000,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    29.3,
+    2650,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_em_sovremenny": {
+  "build_months": 56,
+  "measure": "keel",
+  "crew": 296,
+  "crew_measure": "source",
+  "endurance_days": 9.1,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": 22,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    3920,
+    "high",
+    "russianships.info; navypedia; ru.wikipedia"
+   ],
+   [
+    32.7,
+    1345,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_kr_sverdlov": {
+  "build_months": 34,
+  "measure": "keel",
+  "crew": 1270,
+  "crew_measure": "source",
+  "endurance_days": 14.0,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": 86,
+  "cruise_kn": 17,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    17,
+    5700,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    18.2,
+    5220,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    32,
+    2080,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    32.7,
+    1975,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_mpk_grisha3": {
+  "build_months": 28,
+  "measure": "keel",
+  "crew": 83,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "source",
+  "stores_days": 7,
+  "reload_at_sea": false,
+  "mines": 18,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    4000,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ],
+   [
+    14,
+    2700,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    27,
+    950,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_mrk_nanuchka": {
+  "build_months": 39,
+  "measure": "keel",
+  "crew": 60,
+  "crew_measure": "source",
+  "endurance_days": 10,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    3400,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    18,
+    1600,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ],
+   [
+    30,
+    800,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    35,
+    415,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_ptg_tarantul": {
+  "build_months": 38,
+  "measure": "keel",
+  "crew": 41,
+  "crew_measure": "source",
+  "endurance_days": 4.8,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    1600,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    36,
+    400,
+    "medium",
+    "russianships.info; ru.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "wp_rkr_kirov": {
+  "build_months": 75,
+  "measure": "keel",
+  "crew": 759,
+  "crew_measure": "source",
+  "endurance_days": 60,
+  "endurance_measure": "source",
+  "stores_days": 60,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 14,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "wp_rkr_kynda": {
+  "build_months": 45,
+  "measure": "keel",
+  "crew": 304,
+  "crew_measure": "source",
+  "endurance_days": 8.1,
+  "endurance_measure": "source",
+  "stores_days": 10,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14.3,
+    4500,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    18,
+    3500,
+    "high",
+    "russianships.info; navypedia; ru.wikipedia"
+   ],
+   [
+    34,
+    1500,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_rkr_slava": {
+  "build_months": 95,
+  "measure": "keel",
+  "crew": 485,
+  "crew_measure": "source",
+  "endurance_days": 18.7,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": null,
+  "cruise_kn": 18,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    8070,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    30,
+    2500,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    32.5,
+    2200,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ },
+ "wp_skr_krivak2": {
+  "build_months": 25,
+  "measure": "keel",
+  "crew": 196,
+  "crew_measure": "source",
+  "endurance_days": 11.9,
+  "endurance_measure": "source",
+  "stores_days": 30,
+  "reload_at_sea": false,
+  "mines": 18,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    4000,
+    "medium",
+    "russianships.info; navypedia"
+   ],
+   [
+    18,
+    3515,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    24,
+    3155,
+    "medium",
+    "russianships.info"
+   ],
+   [
+    32,
+    1240,
+    "medium",
+    "russianships.info"
+   ]
+  ],
+  "running": null
+ }
+}

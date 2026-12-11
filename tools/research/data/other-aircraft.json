@@ -1,0 +1,1820 @@
+{
+ "ara_a-4p": {
+  "name": "A-4P Skyhawk (second-hand)",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    0.142,
+    "USD",
+    1965,
+    "medium",
+    "already in tools/costs.csv: $7.1m for 50 refurbished A-4Bs"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "Strike+StrikeHeavy",
+  "unit_size": 12,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ara_b-707": {
+  "name": "Boeing 707 patrol aircraft",
+  "kind": "patrol",
+  "supplier": "USA",
+  "price": [
+   [
+    15.75,
+    "USD",
+    1975,
+    "medium",
+    "already in tools/costs.csv: TC-91 bought new"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "loadouts": "Recon",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ara_dagger": {
+  "name": "Dagger A (second-hand)",
+  "kind": "strike",
+  "supplier": "Israel",
+  "price": [
+   [
+    4.2,
+    "USD",
+    1978,
+    "medium",
+    "already in tools/costs.csv: $109.2m for 26 overhauled aircraft (contract DAG/I of 10 Aug 1978)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "Strike+AirToAir",
+  "unit_size": 6,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ara_p-95": {
+  "name": "EMB-111A patrol aircraft",
+  "kind": "patrol",
+  "supplier": "Brazil (not a supplier in the mod)",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1977,
+    "guess",
+    "one and a half times the plain EMB-110 at $1.3m in 1976, for the search radar and patrol fit"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike+ASWBomb",
+  "unit_size": null,
+  "crew": 5,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ara_pucara": {
+  "name": "IA-58A Pucará",
+  "kind": "strike",
+  "supplier": "Argentina (not a supplier in the mod)",
+  "price": [
+   [
+    0.583,
+    "USD",
+    1980,
+    "low",
+    "Uruguay bought 6 for $3.5m; may be a subsidised price; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ara_s-61d": {
+  "name": "S-61D Sea King",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    2.5,
+    "GBP",
+    1982,
+    "medium",
+    "already in tools/costs.csv: as a Sea King"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "ASW+ASWKiller",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   1039,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "fab_c-95": {
+  "name": "C-95 Bandeirante",
+  "kind": "patrol",
+  "supplier": "Brazil (not a supplier in the mod)",
+  "price": [
+   [
+    1.3,
+    "USD",
+    1976,
+    "medium",
+    "Chile bought 3 EMB-110C(N) for $3.9m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "fr_alouette_II": {
+  "name": "Alouette II",
+  "kind": "helicopter",
+  "supplier": "France",
+  "price": [
+   [
+    0.109,
+    "USD",
+    1966,
+    "medium",
+    "Greece bought 8 SA-318C for $0.87m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "fr_alouette_III": {
+  "name": "Alouette III",
+  "kind": "helicopter",
+  "supplier": "France",
+  "price": [
+   [
+    0.25,
+    "USD",
+    1968,
+    "medium",
+    "already in tools/costs.csv: South Africa 32 Alouettes for $8.0m / 32 (CIA ER IM 72-151 Oct 1972)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip+ASW",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "fr_f1a": {
+  "name": "Mirage F1A",
+  "kind": "strike",
+  "supplier": "France",
+  "price": [
+   [
+    5.73,
+    "USD",
+    1973,
+    "low",
+    "as the F1C: Spain bought 15 F1CE for $86m; Morocco paid FFR1.25bn ($308m) for 25 in 1975, a fuller package; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "fr_f1c": {
+  "name": "Mirage F1C",
+  "kind": "fighter",
+  "supplier": "France",
+  "price": [
+   [
+    5.73,
+    "USD",
+    1973,
+    "medium",
+    "Spain bought 15 F1CE for $86m; Morocco paid FFR1.25bn ($308m) for 25 in 1975, a fuller package; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "AirToAir+AntiShip",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "fr_f1e": {
+  "name": "Mirage F1E",
+  "kind": "strike",
+  "supplier": "France",
+  "price": [
+   [
+    5.73,
+    "USD",
+    1973,
+    "low",
+    "as the F1C: Spain bought 15 F1CE for $86m; Morocco paid FFR1.25bn ($308m) for 25 in 1975, a fuller package; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike+AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "iaf_f-4e_kurnass": {
+  "name": "F-4E Kurnass",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    3.71,
+    "USD",
+    1970,
+    "high",
+    "same type as the F-4E already in tools/costs.csv; Israeli aircraft were US-built"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike+AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   2710,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "iaf_md500": {
+  "name": "Hughes 500MD with TOW",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    0.719,
+    "USD",
+    1978,
+    "medium",
+    "Israel bought 32 Hughes 500MD-TOW for $23m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "AntiArmor",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "iqaf_md500": {
+  "name": "Hughes 500D",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    0.333,
+    "USD",
+    1983,
+    "medium",
+    "South Korea bought 36 for $12m; Iraq paid $25m for 30 of these and 30 smaller Hughes 300s; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "CAS+Recon",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "iriaf_ah-1j": {
+  "name": "AH-1J SeaCobra",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    1.47,
+    "USD",
+    1973,
+    "medium",
+    "US Marine Corps FY1973 flyaway, 20 for $29.474m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "AntiShip+AntiArmor",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "iriaf_f-14a": {
+  "name": "F-14A (Iran)",
+  "kind": "fighter",
+  "supplier": "USA",
+  "price": [
+   [
+    33.0,
+    "USD",
+    1988,
+    "medium",
+    "same type as usn_f-14a in tools/costs.csv; Iran paid about $1.8bn for 80 without missiles, support included (FRUS 1969-76 vol. XXVII)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "AirToAir+AirToAirLongRange",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   2885,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "iriaf_f-4d": {
+  "name": "F-4D Phantom II (Iran)",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    1.6,
+    "USD",
+    1966,
+    "high",
+    "FY1966 flyaway, 519 for $831.7m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035); Knaack gives $1.7m average"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike+AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   2660,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "iriaf_f-4e": {
+  "name": "F-4E Phantom II (Iran)",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    3.71,
+    "USD",
+    1970,
+    "high",
+    "same type as the F-4E already in tools/costs.csv; Iran bought new US-built aircraft"
+   ]
+  ],
+  "build_months": 20,
+  "measure": "order",
+  "loadouts": "Strike+AntiArmor+AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   2710,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "irina_sh-3d": {
+  "name": "ASH-3D Sea King",
+  "kind": "helicopter",
+  "supplier": "Italy (not a supplier in the mod)",
+  "price": [
+   [
+    1.65,
+    "USD",
+    1969,
+    "low",
+    "West Germany bought 23 Sea King Mk 41 for $38m; a rescue version; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "ASW+ASWKiller",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   1039,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "jasdf_f-4ej": {
+  "name": "F-4EJ Phantom II",
+  "kind": "fighter",
+  "supplier": "Japan",
+  "price": [
+   [
+    2000.0,
+    "JPY",
+    1969,
+    "medium",
+    "already in tools/costs.csv: ja.wikipedia"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "guess",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   2710,
+   "USD",
+   1980,
+   "high",
+   "US F-4E figure, IDA 1984, tools/research/running-costs.md"
+  ]
+ },
+ "jasdf_t-2": {
+  "name": "Mitsubishi T-2",
+  "kind": "fighter",
+  "supplier": "Japan",
+  "price": [
+   [
+    2650,
+    "JPY",
+    1977,
+    "guess",
+    "as the F-1, which was developed from it"
+   ]
+  ],
+  "build_months": 27,
+  "measure": "guess",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "jmsdf_hss-2": {
+  "name": "HSS-2 Sea King",
+  "kind": "helicopter",
+  "supplier": "Japan",
+  "price": [
+   [
+    1.65,
+    "USD",
+    1969,
+    "low",
+    "as the Sea King: West Germany bought 23 Mk 41 for $38m; licence-built aircraft probably cost more; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "guess",
+  "loadouts": "ASW+ASWKiller",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   1039,
+   "USD",
+   1980,
+   "high",
+   "US SH-3D figure, IDA 1984, tools/research/running-costs.md"
+  ]
+ },
+ "jmsdf_ps-1": {
+  "name": "PS-1 flying boat",
+  "kind": "patrol",
+  "supplier": "Japan",
+  "price": [
+   [
+    4000.0,
+    "JPY",
+    1975,
+    "low",
+    "already in tools/costs.csv: estimate"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "guess",
+  "loadouts": "ASW",
+  "unit_size": null,
+  "crew": 12,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "pla_f-5": {
+  "name": "F-5 (export J-5)",
+  "kind": "fighter",
+  "supplier": "China",
+  "price": [
+   [
+    0.447,
+    "CNY",
+    1958,
+    "low",
+    "as the J-5, the same aircraft; factory unit cost in 1958 when 429 were built; 1.07m in 1956 and 0.432m in 1959 (Zhongguo Feiji Quanshu via bilibili cv7580307)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "pla_h-6a": {
+  "name": "H-6A bomber",
+  "kind": "strike",
+  "supplier": "China",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1957,
+    "low",
+    "already in tools/costs.csv: as a B-47E"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "loadouts": "StrikeHeavy",
+  "unit_size": null,
+  "crew": 6,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "pla_q-5a": {
+  "name": "Q-5A attack aircraft",
+  "kind": "strike",
+  "supplier": "China",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1983,
+    "low",
+    "already in tools/costs.csv: estimate between J-6 and J-7 export prices"
+   ]
+  ],
+  "build_months": 32,
+  "measure": "order",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "pla_z-8": {
+  "name": "Z-8 helicopter",
+  "kind": "helicopter",
+  "supplier": "China",
+  "price": [
+   [
+    1.75,
+    "USD",
+    1969,
+    "low",
+    "the Super Frelon it copies: Iran bought 16 for $28m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "ASWKiller",
+  "unit_size": null,
+  "crew": 5,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "plan_sh-5": {
+  "name": "SH-5 flying boat",
+  "kind": "patrol",
+  "supplier": "China",
+  "price": [
+   [
+    5.0,
+    "CNY",
+    1984,
+    "low",
+    "already in tools/costs.csv: nearly 5 million yuan (Guancha)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "ASW+AntiShip",
+  "unit_size": null,
+  "crew": 8,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raaf_n22": {
+  "name": "N22 Nomad",
+  "kind": "patrol",
+  "supplier": "Australia (not a supplier in the mod)",
+  "price": [
+   [
+    1.57,
+    "USD",
+    1981,
+    "medium",
+    "Thailand bought 21 for $33m, perhaps 4 of them used; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raaf_searchmaster_b": {
+  "name": "Nomad Searchmaster B",
+  "kind": "patrol",
+  "supplier": "Australia (not a supplier in the mod)",
+  "price": [
+   [
+    2.35,
+    "USD",
+    1980,
+    "medium",
+    "Papua New Guinea bought 2 for $4.7m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "order",
+  "loadouts": "Strike+ASWBomb",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raaf_searchmaster_l": {
+  "name": "Nomad Searchmaster L",
+  "kind": "patrol",
+  "supplier": "Australia (not a supplier in the mod)",
+  "price": [
+   [
+    2.35,
+    "USD",
+    1980,
+    "low",
+    "as the Searchmaster B; its better radar should cost more; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "order",
+  "loadouts": "Strike+ASWBomb",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raf_gr3": {
+  "name": "Harrier GR3",
+  "kind": "strike",
+  "supplier": "UK",
+  "price": [
+   [
+    5.0,
+    "GBP",
+    1982,
+    "medium",
+    "already in tools/costs.csv: press replacement cost (Christian Science Monitor 18 Jun 1982)"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "order",
+  "loadouts": "Strike+StrikeHeavy+AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "raf_scout_ah1": {
+  "name": "Scout AH1",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "price": [
+   [
+    0.35,
+    "USD",
+    1965,
+    "low",
+    "as the Wasp, its naval version; converted as for the Wasp"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raf_victor": {
+  "name": "Victor B2 bomber",
+  "kind": "strike",
+  "supplier": "UK",
+  "price": [
+   [
+    1.0,
+    "GBP",
+    1960,
+    "high",
+    "\"About £1 million\" for the latest type (https://api.parliament.uk/historic-hansard/commons/1960/dec/05/victor-bomber)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "StrikeHeavy",
+  "unit_size": null,
+  "crew": 5,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "raf_vulcan": {
+  "name": "Vulcan B2 bomber",
+  "kind": "strike",
+  "supplier": "UK",
+  "price": [
+   [
+    1.0,
+    "GBP",
+    1963,
+    "high",
+    "already in tools/costs.csv: Hansard 27 Feb 1963"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "StrikeHeavy",
+  "unit_size": null,
+  "crew": 5,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "ran_a-4g": {
+  "name": "A-4G Skyhawk",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    0.92,
+    "AUP",
+    1965,
+    "medium",
+    "already in tools/costs.csv: 10 Skyhawks including 2 trainers for £9.2m / 10 (Navy Minister Chaney 26 Oct 1965 via Australian Aviation)"
+   ]
+  ],
+  "build_months": 21,
+  "measure": "order",
+  "loadouts": "Strike+AntiShip+AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "rn_canberra": {
+  "name": "Canberra bomber",
+  "kind": "strike",
+  "supplier": "UK",
+  "price": [
+   [
+    0.294,
+    "GBP",
+    1957,
+    "medium",
+    "already in tools/costs.csv: Indian contract £20m for 68 Canberras / 68 (Flight Feb 1957 via FlightGlobal 20 Feb 2007)"
+   ]
+  ],
+  "build_months": 35,
+  "measure": "order",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 3,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "rn_nimrod_mr1": {
+  "name": "Nimrod MR1",
+  "kind": "patrol",
+  "supplier": "UK",
+  "price": [
+   [
+    12.0,
+    "GBP",
+    1985,
+    "low",
+    "already in tools/costs.csv: stands in with the Nimrod MR2 unit production cost; the MR2 is a converted MR1 (Hansard 22 Apr 1985)"
+   ]
+  ],
+  "build_months": 44,
+  "measure": "order",
+  "loadouts": "ASW",
+  "unit_size": null,
+  "crew": 13,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "rn_wasp_has1": {
+  "name": "Wasp HAS1",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "price": [
+   [
+    0.35,
+    "USD",
+    1965,
+    "medium",
+    "New Zealand bought 2 for NZ£0.25m, at US$2.78 to the pound; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers). Replaces the $0.25m analogy in costs.csv"
+   ]
+  ],
+  "build_months": 7,
+  "measure": "order",
+  "loadouts": "ASW+AntiShip",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "rn_wessex_has1": {
+  "name": "Wessex HAS1",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "price": [
+   [
+    0.259,
+    "AUP",
+    1962,
+    "medium",
+    "Australia bought 27 HAS31, the export HAS1, for £7m; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Transport",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "rn_wessex_has3": {
+  "name": "Wessex HAS3",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "price": [
+   [
+    0.259,
+    "AUP",
+    1962,
+    "low",
+    "already in tools/costs.csv: RAN 27 Wessex 31 for A£7m including spares; a HAS.1-type export, not the HAS.3 (Australian Aviation ADF series no. 7)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "loadouts": "ASW",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "rn_wessex_hu5": {
+  "name": "Wessex HU5",
+  "kind": "helicopter",
+  "supplier": "UK",
+  "price": [
+   [
+    0.259,
+    "AUP",
+    1962,
+    "low",
+    "as the HAS1 sold to Australia; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "loadouts": "AntiShip",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usaf_b-52d": {
+  "name": "B-52D bomber",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    6.58,
+    "USD",
+    1956,
+    "high",
+    "flyaway; Knaack, Encyclopedia of US Air Force Aircraft vol. 2 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeTwo)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "StrikeHeavy",
+  "unit_size": null,
+  "crew": 6,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": [
+   6420,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "usaf_b-52g": {
+  "name": "B-52G bomber",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    7.69,
+    "USD",
+    1959,
+    "high",
+    "already in tools/costs.csv: flyaway cost per production aircraft (Knaack Post-World War II Bombers 1988 p. 281)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "AntiShipHeavy+StrikeHeavy",
+  "unit_size": null,
+  "crew": 6,
+  "crew_measure": "guess",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "usaf_f-15a": {
+  "name": "F-15A Eagle",
+  "kind": "fighter",
+  "supplier": "USA",
+  "price": [
+   [
+    11.33,
+    "USD",
+    1976,
+    "high",
+    "FY1976 flyaway, 108 for $1223.4m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   3518,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "usaf_f-15c": {
+  "name": "F-15C Eagle",
+  "kind": "fighter",
+  "supplier": "USA",
+  "price": [
+   [
+    14.5,
+    "USD",
+    1979,
+    "high",
+    "FY1979 flyaway, 78 for $1130.8m, the year the C began; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035). Replaces the undated fact-sheet $29.9m in costs.csv"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "order",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   3518,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "usaf_f-4d": {
+  "name": "F-4D Phantom II",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    1.6,
+    "USD",
+    1966,
+    "high",
+    "FY1966 flyaway, 519 for $831.7m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035); Knaack gives $1.7m average"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike+AirToAir",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   2660,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "usaf_f-5a": {
+  "name": "F-5A Freedom Fighter",
+  "kind": "fighter",
+  "supplier": "USA",
+  "price": [
+   [
+    0.756,
+    "USD",
+    1965,
+    "high",
+    "flyaway; year taken as the middle of its buys; Knaack, Encyclopedia of US Air Force Aircraft vol. 1 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeOne). The Philippines got 22 for $13.3m in 1964 (SIPRI)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AirToAir+Strike",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": [
+   326,
+   "USD",
+   1973,
+   "high",
+   "Knaack, Encyclopedia of US Air Force Aircraft vol. 1 (https://archive.org/details/EncyclopediaOfUSAirForceAircraftAndMissileSystemsVolumeOne)"
+  ]
+ },
+ "usmc_ah-1t": {
+  "name": "AH-1T SeaCobra",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    2.19,
+    "USD",
+    1977,
+    "high",
+    "FY1977 flyaway, 23 for $50.42m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "guess",
+  "loadouts": "AntiArmor",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usmc_av-8a": {
+  "name": "AV-8C Harrier",
+  "kind": "strike",
+  "supplier": "UK",
+  "price": [
+   [
+    3.72,
+    "USD",
+    1973,
+    "medium",
+    "already in tools/costs.csv: FY1973 programme 30 aircraft for $111.6m; total programme cost / 30 (Senate DoD Appropriations FY1975 hearings pt 3 p. 809)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "Strike+AntiShip+AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_a-3b": {
+  "name": "A-3B Skywarrior",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    2.41,
+    "USD",
+    1956,
+    "high",
+    "FY1956 flyaway, 40 for about $96.2m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 3,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_ea-6b": {
+  "name": "EA-6B Prowler",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    38.25,
+    "USD",
+    1982,
+    "medium",
+    "already in tools/costs.csv: FY1982 amended request 6 for $229.5m net; flyaway and support / 6 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "guess",
+  "loadouts": "SEADAdvanced",
+  "unit_size": 4,
+  "crew": 4,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_f-4j": {
+  "name": "F-4J Phantom II",
+  "kind": "fighter",
+  "supplier": "USA",
+  "price": [
+   [
+    9.3,
+    "USD",
+    1988,
+    "medium",
+    "already in tools/costs.csv: average flyaway in 1988 dollars (CBO Naval Combat Aircraft 1987)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "guess",
+  "loadouts": "AirToAir+Strike",
+  "unit_size": 12,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   2250,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "usn_fa-18a": {
+  "name": "F/A-18A Hornet",
+  "kind": "strike",
+  "supplier": "USA",
+  "price": [
+   [
+    26.4,
+    "USD",
+    1988,
+    "high",
+    "already in tools/costs.csv: unit procurement (CBO 1987)"
+   ]
+  ],
+  "build_months": 30,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike+AirToAir",
+  "unit_size": 12,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_p-2h": {
+  "name": "P-2H Neptune",
+  "kind": "patrol",
+  "supplier": "USA",
+  "price": [
+   [
+    1.61,
+    "USD",
+    1960,
+    "high",
+    "FY1960 flyaway, 26 for $41.953m; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "ASW+StrikeHeavy",
+  "unit_size": null,
+  "crew": 8,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "usn_ra-3b": {
+  "name": "RA-3B Skywarrior",
+  "kind": "patrol",
+  "supplier": "USA",
+  "price": [
+   [
+    2.41,
+    "USD",
+    1956,
+    "low",
+    "as the A-3B bomber; camera fit not priced; TASC/MCR, US Military Aircraft Cost Handbook, 1983 (https://archive.org/details/DTIC_ADA136035)"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "Recon",
+  "unit_size": null,
+  "crew": 3,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_ra-5c": {
+  "name": "RA-5C Vigilante",
+  "kind": "patrol",
+  "supplier": "USA",
+  "price": [
+   [
+    6.5,
+    "USD",
+    1965,
+    "guess",
+    "between the F-4D at $1.6m in 1966 and the larger F-111A at $8.2m; one undated aggregator gives $10m"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "guess",
+  "loadouts": "Recon",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_s-2e": {
+  "name": "S-2E Tracker",
+  "kind": "patrol",
+  "supplier": "USA",
+  "price": [
+   [
+    1.97,
+    "AUD",
+    1966,
+    "medium",
+    "Australia: A$46m for 14 S-2E and 10 A-4G, less the A-4Gs at £9.2m (A$18.4m), over 14; may include spares; SIPRI arms transfers register (https://www.sipri.org/databases/armstransfers). The $0.2m in costs.csv is for second-hand aircraft"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "ASW+ASWBomb",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "usn_sh-2f": {
+  "name": "SH-2F Seasprite",
+  "kind": "helicopter",
+  "supplier": "USA",
+  "price": [
+   [
+    11.81,
+    "USD",
+    1982,
+    "medium",
+    "already in tools/costs.csv: FY1982 amended request 18 new SH-2F for $212.6m net; flyaway and support / 18 (Senate DoD Appropriations FY1982 hearings pt 4 p. 444)"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "order",
+  "loadouts": "ASW",
+  "unit_size": null,
+  "crew": 3,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": [
+   722,
+   "USD",
+   1980,
+   "high",
+   "IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
+  ]
+ },
+ "wp_ka-25": {
+  "name": "Ka-25PL helicopter",
+  "kind": "helicopter",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.3,
+    "SUR",
+    1970,
+    "guess",
+    "as the Ka-25TS estimate in tools/costs.csv"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "ASWKiller+ASWBomb",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "wp_ka-25ts": {
+  "name": "Ka-25TS targeting helicopter",
+  "kind": "helicopter",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.3,
+    "SUR",
+    1970,
+    "low",
+    "already in tools/costs.csv: no published price; estimate"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "loadouts": "AEW",
+  "unit_size": null,
+  "crew": 4,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "wp_ka-29": {
+  "name": "Ka-29 assault helicopter",
+  "kind": "helicopter",
+  "supplier": "USSR",
+  "price": [
+   [
+    1.0,
+    "SUR",
+    1982,
+    "guess",
+    "as the Ka-27 estimate in tools/costs.csv, the same airframe"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "loadouts": "Strike",
+  "unit_size": null,
+  "crew": 3,
+  "crew_measure": "guess",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "wp_lim-6": {
+  "name": "Lim-6 fighter-bomber",
+  "kind": "strike",
+  "supplier": "Poland (not a supplier in the mod)",
+  "price": [
+   [
+    0.13,
+    "USD",
+    1966,
+    "low",
+    "as the MiG-17, which it copies: CIA value in tools/costs.csv"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "loadouts": "Strike+StrikeHeavy",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-23mld": {
+  "name": "MiG-23MLD",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "price": [
+   [
+    1.9,
+    "SUR",
+    1984,
+    "low",
+    "already in tools/costs.csv: no published price; estimate"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-25bm": {
+  "name": "MiG-25BM",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.0,
+    "SUR",
+    1970,
+    "guess",
+    "as the interceptor; factory price of the early MiG-25, in tools/costs.csv (ru.wikipedia)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "loadouts": "SEAD",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-25p": {
+  "name": "MiG-25P",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.0,
+    "SUR",
+    1970,
+    "medium",
+    "factory price of the early MiG-25, in tools/costs.csv (ru.wikipedia)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AirToAirIntercept",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-25pd": {
+  "name": "MiG-25PD",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.0,
+    "SUR",
+    1970,
+    "medium",
+    "already in tools/costs.csv: factory price of the early MiG-25 (ru.wikipedia)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AirToAirIntercept",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-25rb": {
+  "name": "MiG-25RB",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    3.0,
+    "SUR",
+    1970,
+    "low",
+    "as the interceptor; factory price of the early MiG-25, in tools/costs.csv (ru.wikipedia)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "Strike+Recon",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_mig-27": {
+  "name": "MiG-27",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    4.0,
+    "USD",
+    1985,
+    "low",
+    "middle of \"$3-5 million per unit (1980s values)\", the Indian MiG-27M (https://idrw.org/mig-23-and-mig-27-how-indias-flawed-procurement-choices-hastened-iaf-squadron-decline/)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_su-15": {
+  "name": "Su-15",
+  "kind": "fighter",
+  "supplier": "USSR",
+  "price": [
+   [
+    1.2,
+    "SUR",
+    1970,
+    "guess",
+    "above the MiG-21 at 0.5m roubles in 1971 and well below the MiG-25 at 3m"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "loadouts": "AirToAir",
+  "unit_size": null,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_su-24m": {
+  "name": "Su-24M",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    5.0,
+    "SUR",
+    1985,
+    "low",
+    "already in tools/costs.csv: no published price; estimate"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "AntiShip+Strike",
+  "unit_size": null,
+  "crew": 2,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_tu-16": {
+  "name": "Tu-16 bomber",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    0.8005,
+    "SUR",
+    1967,
+    "medium",
+    "already in tools/costs.csv: unit cost 800500 roubles in 1967 (ru.wikipedia infobox; no footnote)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "order",
+  "loadouts": "StrikeHeavy+Strike",
+  "unit_size": 11,
+  "crew": 7,
+  "crew_measure": "source",
+  "carrier_capable": false,
+  "hour_cost": null
+ },
+ "wp_yak-38": {
+  "name": "Yak-38",
+  "kind": "strike",
+  "supplier": "USSR",
+  "price": [
+   [
+    1.5,
+    "SUR",
+    1978,
+    "low",
+    "already in tools/costs.csv: no published price; estimate"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "loadouts": "Strike+AntiShip+AirToAir",
+  "unit_size": 12,
+  "crew": 1,
+  "crew_measure": "source",
+  "carrier_capable": true,
+  "hour_cost": null
+ },
+ "_weapons": {
+  "fr_as11": [
+   0.0019,
+   "USD",
+   1968,
+   "low",
+   "SS.11, about $1,900 in the late 1960s (https://weaponsystems.net/system/1468-Nord+SS.11)"
+  ],
+  "fr_as12": [
+   0.008,
+   "USD",
+   1968,
+   "guess",
+   "about four times the AS.11, a missile well under half its weight"
+  ],
+  "fr_super-530f": [
+   0.275,
+   "USD",
+   1980,
+   "low",
+   "the existing w:fr_super530* row does not match this name because of the hyphen"
+  ],
+  "fr_samp_*": [
+   0.001,
+   "USD",
+   1975,
+   "low",
+   "as the other iron bombs in costs.csv"
+  ],
+  "usa_bgm-71a": [
+   0.0039,
+   "USD",
+   1972,
+   "medium",
+   "Netherlands bought 5376 for $21m; SIPRI"
+  ],
+  "usn_agm-65*": [
+   0.0228,
+   "USD",
+   1972,
+   "medium",
+   "Iran bought 2500 for $57m; SIPRI. A 1984 US list gives $17,033 (https://www.bulletpicker.com/pdf/Weapons-File-1984.pdf)"
+  ],
+  "usn_agm-88*": [
+   0.288,
+   "USD",
+   1984,
+   "medium",
+   "US Weapons File 1984 (https://www.bulletpicker.com/pdf/Weapons-File-1984.pdf)"
+  ],
+  "usaf_aim-9[ej]": [
+   0.0267,
+   "USD",
+   1977,
+   "medium",
+   "Greece bought 300 AIM-9J for $8m; SIPRI. The AIM-9E should cost less"
+  ],
+  "usn_mk13": [
+   0.05,
+   "USD",
+   1965,
+   "guess",
+   "as the Mk 44; the Mk 13 was a wartime torpedo out of production"
+  ],
+  "is_gabriel_3as": [
+   0.2,
+   "USD",
+   1982,
+   "guess",
+   "as the Exocet"
+  ],
+  "wp_at-1": [
+   0.05,
+   "USD",
+   1965,
+   "guess",
+   "as the Mk 44"
+  ],
+  "wp_aa-3*": [
+   0.06,
+   "USD",
+   1970,
+   "guess",
+   "two-thirds of the AA-7 estimate in costs.csv"
+  ],
+  "wp_as-11": [
+   0.288,
+   "USD",
+   1984,
+   "guess",
+   "as the HARM"
+  ],
+  "pla_yj-1": [
+   0.5,
+   "USD",
+   1988,
+   "guess",
+   "as the YJ-8 estimate in costs.csv"
+  ]
+ }
+}

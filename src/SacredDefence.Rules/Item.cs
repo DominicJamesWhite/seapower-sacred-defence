@@ -16,7 +16,8 @@ public class Item
     /// <summary>The game's type code, such as DD, FFG or Fighter, from its English name files.</summary>
     public string Type = "";
     public string Supplier;
-    /// <summary>Second-hand: "price" if the price is already that of a second-hand sale, "no" if never offered, or empty.</summary>
+    /// <summary>Second-hand: "price" if the price is already that of a second-hand sale, "only" if it
+    /// is sold no other way and so never in a starting navy, "no" if never offered, or empty.</summary>
     public string SecondHand = "";
     public int BuildMonths;
     /// <summary>Millions of today's US dollars: hull plus the missiles and torpedoes it carries.</summary>

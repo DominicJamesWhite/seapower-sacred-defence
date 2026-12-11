@@ -163,3 +163,92 @@ wp_skr_krivak2,14,4000,medium,russianships.info; navypedia
 wp_skr_krivak2,18,3515,medium,russianships.info
 wp_skr_krivak2,24,3155,medium,russianships.info
 wp_skr_krivak2,32,1240,medium,russianships.info
+# Sources: tools/research/other-ships-*.md.
+usn_avp_barnegat,12,6000,low,en.wikipedia; navypedia gives 18000
+usn_avp_barnegat_mod,12,6000,low,en.wikipedia; navypedia gives 18000
+usn_cg_belknap_72,20,7100,medium,navypedia
+usn_cg_leahy_68,20,8000,high,navypedia; en.wikipedia
+usn_clg_oklahoma_city,15,11000,medium,navypedia; en.wikipedia; Cleveland class as built
+usn_dd_gearing,20,4500,medium,navypedia; en.wikipedia; as built
+usn_dd_gearing_fram2_mod,20,4500,low,navypedia; Gearing as built
+usn_dd_spruance_abl,20,6000,high,FAS; NavSource; navypedia
+usn_dd_spruance_abl,30,3300,low,cmano-db; Wikipedia talk page
+usn_dd_spruance_vls,20,6000,high,FAS; NavSource; navypedia
+usn_dd_spruance_vls,30,3300,low,cmano-db; Wikipedia talk page
+usn_ddg_adams_early_68,20,4500,high,navypedia; en.wikipedia
+usn_ddg_adams_late_68,20,4500,high,navypedia; en.wikipedia
+usn_ddg_coontz_68,20,5000,high,navypedia; en.wikipedia
+usn_ff_knox,20,4500,medium,en.wikipedia; navypedia
+usn_ff_knox_72,20,4500,medium,en.wikipedia; navypedia
+usn_ffg_oliver_hazard_perry_longhull,18,5000,low,en.wikipedia
+usn_ffg_oliver_hazard_perry_longhull,20,4500,medium,en.wikipedia; navypedia gives 4200
+usn_lsm_lsm1,12,4900,medium,navypedia; en.wikipedia gives 5000 at 7 kt
+usn_pb_pgm-39,11,1400,medium,navypedia; Philippine boats
+rn_dd_battle,20,4400,high,navypedia; en.wikipedia
+rn_dd_c-class,20,4675,medium,navypedia; en.wikipedia
+rn_dd_c-class,32,1400,low,en.wikipedia; C class
+rn_dd_z-class,20,4675,medium,navypedia; en.wikipedia
+rn_dd_z-class,32,1400,low,en.wikipedia; C class
+rn_ddg_county_batch2,20,3500,low,GlobalSecurity; navypedia gives 28 kt
+rn_ddg_sheffield_batch0,13.8,4200,medium,en.wikipedia; seaforces
+rn_ddg_sheffield_batch0,18,4000,low,losbarcosdeeugenio
+wp_msc_T43K,10,3200,medium,russianships.info (254K)
+wp_msc_kondor,15,1900,low,"en.wikipedia; speed not given, taken as the Kondor II's 15"
+wp_msc_kondor_II,15,2000,medium,navypedia
+wp_msc_kondor_II_85,15,2000,medium,navypedia
+wp_pb_don,12,3000,medium,russianships.info
+wp_pb_zhuk,13,450,medium,russianships.info
+wp_pb_zhuk_ME,13,450,medium,russianships.info
+wp_pt_libelle,34,300,low,en.wikipedia
+wp_pt_p4,35,450,medium,russianships.info; ru.wikipedia (123K)
+wp_pt_p6,14,1000,medium,russianships.info; ru.wikipedia
+wp_pt_p6,33,600,medium,russianships.info; ru.wikipedia
+wp_pt_shershen,13,1700,medium,russianships.info
+wp_pt_shershen,30,800,medium,russianships.info
+wp_pt_shershen,35,600,medium,russianships.info
+wp_pt_shershen-e,13,1700,medium,russianships.info
+wp_pt_shershen-e,30,800,medium,russianships.info
+wp_pt_shershen-e,35,600,medium,russianships.info
+wp_pt_shershen-er,13,1700,medium,russianships.info
+wp_pt_shershen-er,30,800,medium,russianships.info
+wp_pt_shershen-er,35,600,medium,russianships.info
+wp_pt_stenka,11.4,1910,medium,russianships.info
+wp_pt_stenka,20,800,medium,russianships.info
+wp_pt_stenka,35.6,490,medium,russianships.info
+wp_pt_turya,14,1450,medium,russianships.info
+wp_pt_turya,37,600,medium,russianships.info
+wp_pt_wisla,16,410,medium,pl.wikipedia
+wp_ptg_osa1,14,1800,medium,russianships.info
+wp_ptg_osa1,30,800,medium,russianships.info
+wp_ptg_tarantul_re,13,2200,medium,ru.wikipedia (1241RE)
+wp_ptg_tarantul_re,36,400,medium,ru.wikipedia (1241RE)
+wp_skr_petya3,14,1800,medium,russianships.info (159AE)
+wp_vt_boris_chilikin,12,12000,medium,russianships.info
+wp_vt_boris_chilikin,16,10000,medium,russianships.info
+wp_vt_kazbek,12,10000,medium,russianships.info
+fgs_ddg_lutjens,20,4500,medium,navypedia
+knm_msc_sauda,10,2500,medium,navypedia
+ln_ptg_beir_grassa,15,1600,medium,navypedia
+ins_ff_blackwood,12,4500,medium,"navypedia, Indian ships; en.wikipedia 5200"
+ins_pt_saar,15,2500,medium,navypedia; en.wikipedia
+ins_ptg_saar_2,15,2500,medium,navypedia; en.wikipedia
+ins_ptg_saar_3,15,2500,medium,navypedia; en.wikipedia
+ins_ptg_aliya,17,4000,medium,navypedia; en.wikipedia 4800 at 19
+ins_ptg_hetz,17,4000,medium,navypedia (Romah); en.wikipedia 4800 at 19
+ir_ffg_alvand,15,5000,medium,navypedia; en.wikipedia
+ir_pf_bayandor,15,3000,medium,navypedia; en.wikipedia 2500 at no set speed
+ir_pt_kaivan,15,1500,medium,navypedia; en.wikipedia 1230 at 12 for the US Type A
+ir_ptg_kaivan,15,1500,medium,navypedia; en.wikipedia 1230 at 12 for the US Type A
+ir_pt_parvin,10,1500,medium,navypedia
+ir_pt_parvin,17,1140,medium,en.wikipedia
+plan_ap_qiongsha,11,2500,medium,navypedia
+plan_msc_type_010,10,3200,medium,navypedia
+plan_pt_shanghai2,16.5,750,medium,navypedia; en.wikipedia
+plan_pt_shanghai2b,16.5,750,medium,navypedia; en.wikipedia
+plan_ptg_type_024,24,500,medium,navypedia; en.wikipedia
+plan_ptg_type_024,30,400,low,en.wikipedia
+ran_ddg_perth,15,6000,medium,en.wikipedia (Jane's 1998-99)
+ran_ddg_perth,20,4500,medium,navypedia
+ran_ddg_perth,30,2000,medium,en.wikipedia (Jane's 1998-99)
+ran_ffg_adelaide_shorthull,18,5000,medium,navypedia
+ran_ffg_adelaide_shorthull,20,4500,medium,en.wikipedia

@@ -1,0 +1,96 @@
+# Real prices that tools/price_model.py learns from. One row per price; rows with the same class count as one class.
+# group: surface, submarine or support (landing ships, sweepers and supply ships). Carriers are surface with carrier=1.
+# side: west or east. tonnes, knots, crew: only for a ship with no game file. tools/price_model.py reads the rest from the game.
+# air_defence: 0 none, 1 short-range missiles, 2 missiles reaching 20 km or more; only for a ship with no game file.
+class,key,group,side,country,nuclear,carrier,amount,currency,year,tonnes,knots,air_defence,source
+Knox,usn_ff_knox,surface,west,USA,0,0,31,USD,1967,,,,costs.csv: programme average
+Perry,usn_ffg_oliver_hazard_perry,surface,west,USA,0,0,194,USD,1980,,,,costs.csv: programme average (GAO PSAD-79-21)
+Adams,ran_ddg_perth,surface,west,USA,0,0,40,AUD,1962,,,,other-asia.json: Perth without missiles; built in the USA
+Spruance family,usn_dd_spruance,surface,west,USA,0,0,110,USD,1975,,,,costs.csv: press figure
+Spruance family,usn_ddg_kidd,surface,west,USA,0,0,350,USD,1979,,,,costs.csv: Washington Post
+Spruance family,usn_cg_ticonderoga,surface,west,USA,0,0,1018,USD,1982,,,,costs.csv: CBO 1982
+California and Virginia,usn_cgn_virginia,surface,west,USA,1,0,278,USD,1973,,,,costs.csv: GAO 1973
+California and Virginia,usn_cgn_california,surface,west,USA,1,0,200,USD,1972,,,,costs.csv: globalsecurity.org
+Long Beach,usn_cgn_long_beach_73,surface,west,USA,1,0,320,USD,1961,,,,costs.csv: cost at commissioning
+Newport,usn_lst_newport,support,west,USA,0,0,14.8,USD,1966,,,,costs.csv: shipbuilder price only
+Austin,usn_lpd_austin,support,west,USA,0,0,24,USD,1965,,,,costs.csv: shipbuilder price only
+Charleston,usn_lka_charleston,support,west,USA,0,0,19.5,USD,1965,,,,costs.csv: shipbuilder price only
+Tarawa,usn_lha_tarawa,support,west,USA,0,0,159,USD,1969,,,,costs.csv: shipbuilder price only
+Sacramento,usn_aoe_sacramento,support,west,USA,0,0,66,USD,1961,,,,costs.csv: estimate when authorised
+Adjutant,usn_msc_adjutant,support,west,USA,0,0,2.99,USD,1952,,,,costs.csv: FY1953 programme
+Aggressive,usn_mso_aggressive,support,west,USA,0,0,4.97,USD,1952,,,,costs.csv: FY1953 programme
+Forrestal,usn_cv_forrestal_75,surface,west,USA,0,1,188.9,USD,1954,,,,costs.csv: Polmar
+Kitty Hawk,usn_cv_kitty_hawk,surface,west,USA,0,1,265.2,USD,1959,,,,costs.csv: Polmar
+Kitty Hawk,usn_cv_america_79,surface,west,USA,0,1,248.8,USD,1963,,,,costs.csv: Polmar
+Enterprise,usn_cvn_enterprise,surface,west,USA,1,1,451.3,USD,1960,,,,costs.csv: Polmar
+Nimitz,usn_cvn_nimitz,surface,west,USA,1,1,1881,USD,1976,,,,costs.csv: Polmar
+Skipjack,usn_ssn_skipjack,submarine,west,USA,1,0,40,USD,1959,,,,other-us-uk.json: Wikipedia without a citation
+Sturgeon,usn_ssn_sturgeon,submarine,west,USA,1,0,75,USD,1966,,,,other-us-uk.json: Navy-yard price
+Lafayette,usn_ssbn_lafayette,submarine,west,USA,1,0,116.2,USD,1963,,,,other-us-uk.json: nuclearcompanion.com
+Los Angeles,usn_ssn_los_angeles,submarine,west,USA,1,0,434,USD,1982,,,,other-us-uk.json: SAR programme average
+Rothesay and Leander,rn_ff_rothesay,surface,west,UK,0,0,3.715,GBP,1961,,,,costs.csv: Navy Estimates
+Rothesay and Leander,rn_ff_leander,surface,west,UK,0,0,4.63,GBP,1964,,,,costs.csv: Navy Estimates
+Leopard,,surface,west,UK,0,0,2.914,GBP,1958,2520,24,0,"en.wikipedia Leopard-class frigate, HMS Puma (Navy Estimates 1958); 2300 long tons standard plus fuel and stores"
+Tribal,,surface,west,UK,0,0,4.75,GBP,1964,2700,27,1,"en.wikipedia Tribal-class frigate, the middle ship (Defence Estimates 1964); 2300 long tons standard plus fuel and stores"
+Blackwood,ins_ff_blackwood,surface,west,UK,0,0,1.576,GBP,1957,,,,other-asia.json: Navy Estimates
+Amazon,rn_ff_amazon,surface,west,UK,0,0,16.8,GBP,1974,,,,costs.csv: Hansard
+County,rn_ddg_county_batch1,surface,west,UK,0,0,13.5,GBP,1963,,,,costs.csv: Navy Estimates
+County,rn_ddg_county_batch2,surface,west,UK,0,0,15.25,GBP,1967,,,,costs.csv: Defence Estimates
+Broadsword,rn_ff_broadsword,surface,west,UK,0,0,68.6,GBP,1979,,,,costs.csv: Hansard
+Sheffield,rn_ddg_sheffield,surface,west,UK,0,0,23.2,GBP,1975,,,,costs.csv: Hansard
+Sheffield,rn_ddg_sheffield_batch2,surface,west,UK,0,0,60.1,GBP,1980,,,,costs.csv: Hansard
+Bristol,rn_ddg_bristol,surface,west,UK,0,0,24.217,GBP,1973,,,,costs.csv: Defence Estimates
+Invincible,rn_cvs_invincible,surface,west,UK,0,1,184.5,GBP,1980,,,,costs.csv: Hansard
+Hermes,rn_cv_centaur,surface,west,UK,0,1,18.5,GBP,1959,,,,costs.csv: Hansard; the original build only
+Fearless,rn_lpd_fearless,support,west,UK,0,0,11.25,GBP,1966,,,,costs.csv: Defence Estimates
+Round Table,rn_lsl_roundtable,support,west,UK,0,0,2.0,GBP,1963,,,,costs.csv: announced cost
+Valiant and Churchill,rn_ssn_valiant,submarine,west,UK,1,0,23.4,GBP,1967,,,,other-us-uk.json: Defence Estimates
+Valiant and Churchill,rn_ssn_churchill,submarine,west,UK,1,0,24.858,GBP,1971,,,,other-us-uk.json: Defence Estimates
+Swiftsure,rn_ssn_swiftsure,submarine,west,UK,1,0,41.3,GBP,1976,,,,other-us-uk.json: Hansard
+Trafalgar,rn_ssn_trafalgar,submarine,west,UK,1,0,200,GBP,1984,,,,other-us-uk.json: Jane's
+Dreadnought,,submarine,west,UK,1,0,18.4,GBP,1963,4064,28,0,en.wikipedia HMS Dreadnought (S101): Defence Estimates 1964
+Resolution,,submarine,west,UK,1,0,39.1,GBP,1968,8500,25,0,en.wikipedia Resolution-class submarine: mean of four (Defence Estimates 1968-70); 8400 long tons submerged
+Oberon and Porpoise,rn_ss_porpoise,submarine,west,UK,0,0,2.34,GBP,1959,,,,other-us-uk.json: The Times
+Oberon and Porpoise,rn_ss_oberon,submarine,west,UK,0,0,4.0,GBP,1965,,,,costs.csv: Hansard export value
+Alvand,ir_ffg_alvand,surface,west,UK,0,0,6.5,GBP,1966,,,,other-asia.json: Navypedia
+Daphne,fr_ss_daphne,submarine,west,France,0,0,8,ZAR,1967,,,,costs.csv: South African contract
+Daphne,es_ssk_delfin,submarine,west,France,0,0,11.7,USD,1964,,,,other-europe.json: Spanish price
+Tiger,fgs_ptg_tiger,surface,west,France,0,0,35,DEM,1970,,,,costs.csv: fixed price without missiles
+Type 209,fgs_ss_type_209-1200,submarine,west,Germany,0,0,41.2,DEM,1969,,,,costs.csv: Argentine decree
+Type 201 and 205,fgs_ss_type_205,submarine,west,Germany,0,0,12,DEM,1960,,,,other-europe.json: en.wikipedia
+Sa'ar 4,ins_ptg_saar_4,surface,west,Israel,0,0,10,USD,1973,,,,costs.csv: JTA
+Boghammar,ir_fab_boghammar,surface,west,Sweden,0,0,0.2,USD,1983,,,,other-asia.json: Journal of Commerce
+Yamagumo,jmsdf_dd_yamagumo,surface,west,Japan,0,0,3870,JPY,1962,,,,costs.csv: budget
+Takatsuki,jmsdf_dd_takatsuki,surface,west,Japan,0,0,7010,JPY,1963,,,,costs.csv: budget
+Haruna,jmsdf_ddh_haruna,surface,west,Japan,0,0,9100,JPY,1968,,,,costs.csv: budget
+Tachikaze,jmsdf_ddg_tachikaze,surface,west,Japan,0,0,18500,JPY,1971,,,,costs.csv: budget
+Hatsuyuki,jmsdf_dd_hatsuyuki,surface,west,Japan,0,0,30000,JPY,1977,,,,costs.csv: budget
+Asashio,jmsdf_ss_asashio,submarine,west,Japan,0,0,3971.8,JPY,1963,,,,other-asia.json: Diet record
+Uzushio,jmsdf_ss_uzushio,submarine,west,Japan,0,0,6175,JPY,1967,,,,other-asia.json: Diet record
+Krivak,wp_skr_krivak1,surface,east,USSR,0,0,26,SUR,1970,,,,costs.csv: cost of the lead order
+Kashin,wp_bpk_kashin,surface,east,USSR,0,0,20,SUR,1962,,,,costs.csv: Morskaya Kollektsiya
+Kresta,wp_rkr_kresta1,surface,east,USSR,0,0,29,SUR,1967,,,,costs.csv: Averin
+Kara,wp_bpk_kara,surface,east,USSR,0,0,67,SUR,1975,,,,costs.csv: Mashensky
+Sovremenny,wp_em_sovremenny,surface,east,USSR,0,0,80,SUR,1985,,,,costs.csv: ru.wikipedia
+Slava,wp_rkr_slava,surface,east,USSR,0,0,135.3,SUR,1989,,,,costs.csv: Nezavisimaya Gazeta
+Sverdlov,wp_kr_sverdlov,surface,east,USSR,0,0,50,SUR,1952,,,,costs.csv: Gribovsky
+Victor III,wp_ssn_victor3,submarine,east,USSR,1,0,89,SUR,1985,,,,other-ussr.json: Strana Rosatom
+November,wp_ssn_november,submarine,east,USSR,1,0,12.4,SUR,1960,,,,other-ussr.json: Strana Rosatom
+Oscar,wp_ssgn_oscar1,submarine,east,USSR,1,0,226,SUR,1985,,,,other-ussr.json: deepstorm.ru
+Whiskey,,submarine,east,USSR,0,0,3.867,USD,1962,1350,13,0,CIA export price catalogue ER H 70-3 (other-ships-ussr.md; second-hand-east.md); size from en.wikipedia
+Foxtrot,wp_ss_foxtrot,submarine,east,USSR,0,0,8.8,USD,1965,,,,CIA export price catalogue ER H 70-3 (other-ships-ussr.md)
+Kilo,wp_ss_kilo,submarine,east,USSR,0,0,61.5,USD,1984,,,,costs.csv: Romanian contract
+P-4,wp_pt_p4,surface,east,USSR,0,0,0.2695,USD,1966,,,,CIA export price catalogue (other-ussr.json)
+P-6,wp_pt_p6,surface,east,USSR,0,0,0.583,USD,1960,,,,CIA export price catalogue (other-ussr.json)
+Osa,wp_ptg_osa1,surface,east,USSR,0,0,3.33,USD,1969,,,,CIA export price catalogue (other-ussr.json)
+Komar,wp_ptg_komar,surface,east,USSR,0,0,0.71,USD,1966,,,,CIA export price catalogue (other-ships-ussr.md)
+T-43,wp_msc_T43K,support,east,USSR,0,0,1.444,USD,1966,,,,CIA export price catalogue (other-ussr.json)
+Petya,wp_skr_petya3,surface,east,USSR,0,0,8.03,USD,1965,,,,CIA export price catalogue (other-ussr.json)
+Riga,,surface,east,USSR,0,0,5.361,USD,1960,1416,28,0,CIA export price catalogue (second-hand-east.md); size from en.wikipedia
+Skoryy,,surface,east,USSR,0,0,8.969,USD,1956,3115,36.5,0,CIA export price catalogue (second-hand-east.md); size from en.wikipedia
+Polnocny,,support,east,USSR,0,0,1.56,USD,1965,834,18,0,CIA export price catalogue (second-hand-east.md); size from en.wikipedia
+Don,wp_pb_don,support,east,USSR,0,0,15.31,USD,1960,,,,CIA export price catalogue (other-ussr.json)
+Jianghu,plan_ff_jianghu1,surface,east,China,0,0,12.5,CNY,1977,,,,costs.csv: NetEase
+Jianghu,plan_ff_jianghu2,surface,east,China,0,0,20,CNY,1982,,,,costs.csv: Zhihu
+Jianghu,plan_ff_jianghu3,surface,east,China,0,0,46,CNY,1983,,,,costs.csv: fixed-price contract
+Luda,plan_dd_luda1,surface,east,China,0,0,60,CNY,1970,,,,costs.csv: NetEase

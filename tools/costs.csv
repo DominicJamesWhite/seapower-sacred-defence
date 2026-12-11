@@ -13,17 +13,17 @@ usn_dd_gearing_fram2,8,USD,1945,low,construction; by analogy with the Sumner cla
 usn_dd_gearing_fram2,4.5,USD,1961,medium,FRAM II per ship; Sumner class figure (gyrodynehelicopters.com)
 usn_ff_knox_84,31,USD,1967,medium,programme average 46 ships for $1.425bn (globalsecurity.org)
 usn_ffg_oliver_hazard_perry,194,USD,1980,high,programme average 52 ships for $10.1bn (GAO PSAD-79-21)
-usn_ddg_adams_early,30,USD,1960,low,estimate; unverified table entry of 26.3
-usn_ddg_adams_late,30,USD,1960,low,estimate; unverified table entry of 26.3
+usn_ddg_adams_early,44.8,USD,1962,medium,"sister ship HMAS Perth, built in the USA: A$40m without missiles (SIPRI; Australian War Memorial), at US$1.12; Germany paid about $44m for each of its sisters"
+usn_ddg_adams_late,44.8,USD,1962,medium,"sister ship HMAS Perth, built in the USA: A$40m without missiles (SIPRI; Australian War Memorial), at US$1.12; Germany paid about $44m for each of its sisters"
 usn_phm_pegasus,35.6,USD,1977,medium,Boeing contract $178m for five; shipbuilder only (Maritime Reporter Nov 1977)
 usn_ff_garcia,25,USD,1963,low,estimate from the Knox average
 usn_ffg_brooke,36,USD,1963,low,Garcia estimate plus the cited $11m Tartar premium
 usn_dd_spruance,110,USD,1975,medium,"more than $100m" by the mid-1970s; contract ceiling was $71m in 1970 without weapons
 usn_ddg_kidd,350,USD,1979,medium,about $700m for two (Washington Post 26 Apr 1979)
-usn_cg_belknap,41.5,USD,1963,low,unverified table entry
-usn_cg_leahy,41.6,USD,1960,low,unverified table entry
-usn_ddg_coontz,38,USD,1959,low,estimate between Adams and Leahy
-usn_ddg_mahan,38,USD,1959,low,estimate between Adams and Leahy
+usn_cg_belknap,71.4,USD,1963,guess,estimate from tools/price_model.py; no source found
+usn_cg_leahy,61.2,USD,1960,guess,estimate from tools/price_model.py; no source found
+usn_ddg_coontz,47.4,USD,1959,guess,estimate from tools/price_model.py; no source found
+usn_ddg_mahan,47.4,USD,1959,guess,estimate from tools/price_model.py; no source found
 usn_cg_ticonderoga,1018,USD,1982,high,CBO Building a 600-Ship Navy (1982) table E-1
 usn_cg_bunker_hill,1140,USD,1983,medium,CBO 1982 planning figure for later CG-47s
 usn_cgn_virginia,278,USD,1973,medium,GAO 1973 programme estimate $834m over three ships
@@ -64,7 +64,7 @@ w:usn_rockeye,0.004,USD,1975,low,cluster bomb
 w:usn_zuni,0.001,USD,1975,low,rocket
 
 # ---- Soviet Union: ships. Published rouble build costs where there are any; else roubles per tonne from a sister class ----
-wp_skr_petya2,6,SUR,1964,low,no published cost; at the Kashin's roubles per tonne
+wp_skr_petya2,8.03,USD,1965,high,"list price of the export Petya (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 wp_skr_krivak1,26,SUR,1970,medium,cost of the lead order (Morskaya Kollektsiya 2001 no. 6). CIA: $55m in 1973 dollars
 wp_skr_krivak2,31,SUR,1975,low,estimate from the Krivak I
 wp_bpk_kashin,20,SUR,1962,medium,30m lead ship to 17.5m late ships in 1962 prices (Morskaya Kollektsiya 1999 no. 1)
@@ -72,7 +72,7 @@ wp_bpk_kashin_mod,20,SUR,1962,medium,as built (Morskaya Kollektsiya 1999 no. 1)
 wp_bpk_kashin_mod,5,SUR,1975,low,missile refit; estimate
 wp_bpk_kanin,13,SUR,1960,low,Project 57bis as built; implied by the conversion being half its cost
 wp_bpk_kanin,6.4,SUR,1970,medium,conversion to Project 57A (Kuzin and Nikolsky)
-wp_ptg_osa2,1.5,SUR,1968,low,no published cost; estimate
+wp_ptg_osa2,3.33,USD,1969,high,"list price of the Osa I (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 wp_ptg_tarantul,6,SUR,1985,low,no published cost; estimate
 wp_mrk_nanuchka,7,SUR,1975,low,no published cost; estimate
 wp_mpk_grisha3,10,SUR,1980,low,no published cost; estimate
@@ -246,7 +246,7 @@ wp_ss_kilo,61.5,USD,1984,medium,export price of Romania's Delfinul (Project 877E
 usn_msc_adjutant,2.99,USD,1952,medium,FY1953 programme $59.8m for 20 auxiliary motor minesweepers (H. Rept. 82-1681 2 Apr 1952)
 usn_mso_aggressive,4.97,USD,1952,medium,FY1953 programme $49.7m for 10 minesweepers (H. Rept. 82-1681 2 Apr 1952)
 ir_ptg_combattante_II,35,DEM,1970,low,"as the Tiger: same CMN yard and near-identical hull, ordered three years earlier; no Iranian contract value found"
-wp_ss_foxtrot,7.7,SUR,1959,low,CIA estimate of 4.1m new roubles for the smaller W-class (CIA/RR RA 59-19 Dec 1959) scaled by surfaced displacement 1983 t to 1050 t (en.wikipedia); price year not stated
+wp_ss_foxtrot,8.8,USD,1965,high,"list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 
 # Aircraft, anti-air sites, radars and airbases for Sacred Defence.
 # Sources and checks: tools/research/prices-aircraft-east.md, prices-aircraft-west.md and prices-radars.md.
@@ -284,9 +284,9 @@ nato_small_airbase,475,USD,1980,medium,"a complete main airbase: two new Negev a
 usa_radar_tps-43,2.8,USD,1980,medium,"Saudi Arabia's first contract, $11.1m for four TPS-43 with support and training (Forecast International TPS-70(V) report Sep 1996)"
 
 # GUESSES: no source found for these. Each says what it is scaled from. Replace when a source turns up.
-wp_ptg_komar,0.5,SUR,1968,guess,"Osa II at 1.5m roubles scaled by displacement, 81 t to 235 t; no source found"
+wp_ptg_komar,0.71,USD,1966,high,"list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 plan_ss_romeo,5.4,SUR,1959,guess,"Foxtrot estimate of 7.7m roubles scaled by displacement, 1730 t to 2475 t; Chinese yards were likely cheaper; no source found"
-wp_msc_T43,2,SUR,1960,guess,"Petya II at 6m roubles scaled by displacement gives 3.2m, cut for a simpler diesel ship; no source found"
+wp_msc_T43,1.444,USD,1966,high,"list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 arg_itb_exocet,0.5,USD,1982,guess,"improvised trailer with launchers from a ship, without missiles; no source found"
 pla_hy-2_launcher,1,USD,1985,guess,truck-towed launcher without missiles; no source found
 wp_silkworm_launcher,1,USD,1985,guess,as the HY-2 launcher; no source found
@@ -329,3 +329,160 @@ usn_cv_america_79,248.8,USD,1963,high,construction cost of America in then-year 
 usn_cvn_enterprise,451.3,USD,1960,high,construction cost in then-year dollars; year is the middle of building (Feb 1958 to Nov 1961); aircraft not included (Polmar Ships and Aircraft of the U.S. Fleet 11th ed. 1978 p. 50)
 usn_cvn_nimitz,1881,USD,1976,medium,estimated cost of Nimitz in FY1976 dollars; later ships "in excess of $2 billion each" (Polmar Ships and Aircraft of the U.S. Fleet 11th ed. 1978 p. 48); GAO estimate of Feb 1973 was $646.9m in then-year dollars; CBO 1982 gives $3.5bn in FY1983 dollars for a new CVN
 w:wp_sa-n-7,0.3,USD,1985,low,"no source found; as SM-1MR, like the SA-N-12"
+
+# ---- Ships from tools/research/other-ships-*.md and tools/price_model.py ----
+usn_ss_balao_guppy_ii,0.18,USD,1975,guess,"second-hand; Gearing destroyers sold for about $0.25m in 1974-76 (second-hand-west.md), priced near scrap value, scaled by displacement 2440 t to 3460 t"
+usn_ssn_los_angeles,434,USD,1982,low,"programme average 56 submarines for $24.3bn (Selected Acquisition Report of 30 Sep 1982, quoted by GAO; seen only in a search summary)"
+usn_ssn_los_angeles_76,434,USD,1982,low,"programme average 56 submarines for $24.3bn (Selected Acquisition Report of 30 Sep 1982, quoted by GAO; seen only in a search summary)"
+usn_ssn_permit,47.909,USD,1961,guess,estimate from tools/price_model.py; no source found
+usn_ssn_permit_68,47.909,USD,1961,guess,estimate from tools/price_model.py; no source found
+usn_ssn_skipjack,40,USD,1959,low,"""around $40 million"" a hull (Wikipedia; no citation)"
+usn_ssn_skipjack_68,40,USD,1959,low,"""around $40 million"" a hull (Wikipedia; no citation)"
+usn_ssn_sturgeon,75,USD,1966,medium,"Navy-yard price of Guitarro, Hawkbill, Pintado and Drum; Grayling and Sand Lance $73m (Shipbuilding History)"
+usn_ssn_sturgeon_72,75,USD,1966,medium,"Navy-yard price of Guitarro, Hawkbill, Pintado and Drum; Grayling and Sand Lance $73m (Shipbuilding History)"
+usn_ae_kilauea,25.5,USD,1961,guess,"Sacramento at $66m scaled by displacement, 20500 t to 53000 t"
+usn_avp_barnegat,0.17,USD,1975,guess,"second-hand; Gearing destroyers at about $0.25m in 1974-76, near scrap value, scaled by displacement 2300 t to 3460 t"
+usn_avp_barnegat_mod,0.17,USD,1975,guess,as usn_avp_barnegat; the Harpoon and helicopter deck fit is not priced
+usn_cg_belknap_72,71.398,USD,1963,guess,estimate from tools/price_model.py; no source found
+usn_cg_leahy_68,61.224,USD,1960,guess,estimate from tools/price_model.py; no source found
+usn_cgn_long_beach_73,320,USD,1961,high,"cost at commissioning, as usn_cgn_long_beach_83 in costs.csv without the 1982 refit"
+usn_clg_oklahoma_city,22,USD,1943,guess,"hull; Iowa at $100m scaled by displacement, about 10000 t to 45000 t"
+usn_clg_oklahoma_city,36.1,USD,1968,guess,Talos conversion; the price of the Leahy's own modernisation in 1967-68 (Jane's via Wikipedia)
+usn_dd_gearing,8,USD,1945,low,"construction, as usn_dd_gearing_fram2 in costs.csv"
+usn_dd_gearing,4.5,USD,1961,guess,"FRAM I at the FRAM II price in costs.csv; FRAM I was the larger refit, so likely too low"
+usn_dd_gearing_fram2_mod,0.25,USD,1976,guess,second-hand; two Gearing destroyers sold at $0.25m each in 1976 (second-hand-west.md)
+usn_dd_spruance_abl,110,USD,1975,low,as usn_dd_spruance in costs.csv; the Tomahawk launcher refit is not priced
+usn_dd_spruance_vls,110,USD,1975,low,as usn_dd_spruance in costs.csv; the Tomahawk launcher refit is not priced
+usn_ddg_adams_early_68,44.8,USD,1962,medium,"as its sister: sister ship HMAS Perth, built in the USA: A$40m without missiles (SIPRI; Australian War Memorial), at US$1.12; Germany paid about $44m for each of its sisters"
+usn_ddg_adams_late_68,44.8,USD,1962,medium,"as its sister: sister ship HMAS Perth, built in the USA: A$40m without missiles (SIPRI; Australian War Memorial), at US$1.12; Germany paid about $44m for each of its sisters"
+usn_ddg_coontz_68,47.428,USD,1959,guess,estimate from tools/price_model.py; no source found
+usn_ff_knox,31,USD,1967,medium,as usn_ff_knox_84 in costs.csv
+usn_ff_knox_72,31,USD,1967,medium,as usn_ff_knox_84 in costs.csv
+usn_ffg_oliver_hazard_perry_longhull,194,USD,1980,high,"programme average, as usn_ffg_oliver_hazard_perry in costs.csv"
+usn_lsm_lsm1,0.07,USD,1976,guess,"second-hand; tank landing ships sold at $0.38m (second-hand-west.md), scaled by displacement 1095 t to about 5800 t"
+usn_pb_pgm-39,1.1,USD,1952,guess,"Adjutant minesweeper at $2.99m scaled by displacement, 150 t to 400 t"
+rn_dd_battle,5.86,USD,1939,guess,estimate from tools/price_model.py; no source found
+rn_dd_c-class,4.827,USD,1939,guess,estimate from tools/price_model.py; no source found
+rn_dd_z-class,4.827,USD,1939,guess,estimate from tools/price_model.py; no source found
+rn_ddg_county_batch2,15.25,GBP,1967,medium,as rn_ddg_county_batch2_75 in costs.csv; the four ships cost £14.1m to £16.9m
+rn_ddg_sheffield_batch0,23.2,GBP,1975,high,HMS Sheffield (Hansard 23 Oct 1989)
+rn_ss_porpoise,2.34,GBP,1959,medium,HMS Cachalot (The Times 8 Apr 1961 p. 6 via Wikipedia)
+rn_ssn_churchill,24.858,GBP,1969,high,"HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
+rn_ssn_churchill_late,24.858,GBP,1969,high,"HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
+rn_ssn_valiant,23.4,GBP,1964,high,middle of Valiant £25.3m and Warspite £21.455m (Defence Estimates via Wikipedia)
+rn_ssn_swiftsure,41.3,GBP,1974,high,"HMS Superb, near the middle of £31.1m to £97m (Hansard 23 Oct 1989)"
+rn_ssn_trafalgar,200,GBP,1984,medium,class average at 1984-85 prices (Jane's 1986-87 via Wikipedia)
+wp_ss_romeo,5.4,USD,1963,low,"between the Whiskey at $3.87m (1962) and Foxtrot at $8.8m (1965), each scaled by surfaced displacement to 1330 t: $4.9m and $5.9m (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_ss_tango,54,USD,1984,guess,"no source; midway between the Foxtrot list price ($8.8m in 1965, CIA) scaled to 2640 t and US inflation to 1984 ($39m) and the Kilo export price ($61.5m in 1984) scaled from 2325 t ($70m)"
+wp_ssgn_charlie1,34.459,USD,1969,guess,halfway between a research guess and tools/price_model.py
+wp_ssgn_charlie2,76.194,USD,1975,guess,estimate from tools/price_model.py; no source found
+wp_ssgn_echo2,28.405,USD,1963,guess,halfway between a research guess and tools/price_model.py
+wp_ssgn_oscar1,226,SUR,1985,medium,the slightly larger Project 949A in the mid-1980s (deepstorm.ru via ru.wikipedia). Strana Rosatom (19 Feb 2021) gives 283.5m
+wp_ssn_alfa,57.2,SUR,1978,guess,"guess: no source; roubles per surfaced tonne interpolated between the November (3977 in 1960) and Victor III (19350 in 1985), 2300 t, doubled for the titanium hull and liquid-metal reactor"
+wp_ssn_november,20.329,USD,1960,guess,halfway between a research guess and tools/price_model.py
+wp_ssn_victor1,33.371,USD,1969,guess,halfway between a research guess and tools/price_model.py
+wp_ssn_victor2,68.609,USD,1974,guess,estimate from tools/price_model.py; no source found
+wp_ssn_victor3,89,SUR,1985,medium,Project 671RTMK in the 1980s (Strana Rosatom 19 Feb 2021); the basic RTM taken as the same
+wp_ssn_victor3_imp,89,SUR,1985,medium,Project 671RTMK in the 1980s (Strana Rosatom 19 Feb 2021)
+wp_msc_T43K,1.444,USD,1966,high,"list price of a T-43 for Iraq (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_msc_kondor,1.74,USD,1971,guess,estimate from tools/price_model.py; no source found
+wp_msc_kondor_II,2.148,USD,1971,guess,estimate from tools/price_model.py; no source found
+wp_msc_kondor_II_85,2.148,USD,1971,guess,estimate from tools/price_model.py; no source found
+wp_pb_don,15.31,USD,1960,high,"list price, Indonesia (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_pb_zhuk,0.462,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pb_zhuk_ME,0.462,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pt_libelle,0.424,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pt_p4,0.2695,USD,1966,high,"list price, Tanzania (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_pt_p6,0.583,USD,1960,high,"middle of list prices for Indonesia $562280 and Iraq $603820 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_pt_shershen,1.358,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pt_shershen-e,1.358,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pt_shershen-er,1.358,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_pt_stenka,2.229,USD,1969,guess,estimate from tools/price_model.py; no source found
+wp_pt_turya,2.262,USD,1969,guess,estimate from tools/price_model.py; no source found
+wp_pt_wisla,1.136,USD,1966,guess,estimate from tools/price_model.py; no source found
+wp_ptg_osa1,3.33,USD,1969,high,"list price, India, without missiles; Finland was offered $3.125m in 1965 and Indonesia $3.64m in 1964 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_ptg_tarantul_re,6,SUR,1985,low,as wp_ptg_tarantul
+wp_skr_petya3,8.03,USD,1965,high,"list price, India, which was sold the 159AE export type; the catalogue calls it 159A. Iraq paid $10m in 1966 (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+wp_vt_boris_chilikin,13.4,SUR,1970,low,"CIA rouble model for a Soviet merchant tanker of 6950 t light, between 11.1m at 4860 t and 14.6m at 8100 t; no guns or replenishment gear (CIA SR 77-10069 (1977) tables C and E, CIA-RDP79B00457A001300010001-8)"
+wp_vt_kazbek,10.7,SUR,1970,low,"CIA rouble model for a Soviet merchant tanker of 4450 t light, extended from 11.1m at 4860 t; first-of-class cost, so a long series was cheaper (CIA SR 77-10069 (1977) tables C and E, CIA-RDP79B00457A001300010001-8)"
+fgs_ddg_lutjens,44,USD,1965,low,"SIPRI register gives a $44m deal, read as each ship: three for $44m would be half the cost of an Adams; HMAS Hobart, a sister, cost about A$45m with supplies"
+fgs_ss_type_205,12,DEM,1960,low,"Type 201 at about 12m DM each (en.wikipedia); the 205 is the same order, rebuilt to a corrected design"
+fgs_ss_type_206,6.35,USD,1969,guess,estimate from tools/price_model.py; no source found
+fr_ss_agosta,72.8,USD,1982,guess,"as the Spanish-built Agostas, about 8000m pesetas each in 1982 (es.wikipedia); no French price found"
+knm_msc_sauda,2.99,USD,1952,medium,"as usn_msc_adjutant, the same US class: $59.8m for 20 in FY1953 (H. Rept. 82-1681)"
+knm_ss_kobben,12,DEM,1960,low,Type 201 at about 12m DM each (en.wikipedia); the Kobben is the Type 205 of the same size for Norway; no Norwegian price found
+nrp_ssk_albacora,8,ZAR,1967,medium,"R24m for three South African Daphnes of the same design and period; contract of 10 Apr 1967 (Wessels via Die Volksblad), as fr_ss_daphne"
+ara_ss_santa_fe,0.18,USD,1971,guess,"second-hand: average of 15 major warships the USA sold in 1971 for $2.68m in all (1973 House hearing, second-hand-west.md); no price for this boat found"
+ln_ptg_beir_grassa,30,USD,1981,low,"Tunisia's three larger Combattante III from the same yard for $90m (SIPRI); the one Libyan figure, $60m a boat, is doubtful"
+pns_ss_hangor,8,ZAR,1967,medium,"R24m for three South African Daphnes of the same design and period; contract of 10 Apr 1967 (Wessels via Die Volksblad), as fr_ss_daphne"
+pns_ss_hashmat,72.8,USD,1982,guess,"as the Spanish-built Agostas, about 8000m pesetas each in 1982 (es.wikipedia); no Pakistani price found"
+ins_ff_blackwood,1.576,GBP,1957,high,"mean of the 12 British ships, £1.411m to £1.960m, Navy Estimates 1956-59 (en.wikipedia Blackwood-class frigate)"
+ins_pt_saar,2.947,USD,1969,guess,estimate from tools/price_model.py; no source found
+ins_ptg_saar_2,3.414,USD,1969,guess,estimate from tools/price_model.py; no source found
+ins_ptg_saar_3,3.414,USD,1969,guess,estimate from tools/price_model.py; no source found
+ins_ptg_aliya,11.1,USD,1973,guess,"Sa'ar 4 at $10m (costs.csv) scaled by full displacement, 450 t to 500 t; helicopter or extra weapons not allowed for; no source found"
+ins_ptg_hetz,11.1,USD,1973,guess,"Sa'ar 4 at $10m (costs.csv) scaled by full displacement, 450 t to 500 t; helicopter or extra weapons not allowed for; no source found"
+ins_ss_gal,6.057,USD,1969,guess,estimate from tools/price_model.py; no source found
+ir_ffg_alvand,6.5,GBP,1966,medium,"£6.5m a ship, read from navypedia, which gives no year; order announced 25 Aug 1966. May leave out missiles"
+ir_pf_bayandor,9.764,USD,1964,guess,estimate from tools/price_model.py; no source found
+ir_pt_kaivan,0.4,USD,1956,guess,"20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+ir_ptg_kaivan,0.4,USD,1956,guess,"20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+ir_ptg_kaivan,0.2,USD,1980,guess,fitting the missile launcher and fire control; no source found
+ir_pt_parvin,0.5,USD,1967,guess,"20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+jmsdf_ss_asashio,3971.8,JPY,1963,high,"FY1963 submarine construction budget, total for one boat (Diet, 26 Mar 1963); FY1965's boat ¥3937m, FY1966's ¥4171m"
+jmsdf_ss_uzushio,6175,JPY,1967,high,"FY1967 submarine construction budget, total for one boat (Diet, 9 May 1967); FY1971's boat ¥7566m, FY1973's ¥15232m"
+jmsdf_ss_yushio,44.011,USD,1975,guess,estimate from tools/price_model.py; no source found
+plan_ap_qiongsha,4.0,CNY,1980,guess,"as the Yukan guess in costs.csv, 1840 yuan a tonne, for 2150 t; no source found"
+plan_msc_type_010,1.444,USD,1966,high,"as its sister: list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
+plan_pt_shanghai2,1.25,CNY,1980,guess,"Type 037 at 4m yuan (costs.csv) scaled by displacement, 430 t to 135 t; no source found"
+plan_pt_shanghai2b,1.25,CNY,1980,guess,"Type 037 at 4m yuan (costs.csv) scaled by displacement, 430 t to 135 t; no source found"
+plan_ptg_type_024,1.5,USD,1980,guess,"Type 021 at $4m (costs.csv) scaled by full displacement, 205 t to 79 t; no source found"
+plan_ssg_wuhan,5.4,SUR,1959,guess,"the Romeo hull, itself a guess (costs.csv)"
+plan_ssg_wuhan,1.35,SUR,1985,guess,"conversion to fire missiles, a quarter of the hull; no source found"
+plan_ssn_han,160.914,USD,1992,guess,halfway between a research guess and tools/price_model.py
+ran_ddg_perth,40,AUD,1962,high,"A$80m for the first two (SIPRI); $40m each, or $50m with missiles (Australian War Memorial)"
+ran_ffg_adelaide_shorthull,194,USD,1980,high,as its sister: programme average 52 ships for $10.1bn (GAO PSAD-79-21)
+ran_ss_oberon,4.0,GBP,1965,medium,as its sister: £28m for seven export boats for Australia and Canada (Hansard 18 May 1965); an export order value
+rcn_ss_oberon,4.0,GBP,1965,medium,as its sister: £28m for seven export boats for Australia and Canada (Hansard 18 May 1965); an export order value
+wp_pkr_moskva,88.22,USD,1970,guess,estimate from tools/price_model.py; the CIA figure found leaves out weapons and electronics
+w:fr_e15,0.15,USD,1975,guess,"an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
+w:fr_f17_mod1,0.675,USD,1985,medium,$650000-700000 in mid-1980s dollars (Forecast International; prices-weapons-2.md)
+w:fr_l3,0.15,USD,1975,guess,"an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
+w:fr_l5_mod3,0.5,USD,1989,guess,as the German Seal; no source found
+w:ger_dm1,0.25,USD,1989,guess,half the Seal: the same guidance in a body about half the size; no source found
+w:ger_dm2,0.5,USD,1989,low,Seal family: Norway's 100 DM2A3 for $50m (SIPRI); Forecast International also gives $500000; the DM2 in the game is the earlier version
+w:is_gabriel_2,0.2,USD,1982,guess,as the Exocet in costs.csv; no source found. One account says the missiles cost more than the Cherbourg boats themselves
+w:is_gabriel_3,0.2,USD,1982,guess,as the Exocet in costs.csv; no source found. One account says the missiles cost more than the Cherbourg boats themselves
+w:it_otomat_mk1,0.385,USD,1998,low,"$514800 for the Italian-built Mk 2 in about 2010 (Forecast International sample), moved to 1998 dollars by consumer prices, the last year catalogue.py holds"
+w:it_seakiller_2,0.1,USD,1982,guess,"half an Exocet, for a missile under half its weight; no source found"
+w:jmsdf_type54,0.0444,USD,1967,guess,as the Mk 37; no source found
+w:jmsdf_type80,0.894,USD,1978,guess,as the Mk 48; no source found
+w:knm_tp612,0.25,USD,1989,guess,"half the Tp 613, its simpler forerunner; no source found"
+w:plan_yu-1,0.019,SUR,1985,low,as the Soviet 53-65K (prices-weapons.md)
+w:plan_yu-1g,0.019,SUR,1985,low,as the Soviet 53-65K (prices-weapons.md)
+w:plan_yu-3,0.108,SUR,1985,guess,"as the SET-65 in costs.csv, which some sources say it copies; no source found"
+w:plan_yu-4,0.054,SUR,1985,guess,half a SET-65: a simpler passive homing torpedo; no source found
+w:rn_mark20s,0.15,USD,1975,guess,"homing torpedo, as a Mk 37"
+w:rn_mark23,0.15,USD,1975,guess,"homing torpedo, as a Mk 37"
+w:rn_mark24_mod0,0.483,GBP,1985,low,Tigerfish; £1055m programme to March 1986 (Hansard 3 Jul 1986) / 2184 made (Wikipedia); includes development
+w:rn_mark24_mod1,0.483,GBP,1985,low,Tigerfish; £1055m programme to March 1986 (Hansard 3 Jul 1986) / 2184 made (Wikipedia); includes development
+w:rn_mark8_mod4,0.04,USD,1975,guess,about half a Mk 16: a simpler pre-war design
+w:rn_mark9_mod2,0.04,USD,1975,guess,as Mk 8
+w:usn_mk16,0.075,USD,1975,guess,half a Mk 37: larger but with no homing head
+w:usn_mk37_mod1,0.0444,USD,1967,medium,"Japan paid about ¥16m each in FY1967, at ¥360 to the dollar (Diet, 6 Dec 1974, https://kokkai.ndl.go.jp/txt/107304889X00419741206/380)"
+w:usn_mk37_mod2,0.0444,USD,1967,medium,"Japan paid about ¥16m each in FY1967, at ¥360 to the dollar (Diet, 6 Dec 1974, https://kokkai.ndl.go.jp/txt/107304889X00419741206/380)"
+w:usn_mk37_mod3,0.0444,USD,1967,medium,"Japan paid about ¥16m each in FY1967, at ¥360 to the dollar (Diet, 6 Dec 1974, https://kokkai.ndl.go.jp/txt/107304889X00419741206/380)"
+w:usn_mk37c,0.0444,USD,1967,medium,"Japan paid about ¥16m each in FY1967, at ¥360 to the dollar (Diet, 6 Dec 1974, https://kokkai.ndl.go.jp/txt/107304889X00419741206/380)"
+w:usn_mk48*,0.894,USD,1978,medium,Mk 48 (Polmar in Proceedings Nov 1978 via Wikipedia)
+w:usn_rgm-8h,0.155,USD,1955,guess,"anti-radar Talos, as the standard Talos"
+w:usn_rim-24b,0.06,USD,1965,guess,"Tartar; costs.csv prices the SA-N-1 at this, as a Tartar"
+w:usn_rim-2f,0.06,USD,1957,low,"Terrier, estimate (Popular Mechanics Jul 1957 p. 115 via Wikipedia); an early version"
+w:usn_rim-8,0.155,USD,1955,low,early Talos (GlobalSecurity via Wikipedia); the price fell later
+w:usn_ugm-109b,1.4,USD,1986,medium,as Tomahawk in costs.csv
+w:usn_ugm-109c,1.4,USD,1986,medium,as Tomahawk in costs.csv
+w:wp_45-36nu,0.010951,USD,1966,high,"list price, Tanzania; CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+w:wp_53-38,0.01325,USD,1960,high,"list price, Indonesia 1958-61 ('52-38' in the source); CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+w:wp_53-56v,0.01463,USD,1966,high,"list price, India; CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5"
+w:wp_65-76,0.04,SUR,1985,guess,"the 53-65K's 0.019m, a similar wake-homing torpedo, doubled for twice the weight; no source found"
+w:wp_sa-n-5,0.02,USD,1980,low,"as the SA-N-10 row, a shoulder-launched missile"
+w:wp_ss-n-7,0.4,USD,1975,guess,"as the SS-N-9, its successor; no source found"

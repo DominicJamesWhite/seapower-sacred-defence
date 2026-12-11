@@ -1,0 +1,729 @@
+{
+ "es_ffg_baleares": {
+  "name": "Baleares frigate",
+  "kind": "frigate",
+  "supplier": "Spain",
+  "price": [
+   [
+    31,
+    "USD",
+    1967,
+    "guess",
+    "as the Knox it is based on (costs.csv usn_ff_knox_84); US weapons and sensors; no Spanish price found"
+   ]
+  ],
+  "build_months": 58,
+  "measure": "keel",
+  "crew": 256,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "es_ss_galerna": {
+  "name": "Galerna submarine",
+  "kind": "submarine",
+  "supplier": "Spain",
+  "price": [
+   [
+    72.8,
+    "USD",
+    1982,
+    "low",
+    "Spanish boats 8000m pesetas of 1982, read as each boat, at 110 pesetas to the dollar (es.wikipedia Clase Agosta); Chile's two Type 209/1400 at $159m (SIPRI) support that reading"
+   ]
+  ],
+  "build_months": 99,
+  "measure": "order",
+  "crew": 54,
+  "crew_measure": "source",
+  "endurance_days": 45,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9,
+    8500,
+    "medium",
+    "navypedia, snorkelling"
+   ]
+  ],
+  "running": null
+ },
+ "es_ssk_delfin": {
+  "name": "Delfín submarine",
+  "kind": "submarine",
+  "supplier": "Spain",
+  "price": [
+   [
+    11.7,
+    "USD",
+    1964,
+    "medium",
+    "700m pesetas each for the first two, at 60 pesetas to the dollar; the third rose to 1040m (es.wikipedia Clase Daphné)"
+   ]
+  ],
+  "build_months": 72,
+  "measure": "order",
+  "crew": 47,
+  "crew_measure": "source",
+  "endurance_days": 24,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 7.5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    7.5,
+    4300,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "fgs_ddg_lutjens": {
+  "name": "Lütjens destroyer",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    44,
+    "USD",
+    1965,
+    "low",
+    "SIPRI register gives a $44m deal, read as each ship: three for $44m would be half the cost of an Adams; HMAS Hobart, a sister, cost about A$45m with supplies"
+   ]
+  ],
+  "build_months": 55,
+  "measure": "order",
+  "crew": 333,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    20,
+    4500,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "fgs_ss_type_205": {
+  "name": "Type 205 submarine",
+  "kind": "submarine",
+  "supplier": "West Germany",
+  "price": [
+   [
+    12,
+    "DEM",
+    1960,
+    "low",
+    "Type 201 at about 12m DM each (en.wikipedia); the 205 is the same order, rebuilt to a corrected design"
+   ]
+  ],
+  "build_months": 26,
+  "measure": "keel",
+  "crew": 21,
+  "crew_measure": "source",
+  "endurance_days": 16,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 16,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    3800,
+    "medium",
+    "navypedia, for the Type 201 of the same size"
+   ]
+  ],
+  "running": null
+ },
+ "fgs_ss_type_206": {
+  "name": "Type 206 submarine",
+  "kind": "submarine",
+  "supplier": "West Germany",
+  "price": [
+   [
+    16.5,
+    "DEM",
+    1969,
+    "guess",
+    "Type 209/1200 at 41.2m DM (costs.csv) scaled by surfaced displacement, 456 t to 1140 t; no source found"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 22,
+  "crew_measure": "source",
+  "endurance_days": 31,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 24,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 6,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    6,
+    4500,
+    "medium",
+    "en.wikipedia, surfaced"
+   ]
+  ],
+  "running": null
+ },
+ "fr_ss_agosta": {
+  "name": "Agosta submarine",
+  "kind": "submarine",
+  "supplier": "France",
+  "price": [
+   [
+    72.8,
+    "USD",
+    1982,
+    "guess",
+    "as the Spanish-built Agostas, about 8000m pesetas each in 1982 (es.wikipedia); no French price found"
+   ]
+  ],
+  "build_months": 53,
+  "measure": "keel",
+  "crew": 54,
+  "crew_measure": "source",
+  "endurance_days": 45,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9,
+    8500,
+    "medium",
+    "navypedia, snorkelling"
+   ]
+  ],
+  "running": null
+ },
+ "knm_ffg_oslo": {
+  "name": "Oslo frigate",
+  "kind": "frigate",
+  "supplier": "Norway",
+  "price": [
+   [
+    13,
+    "USD",
+    1967,
+    "guess",
+    "Knox at $31m (costs.csv) scaled by full displacement, 1760 t to 4200 t; the United States paid half; no source found"
+   ]
+  ],
+  "build_months": 32,
+  "measure": "keel",
+  "crew": 150,
+  "crew_measure": "source",
+  "endurance_days": 12.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    4500,
+    "medium",
+    "navypedia; no.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "knm_fs_sleipner": {
+  "name": "Sleipner corvette",
+  "kind": "frigate",
+  "supplier": "Norway",
+  "price": [
+   [
+    5.8,
+    "USD",
+    1967,
+    "guess",
+    "Knox at $31m (costs.csv) scaled by full displacement, 780 t to 4200 t; no source found"
+   ]
+  ],
+  "build_months": 27,
+  "measure": "keel",
+  "crew": 63,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "knm_msc_sauda": {
+  "name": "Sauda minesweeper",
+  "kind": "sweeper",
+  "supplier": "USA",
+  "price": [
+   [
+    2.99,
+    "USD",
+    1952,
+    "medium",
+    "as usn_msc_adjutant, the same US class: $59.8m for 20 in FY1953 (H. Rept. 82-1681)"
+   ]
+  ],
+  "build_months": 19,
+  "measure": "keel",
+  "crew": 39,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    2500,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "knm_ptg_hauk": {
+  "name": "Hauk missile boat",
+  "kind": "boat",
+  "supplier": "Norway",
+  "price": [
+   [
+    20.5,
+    "DEM",
+    1970,
+    "guess",
+    "Tiger at 35m DM (costs.csv) scaled by full displacement, 155 t to 265 t; no source found"
+   ]
+  ],
+  "build_months": 26,
+  "measure": "order",
+  "crew": 22,
+  "crew_measure": "source",
+  "endurance_days": 2,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "guess",
+  "fuel": [
+   [
+    34,
+    440,
+    "medium",
+    "navypedia; en.wikipedia gives 30 knots"
+   ]
+  ],
+  "running": null
+ },
+ "knm_ptg_snogg": {
+  "name": "Snøgg missile boat",
+  "kind": "boat",
+  "supplier": "Norway",
+  "price": [
+   [
+    18.2,
+    "DEM",
+    1970,
+    "guess",
+    "Tiger at 35m DM (costs.csv) scaled by full displacement, 138 t to 265 t; no source found"
+   ]
+  ],
+  "build_months": 22,
+  "measure": "guess",
+  "crew": 19,
+  "crew_measure": "source",
+  "endurance_days": 2,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "guess",
+  "fuel": [
+   [
+    32,
+    550,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "knm_ss_kobben": {
+  "name": "Kobben submarine",
+  "kind": "submarine",
+  "supplier": "West Germany",
+  "price": [
+   [
+    12,
+    "DEM",
+    1960,
+    "low",
+    "Type 201 at about 12m DM each (en.wikipedia); the Kobben is the Type 205 of the same size for Norway; no Norwegian price found"
+   ]
+  ],
+  "build_months": 9,
+  "measure": "keel",
+  "crew": 17,
+  "crew_measure": "source",
+  "endurance_days": 26,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 8,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    8,
+    5000,
+    "medium",
+    "navypedia, snorkelling; en.wikipedia gives 4200"
+   ]
+  ],
+  "running": null
+ },
+ "nrp_ssk_albacora": {
+  "name": "Albacora submarine",
+  "kind": "submarine",
+  "supplier": "France",
+  "price": [
+   [
+    8,
+    "ZAR",
+    1967,
+    "medium",
+    "R24m for three South African Daphnes of the same design and period; contract of 10 Apr 1967 (Wessels via Die Volksblad), as fr_ss_daphne"
+   ]
+  ],
+  "build_months": 47,
+  "measure": "order",
+  "crew": 50,
+  "crew_measure": "source",
+  "endurance_days": 24,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 7.5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    7.5,
+    4300,
+    "medium",
+    "as the Daphné; navypedia gives 4500 at 5 knots"
+   ]
+  ],
+  "running": null
+ },
+ "ara_ss_santa_fe": {
+  "name": "Guppy submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    0.18,
+    "USD",
+    1971,
+    "guess",
+    "second-hand: average of 15 major warships the USA sold in 1971 for $2.68m in all (1973 House hearing, second-hand-west.md); no price for this boat found"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 82,
+  "crew_measure": "source",
+  "endurance_days": 46,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 40,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    11000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "ln_ptg_beir_grassa": {
+  "name": "Combattante IIG missile boat",
+  "kind": "boat",
+  "supplier": "France",
+  "price": [
+   [
+    30,
+    "USD",
+    1981,
+    "low",
+    "Tunisia's three larger Combattante III from the same yard for $90m (SIPRI); the one Libyan figure, $60m a boat, is doubtful"
+   ]
+  ],
+  "build_months": 47,
+  "measure": "guess",
+  "crew": 27,
+  "crew_measure": "source",
+  "endurance_days": 4.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    1600,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "pns_ss_hangor": {
+  "name": "Hangor submarine",
+  "kind": "submarine",
+  "supplier": "France",
+  "price": [
+   [
+    8,
+    "ZAR",
+    1967,
+    "medium",
+    "R24m for three South African Daphnes of the same design and period; contract of 10 Apr 1967 (Wessels via Die Volksblad), as fr_ss_daphne"
+   ]
+  ],
+  "build_months": 43,
+  "measure": "order",
+  "crew": 50,
+  "crew_measure": "source",
+  "endurance_days": 24,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 7.5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    7.5,
+    4300,
+    "medium",
+    "as the Daphné; navypedia gives 4500 at 5 knots"
+   ]
+  ],
+  "running": null
+ },
+ "pns_ss_hashmat": {
+  "name": "Hashmat submarine",
+  "kind": "submarine",
+  "supplier": "France",
+  "price": [
+   [
+    72.8,
+    "USD",
+    1982,
+    "guess",
+    "as the Spanish-built Agostas, about 8000m pesetas each in 1982 (es.wikipedia); no Pakistani price found"
+   ]
+  ],
+  "build_months": 29,
+  "measure": "keel",
+  "crew": 55,
+  "crew_measure": "source",
+  "endurance_days": 45,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9,
+    8500,
+    "medium",
+    "navypedia, snorkelling"
+   ]
+  ],
+  "running": null
+ },
+ "_weapons": {
+  "usn_mk37*": [
+   0.4,
+   "USD",
+   1992,
+   "low",
+   "as the NT-37 rebuild, $400000-450000 (Forecast International; prices-weapons.md)"
+  ],
+  "usn_mk16": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "as the costs.csv row for Soviet heavy torpedoes, w:wp_set-*; no source found"
+  ],
+  "fr_f17*": [
+   0.675,
+   "USD",
+   1985,
+   "medium",
+   "$650000-700000 in mid-1980s dollars (Forecast International; prices-weapons-2.md)"
+  ],
+  "fr_l5*": [
+   0.5,
+   "USD",
+   1989,
+   "guess",
+   "as the German Seal; no source found"
+  ],
+  "fr_l3": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
+  ],
+  "fr_e15": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "an early homing torpedo, as the costs.csv row w:wp_set-*; no source found"
+  ],
+  "ger_dm2": [
+   0.5,
+   "USD",
+   1989,
+   "low",
+   "Seal family: Norway's 100 DM2A3 for $50m (SIPRI); Forecast International also gives $500000; the DM2 in the game is the earlier version"
+  ],
+  "ger_dm1": [
+   0.25,
+   "USD",
+   1989,
+   "guess",
+   "half the Seal: the same guidance in a body about half the size; no source found"
+  ],
+  "knm_tp613": [
+   0.5,
+   "USD",
+   1989,
+   "guess",
+   "as the Seal, a heavy wire-guided torpedo of the same years; no source found"
+  ],
+  "knm_tp612": [
+   0.25,
+   "USD",
+   1989,
+   "guess",
+   "half the Tp 613, its simpler forerunner; no source found"
+  ],
+  "knm_penguin*": [
+   1.566,
+   "USD",
+   1992,
+   "low",
+   "US Navy production unit cost for 101 helicopter Mk 2 Mod 7, then-year dollars, year assumed (GAO NSIAD-95-95); a small late run, so likely high"
+  ],
+  "it_otomat*": [
+   0.385,
+   "USD",
+   1998,
+   "low",
+   "$514800 for the Italian-built Mk 2 in about 2010 (Forecast International sample), moved to 1998 dollars by consumer prices, the last year catalogue.py holds"
+  ]
+ }
+}

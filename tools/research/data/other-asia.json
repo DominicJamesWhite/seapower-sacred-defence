@@ -1,0 +1,1183 @@
+{
+ "ins_ff_blackwood": {
+  "name": "Blackwood frigate (Indian Khukri)",
+  "kind": "frigate",
+  "supplier": "UK",
+  "price": [
+   [
+    1.576,
+    "GBP",
+    1957,
+    "high",
+    "mean of the 12 British ships, £1.411m to £1.960m, Navy Estimates 1956-59 (en.wikipedia Blackwood-class frigate)"
+   ]
+  ],
+  "build_months": 31,
+  "measure": "keel",
+  "crew": 140,
+  "crew_measure": "source",
+  "endurance_days": 15.6,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    4500,
+    "medium",
+    "navypedia, Indian ships; en.wikipedia 5200"
+   ]
+  ],
+  "running": null
+ },
+ "ins_pt_saar": {
+  "name": "Sa'ar 1 patrol boat",
+  "kind": "boat",
+  "supplier": "France",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1969,
+    "medium",
+    "Time, January 1970: Israel paid $10m for the last five boats, delivered unarmed. The guns, radars and launchers fitted in Israel are not included; same hull and yard as the Sa'ar 3"
+   ]
+  ],
+  "build_months": 32,
+  "measure": "order",
+  "crew": 38,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    2500,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "ins_ptg_saar_2": {
+  "name": "Sa'ar 2 missile boat",
+  "kind": "boat",
+  "supplier": "France",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1969,
+    "medium",
+    "Time, January 1970: Israel paid $10m for the last five boats, delivered unarmed. The guns, radars and launchers fitted in Israel are not included; same hull and yard as the Sa'ar 3"
+   ]
+  ],
+  "build_months": 44,
+  "measure": "order",
+  "crew": 38,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    2500,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "ins_ptg_saar_3": {
+  "name": "Sa'ar 3 missile boat",
+  "kind": "boat",
+  "supplier": "France",
+  "price": [
+   [
+    2.0,
+    "USD",
+    1969,
+    "medium",
+    "Time, January 1970: Israel paid $10m for the last five boats, delivered unarmed. The guns, radars and launchers fitted in Israel are not included"
+   ]
+  ],
+  "build_months": 46,
+  "measure": "order",
+  "crew": 38,
+  "crew_measure": "source",
+  "endurance_days": 6.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    2500,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "ins_ptg_aliya": {
+  "name": "Aliya missile boat",
+  "kind": "boat",
+  "supplier": "Israel",
+  "price": [
+   [
+    11.1,
+    "USD",
+    1973,
+    "guess",
+    "Sa'ar 4 at $10m (costs.csv) scaled by full displacement, 450 t to 500 t; helicopter or extra weapons not allowed for; no source found"
+   ]
+  ],
+  "build_months": 39,
+  "measure": "guess",
+  "crew": 53,
+  "crew_measure": "source",
+  "endurance_days": 9.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 17,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    17,
+    4000,
+    "medium",
+    "navypedia; en.wikipedia 4800 at 19"
+   ]
+  ],
+  "running": null
+ },
+ "ins_ptg_hetz": {
+  "name": "Hetz missile boat",
+  "kind": "boat",
+  "supplier": "Israel",
+  "price": [
+   [
+    11.1,
+    "USD",
+    1973,
+    "guess",
+    "Sa'ar 4 at $10m (costs.csv) scaled by full displacement, 450 t to 500 t; helicopter or extra weapons not allowed for; no source found"
+   ]
+  ],
+  "build_months": 39,
+  "measure": "guess",
+  "crew": 45,
+  "crew_measure": "source",
+  "endurance_days": 9.8,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 17,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    17,
+    4000,
+    "medium",
+    "navypedia (Romah); en.wikipedia 4800 at 19"
+   ]
+  ],
+  "running": null
+ },
+ "ins_ss_gal": {
+  "name": "Gal submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    16.5,
+    "DEM",
+    1969,
+    "guess",
+    "as the Type 206 it is based on, itself a guess scaled from the Type 209 (other-ships-europe.md); no price found for the Vickers boats"
+   ]
+  ],
+  "build_months": 56,
+  "measure": "order",
+  "crew": 22,
+  "crew_measure": "source",
+  "endurance_days": 37.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    5,
+    4500,
+    "medium",
+    "navypedia, on snorkel"
+   ]
+  ],
+  "running": null
+ },
+ "ir_aor_delvar": {
+  "name": "Delvar support ship",
+  "kind": "supply",
+  "supplier": "Pakistan",
+  "price": [
+   [
+    2.3,
+    "USD",
+    1967,
+    "guess",
+    "as a Newport landing ship per tonne ($1750, costs.csv), for 1300 t; no source found"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "order",
+  "crew": 20,
+  "crew_measure": "source",
+  "endurance_days": 30,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "ir_fab_boghammar": {
+  "name": "Boghammar boat",
+  "kind": "boat",
+  "supplier": "Sweden",
+  "price": [
+   [
+    0.2,
+    "USD",
+    1983,
+    "medium",
+    "50 boats reportedly for $10m (Journal of Commerce 14 Mar 1988 via en.wikipedia Taregh-class speedboat)"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 6,
+  "crew_measure": "source",
+  "endurance_days": 0.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 46,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    46,
+    500,
+    "low",
+    "en.wikipedia; at top speed"
+   ]
+  ],
+  "running": null
+ },
+ "ir_ffg_alvand": {
+  "name": "Alvand frigate",
+  "kind": "frigate",
+  "supplier": "UK",
+  "price": [
+   [
+    6.5,
+    "GBP",
+    1966,
+    "medium",
+    "£6.5m a ship, read from navypedia, which gives no year; order announced 25 Aug 1966. May leave out missiles"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 135,
+  "crew_measure": "source",
+  "endurance_days": 13.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    5000,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "ir_pf_bayandor": {
+  "name": "Bayandor corvette",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    4.2,
+    "USD",
+    1964,
+    "guess",
+    "half a Knox's cost per tonne ($31m for 4200 t, costs.csv) for 1135 t: a gun ship with simple sensors, given as US aid; no source found"
+   ]
+  ],
+  "build_months": 21,
+  "measure": "keel",
+  "crew": 140,
+  "crew_measure": "source",
+  "endurance_days": 8.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    3000,
+    "medium",
+    "navypedia; en.wikipedia 2500 at no set speed"
+   ]
+  ],
+  "running": null
+ },
+ "ir_pt_kaivan": {
+  "name": "Kaivan patrol boat",
+  "kind": "boat",
+  "supplier": "USA",
+  "price": [
+   [
+    0.4,
+    "USD",
+    1956,
+    "guess",
+    "20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 15,
+  "crew_measure": "source",
+  "endurance_days": 4.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    1500,
+    "medium",
+    "navypedia; en.wikipedia 1230 at 12 for the US Type A"
+   ]
+  ],
+  "running": null
+ },
+ "ir_ptg_kaivan": {
+  "name": "Kaivan missile boat",
+  "kind": "boat",
+  "supplier": "USA",
+  "price": [
+   [
+    0.4,
+    "USD",
+    1956,
+    "guess",
+    "20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+   ],
+   [
+    0.2,
+    "USD",
+    1980,
+    "guess",
+    "fitting the missile launcher and fire control; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 15,
+  "crew_measure": "source",
+  "endurance_days": 4.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 15,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    1500,
+    "medium",
+    "navypedia; en.wikipedia 1230 at 12 for the US Type A"
+   ]
+  ],
+  "running": null
+ },
+ "ir_pt_parvin": {
+  "name": "Parvin patrol boat",
+  "kind": "boat",
+  "supplier": "USA",
+  "price": [
+   [
+    0.5,
+    "USD",
+    1967,
+    "guess",
+    "20 smaller Marinette gunboats for the US Navy at $0.4m each (Maritime Reporter Jan 1977), doubled for a larger boat with sonar and depth charges, and moved to the build year by consumer prices; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 20,
+  "crew_measure": "source",
+  "endurance_days": 6.2,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    1500,
+    "medium",
+    "navypedia"
+   ],
+   [
+    17,
+    1140,
+    "medium",
+    "en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ss_asashio": {
+  "name": "Asashio submarine",
+  "kind": "submarine",
+  "supplier": "Japan",
+  "price": [
+   [
+    3971.8,
+    "JPY",
+    1963,
+    "high",
+    "FY1963 submarine construction budget, total for one boat (Diet, 26 Mar 1963); FY1965's boat ¥3937m, FY1966's ¥4171m"
+   ]
+  ],
+  "build_months": 24,
+  "measure": "keel",
+  "crew": 80,
+  "crew_measure": "source",
+  "endurance_days": 17.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    14,
+    6000,
+    "low",
+    "ja.wikipedia, for Oshio, the near-sister before it"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ss_uzushio": {
+  "name": "Uzushio submarine",
+  "kind": "submarine",
+  "supplier": "Japan",
+  "price": [
+   [
+    6175,
+    "JPY",
+    1967,
+    "high",
+    "FY1967 submarine construction budget, total for one boat (Diet, 9 May 1967); FY1971's boat ¥7566m, FY1973's ¥15232m"
+   ]
+  ],
+  "build_months": 28,
+  "measure": "keel",
+  "crew": 80,
+  "crew_measure": "source",
+  "endurance_days": 19,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    5500,
+    "low",
+    "seaforces.org; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "jmsdf_ss_yushio": {
+  "name": "Yushio submarine",
+  "kind": "submarine",
+  "supplier": "Japan",
+  "price": [
+   [
+    18100,
+    "JPY",
+    1975,
+    "guess",
+    "the last Uzushio, ¥15232m ordered FY1973 (Diet, 18 Mar 1981), scaled by standard displacement, 1850 t to 2200 t; no source found"
+   ]
+  ],
+  "build_months": 35,
+  "measure": "keel",
+  "crew": 80,
+  "crew_measure": "source",
+  "endurance_days": 19,
+  "endurance_measure": "guess",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "guess",
+  "fuel": [
+   [
+    12,
+    5500,
+    "guess",
+    "as the Uzushio"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ap_qiongsha": {
+  "name": "Qiongsha troop ship",
+  "kind": "landing",
+  "supplier": "China",
+  "price": [
+   [
+    4.0,
+    "CNY",
+    1980,
+    "guess",
+    "as the Yukan guess in costs.csv, 1840 yuan a tonne, for 2150 t; no source found"
+   ]
+  ],
+  "build_months": 18,
+  "measure": "guess",
+  "crew": 59,
+  "crew_measure": "source",
+  "endurance_days": 9.5,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": 400,
+  "passes_munitions": false,
+  "cruise_kn": 11,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    11,
+    2500,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_msc_type_010": {
+  "name": "Type 010 minesweeper",
+  "kind": "sweeper",
+  "supplier": "China",
+  "price": [
+   [
+    2,
+    "SUR",
+    1960,
+    "guess",
+    "as the T-43 it copies, itself a guess (costs.csv); no source found"
+   ]
+  ],
+  "build_months": 22,
+  "measure": "guess",
+  "crew": 80,
+  "crew_measure": "source",
+  "endurance_days": 7,
+  "endurance_measure": "source",
+  "stores_days": 7,
+  "reload_at_sea": false,
+  "mines": 14,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    3200,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_pt_shanghai2": {
+  "name": "Shanghai II patrol boat",
+  "kind": "boat",
+  "supplier": "China",
+  "price": [
+   [
+    1.25,
+    "CNY",
+    1980,
+    "guess",
+    "Type 037 at 4m yuan (costs.csv) scaled by displacement, 430 t to 135 t; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 36,
+  "crew_measure": "source",
+  "endurance_days": 1.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 10,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 16.5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    16.5,
+    750,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_pt_shanghai2b": {
+  "name": "Shanghai IIB patrol boat",
+  "kind": "boat",
+  "supplier": "China",
+  "price": [
+   [
+    1.25,
+    "CNY",
+    1980,
+    "guess",
+    "Type 037 at 4m yuan (costs.csv) scaled by displacement, 430 t to 135 t; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 36,
+  "crew_measure": "source",
+  "endurance_days": 1.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 10,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 16.5,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    16.5,
+    750,
+    "medium",
+    "navypedia; en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ptg_type_024": {
+  "name": "Type 024 missile boat",
+  "kind": "boat",
+  "supplier": "China",
+  "price": [
+   [
+    1.5,
+    "USD",
+    1980,
+    "guess",
+    "Type 021 at $4m (costs.csv) scaled by full displacement, 205 t to 79 t; no source found"
+   ]
+  ],
+  "build_months": 12,
+  "measure": "guess",
+  "crew": 17,
+  "crew_measure": "source",
+  "endurance_days": 0.9,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 24,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    24,
+    500,
+    "medium",
+    "navypedia; en.wikipedia"
+   ],
+   [
+    30,
+    400,
+    "low",
+    "en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ssg_wuhan": {
+  "name": "Wuhan missile submarine",
+  "kind": "submarine",
+  "supplier": "China",
+  "price": [
+   [
+    5.4,
+    "SUR",
+    1959,
+    "guess",
+    "the Romeo hull, itself a guess (costs.csv)"
+   ],
+   [
+    1.35,
+    "SUR",
+    1985,
+    "guess",
+    "conversion to fire missiles, a quarter of the hull; no source found"
+   ]
+  ],
+  "build_months": 39,
+  "measure": "guess",
+  "crew": 58,
+  "crew_measure": "source",
+  "endurance_days": 60,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 28,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 9,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    9,
+    14000,
+    "low",
+    "navypedia; the Romeo in items.csv uses 7821"
+   ]
+  ],
+  "running": null
+ },
+ "plan_ssn_han": {
+  "name": "Han submarine",
+  "kind": "submarine",
+  "supplier": "China",
+  "price": [
+   [
+    63,
+    "USD",
+    1992,
+    "low",
+    "Pakistan's failed attempt to get one, 1989 to 1992 (US Joint Economic Committee via en.wikipedia); other accounts call it a lease"
+   ]
+  ],
+  "build_months": 75,
+  "measure": "keel",
+  "crew": 75,
+  "crew_measure": "source",
+  "endurance_days": 90,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 36,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 14,
+  "cruise_measure": "guess",
+  "fuel": [],
+  "running": null
+ },
+ "rocn_ss_hai_shih": {
+  "name": "Hai Shih submarine",
+  "kind": "submarine",
+  "supplier": "USA",
+  "price": [
+   [
+    0.18,
+    "USD",
+    1971,
+    "guess",
+    "second-hand: average of 15 major warships the USA sold in 1971 for $2.68m (second-hand-west.md), as ara_ss_santa_fe; no price found"
+   ]
+  ],
+  "build_months": null,
+  "measure": "",
+  "crew": 81,
+  "crew_measure": "source",
+  "endurance_days": 41.7,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 10,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    10,
+    10000,
+    "medium",
+    "navypedia"
+   ]
+  ],
+  "running": null
+ },
+ "ran_ddg_perth": {
+  "name": "Perth destroyer",
+  "kind": "destroyer",
+  "supplier": "USA",
+  "price": [
+   [
+    40,
+    "AUD",
+    1962,
+    "high",
+    "A$80m for the first two (SIPRI); $40m each, or $50m with missiles (Australian War Memorial)"
+   ]
+  ],
+  "build_months": 42,
+  "measure": "order",
+  "crew": 342,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    15,
+    6000,
+    "medium",
+    "en.wikipedia (Jane's 1998-99)"
+   ],
+   [
+    20,
+    4500,
+    "medium",
+    "navypedia"
+   ],
+   [
+    30,
+    2000,
+    "medium",
+    "en.wikipedia (Jane's 1998-99)"
+   ]
+  ],
+  "running": null
+ },
+ "ran_ffg_adelaide_shorthull": {
+  "name": "Adelaide frigate",
+  "kind": "frigate",
+  "supplier": "USA",
+  "price": [
+   [
+    212,
+    "AUD",
+    1980,
+    "medium",
+    "$212m each, currency and year assumed (Royal Australian Navy ship history, HMAS Canberra, seen in search results); SIPRI's A$923m for four gives A$231m"
+   ]
+  ],
+  "build_months": 57,
+  "measure": "order",
+  "crew": 201,
+  "crew_measure": "source",
+  "endurance_days": 9.4,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": true,
+  "mines": null,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 20,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    18,
+    5000,
+    "medium",
+    "navypedia"
+   ],
+   [
+    20,
+    4500,
+    "medium",
+    "en.wikipedia"
+   ]
+  ],
+  "running": null
+ },
+ "ran_ss_oberon": {
+  "name": "Oxley submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    5,
+    "AUP",
+    1963,
+    "high",
+    "A£20m for four (SIPRI); about A$10m each (Submarine Institute of Australia). The two boats ordered in 1971 cost about A$24m each"
+   ]
+  ],
+  "build_months": 33,
+  "measure": "keel",
+  "crew": 64,
+  "crew_measure": "source",
+  "endurance_days": 31.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 50,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    9000,
+    "medium",
+    "navypedia; globalsecurity.org"
+   ]
+  ],
+  "running": null
+ },
+ "rcn_ss_oberon": {
+  "name": "Ojibwa submarine",
+  "kind": "submarine",
+  "supplier": "UK",
+  "price": [
+   [
+    15.8,
+    "USD",
+    1965,
+    "medium",
+    "C$51.4m for three, at C$1.08 to the US dollar (en.wikipedia HMCS Ojibwa)"
+   ]
+  ],
+  "build_months": 36,
+  "measure": "keel",
+  "crew": 64,
+  "crew_measure": "source",
+  "endurance_days": 31.3,
+  "endurance_measure": "source",
+  "stores_days": null,
+  "reload_at_sea": false,
+  "mines": 50,
+  "troops": null,
+  "passes_munitions": false,
+  "cruise_kn": 12,
+  "cruise_measure": "source",
+  "fuel": [
+   [
+    12,
+    9000,
+    "medium",
+    "navypedia; globalsecurity.org"
+   ]
+  ],
+  "running": null
+ },
+ "_weapons": {
+  "usn_mk37[ce]": [
+   0.4,
+   "USD",
+   1992,
+   "low",
+   "the NT-37 rebuild, $400000-450000 (Forecast International; prices-weapons.md)"
+  ],
+  "usn_mk37*": [
+   0.0444,
+   "USD",
+   1967,
+   "medium",
+   "Japan paid about ¥16m each in FY1967, at ¥360 to the dollar (Diet, 6 Dec 1974, https://kokkai.ndl.go.jp/txt/107304889X00419741206/380)"
+  ],
+  "usn_mk48*": [
+   0.894,
+   "USD",
+   1978,
+   "medium",
+   "Proceedings Nov 1978 via en.wikipedia Mark 48 torpedo"
+  ],
+  "usn_mk16": [
+   0.15,
+   "USD",
+   1975,
+   "guess",
+   "as other-ships-europe.md; no source found"
+  ],
+  "usn_rim-24*": [
+   0.1,
+   "USD",
+   1965,
+   "guess",
+   "the SM-1MR in costs.csv ($0.3m, 1982) moved to 1965 by consumer prices; no source found"
+  ],
+  "rn_mark8*": [
+   0.019,
+   "SUR",
+   1985,
+   "guess",
+   "as the Soviet 53-65K in costs.csv, another unguided torpedo; no source found"
+  ],
+  "rn_mark20s": [
+   0.0444,
+   "USD",
+   1967,
+   "guess",
+   "as the Mk 37; no source found"
+  ],
+  "rn_mark23": [
+   0.0444,
+   "USD",
+   1967,
+   "guess",
+   "as the Mk 37; no source found"
+  ],
+  "is_gabriel_*": [
+   0.2,
+   "USD",
+   1982,
+   "guess",
+   "as the Exocet in costs.csv; no source found. One account says the missiles cost more than the Cherbourg boats themselves"
+  ],
+  "it_seakiller*": [
+   0.1,
+   "USD",
+   1982,
+   "guess",
+   "half an Exocet, for a missile under half its weight; no source found"
+  ],
+  "jmsdf_type54": [
+   0.0444,
+   "USD",
+   1967,
+   "guess",
+   "as the Mk 37; no source found"
+  ],
+  "jmsdf_type80": [
+   0.894,
+   "USD",
+   1978,
+   "guess",
+   "as the Mk 48; no source found"
+  ],
+  "plan_yu-1*": [
+   0.019,
+   "SUR",
+   1985,
+   "low",
+   "as the Soviet 53-65K (prices-weapons.md)"
+  ],
+  "plan_yu-3": [
+   0.108,
+   "SUR",
+   1985,
+   "guess",
+   "as the SET-65 in costs.csv, which some sources say it copies; no source found"
+  ],
+  "plan_yu-4": [
+   0.054,
+   "SUR",
+   1985,
+   "guess",
+   "half a SET-65: a simpler passive homing torpedo; no source found"
+  ]
+ }
+}

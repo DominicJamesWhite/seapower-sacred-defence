@@ -55,3 +55,19 @@ usn_ddg_mahan,31.8,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices 
 usn_ff_garcia,21.1,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
 usn_ffg_brooke,22.4,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
 usn_phm_pegasus,5.9,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+# Sources: tools/research/other-ships-*.md.
+usn_ssn_permit,10,USD,1996,year,low,"FAS SSN-594 page, seen in a search summary"
+usn_ssn_permit_68,10,USD,1996,year,low,"FAS SSN-594 page, seen in a search summary"
+usn_ssn_sturgeon,11,USD,1996,year,medium,VAMOSC annual average (FAS SSN-637 page)
+usn_ssn_sturgeon_72,11,USD,1996,year,medium,VAMOSC annual average (FAS SSN-637 page)
+usn_dd_spruance_abl,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_dd_spruance_vls,35,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+usn_ffg_oliver_hazard_perry_longhull,13.95,USD,1996,year,medium,all VAMOSC costs (FAS copy of FY1996 VAMOSC)
+rn_ddg_county_batch2,7.0,GBP,1981,year,high,"County, 1981-82 prices (Hansard 16 Jul 1982)"
+rn_ddg_sheffield_batch0,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 9 Jun 1981)
+rn_ss_porpoise,3.4,GBP,1980,year,medium,sister class Oberon (Hansard 9 Jun 1981)
+rn_ssn_churchill,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+rn_ssn_churchill_late,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+rn_ssn_valiant,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+rn_ssn_swiftsure,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"
+rn_ssn_trafalgar,6.7,GBP,1980,year,high,"nuclear fleet submarine, Sept 1980 prices (Hansard 9 Jun 1981)"

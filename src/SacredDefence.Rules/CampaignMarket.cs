@@ -114,7 +114,7 @@ public partial class Campaign
             t.Price = t.MonthlyPayment * t.Payments;
             t.Credit = true;
         }
-        else t.Price = o.Item.SecondHand == "price" ? o.Item.Price : o.Item.Price * ConditionShare(o.AgeYears);
+        else t.Price = o.Item.SecondHand is "price" or "only" ? o.Item.Price : o.Item.Price * ConditionShare(o.AgeYears);
         bool knows = side.Afloat.Any(u => u.Item.Supplier == o.Item.Supplier && Hull(u.Item))
                      || side.Orders.Any(x => x.Item.Supplier == o.Item.Supplier && Hull(x.Item));
         t.DeliveryMonths = Tuning.UsedHandoverMonths + (knows ? 0 : Tuning.UsedNewSupplierTrainingMonths);
