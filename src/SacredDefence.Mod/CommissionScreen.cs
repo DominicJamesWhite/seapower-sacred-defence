@@ -24,6 +24,18 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     public List<CommissionGroup> Groups { get; private set; }
     public List<CommissionRow> Chosen { get; private set; }
     public string Spent { get; private set; }
+    /// <summary>Whether to leave out what suppliers refuse to sell to the player. The shipyard shares the choice.</summary>
+    public bool HideRefused
+    {
+        get => ShipyardModel.HidingRefused;
+        set
+        {
+            if (ShipyardModel.HidingRefused == value) return;
+            ShipyardModel.HidingRefused = value;
+            Changed(nameof(HideRefused));
+            Refresh();
+        }
+    }
     public string Left { get; private set; }
     public string Running { get; private set; }
     public string Crew { get; private set; }
@@ -200,7 +212,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     void Refresh()
     {
         var c = campaign;
-        var sale = c.Catalogue.Where(c.Commissionable).ToList();
+        var sale = c.Catalogue.Where(i => HideRefused ? c.Commissionable(i) : c.CommissionListed(i)).ToList();
         Tabs = TabKinds.Select((t, n) => new CommissionTab(t.name, n == tab, sale.Any(t.fits), () => { tab = n; Refresh(); })).ToList();
         double left = c.CommissionMoney - Cost;
         Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
@@ -223,12 +235,13 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     CommissionRow Row(Item i, bool affordable)
     {
         int n = counts.GetValueOrDefault(i);
+        bool sells = campaign.Commissionable(i);
         string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
             .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
-        string detail = string.Join(" · ", new[] { i.Type, i.Supplier, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
+        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
         string each = i.IsAircraft ? $"{Campaign.Money(i.Price * Step(i))} for {Step(i)}" : Campaign.Money(i.Price);
         return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable, n > 0, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
+            affordable && sells, n > 0, sells ? 1 : 0.5, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
     }
 
     void Start()
@@ -285,14 +298,16 @@ public sealed class CommissionRow
     public string Price { get; }
     public string Count { get; }
     public bool Selected { get; }
+    /// <summary>Half for an item its supplier refuses to sell, as the shipyard shows one.</summary>
+    public double Opacity { get; }
     public ICommand AddCommand { get; }
     public ICommand RemoveCommand { get; }
     public ICommand ReferenceCommand { get; }
 
-    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, Action add, Action remove, Action reference)
+    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, double opacity, Action add, Action remove, Action reference)
     {
         ReferenceCommand = new DelegateCommand(_ => reference());
-        (Name, Detail, Price, Count, Selected) = (name, detail, price, count, chosen);
+        (Name, Detail, Price, Count, Selected, Opacity) = (name, detail, price, count, chosen, opacity);
         AddCommand = new DelegateCommand(_ => affordable, _ => add());
         RemoveCommand = new DelegateCommand(_ => chosen, _ => remove());
     }

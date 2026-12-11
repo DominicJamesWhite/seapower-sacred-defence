@@ -83,7 +83,7 @@ public partial class Campaign
         if (WeaponsFree)
         {
             Pressure += Tuning.WeaponsFreePressure / Tuning.DaysToCeasefire;
-            foreach (var s in Suppliers.All.Where(s => s != Suppliers.Local))
+            foreach (var s in Sellers.Where(s => s != Suppliers.Local))
                 Player.Relations[s] = Math.Max(-1, Player.RelationWith(s) - Tuning.WeaponsFreeIllwillPerDay);
         }
     }

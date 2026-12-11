@@ -48,10 +48,13 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Image Source="{Binding Flag}" Width="24" Height="16" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Content="i" Width="20" Height="20" Padding="0" FontSize="11" Margin="6,0,0,0" Focusable="False"
+                            <Button Grid.Column="2" Content="RENAME" Height="20" Padding="6,0" FontSize="11" Margin="6,0,0,0" Focusable="False"
+                                    Command="{Binding Rename}" Visibility="{Binding RenameVisibility}" ToolTip="Give this ship another name." VerticalAlignment="Center" />
+                            <Button Grid.Column="3" Content="i" Width="20" Height="20" Padding="0" FontSize="11" Margin="6,0,0,0" Focusable="False"
                                     Command="{Binding Reference}" ToolTip="Open the unit reference entry for this unit." VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Text="{Binding ClassLine}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />

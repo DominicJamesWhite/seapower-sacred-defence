@@ -76,13 +76,19 @@ public partial class Campaign
         if ((Month + 1) % 12 == 0) NewOffers();
     }
 
+    /// <summary>Whether a hull may be offered second-hand. Campaigns from before version 2 of the shop offer only hulls still built new.</summary>
+    bool Offerable(Item i) => Scenario.Shop >= 2 ? i.SecondHand != "no" : i.CanOrder;
+
     /// <summary>A year's offers: up to a few hulls from each supplier. The USSR and China never sold a carrier in this era.</summary>
     void NewOffers()
     {
         marketRng ??= new Random(Seed ^ 0x5eed);
-        foreach (var supplier in Suppliers.All)
+        foreach (var supplier in Sellers)
         {
-            var hulls = Catalogue.Where(i => i.Supplier == supplier && Hull(i) && i.CanOrder && !(i.IsCarrier && OnSovietTerms(supplier))).ToList();
+            var hulls = Catalogue.Where(i => i.Supplier == supplier && Hull(i) && Offerable(i) && !(i.IsCarrier && OnSovietTerms(supplier))).ToList();
+            // A hull no longer built new goes into the draw several times, so old ships come up more often.
+            if (Scenario.Shop >= 2)
+                hulls = hulls.SelectMany(i => Enumerable.Repeat(i, i.CanOrder || i.IsCarrier ? 1 : Tuning.UsedOldHullWeight)).ToList();
             if (hulls.Count == 0) continue;
             int count = marketRng.Next(Tuning.UsedOffersPerSupplierMax + 1);
             for (int n = 0; n < count; n++)
@@ -109,7 +115,7 @@ public partial class Campaign
             t.Price = t.MonthlyPayment * t.Payments;
             t.Credit = true;
         }
-        else t.Price = o.Item.Price * ConditionShare(o.AgeYears);
+        else t.Price = o.Item.SecondHand == "price" ? o.Item.Price : o.Item.Price * ConditionShare(o.AgeYears);
         bool knows = side.Afloat.Any(u => u.Item.Supplier == o.Item.Supplier && Hull(u.Item))
                      || side.Orders.Any(x => x.Item.Supplier == o.Item.Supplier && Hull(x.Item));
         t.DeliveryMonths = Tuning.UsedHandoverMonths + (knows ? 0 : Tuning.UsedNewSupplierTrainingMonths);

@@ -65,6 +65,9 @@
 #   Hawk 20: six towed launchers, three radars and a control centre; Israel's 18 to 21.
 #   Airbase 36: Israel's crash programme for Ovda and Ramon took 27 to first landing against a target of 36.
 # The Yukan's build time is a guess: as a Ropucha of the same size, 14 months from keel-laying plus 12 to order it.
+# shop: the version of the shop that first sold the item, for saved campaigns. Empty means 1. See Scenario.Shop.
+# second_hand: price where the price is already that of a second-hand sale, so age does not cut it again; no for a hull
+#   never offered second-hand, such as one never built. Empty otherwise.
 # cruise_kn: a ship's economical cruising speed in knots: the speed its published range is given at, from
 #   tools/research/logistics.md, and tools/research/carriers.md for carriers (GAO 1998: conventional carriers 8,600 nm at 18 kt).
 # cruise_measure: source, or guess where none was found. tools/catalogue.py fills a guess as the median share of top
@@ -72,7 +75,7 @@
 #   as for crews; Moskva 18, Ropucha 12 (ru.wikipedia, the only range at speed). Nuclear carriers 14: the Navy's standard
 #   planning speed for all carriers (GAO 1998). The Leaf-class tanker has no range at any speed, so it stays a guess.
 #   speed among the sourced ships of the same kind, or of all ships where none of its kind is sourced.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure,stores_days
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure,stores_days,shop,second_hand
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,,,,,11.8,source,5
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order,,,,,,29,source,5,source,,,,,14.0,source,5
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order,,,,,,31,source,4.4,source,,,,,15.0,source,
@@ -109,7 +112,7 @@ usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,sou
 usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source,
 rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source,
 rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source,
-ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,
+ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,,,price
 wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source,30
 wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source,10
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source,

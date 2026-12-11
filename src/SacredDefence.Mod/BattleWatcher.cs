@@ -121,6 +121,7 @@ public class BattleWatcher : MonoBehaviour
             // The mission's units appear over the first seconds of loading.
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
             Note();
+            NameShips();
             if (!fuelled && Time.realtimeSinceStartup - missionSeenAt < 60f) FuelAircraft();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
@@ -308,6 +309,21 @@ public class BattleWatcher : MonoBehaviour
             ClearWaypoints(w.Unit);
             w.Ordered = false;
             Order(w);
+        }
+    }
+
+    /// <summary>Gives each ship in the scene its campaign name, as the game does one that a mission names.</summary>
+    internal static void NameShips()
+    {
+        var c = Session.Commands?.Campaign;
+        if (c == null) return;
+        var names = c.Human.Units.Concat(c.Computer.Units).Where(u => u.ShipName != null).ToDictionary(u => u.Id, u => u.ShipName);
+        foreach (var (id, _, unit) in LiveUnits())
+        {
+            if (!names.TryGetValue(id, out var name) || unit._obp == null || unit._obp._objectName == name) continue;
+            unit._obp._objectName = unit._obp._shortName = name;
+            unit._obp._nameOverride = unit._obp._shortNameOverride = true;
+            unit.setName(name);
         }
     }
 

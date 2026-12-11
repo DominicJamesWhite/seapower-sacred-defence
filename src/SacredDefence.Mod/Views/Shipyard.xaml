@@ -132,6 +132,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="0.95*" />
@@ -139,6 +140,8 @@
                     <ColumnDefinition Width="1.05*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="AVAILABLE UNITS" Style="{StaticResource Title}" />
+                <CheckBox Grid.Row="2" IsChecked="{Binding HideRefused, Mode=TwoWay}" Content="Hide units their supplier will not sell to you"
+                          FontSize="12" Margin="0,8,0,0" HorizontalAlignment="Left" Focusable="False" />
                 <TabControl Grid.Row="1">
                     <TabItem Header="SHIPS">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -172,7 +175,7 @@
 
                 <!-- Unit Details, as the builder's: the silhouette over a cost strip, flag and name, class and type, the
                      facts in a dark box; the action and UNIT REFERENCE below -->
-                <Grid Grid.Column="2" Grid.RowSpan="2">
+                <Grid Grid.Column="2" Grid.RowSpan="3">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />

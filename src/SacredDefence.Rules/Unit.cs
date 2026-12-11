@@ -125,7 +125,10 @@ public class Unit
         Rearm();
     }
 
-    public string Name => $"{Item.Name} {Id}";
+    /// <summary>A ship's or submarine's own name, or null for aircraft and shore sites, which go by number.</summary>
+    public string ShipName;
+
+    public string Name => ShipName != null ? $"{ShipName} ({Item.Name})" : $"{Item.Name} {Id}";
 
     public double HitPoints => Item.IsAircraft ? 1
         : Item.IsShore ? Tuning.BatteryHitPoints

@@ -16,6 +16,10 @@ public class Item
     /// <summary>The game's type code, such as DD, FFG or Fighter, from its English name files.</summary>
     public string Type = "";
     public string Supplier;
+    /// <summary>The version of the shop that first sold it. A campaign sells only what its own version does. See Scenario.Shop.</summary>
+    public int Shop = 1;
+    /// <summary>Second-hand: "price" if the price is already that of a second-hand sale, "no" if never offered, or empty.</summary>
+    public string SecondHand = "";
     public int BuildMonths;
     /// <summary>Millions of today's US dollars: hull plus the missiles and torpedoes it carries.</summary>
     public double Price;

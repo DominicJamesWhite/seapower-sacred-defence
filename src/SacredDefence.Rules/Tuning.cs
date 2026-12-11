@@ -163,6 +163,9 @@ public static class Tuning
 
     /// <summary>Offers each supplier may make in a year, from none up to this. A choice.</summary>
     public const int UsedOffersPerSupplierMax = 2;
+    /// <summary>How many times likelier a hull no longer built new is to be offered than one still in production. Carriers
+    /// are no likelier. A choice, so the market sells mostly old ships.</summary>
+    public const int UsedOldHullWeight = 4;
     /// <summary>The youngest hull offered, and the fewest years of life it must have left. Choices.</summary>
     public const double UsedMinAgeYears = 8, UsedMinLifeLeftYears = 5;
     /// <summary>Western prices as a share of new: the US rule from 1982 priced a used hull at its cost times 5% to 50% by

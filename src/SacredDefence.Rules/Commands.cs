@@ -172,7 +172,7 @@ public class Commands
             case "enemy": Enemy(); break;
             case "map": Map(); break;
             case "suppliers":
-                foreach (var s in Suppliers.All)
+                foreach (var s in c.Sellers)
                     Out($"  {s,-13}{Mood(c.Human.RelationWith(s))}{(c.Human.SparesCut.Contains(s) ? "  (spare parts stopped)" : "")}");
                 break;
             case "buy":
@@ -199,6 +199,13 @@ public class Commands
                 var terms = offer == null ? null : c.TermsFor(c.Human, offer);
                 var why = c.BuyUsed(c.Human, id);
                 Out(why ?? $"Bought: {terms.Item.Name}, {terms.AgeYears:0} years old. It arrives in {Months(terms.DeliveryMonths)}, due for a refit.");
+                break;
+            }
+            case "name":
+            {
+                // "name <id> <name>": renames one of your ships.
+                var ship = Find(w[1]);
+                Out(c.Rename(ship, string.Join(" ", w.Skip(2))) ?? $"Renamed {ship.ShipName}.");
                 break;
             }
             case "crew":
@@ -687,7 +694,7 @@ public class Commands
     void Fleet()
     {
         foreach (var u in c.Human.Afloat.OrderBy(u => u.Id))
-            Out($"  {u.Id,3} {u.Item.Name,-30} {c.Theatre.Zones[u.Zone],-13}"
+            Out($"  {u.Id,3} {(u.ShipName != null ? u.ShipName + ", " : "") + u.Item.Name,-44} {c.Theatre.Zones[u.Zone],-13}"
                               + (u.Flight != null ? $"  in the air, {Doing(u.Flight)}" : "")
                               + (u.PatrolZone > 0 && c.ZoneById(u.PatrolZone) != null ? $"  in {c.ZoneById(u.PatrolZone).Name}" : u.Item.IsAircraft ? (u.AirStaff ? "  Air Staff" : "  idle") : "")
                               + (u.Joining ? "  joining its group" : "")

@@ -190,8 +190,8 @@ public partial class Campaign
     void ChooseBaseOwner()
     {
         if (Theatre.ForeignBase < 0) return;
-        var owners = Suppliers.All.Where(s => s != Suppliers.Local && Player.RelationWith(s) >= Tuning.BaseRightsAbove).ToList();
-        BaseOwner = owners.Count > 0 ? owners[rng.Next(owners.Count)] : Suppliers.All.First(s => s != Suppliers.Local);
+        var owners = Sellers.Where(s => s != Suppliers.Local && Player.RelationWith(s) >= Tuning.BaseRightsAbove).ToList();
+        BaseOwner = owners.Count > 0 ? owners[rng.Next(owners.Count)] : Sellers.First(s => s != Suppliers.Local);
         hadRights = BaseRights;
         if (!PlayAttacker) Say($"{BaseOwner} owns {Theatre.InText(Theatre.ForeignBase)}. It lets your ships and aircraft use it while relations stay good.");
     }

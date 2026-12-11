@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
+using HarmonyLib;
 using Noesis;
 using SeaPower;
 using SeapowerUI;
@@ -266,6 +267,8 @@ public sealed class ShipyardModel : Observable
         public TextureSource Profile { get; set; }
         public string Name { get; set; }
         public string ClassLine { get; set; }
+        public ICommand Rename { get; set; }
+        public Visibility RenameVisibility => Rename == null ? Visibility.Collapsed : Visibility.Visible;
         public string State { get; set; }
         public string StateTip { get; set; }
         public double Opacity { get; set; } = 1;
@@ -344,6 +347,19 @@ public sealed class ShipyardModel : Observable
     public string StoresSituation { get; private set; } = "";
     public string GovernmentSituation { get; private set; } = "";
     public string DebtsEmpty { get; private set; } = "";
+    /// <summary>Whether to leave out what suppliers refuse to sell to the player, here and on the commissioning page. Kept
+    /// while the game runs.</summary>
+    internal static bool HidingRefused;
+    public bool HideRefused
+    {
+        get => HidingRefused;
+        set
+        {
+            if (HidingRefused == value) return;
+            HidingRefused = value;
+            Refresh();
+        }
+    }
     public List<UnitGroup> ShipGroups { get; private set; } = new List<UnitGroup>();
     public List<UnitGroup> SubmarineGroups { get; private set; } = new List<UnitGroup>();
     public List<UnitGroup> AircraftGroups { get; private set; } = new List<UnitGroup>();
@@ -492,7 +508,7 @@ public sealed class ShipyardModel : Observable
             : $"Your budget is {Campaign.Money(c.HumanBudget)} a year. Support for the navy decides whether extra money lasts.";
         DebtsEmpty = Debts.Count == 0 ? "No debts." : "";
         foreach (var name in new[] { nameof(Money), nameof(Answer), nameof(StoresSituation), nameof(GovernmentSituation), nameof(DebtsEmpty), nameof(Funds), nameof(FundsTip), nameof(BudgetLine), nameof(Situation),
-                     nameof(ShipGroups), nameof(SubmarineGroups), nameof(AircraftGroups), nameof(ShoreGroups), nameof(Offers), nameof(OfferEmpty),
+                     nameof(HideRefused), nameof(ShipGroups), nameof(SubmarineGroups), nameof(AircraftGroups), nameof(ShoreGroups), nameof(Offers), nameof(OfferEmpty),
                      nameof(Orders), nameof(OrdersEmpty),
                      nameof(DetailVisibility), nameof(NoDetailVisibility), nameof(DetailProfile), nameof(DetailFlag), nameof(DetailCost),
                      nameof(DetailTitle), nameof(DetailClass), nameof(DetailFacts), nameof(Quantity), nameof(QuantityVisibility),
@@ -511,7 +527,7 @@ public sealed class ShipyardModel : Observable
 
     void RefreshBuilder(Campaign c)
     {
-        var shop = Session.Commands.ShopList().Where(i => !i.IsMinefield).ToList();
+        var shop = Session.Commands.ShopList().Where(i => !i.IsMinefield && (!HidingRefused || c.Human.WillSell(i))).ToList();
         ShipGroups = Groups(c, shop.Where(i => i.IsSurface));
         SubmarineGroups = Groups(c, shop.Where(i => i.IsSubmarine));
         AircraftGroups = Groups(c, shop.Where(i => i.IsAircraft));
@@ -548,7 +564,7 @@ public sealed class ShipyardModel : Observable
 
     void RefreshOffers(Campaign c)
     {
-        var terms = c.Offers.OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind).Select(o => c.TermsFor(c.Human, o)).ToList();
+        var terms = c.Offers.Where(o => !HidingRefused || c.Human.WillSell(o.Item)).OrderBy(o => o.Item.Supplier).ThenBy(o => o.Item.Kind).Select(o => c.TermsFor(c.Human, o)).ToList();
         if (terms.All(t => t.Id != selectedOffer)) selectedOffer = -1;
         Offers = terms.Select(t =>
         {
@@ -566,7 +582,7 @@ public sealed class ShipyardModel : Observable
                 Select = new DelegateCommand(_ => { selectedOffer = id; showingOffer = true; Answer = ""; Refresh(); }),
             };
         }).ToList();
-        OfferEmpty = terms.Count == 0 ? "No hulls are offered now. Suppliers make offers each January." : "";
+        OfferEmpty = terms.Count == 0 ? c.Offers.Count > 0 ? "No hulls are offered by suppliers that will sell to you." : "No hulls are offered now. Suppliers make offers each January." : "";
     }
 
     /// <summary>Unit Details: the new type or second-hand hull last chosen, as the builder shows its selection.</summary>
@@ -674,6 +690,33 @@ public sealed class ShipyardModel : Observable
         FleetSummary = $"{FleetShips.Count} ships, {FleetSubmarines.Count} submarines" + (FleetShore.Count > 0 ? $", {FleetShore.Count} shore sites" : "");
     }
 
+    /// <summary>Asks for a ship's new name in the game's own box, the one its Rename formation command opens.</summary>
+    void AskName(Unit u)
+    {
+        // The game keeps the box's model to itself, so it is made and filled in by name.
+        var type = AccessTools.TypeByName("SeapowerUI.ViewModels.InputBoxViewModel");
+        if (type == null || MainGameView.Instance == null) { Show("The game's naming box was not found."); return; }
+        object box = Activator.CreateInstance(type);
+        void Set(string property, object value) => AccessTools.Property(type, property).SetValue(box, value);
+        Set("Message", $"New name for {u.ShipName}:");
+        Set("Input", u.ShipName);
+        void Close()
+        {
+            WindowHostCommands.CloseWindowCommand.Execute(box, MainGameView.Instance);
+            Singleton<InputHandler>.Instance.typingActive = false;
+        }
+        Set("AcknowledgeCommand", new DelegateCommand(x =>
+        {
+            string name = (x as string ?? "").Trim();
+            Close();
+            if (name.Length == 0 || name == u.ShipName) return;
+            Say($"name {u.Id} {name}");
+            BattleWatcher.NameShips();
+        }));
+        Set("CancelCommand", new DelegateCommand(_ => Close()));
+        WindowHostCommands.OpenWindowCommand.Execute(box, MainGameView.Instance);
+    }
+
     UnitCard Card(Campaign c, Unit u)
     {
         int id = u.Id;
@@ -683,7 +726,8 @@ public sealed class ShipyardModel : Observable
         {
             Flag = Art.Flag(u.Item.Supplier),
             Profile = Art.Profile(u.Item.Key),
-            Name = u.Name,
+            Name = u.ShipName ?? u.Name,
+            Rename = u.ShipName == null ? null : new DelegateCommand(_ => AskName(u)),
             ClassLine = $"{Names.ShortClass(u.Item)} class - {Names.KindName(u.Item.Kind)}",
             State = u.InRefit ? "IN REFIT" : u.Unplaced ? "UNPLACED" : away ? "SETTING UP" : u.Crew == Crew.None ? "NO CREW" : $"READY {u.Readiness:P0}",
             StateTip = u.InRefit ? $"In refit for {Months(u.RefitUntilDay - c.Today)}."
@@ -882,7 +926,7 @@ public sealed class ShipyardModel : Observable
             Mark = Shown(c.Human.IntelLevel == level),
             Command = new DelegateCommand(_ => Say($"intel {level}")),
         }).ToList();
-        Suppliers = SacredDefence.Suppliers.All.Select(s =>
+        Suppliers = c.Sellers.Select(s =>
         {
             double r = c.Human.RelationWith(s);
             bool cut = c.Human.SparesCut.Contains(s);

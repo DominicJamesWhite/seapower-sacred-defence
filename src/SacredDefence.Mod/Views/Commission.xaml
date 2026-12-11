@@ -93,7 +93,7 @@
         <!-- An item: its name and facts, its price, how many are chosen, and buttons to take one away or add one -->
         <DataTemplate x:Key="ItemRow">
             <Border Background="{DynamicResource Brush.ListBox.Background}" Margin="0,0,0,4" MinHeight="40">
-                <Grid Margin="12,4,6,4">
+                <Grid Margin="12,4,6,4" Opacity="{Binding Opacity}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -145,6 +145,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <ItemsControl ItemsSource="{Binding Tabs}" Margin="0,0,-4,12">
                         <ItemsControl.ItemsPanel>
@@ -171,6 +172,8 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <CheckBox Grid.Row="2" IsChecked="{Binding HideRefused, Mode=TwoWay}" Content="Hide units their supplier will not sell to you"
+                              FontSize="12" Margin="0,10,0,0" HorizontalAlignment="Left" Focusable="False"/>
                 </Grid>
             </Border>
 

@@ -80,6 +80,9 @@ public class Side
     public double RelationWith(string supplier) =>
         supplier == Suppliers.Local ? 1 : Relations.TryGetValue(supplier, out var r) ? r : 0.5;
 
+    /// <summary>The suppliers in this campaign's version of the shop.</summary>
+    public string[] Sellers = Suppliers.All;
+
     public bool WillSell(Item item) => RelationWith(item.Supplier) >= Tuning.RefuseBelow;
 
     /// <summary>Records a purchase's effect on suppliers' views.</summary>
@@ -87,7 +90,7 @@ public class Side
     {
         if (item.Supplier == Suppliers.Local) return;
         Relations[item.Supplier] = System.Math.Min(1, RelationWith(item.Supplier) + Tuning.BuyGoodwill);
-        foreach (var rival in Suppliers.RivalsOf(item.Supplier))
+        foreach (var rival in Suppliers.RivalsOf(item.Supplier).Where(r => Sellers.Contains(r) && Sellers.Contains(item.Supplier)))
             Relations[rival] = System.Math.Max(-1, RelationWith(rival) - Tuning.RivalIllwill);
     }
 }

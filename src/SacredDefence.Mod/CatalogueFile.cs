@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,6 +23,8 @@ static class CatalogueFile
                 Kind = (string)e["kind"],
                 Type = (string)e["type"] ?? "",
                 Supplier = (string)e["supplier"],
+                Shop = Math.Max(1, Int(e, "shop")),
+                SecondHand = (string)e["second_hand"] ?? "",
                 BuildMonths = Int(e, "build_months"),
                 Price = (double)e["price"],
                 Displacement = (double)e["displacement"],

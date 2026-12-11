@@ -28,7 +28,10 @@ public partial class Campaign
 
     /// <summary>What the human may commission at the start: from any supplier that will sell to it, never mines, and
     /// shore sites only for the defender. A supplier it is cool with may stop spare parts in war, as in the shop.</summary>
-    public bool Commissionable(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && Buyable(Human, i) && Human.WillSell(i);
+    public bool Commissionable(Item i) => CommissionListed(i) && Human.WillSell(i);
+
+    /// <summary>What the commissioning page lists: everything the human could commission if its supplier would sell to it.</summary>
+    public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && Buyable(Human, i);
 
     /// <summary>Both starting navies in a campaign from the setup screen: the computer's by doctrine, the human's left to it.</summary>
     void StartingNavies(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)

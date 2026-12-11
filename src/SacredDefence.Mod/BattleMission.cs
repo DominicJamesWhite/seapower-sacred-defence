@@ -150,6 +150,7 @@ static class BattleMission
         var sections = new StringBuilder();
         var counts = new Dictionary<string, int>();
         militaryFields.Clear();
+        airfieldNames.Clear();
         var formations = new Dictionary<int, List<string>>();
         // The two sides' ships take sea squares from one list, so ports on one body of water do not share squares.
         var taken = new HashSet<(double x, double y)>();
@@ -177,6 +178,8 @@ static class BattleMission
                            (limited ? "\\nReturn fire only: weapons free is not ordered." : "") +
                            "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
         }
+        // The game reads a unit's own name from the language section.
+        foreach (var (section, name) in airfieldNames) ini.AppendLine($"{section}NameOverride={name}");
         ini.AppendLine();
         Harbours(c, ini);
         ini.AppendLine("[General]");
@@ -332,7 +335,7 @@ static class BattleMission
         foreach (var (zone, name, lat, lon) in fields)
         {
             var s = Open(ini, counts, tf, "LandUnit", Airfield, 0.6);
-            if (name != null) ini.AppendLine($"NameOverride={name}");
+            if (name != null) airfieldNames.Add((s, name));
             ini.AppendLine(Invariant($"GeoPosition={lat:F6},{lon:F6},low"));
             militaryFields.Add(new GeoPosition(lat, lon));
             ini.AppendLine("Heading=0");
@@ -364,6 +367,9 @@ static class BattleMission
         }
     }
 
+    /// <summary>The names of the airfields in the mission being written, by section.</summary>
+    static readonly List<(string section, string name)> airfieldNames = new List<(string, string)>();
+
     /// <summary>Where each side's airfields stand in the mission being written, so a civil airfield is not put on top of one.</summary>
     static readonly List<GeoPosition> militaryFields = new List<GeoPosition>();
 
@@ -393,7 +399,7 @@ static class BattleMission
             ini.AppendLine($"Type={Airfield}");
             ini.AppendLine("VariantReference=Variant1");
             ini.AppendLine("CrewSkill=Trained");
-            ini.AppendLine($"NameOverride={l.Name}");
+            airfieldNames.Add(($"{key}{counts[key]}", l.Name));
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("CustomAirGroup=True");
