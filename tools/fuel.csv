@@ -82,3 +82,84 @@ wp_bdk_ivan_rogov,21.3,5140,medium,russianships.info
 plan_lst_yukan,14,3000,low,en.wikipedia
 usn_aoe_sacramento,17,10000,low,losbarcosdeeugenio
 usn_aoe_sacramento,25,6000,low,losbarcosdeeugenio
+# Sources: tools/research/more-ships-*.md.
+ara_cl_belgrano,15,7600,medium,navypedia
+ara_dd_comodoro_py,20,4000,medium,navypedia
+ara_dd_sumner_fram2,20,3300,medium,navypedia
+ara_ddg_hercules,18,4000,medium,navypedia; globalsecurity
+ara_fs_drummond,15,4500,high,navypedia
+jmsdf_dd_hatsuyuki,20,5500,high,ja.wikipedia (Koda 2015); navypedia 5590
+jmsdf_dd_minegumo,20,7000,high,navypedia; ja.wikipedia (Sharpe 1989)
+jmsdf_dd_takatsuki,20,7000,medium,navypedia
+jmsdf_dd_takatsuki_84,20,7000,low,navypedia (whole class)
+jmsdf_dd_yamagumo,20,7000,high,navypedia; ja.wikipedia (Koda 2015)
+jmsdf_ddg_tachikaze,18,7000,low,globalmilitary.net
+jmsdf_ddg_tachikaze_84,18,7000,low,globalmilitary.net
+plan_ff_chengdu,14,2000,medium,zh.wikipedia
+plan_ff_jianghu2,18,3000,medium,navypedia
+plan_ff_jianghu3,18,3000,medium,navypedia
+plan_ffg_jiangdong,14,3700,high,navypedia; zh.wikipedia
+plan_k_type_037,14,1800,medium,navypedia
+rn_ddg_bristol,18,5000,medium,navypedia
+rn_ddg_bristol_73,18,5000,medium,navypedia
+rn_ddg_county_batch1,20,3500,low,globalsecurity
+rn_ddg_county_batch2_75,20,3500,low,globalsecurity
+rn_ddg_sheffield_batch2,13.8,4200,medium,en.wikipedia
+rn_ff_broadsword,18,4500,medium,navypedia
+rn_ff_leander_batch1,15,4000,medium,navypedia; en.wikipedia
+rn_ff_leander_batch2,15,4000,medium,navypedia; en.wikipedia
+rn_ff_rothesay,12,4500,medium,navypedia
+usn_bb_iowa,15,15000,medium,"navypedia; en.wikipedia 14,890 nm"
+usn_cg_belknap,20,7100,medium,navypedia
+usn_cg_bunker_hill,20,6000,medium,navypedia; en.wikipedia
+usn_cg_bunker_hill,30,3300,low,en.wikipedia; seaforces
+usn_cg_leahy,20,8000,medium,navypedia; seaforces
+usn_dd_gearing_fram2,15,5800,low,globalsecurity
+usn_dd_gearing_fram2,20,4000,medium,navypedia (FRAM II)
+usn_ddg_adams_early,14,6000,medium,maritimequest
+usn_ddg_adams_early,20,4500,high,navypedia; maritimequest; en.wikipedia
+usn_ddg_adams_late,14,6000,medium,maritimequest
+usn_ddg_adams_late,20,4500,high,navypedia; maritimequest; en.wikipedia
+usn_ddg_coontz,20,5000,medium,navypedia; en.wikipedia
+usn_ddg_mahan,20,5000,medium,navypedia; en.wikipedia
+usn_ff_garcia,20,4000,high,navypedia; en.wikipedia
+usn_ffg_brooke,20,4000,high,navypedia; en.wikipedia
+usn_phm_pegasus,11,1200,medium,navypedia
+usn_phm_pegasus,40,600,medium,navypedia
+wp_bpk_kanin,18,3060,medium,navypedia; russianships.info
+wp_bpk_kanin,32,700,low,"russianships.info (as built, Project 57bis)"
+wp_bpk_kashin_mod,18,4640,medium,russianships.info; navypedia
+wp_bpk_kresta2,9.25,5125,low,ru.wikipedia
+wp_bpk_kresta2,13.9,6100,medium,ru.wikipedia
+wp_bpk_kresta2,17.8,5200,medium,ru.wikipedia
+wp_bpk_kresta2,29.9,2700,medium,ru.wikipedia
+wp_bpk_kresta2,31.95,1955,medium,ru.wikipedia
+wp_bpk_udaloy,6,13000,low,russianships.info
+wp_bpk_udaloy,14,7120,medium,russianships.info
+wp_bpk_udaloy,18,4000,medium,russianships.info; navypedia
+wp_bpk_udaloy,29.3,2650,medium,russianships.info
+wp_em_sovremenny,18,3920,high,russianships.info; navypedia; ru.wikipedia
+wp_em_sovremenny,32.7,1345,medium,russianships.info; ru.wikipedia
+wp_kr_sverdlov,17,5700,medium,russianships.info; navypedia
+wp_kr_sverdlov,18.2,5220,medium,russianships.info
+wp_kr_sverdlov,32,2080,medium,russianships.info
+wp_kr_sverdlov,32.7,1975,medium,russianships.info
+wp_mpk_grisha3,10,4000,medium,russianships.info; ru.wikipedia
+wp_mpk_grisha3,14,2700,medium,russianships.info; navypedia
+wp_mpk_grisha3,27,950,medium,russianships.info; ru.wikipedia
+wp_mrk_nanuchka,12,3400,medium,russianships.info; navypedia
+wp_mrk_nanuchka,18,1600,medium,russianships.info; ru.wikipedia
+wp_mrk_nanuchka,30,800,medium,russianships.info
+wp_mrk_nanuchka,35,415,medium,russianships.info; ru.wikipedia
+wp_ptg_tarantul,14,1600,medium,russianships.info; navypedia
+wp_ptg_tarantul,36,400,medium,russianships.info; ru.wikipedia
+wp_rkr_kynda,14.3,4500,medium,russianships.info
+wp_rkr_kynda,18,3500,high,russianships.info; navypedia; ru.wikipedia
+wp_rkr_kynda,34,1500,medium,russianships.info
+wp_rkr_slava,18,8070,medium,russianships.info; navypedia
+wp_rkr_slava,30,2500,medium,russianships.info
+wp_rkr_slava,32.5,2200,medium,russianships.info
+wp_skr_krivak2,14,4000,medium,russianships.info; navypedia
+wp_skr_krivak2,18,3515,medium,russianships.info
+wp_skr_krivak2,24,3155,medium,russianships.info
+wp_skr_krivak2,32,1240,medium,russianships.info

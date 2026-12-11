@@ -101,7 +101,7 @@ public partial class Campaign
     /// <summary>Suppliers outside the region think worse of a side.</summary>
     void Blame(Side side, double amount)
     {
-        foreach (var s in Sellers.Where(s => s != Suppliers.Local))
+        foreach (var s in Suppliers.All.Where(s => s != Suppliers.Local))
             side.Relations[s] = Math.Max(-1, side.RelationWith(s) - amount);
     }
 

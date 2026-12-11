@@ -11,9 +11,6 @@ public static class Suppliers
 
     public static readonly string[] All = { "USA", "UK", "France", "West Germany", "Israel", "USSR", "China", "Japan" };
 
-    /// <summary>The suppliers in a version of the shop. Japan joined in version 2. See Scenario.Shop.</summary>
-    public static string[] In(int shop) => shop >= 2 ? All : All.Where(s => s != "Japan").ToArray();
-
     /// <summary>Pairs that dislike each other's customers. China and the USSR were split from 1960.</summary>
     static readonly (string, string)[] Rivals =
     {
@@ -53,7 +50,7 @@ public static class Suppliers
     public static readonly string[][] Blocs =
     {
         new[] { "USSR" },
-        new[] { "USA", "UK", "France", "West Germany" },
+        new[] { "USA", "UK", "France", "West Germany", "Japan" },
         new[] { "China" },
     };
 }

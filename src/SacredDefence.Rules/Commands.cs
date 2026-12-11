@@ -172,7 +172,7 @@ public class Commands
             case "enemy": Enemy(); break;
             case "map": Map(); break;
             case "suppliers":
-                foreach (var s in c.Sellers)
+                foreach (var s in Suppliers.All)
                     Out($"  {s,-13}{Mood(c.Human.RelationWith(s))}{(c.Human.SparesCut.Contains(s) ? "  (spare parts stopped)" : "")}");
                 break;
             case "buy":

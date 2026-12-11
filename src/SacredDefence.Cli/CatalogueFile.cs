@@ -26,7 +26,6 @@ static class CatalogueFile
                 Kind = e.GetProperty("kind").GetString(),
                 Type = e.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString() : "",
                 Supplier = e.GetProperty("supplier").GetString(),
-                Shop = e.TryGetProperty("shop", out var shop) ? shop.GetInt32() : 1,
                 SecondHand = e.TryGetProperty("second_hand", out var used) ? used.GetString() : "",
                 BuildMonths = e.GetProperty("build_months").ValueKind == JsonValueKind.Null ? 0 : e.GetProperty("build_months").GetInt32(),
                 Price = e.GetProperty("price").GetDouble(),

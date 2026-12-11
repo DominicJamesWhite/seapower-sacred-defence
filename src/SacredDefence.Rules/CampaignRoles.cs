@@ -46,7 +46,7 @@ public partial class Campaign
     void HumanAttackerSuppliers()
     {
         string bloc = DistantBloc ?? (Scenario.Alignment == Alignment.West ? "West" : Scenario.Alignment == Alignment.East ? "East" : null);
-        foreach (var s in Sellers) Neighbour.Relations[s] = Suppliers.StartingRelationOfBloc(bloc, s);
-        NeighbourBloc = Sellers.Where(s => Neighbour.RelationWith(s) >= Tuning.SparesRiskBelow).ToArray();
+        foreach (var s in Suppliers.All) Neighbour.Relations[s] = Suppliers.StartingRelationOfBloc(bloc, s);
+        NeighbourBloc = Suppliers.All.Where(s => Neighbour.RelationWith(s) >= Tuning.SparesRiskBelow).ToArray();
     }
 }

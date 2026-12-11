@@ -33,7 +33,8 @@
 #   out because no source says they could refuel warships under way. Kilauea, Boris Chilikin and Delvar have no price yet.
 # reload_at_sea: yes where a ship's missile launchers could be refilled at sea from a supply ship: the Mk 13 (Perry) and
 #   Mk 26 (Kidd, early Ticonderoga) launchers, and Sea Dart (Type 42), which HMS Coventry took on at sea in 1982.
-#   Every other ship reloads only in port. tools/research/logistics.md.
+#   US ships with Tartar or Terrier missiles too: tools/research/more-ships-usa.md. Every
+#   other ship reloads only in port. tools/research/logistics.md.
 # crew: people the item needs, from tools/research/crews.md: the ship's company, or an aircraft's aircrew. Where sources
 #   differ, the first source (Navypedia); where it gives a range, the middle. The model adds ground crew for each aircraft.
 # crew_measure: source, or guess where no source was found. The guesses:
@@ -65,7 +66,6 @@
 #   Hawk 20: six towed launchers, three radars and a control centre; Israel's 18 to 21.
 #   Airbase 36: Israel's crash programme for Ovda and Ramon took 27 to first landing against a target of 36.
 # The Yukan's build time is a guess: as a Ropucha of the same size, 14 months from keel-laying plus 12 to order it.
-# shop: the version of the shop that first sold the item, for saved campaigns. Empty means 1. See Scenario.Shop.
 # second_hand: price where the price is already that of a second-hand sale, so age does not cut it again; no for a hull
 #   never offered second-hand, such as one never built. Empty otherwise.
 # cruise_kn: a ship's economical cruising speed in knots: the speed its published range is given at, from
@@ -75,7 +75,7 @@
 #   as for crews; Moskva 18, Ropucha 12 (ru.wikipedia, the only range at speed). Nuclear carriers 14: the Navy's standard
 #   planning speed for all carriers (GAO 1998). The Leaf-class tanker has no range at any speed, so it stays a guess.
 #   speed among the sourced ships of the same kind, or of all ships where none of its kind is sourced.
-key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure,stores_days,shop,second_hand
+key,name,kind,supplier,build_months,measure,count,loadouts,unit_size,troops,mines,crew,crew_measure,endurance_days,endurance_measure,reload_at_sea,passes_munitions,carrier_capable,air_wing,cruise_kn,cruise_measure,stores_days,second_hand
 wp_ptg_komar,Komar missile boat,boat,USSR,12,order,,,,,,17,source,3.1,source,,,,,11.8,source,5
 wp_ptg_osa2,Osa II missile boat,boat,USSR,12,order,,,,,,29,source,5,source,,,,,14.0,source,5
 ir_ptg_combattante_II,La Combattante II missile boat,boat,France,47,order,,,,,,31,source,4.4,source,,,,,15.0,source,
@@ -112,7 +112,7 @@ usn_cvn_enterprise,Enterprise nuclear carrier,carrier,USA,48,order,,,,,,3061,sou
 usn_cvn_nimitz,Nimitz nuclear carrier,carrier,USA,97,order,,,,,,3131,source,23,source,,,,89,14,source,
 rn_cv_centaur,Hermes carrier,carrier,UK,,,,,,,,2100,source,16,source,,,,30,18.0,source,
 rn_cvs_invincible,Invincible carrier,carrier,UK,87,order,,,,,,875,source,16,source,,,,19,18.0,source,
-ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,,,price
+ara_cv_veinticinco_de_mayo,Veinticinco de Mayo carrier,carrier,UK,,,,,,,,1000,source,36,source,,,,14,14.0,source,,price
 wp_takr_kiev,Kiev carrier,carrier,USSR,65,keel,,,,,,1863,source,18,source,,,,18,18,source,30
 wp_pkr_moskva,Moskva helicopter cruiser,carrier,USSR,60,keel,,,,,,700,source,,,,,,14,18,source,10
 usn_cg_ticonderoga,Ticonderoga cruiser,cruiser,USA,54,order,,,,,,379,source,12.5,source,yes,,,,20.0,source,
@@ -178,3 +178,60 @@ wp_bdk_ivan_rogov,Ivan Rogov dock landing ship,landing,USSR,57,keel,,,,520,,250,
 plan_lst_yukan,Yukan landing ship,landing,China,24,guess,,,,200,,130,source,15,guess,,,,,14,source,
 usn_aoe_sacramento,Sacramento fast combat support ship,supply,USA,43,order,,,,,,600,source,30,guess,,yes,,,17,source,
 rn_ao_leaf,Leaf support tanker,supply,UK,37,keel,,,,,,56,source,30,guess,,,,,,guess,
+# Sources: tools/research/more-ships-usa.md, -ussr.md, -uk.md and -asia.md.
+ara_cl_belgrano,Brooklyn cruiser,cruiser,USA,,,,,,,,868,source,21.1,source,,,,,15,source,,price
+ara_dd_comodoro_py,Gearing destroyer (Argentine),destroyer,USA,,,,,,,,275,source,8.3,source,,,,,20,source,,price
+ara_dd_sumner_fram2,Sumner destroyer,destroyer,USA,,,,,,,,291,source,6.9,source,,,,,20,source,,price
+ara_ddg_hercules,Hércules destroyer,destroyer,UK,74,order,,,,,,270,source,9.3,source,yes,,,,18,source,,
+ara_fs_drummond,Drummond corvette,frigate,France,32,order,,,,,,95,source,12.5,source,,,,,15,source,15,
+jmsdf_dd_hatsuyuki,Hatsuyuki destroyer,destroyer,Japan,35,keel,,,,,,170,source,11.5,source,,,,,20,source,,
+jmsdf_dd_minegumo,Minegumo destroyer,destroyer,Japan,22,keel,,,,,,205,source,14.6,source,,,,,20,source,,
+jmsdf_dd_takatsuki,Takatsuki destroyer,destroyer,Japan,26,keel,,,,,,270,source,14.6,source,,,,,20,source,,
+jmsdf_dd_takatsuki_84,Takatsuki 1984 destroyer,destroyer,Japan,26,keel,,,,,,260,source,14.6,source,,,,,20,source,,
+jmsdf_dd_yamagumo,Yamagumo destroyer,destroyer,Japan,25,keel,,,,,,210,source,14.6,source,,,,,20,source,,
+jmsdf_ddg_tachikaze,Tachikaze destroyer,destroyer,Japan,34,keel,,,,,,277,source,16.2,source,yes,,,,18,source,,
+jmsdf_ddg_tachikaze_84,Tachikaze 1984 destroyer,destroyer,Japan,34,keel,,,,,,277,source,16.2,source,yes,,,,18,source,,
+jmsdf_ddh_haruna,Haruna helicopter destroyer,destroyer,Japan,34,keel,,,,,,340,source,12.5,guess,,,,,20,guess,,
+plan_ff_chengdu,Chengdu frigate,frigate,China,26,keel,,,,,26,168,source,6,source,,,,,14,source,10,
+plan_ff_jianghu2,Jianghu II frigate,frigate,China,24,keel,,,,,24,175,source,6.9,source,,,,,18,source,15,
+plan_ff_jianghu3,Jianghu III frigate,frigate,China,37,order,,,,,,168,source,6.9,source,,,,,18,source,,
+plan_ffg_jiangdong,Jiangdong frigate,frigate,China,62,keel,,,,,,185,source,11,source,,,,,14,source,,
+plan_k_type_037,Type 037 submarine chaser,boat,China,19,keel,,,,,10,78,source,5.4,source,,,,,14,source,,
+rn_ddg_bristol,Bristol destroyer,destroyer,UK,78,order,,,,,,407,source,11.6,source,yes,,,,18,source,,
+rn_ddg_bristol_73,Bristol 1973 destroyer,destroyer,UK,78,order,,,,,,407,source,11.6,source,yes,,,,18,source,,
+rn_ddg_county_batch1,County Batch 1 destroyer,destroyer,UK,82,order,,,,,,456,source,7.3,source,,,,,20,source,,
+rn_ddg_county_batch2_75,County Batch 2 destroyer,destroyer,UK,61,order,,,,,,456,source,7.3,source,,,,,20,source,,
+rn_ddg_sheffield_batch2,Sheffield Batch 2 destroyer,destroyer,UK,64,order,,,,,,253,source,12.7,source,yes,,,,13.8,source,,
+rn_ff_broadsword,Broadsword frigate,frigate,UK,56,order,,,,,,239,source,10.4,source,,,,,18,source,,
+rn_ff_leander_batch1,Leander Ikara frigate,frigate,UK,37,keel,,,,,,257,source,11.1,source,,,,,15,source,,
+rn_ff_leander_batch2,Leander Exocet frigate,frigate,UK,33,keel,,,,,,223,source,11.1,source,,,,,15,source,,
+rn_ff_rothesay,Rothesay frigate,frigate,UK,40,keel,,,,,,235,source,15.6,source,,,,,12,source,,
+usn_bb_iowa,Iowa battleship,cruiser,USA,,,,,,,,1518,source,41.7,source,,,,,15,source,,
+usn_cg_belknap,Belknap cruiser,cruiser,USA,58,order,,,,,,388,source,14.8,source,yes,,,,20,source,,
+usn_cg_bunker_hill,Bunker Hill cruiser,cruiser,USA,56,order,,,,,,387,source,12.5,source,,,,,20,source,,
+usn_cg_leahy,Leahy cruiser,cruiser,USA,56,order,,,,,,377,source,16.7,source,yes,,,,20,source,,
+usn_cgn_alaska,Alaska strike cruiser,cruiser,USA,,,,,,,,572,source,58,guess,yes,,,,14,guess,,no
+usn_cgn_california,California nuclear cruiser,cruiser,USA,74,order,,,,,,533,source,58,guess,yes,,,,14,guess,,
+usn_cgn_long_beach_83,Long Beach nuclear cruiser,cruiser,USA,59,order,,,,,,870,source,58,source,yes,,,,14,guess,58,
+usn_cgn_virginia,Virginia nuclear cruiser,cruiser,USA,69,order,,,,,,519,source,58,guess,yes,,,,14,guess,,
+usn_dd_gearing_fram2,Gearing destroyer,destroyer,USA,,,,,,,,302,source,8.3,source,,,,,20,source,,
+usn_ddg_adams_early,Adams early destroyer,destroyer,USA,49,order,,,,,,342,source,9.4,source,yes,,,,20,source,,
+usn_ddg_adams_late,Adams late destroyer,destroyer,USA,44,order,,,,,,342,source,9.4,source,yes,,,,20,source,,
+usn_ddg_coontz,Coontz destroyer,destroyer,USA,59,order,,,,,,360,source,10.4,source,yes,,,,20,source,,
+usn_ddg_mahan,Mahan destroyer,destroyer,USA,59,order,,,,,,360,source,10.4,source,yes,,,,20,source,,
+usn_ff_garcia,Garcia frigate,frigate,USA,43,order,,,,,,209,source,8.3,source,,,,,20,source,,
+usn_ffg_brooke,Brooke frigate,frigate,USA,52,order,,,,,,228,source,8.3,source,yes,,,,20,source,,
+usn_phm_pegasus,Pegasus hydrofoil,boat,USA,59,order,,,,,,21,source,4.5,source,,,,,11,source,5,
+wp_bpk_kanin,Kanin destroyer,destroyer,USSR,56,keel,,,,,,297,source,7.1,source,,,,,18,source,20,
+wp_bpk_kashin_mod,Modified Kashin destroyer,destroyer,USSR,60,keel,,,,,18,320,source,10.7,source,,,,,18,source,25,
+wp_bpk_kresta2,Kresta II cruiser,cruiser,USSR,39,keel,,,,,,385,source,12,source,,,,,18,source,30,
+wp_bpk_udaloy,Udaloy destroyer,destroyer,USSR,42,keel,,,,,26,293,source,9.3,source,,,,,18,source,30,
+wp_em_sovremenny,Sovremenny destroyer,destroyer,USSR,56,keel,,,,,22,296,source,9.1,source,,,,,18,source,30,
+wp_kr_sverdlov,Sverdlov cruiser,cruiser,USSR,34,keel,,,,,86,1270,source,14,source,,,,,17,source,30,
+wp_mpk_grisha3,Grisha III corvette,frigate,USSR,28,keel,,,,,18,83,source,7,source,,,,,14,source,7,
+wp_mrk_nanuchka,Nanuchka missile corvette,boat,USSR,39,keel,,,,,,60,source,10,source,,,,,12,source,10,
+wp_ptg_tarantul,Tarantul missile corvette,boat,USSR,38,keel,,,,,,41,source,4.8,source,,,,,14,source,10,
+wp_rkr_kirov,Kirov battlecruiser,cruiser,USSR,75,keel,,,,,,759,source,60,source,,,,,14,guess,60,
+wp_rkr_kynda,Kynda cruiser,cruiser,USSR,45,keel,,,,,,304,source,8.1,source,,,,,18,source,10,
+wp_rkr_slava,Slava cruiser,cruiser,USSR,95,keel,,,,,,485,source,18.7,source,,,,,18,source,30,
+wp_skr_krivak2,Krivak II frigate,frigate,USSR,25,keel,,,,,18,196,source,11.9,source,,,,,14,source,30,

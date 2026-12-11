@@ -57,6 +57,7 @@ YARDS = {
     "Israel": ("Israel Shipyards, Haifa", (32.815, 35.031)),
     "USSR": ("Admiralty Shipyard, Leningrad", (59.919, 30.273)),
     "China": ("Jiangnan Shipyard, Shanghai", (31.197, 121.490)),
+    "Japan": ("Mitsubishi, Nagasaki", (32.738, 129.860)),
 }
 
 # Waterways narrower than a square, opened along lines through these points.

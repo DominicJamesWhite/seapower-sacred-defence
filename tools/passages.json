@@ -127,6 +127,14 @@
     24.3,
     58.5
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 5678,
+   "entry": [
+    24.3,
+    58.5
+   ]
   }
  },
  "Strait of Gibraltar": {
@@ -253,6 +261,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 8339,
+   "entry": [
+    36.9,
+    -6.7
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 7934,
    "entry": [
     36.9,
     -6.7
@@ -387,6 +403,14 @@
     35.1,
     15.5
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8560,
+   "entry": [
+    35.1,
+    15.5
+   ]
   }
  },
  "Strait of Otranto": {
@@ -513,6 +537,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 8195,
+   "entry": [
+    39.7,
+    20.1
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8453,
    "entry": [
     39.7,
     20.1
@@ -647,6 +679,14 @@
     35.3,
     29.7
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 7922,
+   "entry": [
+    35.3,
+    29.7
+   ]
   }
  },
  "Strait of Dover": {
@@ -773,6 +813,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 7362,
+   "entry": [
+    51.5,
+    1.7
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6958,
    "entry": [
     51.5,
     1.7
@@ -907,6 +955,14 @@
     57.9,
     9.5
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6680,
+   "entry": [
+    57.9,
+    9.5
+   ]
   }
  },
  "Bab el-Mandeb": {
@@ -1033,6 +1089,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 5983,
+   "entry": [
+    11.9,
+    44.1
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6241,
    "entry": [
     11.9,
     44.1
@@ -1167,6 +1231,14 @@
     25.9,
     36.7
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 7224,
+   "entry": [
+    25.9,
+    36.7
+   ]
   }
  },
  "Shatt al-Arab": {
@@ -1293,6 +1365,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 5964,
+   "entry": [
+    28.7,
+    50.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6222,
    "entry": [
     28.7,
     50.5
@@ -1427,6 +1507,14 @@
     8.1,
     81.3
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 3949,
+   "entry": [
+    8.1,
+    81.3
+   ]
   }
  },
  "Gulf of Tonkin": {
@@ -1553,6 +1641,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 984,
+   "entry": [
+    21.3,
+    110.7
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 1330,
    "entry": [
     21.3,
     110.7
@@ -1687,6 +1783,14 @@
     3.5,
     104.7
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 2306,
+   "entry": [
+    3.5,
+    104.7
+   ]
   }
  },
  "Sulu and Celebes Seas": {
@@ -1813,6 +1917,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 1449,
+   "entry": [
+    7.5,
+    122.1
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 1661,
    "entry": [
     7.5,
     122.1
@@ -1947,6 +2059,14 @@
     26.3,
     -79.5
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8550,
+   "entry": [
+    26.3,
+    -79.5
+   ]
   }
  },
  "Panama Canal": {
@@ -2073,6 +2193,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 8863,
+   "entry": [
+    7.9,
+    -80.1
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8454,
    "entry": [
     7.9,
     -80.1
@@ -2207,6 +2335,14 @@
     11.5,
     -80.1
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8689,
+   "entry": [
+    11.5,
+    -80.1
+   ]
   }
  },
  "Beagle Channel": {
@@ -2333,6 +2469,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 9781,
+   "entry": [
+    -55.5,
+    -68.9
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 9568,
    "entry": [
     -55.5,
     -68.9
@@ -2467,6 +2611,14 @@
     -55.1,
     -69.7
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 9552,
+   "entry": [
+    -55.1,
+    -69.7
+   ]
   }
  },
  "Gulf of Finland": {
@@ -2593,6 +2745,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 7718,
+   "entry": [
+    58.9,
+    22.3
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 7314,
    "entry": [
     58.9,
     22.3
@@ -2727,6 +2887,14 @@
     32.9,
     127.9
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 12,
+   "entry": [
+    32.9,
+    129.9
+   ]
   }
  },
  "Northern Limit Line": {
@@ -2856,6 +3024,14 @@
    "entry": [
     36.9,
     124.3
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 350,
+   "entry": [
+    36.9,
+    126.5
    ]
   }
  },
@@ -2987,6 +3163,14 @@
     26.3,
     121.7
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 589,
+   "entry": [
+    26.3,
+    121.9
+   ]
   }
  },
  "La Pérouse Strait": {
@@ -3117,6 +3301,14 @@
     43.3,
     140.9
    ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 835,
+   "entry": [
+    43.3,
+    140.9
+   ]
   }
  },
  "Spratly Islands": {
@@ -3243,6 +3435,14 @@
   "Jiangnan Shipyard, Shanghai": {
    "bloc": "yard:China",
    "nm": 1184,
+   "entry": [
+    12.5,
+    118.9
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 1431,
    "entry": [
     12.5,
     118.9

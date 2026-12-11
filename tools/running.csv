@@ -34,3 +34,24 @@ usn_cvn_enterprise,220,USD,1996,year,medium,Enterprise (FAS copy of FY1996 VAMOS
 usn_cvn_nimitz,298,USD,1997,year,high,average nuclear carrier without its air wing (GAO NSIAD-98-1 table 3.1)
 rn_cv_centaur,39.8,GBP,1980,year,high,Hermes with her aircraft; the aircraft are counted again when bought (Hansard 9 Jun 1981)
 rn_cvs_invincible,34.6,GBP,1981,year,high,Invincible with her aircraft at 1981-82 prices; the aircraft are counted again when bought (Hansard 16 Jul 1982)
+# Sources: tools/research/more-ships-*.md. Bristol is left out: the figure found excludes refits.
+rn_ddg_county_batch1,7.0,GBP,1981,year,high,County with helicopter (Hansard 16 Jul 1982)
+rn_ddg_county_batch2_75,7.0,GBP,1981,year,high,County with helicopter (Hansard 16 Jul 1982)
+rn_ddg_sheffield_batch2,9.4,GBP,1980,year,high,Type 42 with helicopter (Hansard 9 Jun 1981)
+rn_ff_broadsword,10.1,GBP,1980,year,high,Type 22 with helicopter (Hansard 9 Jun 1981)
+rn_ff_leander_batch1,6.8,GBP,1981,year,medium,Leander class with helicopter (Hansard 16 Jul 1982)
+rn_ff_leander_batch2,6.8,GBP,1981,year,medium,Leander class with helicopter (Hansard 16 Jul 1982)
+rn_ff_rothesay,5.5,GBP,1987,year,medium,"Rothesay, running and upkeep (Hansard 22 Jan 1987)"
+usn_bb_iowa,58,USD,1990,year,medium,yearly running cost (GAO 1990 via en.wikipedia)
+usn_cg_belknap,41.5,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cg_bunker_hill,28,USD,1996,year,medium,"all VAMOSC costs, whole Ticonderoga class (FAS copy of FY1996 VAMOSC)"
+usn_cg_leahy,41.6,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_cgn_california,40,USD,1996,year,medium,"all VAMOSC costs, approximate (FAS copy of FY1996 VAMOSC)"
+usn_cgn_virginia,40,USD,1996,year,medium,"all VAMOSC costs, approximate (FAS copy of FY1996 VAMOSC)"
+usn_ddg_adams_early,26.3,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ddg_adams_late,26.3,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ddg_coontz,31.8,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ddg_mahan,31.8,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ff_garcia,21.1,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_ffg_brooke,22.4,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)
+usn_phm_pegasus,5.9,USD,1998,year,medium,mean VAMOSC cost 1984-96 at 1998 prices (NPS thesis ADA363539)

@@ -11,6 +11,7 @@ Each arms supplier hands over a new ship at one real shipyard. The ship then sai
 | Israel | Israel Shipyards, Kishon Port | Haifa | 32.815 | 35.031 |
 | USSR | Zelenodolsk Shipyard (Gorky yard) | Zelenodolsk, on the Volga | 55.835 | 48.507 |
 | China | Jiangnan Shipyard, old Huangpu River site | Shanghai | 31.197 | 121.490 |
+| Japan | Mitsubishi Heavy Industries, Nagasaki Shipyard | Nagasaki | 32.738 | 129.860 |
 
 The game uses the Admiralty Shipyard, Leningrad (59.919, 30.273), for the USSR in place of Zelenodolsk, because Leningrad is a sea port. Its export sources are weaker: see the USSR section.
 

@@ -130,6 +130,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 - **Setting an aircraft's fuel.** The mod writes each aircraft's fuel once it has spawned. It is not known whether the game accepts that.
 - **Holding fire.** During a ceasefire, every unit's weapons are set to hold. The enemy's units may set their weapons free again.
 - **Ship names.** Each ship takes a name from its nation's list, and FLEET's RENAME should open the game's own naming box. A new name should show on the ship's label at once.
+- **The newest 56 ships.** None has been sailed in a campaign yet. They include the Iowa, the Kirov, the Gearing and the first Japanese ships.
 - **Units that will not be sold to you.** The commissioning page and SHIPYARD should grey them out, and a box on each should hide them.
 - **Deliveries and refits.** A ship built at home should appear in a berth. A ship bought abroad should appear where its passage ends, then sail to its home port. A ship going into refit should leave the sea.
 - **Harbour symbols.** Each side's berths should show on the map as squares, and its anchorage as a circle, in blue for the human and red for the computer. They are written as the game's own map symbols, which stock missions use for the briefing map; whether they show during the mission is not known.

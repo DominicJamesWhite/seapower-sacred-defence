@@ -76,19 +76,18 @@ public partial class Campaign
         if ((Month + 1) % 12 == 0) NewOffers();
     }
 
-    /// <summary>Whether a hull may be offered second-hand. Campaigns from before version 2 of the shop offer only hulls still built new.</summary>
-    bool Offerable(Item i) => Scenario.Shop >= 2 ? i.SecondHand != "no" : i.CanOrder;
+    /// <summary>Whether a hull may be offered second-hand.</summary>
+    static bool Offerable(Item i) => i.SecondHand != "no";
 
     /// <summary>A year's offers: up to a few hulls from each supplier. The USSR and China never sold a carrier in this era.</summary>
     void NewOffers()
     {
         marketRng ??= new Random(Seed ^ 0x5eed);
-        foreach (var supplier in Sellers)
+        foreach (var supplier in Suppliers.All)
         {
             var hulls = Catalogue.Where(i => i.Supplier == supplier && Hull(i) && Offerable(i) && !(i.IsCarrier && OnSovietTerms(supplier))).ToList();
             // A hull no longer built new goes into the draw several times, so old ships come up more often.
-            if (Scenario.Shop >= 2)
-                hulls = hulls.SelectMany(i => Enumerable.Repeat(i, i.CanOrder || i.IsCarrier ? 1 : Tuning.UsedOldHullWeight)).ToList();
+            hulls = hulls.SelectMany(i => Enumerable.Repeat(i, i.CanOrder || i.IsCarrier ? 1 : Tuning.UsedOldHullWeight)).ToList();
             if (hulls.Count == 0) continue;
             int count = marketRng.Next(Tuning.UsedOffersPerSupplierMax + 1);
             for (int n = 0; n < count; n++)

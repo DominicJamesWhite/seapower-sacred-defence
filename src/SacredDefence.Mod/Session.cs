@@ -117,14 +117,13 @@ static class Session
         $"rank {scenario.Difficulty}", $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
         $"role {(scenario.PlayAttacker ? "attacker" : "defender")}", $"fleet {(scenario.OwnFleet ? "own" : "random")}",
         $"tension {scenario.Defcon}", $"weather {(scenario.SeaData ? "seas" : scenario.PeaceWeather ? "daily" : "war")}",
-        $"shop {scenario.Shop}",
     };
 
     /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
     /// have only a theatre line, and their player is on side B at the middle rank.</summary>
     static Scenario ReadHeader(string[] saved, out int length)
     {
-        var s = new Scenario { PeaceWeather = false, SeaData = false, Shop = 1 }.WithDefcon(0);
+        var s = new Scenario { PeaceWeather = false, SeaData = false }.WithDefcon(0);
         length = 1;
         for (; length < saved.Length; length++)
         {
@@ -141,8 +140,6 @@ static class Session
             else if (parts[0] == "tension") s.WithDefcon(int.Parse(parts[1]));
             else if (parts[0] == "defcon") { }
             else if (parts[0] == "weather") (s.PeaceWeather, s.SeaData) = (parts[1] != "war", parts[1] == "seas");
-            // Saves with no shop line began with version 1.
-            else if (parts[0] == "shop") s.Shop = int.Parse(parts[1]);
             else break;
         }
         return s;

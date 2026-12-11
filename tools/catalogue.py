@@ -577,7 +577,6 @@ def main():
             "endurance_days": float(item["endurance_days"]) if item.get("endurance_days") else 0.0,
             "reload_at_sea": item.get("reload_at_sea") == "yes",
             "second_hand": item.get("second_hand") or "",
-            "shop": int(item.get("shop") or 1),
             "transfers_munitions": item.get("passes_munitions") == "yes",
             "carrier_capable": item.get("carrier_capable") == "yes",
             "air_wing": int(item["air_wing"]) if item.get("air_wing") else 0,

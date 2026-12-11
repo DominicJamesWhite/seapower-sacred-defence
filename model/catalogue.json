@@ -47,13 +47,14 @@
   "crew": 17,
   "endurance_days": 3.1,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
   "top_knots": 38.0,
   "cruise_knots": 11.8,
-  "running": 2.737,
+  "running": 2.77,
   "fuel_points": [
    [
     11.8,
@@ -116,13 +117,14 @@
   "crew": 29,
   "endurance_days": 5.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
   "top_knots": 42.0,
   "cruise_knots": 14.0,
-  "running": 4.668,
+  "running": 4.725,
   "fuel_points": [
    [
     14.0,
@@ -186,13 +188,14 @@
   "crew": 31,
   "endurance_days": 4.4,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.0,
   "top_knots": 36.0,
   "cruise_knots": 15.0,
-  "running": 4.99,
+  "running": 5.051,
   "fuel_points": [
    [
     15.0,
@@ -247,13 +250,14 @@
   "crew": 30,
   "endurance_days": 4.4,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.2,
   "top_knots": 36.0,
   "cruise_knots": 15.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": [
    [
     15.0,
@@ -312,13 +316,14 @@
   "crew": 45,
   "endurance_days": 9.5,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.62,
   "top_knots": 40.0,
   "cruise_knots": 17.5,
-  "running": 7.244,
+  "running": 7.333,
   "fuel_points": [
    [
     17.5,
@@ -379,13 +384,14 @@
   "crew": 28,
   "endurance_days": 1.1,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.6,
   "top_knots": 39.0,
   "cruise_knots": 30.0,
-  "running": 4.507,
+  "running": 4.562,
   "fuel_points": [
    [
     30.0,
@@ -440,13 +446,14 @@
   "crew": 77,
   "endurance_days": 90.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 7.4,
   "top_knots": 16.0,
   "cruise_knots": 8.0,
-  "running": 12.395,
+  "running": 12.547,
   "fuel_points": []
  },
  {
@@ -497,13 +504,14 @@
   "crew": 58,
   "endurance_days": 36.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.7,
   "top_knots": 13.0,
   "cruise_knots": 9.0,
-  "running": 9.337,
+  "running": 9.451,
   "fuel_points": []
  },
  {
@@ -553,13 +561,14 @@
   "crew": 45,
   "endurance_days": 24.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.8,
   "top_knots": 16.0,
   "cruise_knots": 7.5,
-  "running": 7.244,
+  "running": 7.333,
   "fuel_points": []
  },
  {
@@ -609,6 +618,7 @@
   "crew": 64,
   "endurance_days": 30.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -665,13 +675,14 @@
   "crew": 31,
   "endurance_days": 33.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 6.3,
   "top_knots": 21.5,
   "cruise_knots": 10.0,
-  "running": 4.99,
+  "running": 5.051,
   "fuel_points": []
  },
  {
@@ -721,13 +732,14 @@
   "crew": 60,
   "endurance_days": 39.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 9.9,
   "top_knots": 18.0,
   "cruise_knots": 7.0,
-  "running": 9.659,
+  "running": 9.777,
   "fuel_points": []
  },
  {
@@ -779,13 +791,14 @@
   "crew": 39,
   "endurance_days": 7.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.2,
   "top_knots": 14.0,
   "cruise_knots": 10.0,
-  "running": 6.278,
+  "running": 6.355,
   "fuel_points": [
    [
     10.0,
@@ -843,13 +856,14 @@
   "crew": 70,
   "endurance_days": 7.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 11.0,
   "top_knots": 14.0,
   "cruise_knots": 12.0,
-  "running": 11.268,
+  "running": 11.406,
   "fuel_points": [
    [
     12.0,
@@ -906,13 +920,14 @@
   "crew": 65,
   "endurance_days": 7.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 8.4,
   "top_knots": 21.0,
   "cruise_knots": 10.0,
-  "running": 10.464,
+  "running": 10.591,
   "fuel_points": [
    [
     10.0,
@@ -970,13 +985,14 @@
   "crew": 190,
   "endurance_days": 10.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 10.8,
   "top_knots": 26.0,
   "cruise_knots": 18.0,
-  "running": 30.586,
+  "running": 30.96,
   "fuel_points": [
    [
     18.0,
@@ -1032,13 +1048,14 @@
   "crew": 106,
   "endurance_days": 6.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 9.2,
   "top_knots": 29.0,
   "cruise_knots": 14.0,
-  "running": 17.064,
+  "running": 17.272,
   "fuel_points": [
    [
     14.0,
@@ -1093,6 +1110,7 @@
   "crew": 257,
   "endurance_days": 11.1,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1152,6 +1170,7 @@
   "crew": 184,
   "endurance_days": 9.8,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1222,13 +1241,14 @@
   "crew": 224,
   "endurance_days": 9.4,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 14.3,
   "top_knots": 27.0,
   "cruise_knots": 20.0,
-  "running": 36.059,
+  "running": 36.5,
   "fuel_points": [
    [
     20.0,
@@ -1283,13 +1303,14 @@
   "crew": 192,
   "endurance_days": 11.8,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 14.2,
   "top_knots": 32.0,
   "cruise_knots": 14.0,
-  "running": 30.908,
+  "running": 31.285,
   "fuel_points": [
    [
     14.0,
@@ -1354,6 +1375,7 @@
   "crew": 217,
   "endurance_days": 8.8,
   "reload_at_sea": true,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1419,13 +1441,14 @@
   "crew": 266,
   "endurance_days": 8.1,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.8,
   "top_knots": 34.0,
   "cruise_knots": 18.0,
-  "running": 42.82,
+  "running": 43.343,
   "fuel_points": [
    [
     18.0,
@@ -1495,13 +1518,14 @@
   "crew": 302,
   "endurance_days": 8.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 10.8,
   "top_knots": 38.0,
   "cruise_knots": 18.0,
-  "running": 48.616,
+  "running": 49.209,
   "fuel_points": [
    [
     18.0,
@@ -1554,6 +1578,7 @@
   "crew": 253,
   "endurance_days": 12.7,
   "reload_at_sea": true,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1617,6 +1642,7 @@
   "crew": 353,
   "endurance_days": 12.5,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1680,6 +1706,7 @@
   "crew": 364,
   "endurance_days": 12.5,
   "reload_at_sea": true,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -1745,13 +1772,14 @@
   "crew": 312,
   "endurance_days": 11.6,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 16.8,
   "top_knots": 34.0,
   "cruise_knots": 18.0,
-  "running": 50.225,
+  "running": 50.839,
   "fuel_points": [
    [
     18.0,
@@ -1810,13 +1838,14 @@
   "crew": 425,
   "endurance_days": 16.4,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 18.5,
   "top_knots": 32.0,
   "cruise_knots": 18.0,
-  "running": 68.416,
+  "running": 69.252,
   "fuel_points": [
    [
     18.05,
@@ -1875,6 +1904,7 @@
   "crew": 2865,
   "endurance_days": 20.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 85,
@@ -1934,6 +1964,7 @@
   "crew": 2900,
   "endurance_days": 20.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 85,
@@ -2005,6 +2036,7 @@
   "crew": 2900,
   "endurance_days": 20.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 85,
@@ -2076,6 +2108,7 @@
   "crew": 3061,
   "endurance_days": 23.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 90,
@@ -2130,6 +2163,7 @@
   "crew": 3131,
   "endurance_days": 23.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 89,
@@ -2186,6 +2220,7 @@
   "crew": 2100,
   "endurance_days": 16.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 30,
@@ -2247,6 +2282,7 @@
   "crew": 875,
   "endurance_days": 16.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 19,
@@ -2309,13 +2345,14 @@
   "crew": 1000,
   "endurance_days": 36.0,
   "reload_at_sea": false,
+  "second_hand": "price",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 14,
   "beam_m": 24.4,
   "top_knots": 24.0,
   "cruise_knots": 14.0,
-  "running": 160.978,
+  "running": 162.945,
   "fuel_points": [
    [
     14.0,
@@ -2370,13 +2407,14 @@
   "crew": 1863,
   "endurance_days": 18.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 18,
   "beam_m": 31.0,
   "top_knots": 32.0,
   "cruise_knots": 18.0,
-  "running": 299.903,
+  "running": 303.567,
   "fuel_points": [
    [
     18.0,
@@ -2435,13 +2473,14 @@
   "crew": 700,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 14,
   "beam_m": 34.0,
   "top_knots": 29.0,
   "cruise_knots": 18.0,
-  "running": 112.685,
+  "running": 114.062,
   "fuel_points": [
    [
     19.5,
@@ -2502,6 +2541,7 @@
   "crew": 379,
   "endurance_days": 12.5,
   "reload_at_sea": true,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -2569,13 +2609,14 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": []
  },
  {
@@ -2628,13 +2669,14 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": []
  },
  {
@@ -2686,13 +2728,14 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": []
  },
  {
@@ -2744,13 +2787,14 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 3.5,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": []
  },
  {
@@ -2840,6 +2884,7 @@
   "crew": 26,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -2896,6 +2941,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -2952,6 +2998,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3006,6 +3053,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3060,6 +3108,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3116,6 +3165,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3172,6 +3222,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3228,6 +3279,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3284,6 +3336,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3340,6 +3393,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3396,6 +3450,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3452,6 +3507,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3508,6 +3564,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3564,6 +3621,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3620,6 +3678,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3676,6 +3735,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3730,6 +3790,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -3784,6 +3845,7 @@
   "crew": 21,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3840,6 +3902,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3896,6 +3959,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -3952,6 +4016,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4008,6 +4073,7 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4062,6 +4128,7 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4116,6 +4183,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4172,6 +4240,7 @@
   "crew": 32,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4229,6 +4298,7 @@
   "crew": 26,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4286,6 +4356,7 @@
   "crew": 29,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4343,6 +4414,7 @@
   "crew": 29,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4397,6 +4469,7 @@
   "crew": 24,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4451,6 +4524,7 @@
   "crew": 39,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4508,6 +4582,7 @@
   "crew": 24,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4565,6 +4640,7 @@
   "crew": 22,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4622,6 +4698,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4678,6 +4755,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4736,6 +4814,7 @@
   "crew": 23,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -4793,6 +4872,7 @@
   "crew": 22,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": true,
   "air_wing": 0,
@@ -4851,13 +4931,14 @@
   "crew": 60,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 9.659,
+  "running": 9.777,
   "fuel_points": []
  },
  {
@@ -4910,13 +4991,14 @@
   "crew": 50,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 8.049,
+  "running": 8.147,
   "fuel_points": []
  },
  {
@@ -4968,13 +5050,14 @@
   "crew": 30,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 4.829,
+  "running": 4.888,
   "fuel_points": []
  },
  {
@@ -5026,13 +5109,14 @@
   "crew": 50,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 8.049,
+  "running": 8.147,
   "fuel_points": []
  },
  {
@@ -5084,13 +5168,14 @@
   "crew": 10,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 1.61,
+  "running": 1.629,
   "fuel_points": []
  },
  {
@@ -5141,13 +5226,14 @@
   "crew": 3,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 0.483,
+  "running": 0.489,
   "fuel_points": []
  },
  {
@@ -5199,13 +5285,14 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 3.22,
+  "running": 3.259,
   "fuel_points": []
  },
  {
@@ -5257,13 +5344,14 @@
   "crew": 20,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 3.22,
+  "running": 3.259,
   "fuel_points": []
  },
  {
@@ -5315,13 +5403,14 @@
   "crew": 200,
   "endurance_days": 0.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 32.196,
+  "running": 32.589,
   "fuel_points": []
  },
  {
@@ -5373,6 +5462,7 @@
   "crew": 218,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -5436,13 +5526,14 @@
   "crew": 334,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 25.0,
   "top_knots": 20.0,
   "cruise_knots": 16.0,
-  "running": 53.767,
+  "running": 54.424,
   "fuel_points": [
    [
     16.0,
@@ -5498,6 +5589,7 @@
   "crew": 501,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -5560,6 +5652,7 @@
   "crew": 1015,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -5623,13 +5716,14 @@
   "crew": 68,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 19.6,
   "top_knots": 17.0,
   "cruise_knots": 15.0,
-  "running": 10.947,
+  "running": 11.08,
   "fuel_points": [
    [
     15.0,
@@ -5685,6 +5779,7 @@
   "crew": 580,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
@@ -5748,13 +5843,14 @@
   "crew": 98,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.0,
   "top_knots": 17.0,
   "cruise_knots": 12.0,
-  "running": 15.776,
+  "running": 15.969,
   "fuel_points": [
    [
     12.0,
@@ -5819,13 +5915,14 @@
   "crew": 69,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.6,
   "top_knots": 18.0,
   "cruise_knots": 16.0,
-  "running": 11.108,
+  "running": 11.243,
   "fuel_points": [
    [
     9.0,
@@ -5890,13 +5987,14 @@
   "crew": 250,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 23.7,
   "top_knots": 17.0,
   "cruise_knots": 14.0,
-  "running": 40.245,
+  "running": 40.736,
   "fuel_points": [
    [
     14.38,
@@ -5959,13 +6057,14 @@
   "crew": 130,
   "endurance_days": 15.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 15.3,
   "top_knots": 18.0,
   "cruise_knots": 14.0,
-  "running": 20.927,
+  "running": 21.183,
   "fuel_points": [
    [
     14.0,
@@ -6021,13 +6120,14 @@
   "crew": 600,
   "endurance_days": 30.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": true,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 32.6,
   "top_knots": 26.0,
   "cruise_knots": 17.0,
-  "running": 96.587,
+  "running": 97.767,
   "fuel_points": [
    [
     17.0,
@@ -6087,13 +6187,3603 @@
   "crew": 56,
   "endurance_days": 30.0,
   "reload_at_sea": false,
+  "second_hand": "",
   "transfers_munitions": false,
   "carrier_capable": false,
   "air_wing": 0,
   "beam_m": 0.0,
   "top_knots": 0.0,
   "cruise_knots": 0.0,
-  "running": 9.015,
+  "running": 9.125,
   "fuel_points": []
+ },
+ {
+  "key": "ara_cl_belgrano",
+  "name": "Brooklyn cruiser",
+  "kind": "cruiser",
+  "type": "CL",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 50.63,
+  "armament": 2.3,
+  "price": 52.92,
+  "displacement": 15200.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 4.6,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 46.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
+  "air_radar_km": 260.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 868,
+  "endurance_days": 21.1,
+  "reload_at_sea": false,
+  "second_hand": "price",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 20.0,
+  "top_knots": 32.0,
+  "cruise_knots": 15.0,
+  "running": 141.436,
+  "fuel_points": [
+   [
+    15.0,
+    7600.0
+   ]
+  ]
+ },
+ {
+  "key": "ara_dd_comodoro_py",
+  "name": "Gearing destroyer (Argentine)",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 3.96,
+  "armament": 15.22,
+  "price": 19.18,
+  "displacement": 3550.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 1.035
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 0.0,
+   "antisub": 6.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 8.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 16.7,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 275,
+  "endurance_days": 8.3,
+  "reload_at_sea": false,
+  "second_hand": "price",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 44.81,
+  "fuel_points": [
+   [
+    20.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "ara_dd_sumner_fram2",
+  "name": "Sumner destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 1.61,
+  "armament": 15.22,
+  "price": 16.84,
+  "displacement": 3320.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 1.035
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 0.0,
+   "antisub": 6.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 8.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 16.7,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 291,
+  "endurance_days": 6.9,
+  "reload_at_sea": false,
+  "second_hand": "price",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 34.0,
+  "cruise_knots": 20.0,
+  "running": 47.417,
+  "fuel_points": [
+   [
+    20.0,
+    3300.0
+   ]
+  ]
+ },
+ {
+  "key": "ara_ddg_hercules",
+  "name": "H\u00e9rcules destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 74,
+  "hull": 350.03,
+  "armament": 41.02,
+  "price": 391.06,
+  "displacement": 4300.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 22,
+   "antisub": 10
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 20.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 1.267,
+   "antisub": 1.035
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 74.1,
+   "antisub": 6.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 20.4,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 270,
+  "endurance_days": 9.3,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.3,
+  "top_knots": 30.0,
+  "cruise_knots": 18.0,
+  "running": 43.995,
+  "fuel_points": [
+   [
+    18.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "ara_fs_drummond",
+  "name": "Drummond corvette",
+  "kind": "frigate",
+  "type": "FS",
+  "supplier": "France",
+  "build_months": 32,
+  "hull": 232.94,
+  "armament": 9.23,
+  "price": 242.17,
+  "displacement": 1320.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 74.0,
+  "sonar_km": 24.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 13.9,
+  "air_radar_km": 74.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 95,
+  "endurance_days": 12.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.3,
+  "top_knots": 24.0,
+  "cruise_knots": 15.0,
+  "running": 15.48,
+  "fuel_points": [
+   [
+    15.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_dd_hatsuyuki",
+  "name": "Hatsuyuki destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "Japan",
+  "build_months": 47,
+  "hull": 562.57,
+  "armament": 24.55,
+  "price": 587.12,
+  "displacement": 3050.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 16,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 19.0,
+   "antisub": 20.2
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.427,
+   "antisub": 0.745
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 18.5,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 10.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 170,
+  "endurance_days": 11.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 30.0,
+  "cruise_knots": 20.0,
+  "running": 27.701,
+  "fuel_points": [
+   [
+    20.0,
+    5500.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_dd_minegumo",
+  "name": "Minegumo destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "Japan",
+  "build_months": 34,
+  "hull": 201.64,
+  "armament": 7.53,
+  "price": 209.17,
+  "displacement": 2750.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 9.3
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 205,
+  "endurance_days": 14.6,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 11.8,
+  "top_knots": 27.0,
+  "cruise_knots": 20.0,
+  "running": 33.404,
+  "fuel_points": [
+   [
+    20.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_dd_takatsuki",
+  "name": "Takatsuki destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "Japan",
+  "build_months": 38,
+  "hull": 326.93,
+  "armament": 11.92,
+  "price": 338.85,
+  "displacement": 4500.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 20.2
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.745
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 270,
+  "endurance_days": 14.6,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 32.0,
+  "cruise_knots": 20.0,
+  "running": 43.995,
+  "fuel_points": [
+   [
+    20.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_dd_takatsuki_84",
+  "name": "Takatsuki 1984 destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "Japan",
+  "build_months": 38,
+  "hull": 554.26,
+  "armament": 24.55,
+  "price": 578.81,
+  "displacement": 4500.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 16,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 19.0,
+   "antisub": 20.2
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.427,
+   "antisub": 0.745
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 18.5,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 65.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 260,
+  "endurance_days": 14.6,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 32.0,
+  "cruise_knots": 20.0,
+  "running": 42.366,
+  "fuel_points": [
+   [
+    20.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_dd_yamagumo",
+  "name": "Yamagumo destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "Japan",
+  "build_months": 37,
+  "hull": 190.49,
+  "armament": 5.65,
+  "price": 196.14,
+  "displacement": 2750.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 9.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.941
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 210,
+  "endurance_days": 14.6,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 11.8,
+  "top_knots": 27.0,
+  "cruise_knots": 20.0,
+  "running": 34.218,
+  "fuel_points": [
+   [
+    20.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_ddg_tachikaze",
+  "name": "Tachikaze destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "Japan",
+  "build_months": 46,
+  "hull": 584.87,
+  "armament": 70.83,
+  "price": 655.7,
+  "displacement": 4800.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 34
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 24.0,
+   "antisub": 14.3
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.049,
+   "antisub": 0.849
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 46.3,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 444.5,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 277,
+  "endurance_days": 16.2,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 45.136,
+  "fuel_points": [
+   [
+    18.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_ddg_tachikaze_84",
+  "name": "Tachikaze 1984 destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "Japan",
+  "build_months": 46,
+  "hull": 624.88,
+  "armament": 78.22,
+  "price": 703.1,
+  "displacement": 4800.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 36,
+   "antisub": 34
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 14.3
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 0.849
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 444.5,
+  "sonar_km": 10.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 277,
+  "endurance_days": 16.2,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 45.136,
+  "fuel_points": [
+   [
+    18.0,
+    7000.0
+   ]
+  ]
+ },
+ {
+  "key": "jmsdf_ddh_haruna",
+  "name": "Haruna helicopter destroyer",
+  "kind": "destroyer",
+  "type": "DDH",
+  "supplier": "Japan",
+  "build_months": 46,
+  "hull": 331.3,
+  "armament": 11.92,
+  "price": 343.22,
+  "displacement": 6900.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 20.2
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.745
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance",
+   "fuel range",
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 340,
+  "endurance_days": 12.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 17.5,
+  "top_knots": 32.0,
+  "cruise_knots": 19.4,
+  "running": 55.401,
+  "fuel_points": [
+   [
+    19.4,
+    5820
+   ]
+  ]
+ },
+ {
+  "key": "plan_ff_chengdu",
+  "name": "Chengdu frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "China",
+  "build_months": 38,
+  "hull": 74.45,
+  "armament": 1.88,
+  "price": 76.33,
+  "displacement": 1416.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 43.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 74.0,
+  "sonar_km": 5.5,
+  "seeker_km": 22.2,
+  "visual_id_km": 16.7,
+  "air_radar_km": 150.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 26,
+  "crew": 168,
+  "endurance_days": 6.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.2,
+  "top_knots": 32.0,
+  "cruise_knots": 14.0,
+  "running": 27.375,
+  "fuel_points": [
+   [
+    14.0,
+    2000.0
+   ]
+  ]
+ },
+ {
+  "key": "plan_ff_jianghu2",
+  "name": "Jianghu II frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "China",
+  "build_months": 36,
+  "hull": 110.68,
+  "armament": 3.76,
+  "price": 114.45,
+  "displacement": 1702.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 66.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.941,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 43.7,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 150.0,
+  "sonar_km": 11.0,
+  "seeker_km": 22.2,
+  "visual_id_km": 16.7,
+  "air_radar_km": 350.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 24,
+  "crew": 175,
+  "endurance_days": 6.9,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.8,
+  "top_knots": 26.0,
+  "cruise_knots": 18.0,
+  "running": 28.515,
+  "fuel_points": [
+   [
+    18.0,
+    3000.0
+   ]
+  ]
+ },
+ {
+  "key": "plan_ff_jianghu3",
+  "name": "Jianghu III frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "China",
+  "build_months": 37,
+  "hull": 246.25,
+  "armament": 11.41,
+  "price": 257.67,
+  "displacement": 1960.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 1.427,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 150.0,
+  "sonar_km": 11.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 16.7,
+  "air_radar_km": 150.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 168,
+  "endurance_days": 6.9,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 11.3,
+  "top_knots": 26.0,
+  "cruise_knots": 18.0,
+  "running": 27.375,
+  "fuel_points": [
+   [
+    18.0,
+    3000.0
+   ]
+  ]
+ },
+ {
+  "key": "plan_ffg_jiangdong",
+  "name": "Jiangdong frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "China",
+  "build_months": 74,
+  "hull": 270.41,
+  "armament": 11.09,
+  "price": 281.49,
+  "displacement": 1940.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 24,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 19.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.462,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 11.1,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 32.0,
+  "sonar_km": 9.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 250.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 185,
+  "endurance_days": 11.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.8,
+  "top_knots": 28.0,
+  "cruise_knots": 14.0,
+  "running": 30.145,
+  "fuel_points": [
+   [
+    14.0,
+    3700.0
+   ]
+  ]
+ },
+ {
+  "key": "plan_k_type_037",
+  "name": "Type 037 submarine chaser",
+  "kind": "boat",
+  "type": "FS",
+  "supplier": "China",
+  "build_months": 31,
+  "hull": 24.06,
+  "armament": 0.0,
+  "price": 24.06,
+  "displacement": 430.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 74.0,
+  "sonar_km": 6.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 11.1,
+  "air_radar_km": 0.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 10,
+  "crew": 78,
+  "endurance_days": 5.4,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 7.2,
+  "top_knots": 31.0,
+  "cruise_knots": 14.0,
+  "running": 12.71,
+  "fuel_points": [
+   [
+    14.0,
+    1800.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ddg_bristol",
+  "name": "Bristol destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 78,
+  "hull": 544.64,
+  "armament": 96.6,
+  "price": 641.24,
+  "displacement": 7100.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 32
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 20.0,
+   "antisub": 0.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.267,
+   "antisub": 1.435
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 74.1,
+   "antisub": 18.5
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 407,
+  "endurance_days": 11.6,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.8,
+  "top_knots": 30.0,
+  "cruise_knots": 18.0,
+  "running": 66.319,
+  "fuel_points": [
+   [
+    18.0,
+    5000.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ddg_bristol_73",
+  "name": "Bristol 1973 destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 78,
+  "hull": 544.64,
+  "armament": 96.6,
+  "price": 641.24,
+  "displacement": 7100.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 40,
+   "antisub": 32
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 20.0,
+   "antisub": 0.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.267,
+   "antisub": 1.435
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 74.1,
+   "antisub": 18.5
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 407,
+  "endurance_days": 11.6,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.8,
+  "top_knots": 30.0,
+  "cruise_knots": 18.0,
+  "running": 66.319,
+  "fuel_points": [
+   [
+    18.0,
+    5000.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ddg_county_batch1",
+  "name": "County Batch 1 destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 82,
+  "hull": 524.67,
+  "armament": 61.09,
+  "price": 585.76,
+  "displacement": 6200.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 64,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 23.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.955,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 33.3,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 74.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 456,
+  "endurance_days": 7.3,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.0,
+  "top_knots": 30.0,
+  "cruise_knots": 20.0,
+  "running": 48.265,
+  "fuel_points": [
+   [
+    20.0,
+    3500.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ddg_county_batch2_75",
+  "name": "County Batch 2 destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 61,
+  "hull": 516.09,
+  "armament": 63.89,
+  "price": 579.97,
+  "displacement": 6200.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 64,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 23.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.955,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 33.3,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 18.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 20.4,
+  "air_radar_km": 520.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 456,
+  "endurance_days": 7.3,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.0,
+  "top_knots": 30.0,
+  "cruise_knots": 20.0,
+  "running": 48.265,
+  "fuel_points": [
+   [
+    20.0,
+    3500.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ddg_sheffield_batch2",
+  "name": "Sheffield Batch 2 destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "UK",
+  "build_months": 64,
+  "hull": 472.31,
+  "armament": 33.23,
+  "price": 505.55,
+  "displacement": 4350.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 22,
+   "antisub": 10
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 20.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.267,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 74.1,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 75.0,
+  "sonar_km": 60.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 415.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 253,
+  "endurance_days": 12.7,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.3,
+  "top_knots": 30.0,
+  "cruise_knots": 13.8,
+  "running": 73.873,
+  "fuel_points": [
+   [
+    13.8,
+    4200.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ff_broadsword",
+  "name": "Broadsword frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "UK",
+  "build_months": 56,
+  "hull": 649.52,
+  "armament": 18.35,
+  "price": 667.87,
+  "displacement": 4500.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 36,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 10.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.253,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 6.7,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 200.0,
+  "sonar_km": 60.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 20.4,
+  "air_radar_km": 200.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 239,
+  "endurance_days": 10.4,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.8,
+  "top_knots": 30.0,
+  "cruise_knots": 18.0,
+  "running": 79.374,
+  "fuel_points": [
+   [
+    18.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ff_leander_batch1",
+  "name": "Leander Ikara frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "UK",
+  "build_months": 49,
+  "hull": 355.72,
+  "armament": 16.65,
+  "price": 372.36,
+  "displacement": 2860.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 10
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 1.435
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 4.6,
+   "antisub": 18.5
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 85.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 85.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 257,
+  "endurance_days": 11.1,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 28.0,
+  "cruise_knots": 15.0,
+  "running": 46.886,
+  "fuel_points": [
+   [
+    15.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ff_leander_batch2",
+  "name": "Leander Exocet frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "UK",
+  "build_months": 45,
+  "hull": 446.95,
+  "armament": 12.67,
+  "price": 459.62,
+  "displacement": 2900.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 24,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 39.0,
+   "antiair": 13.0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.7,
+   "antiair": 0.143,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 41.9,
+   "antiair": 6.7,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 120.0,
+  "sonar_km": 18.0,
+  "seeker_km": 27.8,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 223,
+  "endurance_days": 11.1,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 27.0,
+  "cruise_knots": 15.0,
+  "running": 46.886,
+  "fuel_points": [
+   [
+    15.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "rn_ff_rothesay",
+  "name": "Rothesay frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "UK",
+  "build_months": 52,
+  "hull": 151.66,
+  "armament": 1.15,
+  "price": 152.81,
+  "displacement": 2560.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 8,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.143,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 4.6,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 85.0,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 85.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 235,
+  "endurance_days": 15.6,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 30.0,
+  "cruise_knots": 12.0,
+  "running": 24.913,
+  "fuel_points": [
+   [
+    12.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_bb_iowa",
+  "name": "Iowa battleship",
+  "kind": "cruiser",
+  "type": "BB",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 3331.51,
+  "armament": 46.08,
+  "price": 3377.59,
+  "displacement": 58000.0,
+  "load": {
+   "antiship": 12,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 57.7,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 3.84,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 1250.1,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 104.0,
+  "sonar_km": 0.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 27.8,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 1518,
+  "endurance_days": 41.7,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 33.0,
+  "top_knots": 32.0,
+  "cruise_knots": 15.0,
+  "running": 149.775,
+  "fuel_points": [
+   [
+    15.0,
+    15000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_cg_belknap",
+  "name": "Belknap cruiser",
+  "kind": "cruiser",
+  "type": "CG",
+  "supplier": "USA",
+  "build_months": 58,
+  "hull": 457.74,
+  "armament": 89.11,
+  "price": 546.84,
+  "displacement": 8957.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 40,
+   "antisub": 36
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 12.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.283,
+   "antisub": 0.889
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 166.7,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 400.0,
+  "sonar_km": 60.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 24.1,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 388,
+  "endurance_days": 14.8,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 17.0,
+  "top_knots": 32.0,
+  "cruise_knots": 20.0,
+  "running": 85.931,
+  "fuel_points": [
+   [
+    20.0,
+    7100.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_cg_bunker_hill",
+  "name": "Bunker Hill cruiser",
+  "kind": "cruiser",
+  "type": "CG",
+  "supplier": "USA",
+  "build_months": 56,
+  "hull": 3863.08,
+  "armament": 249.19,
+  "price": 4112.26,
+  "displacement": 9600.0,
+  "load": {
+   "antiship": 30,
+   "antiair": 94,
+   "antisub": 16
+  },
+  "warhead": {
+   "antiship": 62.7,
+   "antiair": 24.0,
+   "antisub": 27.0
+  },
+  "reload": {
+   "antiship": 4.217,
+   "antiair": 1.198,
+   "antisub": 0.627
+  },
+  "range_km": {
+   "antiship": 1250.1,
+   "antiair": 166.7,
+   "antisub": 14.8
+  },
+  "guessed": [],
+  "surface_radar_km": 463.0,
+  "sonar_km": 130.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 24.1,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 387,
+  "endurance_days": 12.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.8,
+  "top_knots": 32.0,
+  "cruise_knots": 20.0,
+  "running": 60.231,
+  "fuel_points": [
+   [
+    20.0,
+    6000.0
+   ],
+   [
+    30.0,
+    3300.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_cg_leahy",
+  "name": "Leahy cruiser",
+  "kind": "cruiser",
+  "type": "CG",
+  "supplier": "USA",
+  "build_months": 56,
+  "hull": 474.34,
+  "armament": 122.86,
+  "price": 597.2,
+  "displacement": 8200.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 80,
+   "antisub": 20
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 21.6
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.283,
+   "antisub": 0.721
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 166.7,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 400.0,
+  "sonar_km": 20.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 377,
+  "endurance_days": 16.7,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 17.0,
+  "top_knots": 32.0,
+  "cruise_knots": 20.0,
+  "running": 86.138,
+  "fuel_points": [
+   [
+    20.0,
+    8000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_cgn_alaska",
+  "name": "Alaska strike cruiser",
+  "kind": "cruiser",
+  "type": "CGN",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 7635.77,
+  "armament": 181.22,
+  "price": 7816.99,
+  "displacement": 17500.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 104,
+   "antisub": 40
+  },
+  "warhead": {
+   "antiship": 51.3,
+   "antiair": 24.0,
+   "antisub": 10.8
+  },
+  "reload": {
+   "antiship": 3.369,
+   "antiair": 1.198,
+   "antisub": 0.91
+  },
+  "range_km": {
+   "antiship": 1250.1,
+   "antiair": 74.1,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance",
+   "running cost"
+  ],
+  "surface_radar_km": 463.0,
+  "sonar_km": 130.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 27.8,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 572,
+  "endurance_days": 58.0,
+  "reload_at_sea": true,
+  "second_hand": "no",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 23.3,
+  "top_knots": 33.0,
+  "cruise_knots": 18.6,
+  "running": 93.205,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_cgn_california",
+  "name": "California nuclear cruiser",
+  "kind": "cruiser",
+  "type": "CGN",
+  "supplier": "USA",
+  "build_months": 74,
+  "hull": 1614.89,
+  "armament": 117.34,
+  "price": 1732.22,
+  "displacement": 10800.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 80,
+   "antisub": 32
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 13.5
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 0.863
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 60.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 27.8,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 533,
+  "endurance_days": 58.0,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 19.0,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 86.045,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_cgn_long_beach_83",
+  "name": "Long Beach nuclear cruiser",
+  "kind": "cruiser",
+  "type": "CGN",
+  "supplier": "USA",
+  "build_months": 59,
+  "hull": 4556.49,
+  "armament": 195.97,
+  "price": 4752.46,
+  "displacement": 16600.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 120,
+   "antisub": 32
+  },
+  "warhead": {
+   "antiship": 54.5,
+   "antiair": 24.0,
+   "antisub": 13.5
+  },
+  "reload": {
+   "antiship": 3.604,
+   "antiair": 1.283,
+   "antisub": 0.863
+  },
+  "range_km": {
+   "antiship": 1250.1,
+   "antiair": 166.7,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 400.0,
+  "sonar_km": 20.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 27.8,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 870,
+  "endurance_days": 58.0,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 22.3,
+  "top_knots": 30.0,
+  "cruise_knots": 16.9,
+  "running": 141.762,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_cgn_virginia",
+  "name": "Virginia nuclear cruiser",
+  "kind": "cruiser",
+  "type": "CGN",
+  "supplier": "USA",
+  "build_months": 69,
+  "hull": 2113.24,
+  "armament": 96.97,
+  "price": 2210.22,
+  "displacement": 11666.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 44,
+   "antisub": 40
+  },
+  "warhead": {
+   "antiship": 54.5,
+   "antiair": 24.0,
+   "antisub": 10.8
+  },
+  "reload": {
+   "antiship": 3.604,
+   "antiair": 1.049,
+   "antisub": 0.91
+  },
+  "range_km": {
+   "antiship": 1250.1,
+   "antiair": 46.3,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "cruise speed",
+   "endurance"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 70.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 27.8,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 519,
+  "endurance_days": 58.0,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 19.0,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 86.045,
+  "fuel_points": []
+ },
+ {
+  "key": "usn_dd_gearing_fram2",
+  "name": "Gearing destroyer",
+  "kind": "destroyer",
+  "type": "DD",
+  "supplier": "USA",
+  "build_months": null,
+  "hull": 200.8,
+  "armament": 6.43,
+  "price": 207.23,
+  "displacement": 3550.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 12
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 23.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.536
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 5.6
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 18.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 302,
+  "endurance_days": 8.3,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 12.5,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 49.209,
+  "fuel_points": [
+   [
+    15.0,
+    5800.0
+   ],
+   [
+    20.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ddg_adams_early",
+  "name": "Adams early destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "USA",
+  "build_months": 49,
+  "hull": 342.07,
+  "armament": 70.28,
+  "price": 412.35,
+  "displacement": 4526.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 38,
+   "antisub": 18
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 3.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 1.046
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 11.1
+  },
+  "guessed": [],
+  "surface_radar_km": 444.5,
+  "sonar_km": 20.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 342,
+  "endurance_days": 9.4,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.0,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 54.457,
+  "fuel_points": [
+   [
+    14.0,
+    6000.0
+   ],
+   [
+    20.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ddg_adams_late",
+  "name": "Adams late destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "USA",
+  "build_months": 44,
+  "hull": 342.07,
+  "armament": 71.88,
+  "price": 413.95,
+  "displacement": 4526.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 34,
+   "antisub": 18
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 3.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.049,
+   "antisub": 1.046
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 46.3,
+   "antisub": 14.8
+  },
+  "guessed": [],
+  "surface_radar_km": 444.5,
+  "sonar_km": 20.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 342,
+  "endurance_days": 9.4,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.0,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 54.457,
+  "fuel_points": [
+   [
+    14.0,
+    6000.0
+   ],
+   [
+    20.0,
+    4500.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ddg_coontz",
+  "name": "Coontz destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "USA",
+  "build_months": 59,
+  "hull": 439.23,
+  "armament": 62.76,
+  "price": 501.98,
+  "displacement": 6120.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 40,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 9.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.283,
+   "antisub": 0.941
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 83.3,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 400.0,
+  "sonar_km": 20.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 360,
+  "endurance_days": 10.4,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.0,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 65.846,
+  "fuel_points": [
+   [
+    20.0,
+    5000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ddg_mahan",
+  "name": "Mahan destroyer",
+  "kind": "destroyer",
+  "type": "DDG",
+  "supplier": "USA",
+  "build_months": 59,
+  "hull": 439.23,
+  "armament": 62.76,
+  "price": 501.98,
+  "displacement": 6120.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 40,
+   "antisub": 6
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 24.0,
+   "antisub": 9.0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 1.283,
+   "antisub": 0.941
+  },
+  "range_km": {
+   "antiship": 148.2,
+   "antiair": 296.3,
+   "antisub": 14.8
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 460.0,
+  "sonar_km": 20.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 463.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 360,
+  "endurance_days": 10.4,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.0,
+  "top_knots": 33.0,
+  "cruise_knots": 20.0,
+  "running": 65.846,
+  "fuel_points": [
+   [
+    20.0,
+    5000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ff_garcia",
+  "name": "Garcia frigate",
+  "kind": "frigate",
+  "type": "FF",
+  "supplier": "USA",
+  "build_months": 43,
+  "hull": 275.74,
+  "armament": 14.43,
+  "price": 290.17,
+  "displacement": 3400.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 20
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 21.6
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.721
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 407.4,
+  "sonar_km": 60.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 407.4,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 209,
+  "endurance_days": 8.3,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 29.0,
+  "cruise_knots": 20.0,
+  "running": 43.69,
+  "fuel_points": [
+   [
+    20.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_ffg_brooke",
+  "name": "Brooke frigate",
+  "kind": "frigate",
+  "type": "FFG",
+  "supplier": "USA",
+  "build_months": 52,
+  "hull": 397.07,
+  "armament": 31.22,
+  "price": 428.29,
+  "displacement": 3400.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 16,
+   "antisub": 20
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 24.0,
+   "antisub": 21.6
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.049,
+   "antisub": 0.721
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 46.3,
+   "antisub": 11.1
+  },
+  "guessed": [
+   "fuel use by speed"
+  ],
+  "surface_radar_km": 444.5,
+  "sonar_km": 60.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 20.4,
+  "air_radar_km": 444.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 228,
+  "endurance_days": 8.3,
+  "reload_at_sea": true,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 13.4,
+  "top_knots": 29.0,
+  "cruise_knots": 20.0,
+  "running": 46.382,
+  "fuel_points": [
+   [
+    20.0,
+    4000.0
+   ]
+  ]
+ },
+ {
+  "key": "usn_phm_pegasus",
+  "name": "Pegasus hydrofoil",
+  "kind": "boat",
+  "type": "PTG",
+  "supplier": "USA",
+  "build_months": 59,
+  "hull": 198.27,
+  "armament": 5.8,
+  "price": 204.07,
+  "displacement": 241.0,
+  "load": {
+   "antiship": 2,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 45.0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.898,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 120.4,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [],
+  "surface_radar_km": 86.0,
+  "sonar_km": 0.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 13.9,
+  "air_radar_km": 86.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 21,
+  "endurance_days": 4.5,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 6.8,
+  "top_knots": 48.0,
+  "cruise_knots": 11.0,
+  "running": 12.217,
+  "fuel_points": [
+   [
+    11.0,
+    1200.0
+   ],
+   [
+    40.0,
+    600.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_bpk_kanin",
+  "name": "Kanin destroyer",
+  "kind": "destroyer",
+  "type": "BPK",
+  "supplier": "USSR",
+  "build_months": 68,
+  "hull": 213.99,
+  "armament": 21.93,
+  "price": 235.92,
+  "displacement": 4500.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 32,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.643,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 25.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "sonar_km": 8.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 16.7,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 297,
+  "endurance_days": 7.1,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.8,
+  "top_knots": 34.0,
+  "cruise_knots": 18.0,
+  "running": 48.395,
+  "fuel_points": [
+   [
+    18.0,
+    3060.0
+   ],
+   [
+    32.0,
+    700.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_bpk_kashin_mod",
+  "name": "Modified Kashin destroyer",
+  "kind": "destroyer",
+  "type": "BPK",
+  "supplier": "USSR",
+  "build_months": 72,
+  "hull": 268.6,
+  "armament": 24.73,
+  "price": 293.32,
+  "displacement": 4300.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 32,
+   "antisub": 1
+  },
+  "warhead": {
+   "antiship": 68.0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.643,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 92.6,
+   "antiair": 25.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "fuel use by speed",
+   "running cost"
+  ],
+  "surface_radar_km": 370.0,
+  "sonar_km": 12.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 20.4,
+  "air_radar_km": 370.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 18,
+  "crew": 320,
+  "endurance_days": 10.7,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 15.8,
+  "top_knots": 34.0,
+  "cruise_knots": 18.0,
+  "running": 52.142,
+  "fuel_points": [
+   [
+    18.0,
+    4640.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_bpk_kresta2",
+  "name": "Kresta II cruiser",
+  "kind": "cruiser",
+  "type": "BPK",
+  "supplier": "USSR",
+  "build_months": 51,
+  "hull": 382.36,
+  "armament": 79.57,
+  "price": 461.93,
+  "displacement": 7535.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 48,
+   "antisub": 10
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 33.0,
+   "antisub": 12.4
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 1.211,
+   "antisub": 2.143
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 55.0,
+   "antisub": 50.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "sonar_km": 8.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 24.1,
+  "air_radar_km": 500.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 385,
+  "endurance_days": 12.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.8,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 62.734,
+  "fuel_points": [
+   [
+    9.25,
+    5125.0
+   ],
+   [
+    13.9,
+    6100.0
+   ],
+   [
+    17.8,
+    5200.0
+   ],
+   [
+    29.9,
+    2700.0
+   ],
+   [
+    31.95,
+    1955.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_bpk_udaloy",
+  "name": "Udaloy destroyer",
+  "kind": "destroyer",
+  "type": "BPK",
+  "supplier": "USSR",
+  "build_months": 54,
+  "hull": 501.88,
+  "armament": 21.43,
+  "price": 523.31,
+  "displacement": 7570.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 0,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 41.0,
+   "antiair": 0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 2.509,
+   "antiair": 0.0,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 50.0,
+   "antiair": 0.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "sonar_km": 30.0,
+  "seeker_km": 33.3,
+  "visual_id_km": 24.1,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 26,
+  "crew": 293,
+  "endurance_days": 9.3,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 19.0,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 47.743,
+  "fuel_points": [
+   [
+    6.0,
+    13000.0
+   ],
+   [
+    14.0,
+    7120.0
+   ],
+   [
+    18.0,
+    4000.0
+   ],
+   [
+    29.3,
+    2650.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_em_sovremenny",
+  "name": "Sovremenny destroyer",
+  "kind": "destroyer",
+  "type": "EM",
+  "supplier": "USSR",
+  "build_months": 68,
+  "hull": 501.88,
+  "armament": 53.48,
+  "price": 555.36,
+  "displacement": 7940.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 48,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 52.0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.941,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 92.6,
+   "antiair": 35.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "sonar_km": 12.0,
+  "seeker_km": 37.0,
+  "visual_id_km": 24.1,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 22,
+  "crew": 296,
+  "endurance_days": 9.1,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 17.2,
+  "top_knots": 33.0,
+  "cruise_knots": 18.0,
+  "running": 48.232,
+  "fuel_points": [
+   [
+    18.0,
+    3920.0
+   ],
+   [
+    32.7,
+    1345.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_kr_sverdlov",
+  "name": "Sverdlov cruiser",
+  "kind": "cruiser",
+  "type": "CL",
+  "supplier": "USSR",
+  "build_months": 46,
+  "hull": 746.38,
+  "armament": 0.0,
+  "price": 746.38,
+  "displacement": 16640.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 0.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 310.0,
+  "sonar_km": 0.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 27.8,
+  "air_radar_km": 310.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 86,
+  "crew": 1270,
+  "endurance_days": 14.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 22.0,
+  "top_knots": 32.0,
+  "cruise_knots": 17.0,
+  "running": 206.94,
+  "fuel_points": [
+   [
+    17.0,
+    5700.0
+   ],
+   [
+    18.2,
+    5220.0
+   ],
+   [
+    32.0,
+    2080.0
+   ],
+   [
+    32.7,
+    1975.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_mpk_grisha3",
+  "name": "Grisha III corvette",
+  "kind": "frigate",
+  "type": "MPK",
+  "supplier": "USSR",
+  "build_months": 40,
+  "hull": 73.14,
+  "armament": 9.01,
+  "price": 82.15,
+  "displacement": 990.0,
+  "load": {
+   "antiship": 0,
+   "antiair": 20,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 0,
+   "antiair": 13.0,
+   "antisub": 57.0
+  },
+  "reload": {
+   "antiship": 0.0,
+   "antiair": 0.376,
+   "antisub": 0.74
+  },
+  "range_km": {
+   "antiship": 0.0,
+   "antiair": 10.0,
+   "antisub": 25.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 277.0,
+  "sonar_km": 15.0,
+  "seeker_km": 0.0,
+  "visual_id_km": 13.9,
+  "air_radar_km": 277.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 18,
+  "crew": 83,
+  "endurance_days": 7.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.2,
+  "top_knots": 32.0,
+  "cruise_knots": 14.0,
+  "running": 13.524,
+  "fuel_points": [
+   [
+    10.0,
+    4000.0
+   ],
+   [
+    14.0,
+    2700.0
+   ],
+   [
+    27.0,
+    950.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_mrk_nanuchka",
+  "name": "Nanuchka missile corvette",
+  "kind": "boat",
+  "type": "MRK",
+  "supplier": "USSR",
+  "build_months": 51,
+  "hull": 60.99,
+  "armament": 22.58,
+  "price": 83.58,
+  "displacement": 700.0,
+  "load": {
+   "antiship": 6,
+   "antiair": 20,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 85.0,
+   "antiair": 13.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 2.509,
+   "antiair": 0.376,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 148.2,
+   "antiair": 10.0,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 129.0,
+  "sonar_km": 0.0,
+  "seeker_km": 40.7,
+  "visual_id_km": 13.9,
+  "air_radar_km": 55.5,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 60,
+  "endurance_days": 10.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 11.8,
+  "top_knots": 38.5,
+  "cruise_knots": 12.0,
+  "running": 9.777,
+  "fuel_points": [
+   [
+    12.0,
+    3400.0
+   ],
+   [
+    18.0,
+    1600.0
+   ],
+   [
+    30.0,
+    800.0
+   ],
+   [
+    35.0,
+    415.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_ptg_tarantul",
+  "name": "Tarantul missile corvette",
+  "kind": "boat",
+  "type": "PTG",
+  "supplier": "USSR",
+  "build_months": 50,
+  "hull": 37.64,
+  "armament": 4.79,
+  "price": 42.43,
+  "displacement": 469.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 16,
+   "antisub": 0
+  },
+  "warhead": {
+   "antiship": 68.0,
+   "antiair": 3.0,
+   "antisub": 0
+  },
+  "reload": {
+   "antiship": 0.87,
+   "antiair": 0.082,
+   "antisub": 0.0
+  },
+  "range_km": {
+   "antiship": 92.6,
+   "antiair": 5.2,
+   "antisub": 0.0
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 129.0,
+  "sonar_km": 0.0,
+  "seeker_km": 18.5,
+  "visual_id_km": 13.9,
+  "air_radar_km": 46.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 41,
+  "endurance_days": 4.8,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 10.2,
+  "top_knots": 41.0,
+  "cruise_knots": 14.0,
+  "running": 6.681,
+  "fuel_points": [
+   [
+    14.0,
+    1600.0
+   ],
+   [
+    36.0,
+    400.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_rkr_kirov",
+  "name": "Kirov battlecruiser",
+  "kind": "cruiser",
+  "type": "TARKR",
+  "supplier": "USSR",
+  "build_months": 87,
+  "hull": 2509.38,
+  "armament": 354.32,
+  "price": 2863.7,
+  "displacement": 25860.0,
+  "load": {
+   "antiship": 20,
+   "antiair": 136,
+   "antisub": 20
+  },
+  "warhead": {
+   "antiship": 82.0,
+   "antiair": 27.8,
+   "antisub": 31.0
+  },
+  "reload": {
+   "antiship": 7.842,
+   "antiair": 1.218,
+   "antisub": 1.593
+  },
+  "range_km": {
+   "antiship": 500.0,
+   "antiair": 92.6,
+   "antisub": 50.0
+  },
+  "guessed": [
+   "cruise speed",
+   "running cost"
+  ],
+  "surface_radar_km": 600.0,
+  "sonar_km": 30.0,
+  "seeker_km": 64.8,
+  "visual_id_km": 27.8,
+  "air_radar_km": 600.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 759,
+  "endurance_days": 60.0,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 28.5,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 123.675,
+  "fuel_points": []
+ },
+ {
+  "key": "wp_rkr_kynda",
+  "name": "Kynda cruiser",
+  "kind": "cruiser",
+  "type": "RKR",
+  "supplier": "USSR",
+  "build_months": 57,
+  "hull": 337.54,
+  "armament": 80.21,
+  "price": 417.76,
+  "displacement": 5500.0,
+  "load": {
+   "antiship": 8,
+   "antiair": 16,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 95.0,
+   "antiair": 25.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 8.572,
+   "antiair": 0.643,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 459.3,
+   "antiair": 25.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 500.0,
+  "sonar_km": 6.0,
+  "seeker_km": 92.6,
+  "visual_id_km": 20.4,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 304,
+  "endurance_days": 8.1,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 16.0,
+  "top_knots": 34.0,
+  "cruise_knots": 18.0,
+  "running": 49.535,
+  "fuel_points": [
+   [
+    14.3,
+    4500.0
+   ],
+   [
+    18.0,
+    3500.0
+   ],
+   [
+    34.0,
+    1500.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_rkr_slava",
+  "name": "Slava cruiser",
+  "kind": "cruiser",
+  "type": "RKR",
+  "supplier": "USSR",
+  "build_months": 107,
+  "hull": 767.23,
+  "armament": 215.09,
+  "price": 982.32,
+  "displacement": 11490.0,
+  "load": {
+   "antiship": 16,
+   "antiair": 104,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 95.0,
+   "antiair": 25.9,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 6.144,
+   "antiair": 1.11,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 555.6,
+   "antiair": 92.6,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 600.0,
+  "sonar_km": 12.0,
+  "seeker_km": 46.3,
+  "visual_id_km": 27.8,
+  "air_radar_km": 600.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 0,
+  "crew": 485,
+  "endurance_days": 18.7,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 20.8,
+  "top_knots": 32.0,
+  "cruise_knots": 18.0,
+  "running": 79.028,
+  "fuel_points": [
+   [
+    18.0,
+    8070.0
+   ],
+   [
+    30.0,
+    2500.0
+   ],
+   [
+    32.5,
+    2200.0
+   ]
+  ]
+ },
+ {
+  "key": "wp_skr_krivak2",
+  "name": "Krivak II frigate",
+  "kind": "frigate",
+  "type": "SKR",
+  "supplier": "USSR",
+  "build_months": 37,
+  "hull": 270.11,
+  "armament": 26.45,
+  "price": 296.56,
+  "displacement": 3305.0,
+  "load": {
+   "antiship": 4,
+   "antiair": 40,
+   "antisub": 2
+  },
+  "warhead": {
+   "antiship": 41.0,
+   "antiair": 13.0,
+   "antisub": 62.0
+  },
+  "reload": {
+   "antiship": 2.509,
+   "antiair": 0.376,
+   "antisub": 0.678
+  },
+  "range_km": {
+   "antiship": 50.0,
+   "antiair": 10.0,
+   "antisub": 16.1
+  },
+  "guessed": [
+   "running cost"
+  ],
+  "surface_radar_km": 300.0,
+  "sonar_km": 10.0,
+  "seeker_km": 33.3,
+  "visual_id_km": 16.7,
+  "air_radar_km": 300.0,
+  "cruise_range_km": 0,
+  "overfly": false,
+  "unit_size": null,
+  "troops": 0,
+  "mines": 18,
+  "crew": 196,
+  "endurance_days": 11.9,
+  "reload_at_sea": false,
+  "second_hand": "",
+  "transfers_munitions": false,
+  "carrier_capable": false,
+  "air_wing": 0,
+  "beam_m": 14.2,
+  "top_knots": 32.0,
+  "cruise_knots": 14.0,
+  "running": 31.937,
+  "fuel_points": [
+   [
+    14.0,
+    4000.0
+   ],
+   [
+    18.0,
+    3515.0
+   ],
+   [
+    24.0,
+    3155.0
+   ],
+   [
+    32.0,
+    1240.0
+   ]
+  ]
  }
 ]

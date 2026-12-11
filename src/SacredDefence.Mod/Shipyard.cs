@@ -926,7 +926,7 @@ public sealed class ShipyardModel : Observable
             Mark = Shown(c.Human.IntelLevel == level),
             Command = new DelegateCommand(_ => Say($"intel {level}")),
         }).ToList();
-        Suppliers = c.Sellers.Select(s =>
+        Suppliers = SacredDefence.Suppliers.All.Select(s =>
         {
             double r = c.Human.RelationWith(s);
             bool cut = c.Human.SparesCut.Contains(s);

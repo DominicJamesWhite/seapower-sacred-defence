@@ -33,10 +33,6 @@ public class Scenario
     /// <summary>The human commissions its own starting navy, and the computer builds its own to a doctrine. Off for saves
     /// from before the choice, which keep their random fleets.</summary>
     public bool OwnFleet;
-    /// <summary>The version of the shop: which ships and suppliers a campaign has. A save keeps the version it began with, as
-    /// a longer list would change its random draws. Version 2 added 56 ships and Japan.</summary>
-    public int Shop = LatestShop;
-    public const int LatestShop = 2;
     /// <summary>For tests: the attacker doctrine the computer must use, by name, if it is open to it. Null: drawn.</summary>
     public string Doctrine;
     /// <summary>Whose suppliers start friendly to the human's side.</summary>
@@ -108,8 +104,6 @@ public partial class Campaign
     public readonly Theatre Theatre;
     public readonly Side Player, Neighbour;
     public readonly List<Item> Catalogue;
-    /// <summary>The suppliers in this campaign's version of the shop.</summary>
-    public readonly string[] Sellers;
     public readonly Scenario Scenario;
     readonly Random rng;
     int nextUnitId = 1;
@@ -183,8 +177,7 @@ public partial class Campaign
     {
         Seed = seed;
         Scenario = scenario ?? new Scenario();
-        Catalogue = catalogue.Where(i => i.Price > 0 && i.Shop <= Scenario.Shop).ToList();
-        Sellers = Suppliers.In(Scenario.Shop);
+        Catalogue = catalogue.Where(i => i.Price > 0).ToList();
         rng = new Random(seed);
         defender = new DefenderAI(seed);
         // Drawn even when the theatre is chosen, so the rest of the campaign's draws are the same either way.
@@ -195,9 +188,9 @@ public partial class Campaign
             Array.Clear(Theatre.RoughChance, 0, 12);
             Array.Clear(Theatre.SevereChance, 0, 12);
         }
-        Player = new Side { Name = "You", Sellers = Sellers, BudgetPerYear = Scenario.PlayerBudget };
-        Neighbour = new Side { Name = "The neighbour", Sellers = Sellers, BudgetPerYear = Scenario.NeighbourBudget };
-        foreach (var s in Sellers) Player.Relations[s] = Suppliers.StartingRelation(Scenario.PlayAttacker ? Alignment.NonAligned : Scenario.Alignment, s);
+        Player = new Side { Name = "You", BudgetPerYear = Scenario.PlayerBudget };
+        Neighbour = new Side { Name = "The neighbour", BudgetPerYear = Scenario.NeighbourBudget };
+        foreach (var s in Suppliers.All) Player.Relations[s] = Suppliers.StartingRelation(Scenario.PlayAttacker ? Alignment.NonAligned : Scenario.Alignment, s);
 
         Doctrine = Doctrines.Keys.ElementAt(rng.Next(Doctrines.Count));
         doctrineWeights = Doctrines[Doctrine];
@@ -208,8 +201,8 @@ public partial class Campaign
         if (Scenario.OwnFleet)
         {
             NeighbourAlignment = (Alignment)blocDraw;
-            foreach (var s in Sellers) Neighbour.Relations[s] = Suppliers.StartingRelation(NeighbourAlignment, s);
-            NeighbourBloc = Sellers.Where(s => Neighbour.RelationWith(s) >= Tuning.RefuseBelow).ToArray();
+            foreach (var s in Suppliers.All) Neighbour.Relations[s] = Suppliers.StartingRelation(NeighbourAlignment, s);
+            NeighbourBloc = Suppliers.All.Where(s => Neighbour.RelationWith(s) >= Tuning.RefuseBelow).ToArray();
         }
         ChooseDistantPower(seed);
         if (Scenario.PlayAttacker) HumanAttackerSuppliers();
@@ -756,7 +749,7 @@ public partial class Campaign
 
     void SpareParts()
     {
-        foreach (var supplier in Sellers)
+        foreach (var supplier in Suppliers.All)
         {
             if (Player.SparesCut.Contains(supplier) || Player.RelationWith(supplier) >= Tuning.SparesRiskBelow) continue;
             if (!Player.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
