@@ -127,7 +127,7 @@ rn_ff_leander_batch2,4.63,GBP,1964,high,as built
 rn_ff_leander_batch2,25,GBP,1978,high,Exocet conversion; £13.8m to £47.7m (Hansard 14 Dec 1983)
 rn_ff_amazon,16.8,GBP,1974,high,Hansard 23 Oct 1989
 rn_ddg_county_batch1,13.5,GBP,1963,high,Navy Estimates
-rn_ddg_county_batch2_75,15.25,GBP,1967,medium,Defence Estimates
+rn_ddg_county_batch2_75,13.5,GBP,1963,medium,"as Batch 1, its near-sister; Batch 2 cost about £15.25m in 1967, which is 2% less after inflation"
 rn_ff_broadsword,68.6,GBP,1979,high,Hansard 1989
 rn_ddg_sheffield,23.2,GBP,1975,high,Hansard 23 Oct 1989
 rn_ddg_sheffield_batch2,60.1,GBP,1980,high,Hansard 23 Oct 1989
@@ -338,12 +338,12 @@ usn_pb_pgm-39,1.1,USD,1952,guess,"Adjutant minesweeper at $2.99m scaled by displ
 rn_dd_battle,5.86,USD,1939,guess,estimate from tools/price_model.py; no source found
 rn_dd_c-class,4.827,USD,1939,guess,estimate from tools/price_model.py; no source found
 rn_dd_z-class,4.827,USD,1939,guess,estimate from tools/price_model.py; no source found
-rn_ddg_county_batch2,15.25,GBP,1967,medium,as rn_ddg_county_batch2_75 in costs.csv; the four ships cost £14.1m to £16.9m
+rn_ddg_county_batch2,13.5,GBP,1963,medium,"as Batch 1, its near-sister; Batch 2 cost about £15.25m in 1967, which is 2% less after inflation"
 rn_ddg_sheffield_batch0,23.2,GBP,1975,high,HMS Sheffield (Hansard 23 Oct 1989)
 rn_ss_porpoise,2.34,GBP,1959,medium,HMS Cachalot (The Times 8 Apr 1961 p. 6 via Wikipedia)
 rn_ssn_churchill,24.858,GBP,1969,high,"HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
 rn_ssn_churchill_late,24.858,GBP,1969,high,"HMS Courageous, the middle of three; Churchill £24.78m, Conqueror £29.319m (Defence Estimates via Wikipedia)"
-rn_ssn_valiant,23.4,GBP,1964,high,middle of Valiant £25.3m and Warspite £21.455m (Defence Estimates via Wikipedia)
+rn_ssn_valiant,24.858,GBP,1969,medium,"as the Churchill, its near-sister; Valiant cost £25.3m and Warspite £21.455m, which is 15% more after inflation"
 rn_ssn_swiftsure,41.3,GBP,1974,high,"HMS Superb, near the middle of £31.1m to £97m (Hansard 23 Oct 1989)"
 rn_ssn_trafalgar,200,GBP,1984,medium,class average at 1984-85 prices (Jane's 1986-87 via Wikipedia)
 wp_ss_romeo,5.4,USD,1963,low,"between the Whiskey at $3.87m (1962) and Foxtrot at $8.8m (1965), each scaled by surfaced displacement to 1330 t: $4.9m and $5.9m (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
