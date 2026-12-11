@@ -8,7 +8,7 @@ namespace SacredDefence;
 /// The two navies on the first day, in a campaign started from the setup screen.
 /// <list type="bullet">
 /// <item>The human commissions its own starting navy, with the money a random fleet would have been worth: the
-/// "commission" command, once, before the first day. Money not spent is not kept.</item>
+/// "commission" command, once, before the first day. Money not spent goes into the treasury.</item>
 /// <item>The computer picks a doctrine its suppliers and money allow, and fills the doctrine's roles in order, each as
 /// one or two classes in series.</item>
 /// </list>
@@ -65,7 +65,7 @@ public partial class Campaign
     /// Fills a doctrine's roles in order. Each role has its share of the money and whatever the roles before it left. It
     /// picks a class at random from its two best that it can afford, or from its three dearest if it prefers none, buys
     /// as many as the money and the class limit allow, then a second class with what is left. Carrier aircraft fill only
-    /// the room in the carriers bought. Money left at the end tops up the classes bought.
+    /// the room in the carriers bought. Money left at the end tops up the classes bought, and the rest goes into the treasury.
     /// </summary>
     void BuildToDoctrine(Side side, NavyDoctrine doctrine, double value, Func<Item, bool> allowed, int port)
     {
@@ -115,6 +115,7 @@ public partial class Campaign
                 added = true;
             }
         }
+        side.Treasury += carry;
     }
 
     /// <summary>The human commissions its starting navy: each item and how many. Returns why not, or null.</summary>
@@ -128,10 +129,12 @@ public partial class Campaign
         int port = HomePort(Human);
         foreach (var (item, count) in list)
             for (int k = 0; k < count; k++) Place(AddStarting(Human, item, port));
+        // One budget: what the navy did not cost is the first money in the treasury.
+        Human.Treasury += Math.Max(0, CommissionMoney - cost);
         Commissioning = false;
         StartCrews(Human);
         StartStocks(Human);
-        Say($"Your navy: {Human.Afloat.Count()} ships, aircraft and shore sites, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
+        Say($"Your navy: {Human.Afloat.Count()} ships, aircraft and shore sites, worth {Money(Human.FleetValue)}. In hand: {Money(Human.Treasury)}. Budget {Money(Human.BudgetPerYear)} a year.");
         int unplaced = Human.Afloat.Count(u => u.Unplaced);
         if (unplaced > 0) Say(unplaced == 1 ? "1 shore site waits to be placed on your land, from FLEET." : $"{unplaced} shore sites wait to be placed on your land, from FLEET.");
         return null;

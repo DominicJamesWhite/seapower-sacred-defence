@@ -222,7 +222,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         Chosen = counts.OrderByDescending(kv => kv.Key.Price * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.Price <= left + 1e-6)).ToList();
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
-        Left = left >= 0 ? $"{Campaign.Money(left)} left. Money not spent is not kept." : $"{Campaign.Money(-left)} over";
+        Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";
         double running = counts.Sum(kv => kv.Key.RunningCost * kv.Value);
         Running = $"{Campaign.Money(running)} a year, of a budget of {Campaign.Money(c.Human.BudgetPerYear)}";
         Crew = counts.Sum(kv => kv.Key.Crew * kv.Value).ToString("N0", CultureInfo.InvariantCulture);
