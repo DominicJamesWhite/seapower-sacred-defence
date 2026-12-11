@@ -9,7 +9,7 @@ namespace SacredDefence;
 /// <list type="bullet">
 /// <item>Refits: every ship spends about a year in refit every four years, in its home port. In peace a side can put a
 /// refit off; the ship stays available but its readiness falls the longer the refit is overdue. No refit starts in war.</item>
-/// <item>Age: maintenance costs more each year a ship gets older, and a unit leaves service at the end of its life.</item>
+/// <item>Age: a unit leaves service at the end of its life.</item>
 /// <item>Repair: light damage is mended in port in days. Heavy damage needs a dry dock, and takes many months. A side has
 /// only a few docks, so heavily damaged ships wait their turn.</item>
 /// <item>Time at sea: each ship can stay away from port only as long as its fuel lasts. Then it must go home,

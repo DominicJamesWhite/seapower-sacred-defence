@@ -68,6 +68,8 @@ public class Unit
     public double Cost;
     public double CostAgeYears;
     public double LifeYears = 30;
+    /// <summary>What its people cost, as Side.PayLevel of the side it serves.</summary>
+    public double PayLevel = 1;
 
     /// <summary>
     /// What it is worth now: what was paid, falling with its age as Item.ValueAt does.
@@ -172,15 +174,8 @@ public class Unit
         _ => 0,
     };
 
-    /// <summary>Maintenance costs more as a unit ages: the maintenance share of its running cost grows each year.</summary>
-    public double AgeCostFactor => AgeCostFactorAt(AgeYears);
-
-    /// <summary>The growth stops at a ship's service life: no figures were found for older ships.</summary>
-    public static double AgeCostFactorAt(double ageYears) =>
-        1 + Tuning.MaintenanceShare * (Math.Pow(1 + Tuning.MaintenanceGrowthPerYear, Math.Min(ageYears, Tuning.ShipLifeYears)) - 1);
-
     /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
-    public double RunningCostPerYear => Item.RunningCost * AgeCostFactor * Crew switch
+    public double RunningCostPerYear => Item.RunningCostAt(PayLevel) * Crew switch
     {
         Crew.Full => 1.0,
         Crew.Reduced => Tuning.ReducedCrewShare,

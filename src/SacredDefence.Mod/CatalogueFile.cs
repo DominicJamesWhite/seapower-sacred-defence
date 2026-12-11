@@ -43,6 +43,7 @@ static class CatalogueFile
                 BeamM = Num(e, "beam_m"),
                 Crew = Int(e, "crew"),
                 RunningCost = Num(e, "running"),
+                Pay = Num(e, "pay"),
                 EnduranceDays = Num(e, "endurance_days"),
                 TopKnots = Num(e, "top_knots"),
                 CruiseKnots = Num(e, "cruise_knots"),

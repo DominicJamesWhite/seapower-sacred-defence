@@ -46,7 +46,7 @@ public partial class Campaign
             // Open doctrines: those whose core role the navy can afford from its suppliers.
             var open = NavyDoctrine.Attacker.Where(d => Catalogue.Any(i => computerAllowed(i) && d.Roles[0].Fits(i)
                                                                          && i.StartPrice <= d.Roles[0].Share * computerValue
-                                                                         && i.StartRunningCost <= Tuning.StartRunningShareMax * Scenario.NeighbourBudget / 2)).ToList();
+                                                                         && i.RunningCostAt(Neighbour.PayLevel) <= Tuning.StartRunningShareMax * Scenario.NeighbourBudget / 2)).ToList();
             doctrine = open.Count > 0 ? open[rng.Next(open.Count)] : NavyDoctrine.Attacker.Last();
             if (Scenario.Doctrine != null) doctrine = open.FirstOrDefault(d => d.Name == Scenario.Doctrine) ?? doctrine;
             // A neighbour that plans to land gives a tenth of its money to landing ships, taken from every other role alike.
@@ -78,7 +78,7 @@ public partial class Campaign
         {
             double money = role.Share * value + carry, run = role.Share * runTotal + runCarry;
             bool core = role == doctrine.Roles[0];
-            bool CanRun(Item i) => i.StartRunningCost <= run || (core && !side.Units.Any() && i.StartRunningCost <= runTotal / 2);
+            bool CanRun(Item i) => i.RunningCostAt(side.PayLevel) <= run || (core && !side.Units.Any() && i.RunningCostAt(side.PayLevel) <= runTotal / 2);
             var used = new HashSet<Item>();
             for (int cls = 0; cls < 2; cls++)
             {
@@ -98,11 +98,11 @@ public partial class Campaign
                 }
                 else n = Math.Min(n, MostShipsOfClass);
                 n = Math.Min(n, item.MostAtStart);
-                if (item.StartRunningCost > 0) n = Math.Min(n, Math.Max(1, (int)(run / item.StartRunningCost)));
+                if (item.RunningCostAt(side.PayLevel) > 0) n = Math.Min(n, Math.Max(1, (int)(run / item.RunningCostAt(side.PayLevel))));
                 if (role.AirWing) n = Math.Min(n, wingRoom);
                 for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
                 money -= n * item.StartPrice;
-                run -= n * item.StartRunningCost;
+                run -= n * item.RunningCostAt(side.PayLevel);
                 if (role.AirWing) wingRoom -= n;
                 if (item.IsCarrier) wingRoom += n * item.AirWing;
             }
@@ -118,10 +118,10 @@ public partial class Campaign
             foreach (var item in classes)
             {
                 int n = item.IsAircraft ? OrderSize(item) : 1;
-                if (n * item.StartPrice > carry || n * item.StartRunningCost > runCarry || side.Units.Count(u => u.Item == item) + n > item.MostAtStart) continue;
+                if (n * item.StartPrice > carry || n * item.RunningCostAt(side.PayLevel) > runCarry || side.Units.Count(u => u.Item == item) + n > item.MostAtStart) continue;
                 for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
                 carry -= n * item.StartPrice;
-                runCarry -= n * item.StartRunningCost;
+                runCarry -= n * item.RunningCostAt(side.PayLevel);
                 added = true;
             }
         }

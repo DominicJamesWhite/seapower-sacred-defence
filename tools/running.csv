@@ -81,3 +81,11 @@ usaf_f-5a,326,USD,1973,hour,high,"Knaack, Encyclopedia of US Air Force Aircraft 
 usn_f-4j,2250,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
 usn_sh-2f,722,USD,1980,hour,high,"IDA 1984 cost per flying hour, as quoted in tools/research/running-costs.md"
 raaf_f-111c,4080,USD,1980,hour,medium,"IDA 1984 cost per flying hour of the F-111A, a close relative (running-costs.md)"
+# Earlier versions and sister ships of classes above.
+usn_cg_belknap_72,41.5,USD,1998,year,medium,same class: Belknap
+usn_cg_leahy_68,41.6,USD,1998,year,medium,same class: Leahy
+usn_ddg_adams_early_68,26.3,USD,1998,year,medium,same class: Adams
+usn_ddg_adams_late_68,26.3,USD,1998,year,medium,same class: Adams
+usn_ddg_coontz_68,31.8,USD,1998,year,medium,same class: Coontz
+fgs_ddg_lutjens,26.3,USD,1998,year,medium,a version of the Adams class
+ran_ddg_perth,26.3,USD,1998,year,medium,a version of the Adams class

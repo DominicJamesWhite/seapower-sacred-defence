@@ -18,6 +18,8 @@ public class Side
     /// <summary>Peacetime naval budget, in millions of today's dollars a year.</summary>
     public double BudgetPerYear;
     public double Treasury;
+    /// <summary>What its people cost, as a share of a rich country's pay.</summary>
+    public double PayLevel = 1;
     public List<Unit> Units = new List<Unit>();
     public List<Order> Orders = new List<Order>();
     /// <summary>Minefields bought and not yet laid.</summary>

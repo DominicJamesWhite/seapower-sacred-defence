@@ -46,6 +46,7 @@ static class CatalogueFile
                 BeamM = e.TryGetProperty("beam_m", out var beam) && beam.ValueKind == JsonValueKind.Number ? beam.GetDouble() : 0,
                 Crew = e.TryGetProperty("crew", out var crew) && crew.ValueKind == JsonValueKind.Number ? crew.GetInt32() : 0,
                 RunningCost = e.TryGetProperty("running", out var running) && running.ValueKind == JsonValueKind.Number ? running.GetDouble() : 0,
+                Pay = e.TryGetProperty("pay", out var pay) && pay.ValueKind == JsonValueKind.Number ? pay.GetDouble() : 0,
                 EnduranceDays = e.TryGetProperty("endurance_days", out var endurance) && endurance.ValueKind == JsonValueKind.Number ? endurance.GetDouble() : 0,
                 TopKnots = e.TryGetProperty("top_knots", out var top) && top.ValueKind == JsonValueKind.Number ? top.GetDouble() : 0,
                 CruiseKnots = e.TryGetProperty("cruise_knots", out var cruise) && cruise.ValueKind == JsonValueKind.Number ? cruise.GetDouble() : 0,

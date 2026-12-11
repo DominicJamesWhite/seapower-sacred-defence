@@ -43,10 +43,10 @@ public static class Tuning
     public const int RefitIntervalDays = 4 * 360, RefitDays = 360;
     /// <summary>Readiness lost for each year a refit is overdue. A choice.</summary>
     public const double OverdueReadinessLossPerYear = 0.2;
-    /// <summary>The share of running cost spent on maintenance, and how fast it grows each year of age beyond inflation:
-    /// dockyard work was 21% to 39% of a Perry's running cost, and US destroyer overhaul costs rose about 6% a year faster
-    /// than inflation (tools/research/running-costs.md).</summary>
-    public const double MaintenanceShare = 0.3, MaintenanceGrowthPerYear = 0.06;
+    /// <summary>What the smaller country, the defender, pays its people, as a share of the larger power's pay. The middle
+    /// price level of countries with under half the US income per head was 44% of the US level in 1990 (World Bank, worked
+    /// out: tools/research/running-costs.md). That pay follows the cost of living is a choice.</summary>
+    public const double SmallCountryPayLevel = 0.44;
     /// <summary>Service lives in years. Ships 30: hull and machinery (CBO, 1981). Small craft 23: Osa boats built 1960 to
     /// 1973 were mostly gone by about 1990 (worked out, middle of 17 to 30). Aircraft 15: the US planning figure (CBO, 1982).</summary>
     public const double ShipLifeYears = 30, SmallCraftLifeYears = 23, AircraftLifeYears = 15;

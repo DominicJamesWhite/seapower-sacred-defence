@@ -330,3 +330,9 @@ Not found. The search budget ran out before this could be looked up.
 - Reserve cost as a share of active cost.
 - Designed lives of fast attack craft, and evidence that small or wooden hulls wear out faster.
 - DTIC, cbo.gov and the US Navy history site refused or failed most requests. The web search limit was reached before Soviet practice, reserve costs and small craft were searched.
+
+## Pay in a smaller country
+
+No figures were found for sailors' pay in smaller countries in the 1980s. The mod uses prices instead: the World Bank's purchasing power rate divided by its market exchange rate, for 1990. Among 128 countries with less than half the US income per head in 1985, the middle figure is 44% of the US price level, and the middle half run from 31% to 61%. Countries that later adopted the euro come out wrong in this data, which lowers the result slightly.
+
+Sources: https://data.worldbank.org/indicator/PA.NUS.PPP, https://data.worldbank.org/indicator/PA.NUS.FCRF and https://data.worldbank.org/indicator/NY.GDP.PCAP.CD

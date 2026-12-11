@@ -223,7 +223,7 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
         Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";
-        double running = counts.Sum(kv => kv.Key.StartRunningCost * kv.Value);
+        double running = counts.Sum(kv => kv.Key.RunningCostAt(c.Human.PayLevel) * kv.Value);
         Running = $"{Campaign.Money(running)} a year, of a budget of {Campaign.Money(c.Human.BudgetPerYear)}";
         Crew = counts.Sum(kv => kv.Key.Crew * kv.Value).ToString("N0", CultureInfo.InvariantCulture);
         Opponent = $"{c.Foe(true)} starts with a navy worth about {Campaign.Money(c.PlayAttacker ? c.Scenario.PlayerStartFleet : c.Scenario.NeighbourStartFleet)}.";

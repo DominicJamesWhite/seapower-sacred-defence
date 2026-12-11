@@ -605,7 +605,7 @@ public sealed class ShipyardModel : Observable
                     new Fact { Label = "NEW PRICE", Value = Campaign.Money(t.Item.Price) },
                     new Fact { Label = "DELIVERY", Value = $"{t.DeliveryMonths} months", Tip = t.DeliveryMonths > Tuning.UsedHandoverMonths ? "Includes the crew's training with the seller." : null },
                     new Fact { Label = "OFFER OPEN", Value = $"{t.MonthsLeft} months" },
-                    new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(t.Item.RunningCost)} a year", Tip = "When new. Older hulls cost more to run." },
+                    new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(t.Item.RunningCostAt(c.Human.PayLevel))} a year" },
                     new Fact { Label = "CREW", Value = t.Item.Crew > 0 ? $"{t.Item.Crew:N0}" : "-" },
                 };
                 ActText = "BUY";
@@ -622,7 +622,7 @@ public sealed class ShipyardModel : Observable
             DetailFacts = new List<Fact>
             {
                 new Fact { Label = "BUILD TIME", Value = selected.CanOrder ? $"{selected.BuildMonths} months" : "No longer built" },
-                new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCost)} a year" },
+                new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCostAt(c.Human.PayLevel))} a year" },
                 new Fact { Label = "CREW", Value = selected.Crew > 0 ? $"{selected.Crew:N0}" : "-" },
                 new Fact { Label = "SUPPLIER", Value = selected.Supplier },
             };

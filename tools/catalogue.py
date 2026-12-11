@@ -19,6 +19,7 @@ import csv
 import fnmatch
 import json
 import math
+import statistics
 import os
 import re
 from pathlib import Path
@@ -420,15 +421,24 @@ def running_costs(catalogue, rows):
     - Any other aircraft: its cost per hour is guessed from its price, plus the pay of its people. The guess follows the line
       of best fit through the sourced aircraft, on logarithmic scales: an aircraft of twice the price costs about a third
       more to fly, not twice as much.
-    - Any other ship, shore site or airbase: its people times the median yearly cost per crew member of the sourced ships.
-      Pay is a third to two-fifths of a ship's running cost, so this carries fuel and repairs in the same share.
+    - Any other submarine or carrier: its people times the median yearly cost per person of the sourced ones of its kind.
+    - Any other ship, shore site or airbase: its people times the median of all the sourced ships, or the line of best fit
+      through the sourced surface ships but carriers, on logarithmic scales, if that is lower. Big crews cost less a head:
+      Iowa half what a frigate does. The line is not used for small crews: the smallest ships sourced but one have 184.
+    Gives for each (cost, part of it that is pay, whether it is a guess). Pay is PERSON_COST a head, and no more than 70%.
     """
     yearly, hourly = read_running()
     person = today(*PERSON_COST)
     by_key = {c["key"]: c for c in catalogue}
     crew_of = {r["key"]: people(r) for r in rows}
-    per_crew = sorted(yearly[k] / crew_of[k] for k in yearly if crew_of.get(k))
-    per_crew = per_crew[len(per_crew) // 2]
+    kind_of = {r["key"]: r["kind"] for r in rows}
+    middle = lambda xs: statistics.median(xs)
+    ships = [k for k in yearly if crew_of.get(k)]
+    per_crew = middle([yearly[k] / crew_of[k] for k in ships])
+    per_kind = {kind: middle([yearly[k] / crew_of[k] for k in ships if kind_of[k] == kind]) for kind in ("submarine", "carrier")}
+    # Sisters with the same crew and cost count once in the fit.
+    fitted = sorted({(crew_of[k], round(yearly[k], 2)) for k in ships if kind_of[k] not in per_kind})
+    fit_slope, fit_base = statistics.linear_regression([math.log(n) for n, _ in fitted], [math.log(c) for _, c in fitted])
     flown = [(math.log(by_key[k]["price"]), math.log(hourly[k])) for k in hourly if by_key.get(k, {}).get("price")]
     mean_price, mean_hour = (sum(v) / len(flown) for v in zip(*flown))
     slope = sum((p - mean_price) * (h - mean_hour) for p, h in flown) / sum((p - mean_price) ** 2 for p, _ in flown)
@@ -444,8 +454,10 @@ def running_costs(catalogue, rows):
             hour, guess = (hourly[k], False) if k in hourly else (math.exp(mean_hour + slope * (math.log(price) - mean_price)) if price else 0, True)
             result[k] = (hour * FLYING_HOURS_PER_YEAR / 1e6 + n * person, guess)
         else:
-            result[k] = (n * per_crew, True)
-    return result
+            each = per_kind.get(r["kind"])
+            cost = n * each if each else min(n * per_crew, math.exp(fit_base) * n ** fit_slope) if n else 0.0
+            result[k] = (cost, True)
+    return {k: (cost, min(crew_of[k] * person, 0.7 * cost), guess) for k, (cost, guess) in result.items()}
 
 
 def build_months(item):
@@ -603,8 +615,8 @@ def main():
         if aircraft and aircraft_cruise_knots(sections)[1]:
             catalogue[-1]["guessed"] = sorted(set(catalogue[-1]["guessed"]) | {"cruise speed"})
     rows = read_rows("items.csv")
-    for c, (cost, guess) in zip(catalogue, running_costs(catalogue, rows).values()):
-        c["running"] = round(cost, 3)
+    for c, (cost, pay, guess) in zip(catalogue, running_costs(catalogue, rows).values()):
+        c["running"], c["pay"] = round(cost, 3), round(pay, 3)
         if guess:
             c["guessed"] = sorted(set(c["guessed"]) | {"running cost"})
     # A ship with no sourced cruising speed cruises at the median share of top speed of the sourced ships of its kind.

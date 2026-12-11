@@ -66,8 +66,11 @@ public class Item
     public double BeamM;
     /// <summary>People it needs: its crew, and for an aircraft its ground crew too.</summary>
     public int Crew;
-    /// <summary>Yearly cost to run with a full crew, in millions of today's dollars.</summary>
-    public double RunningCost;
+    /// <summary>Yearly cost to run with a full crew at a rich country's pay, in millions of today's dollars, and how much of
+    /// that is pay.</summary>
+    public double RunningCost, Pay;
+    /// <summary>Yearly cost to run for a side whose pay is this share of a rich country's. See Side.PayLevel.</summary>
+    public double RunningCostAt(double payLevel) => RunningCost - Pay * (1 - payLevel);
     /// <summary>Days it can stay away from port without supply, for a ship whose fuel is not counted.</summary>
     public double EnduranceDays;
     /// <summary>For a surface ship: published ranges in nautical miles at set speeds in knots, slowest first. Empty for
@@ -119,9 +122,8 @@ public class Item
     public double ValueAt(double ageYears) => IsShore || SecondHand == "only" ? Price
         : Armament + (Price - Armament) * Math.Pow(1 - LossPerYear, Math.Max(0, ageYears));
 
-    /// <summary>What one costs in a starting navy, and costs to run for a year, at the middle age of its class.</summary>
+    /// <summary>What one costs in a starting navy, at the middle age of its class.</summary>
     public double StartPrice => ValueAt(StartAge);
-    public double StartRunningCost => RunningCost * Unit.AgeCostFactorAt(StartAge);
 
     /// <summary>The most of it one starting navy may have: as many as were built, if no more are being.</summary>
     public int MostAtStart => InProduction || Built <= 0 ? int.MaxValue : Built;
