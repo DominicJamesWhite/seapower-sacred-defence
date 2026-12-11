@@ -135,7 +135,7 @@ public class PlaceCells
     /// <summary>The mask as tools/places.py writes it, with both sides' land and territorial sea, kept by For.</summary>
     public string[] SidesMask;
     /// <summary>The same as SidesMask over a wider box, TintPad squares wider on every side, so the countries run on past
-    /// the place's box to their own borders. For the map's tint only.</summary>
+    /// the place's box to their own borders. For the map's tint, and for where shore sites may stand.</summary>
     public string[] TintMask;
     public int TintPad;
     /// <summary>Squares of the mask marked sea that hold a small island, as row * columns + column: tools/places.py.</summary>

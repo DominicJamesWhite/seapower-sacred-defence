@@ -54,6 +54,17 @@ public static class Territory
         return squares;
     }
 
+    /// <summary>True if a point, in km on the place's map, is on the player's coast's land. It reads the same squares as
+    /// the tint, so the land tinted as the defender's is exactly the land where its shore sites may stand.</summary>
+    public static bool IsOwnLand(PlaceCells place, double x, double y)
+    {
+        var mask = place?.TintMask ?? place?.SidesMask;
+        if (mask == null) return false;
+        int pad = place.TintMask != null ? place.TintPad : 0;
+        int c = (int)Math.Floor(x / place.MaskKm) + pad, r = (int)Math.Floor(y / place.MaskKm) + pad;
+        return r >= 0 && r < mask.Length && c >= 0 && c < mask[r].Length && mask[r][c] == (place.PlayerIsA ? 'A' : 'B');
+    }
+
     /// <summary>A land square with sea, or other land, beside it on one of its four sides.</summary>
     static bool Coast(string[] mask, int r, int c)
     {

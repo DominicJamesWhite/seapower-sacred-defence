@@ -11,6 +11,7 @@ namespace SacredDefence;
 /// </summary>
 public sealed class Navigation
 {
+    readonly PlaceCells place;
     readonly double step;
     readonly int cols, rows;
     readonly bool[] sea;
@@ -20,6 +21,7 @@ public sealed class Navigation
 
     public Navigation(PlaceCells place)
     {
+        this.place = place;
         step = place.MaskKm;
         rows = place.Mask.Length;
         cols = place.Mask[0].Length;
@@ -190,12 +192,9 @@ public sealed class Navigation
         return fromDefender[r * cols + c] * step;
     }
 
-    /// <summary>True if the point, in km on the place's map, is on the defender's land, its islands included.</summary>
-    public bool IsDefenderLand(double x, double y)
-    {
-        int c = Col(x), r = Row(y);
-        return Inside(c, r) && defender[r * cols + c];
-    }
+    /// <summary>True if the point, in km on the place's map, is on the defender's land, its islands included, as
+    /// far as the map's tint shows it.</summary>
+    public bool IsDefenderLand(double x, double y) => Territory.IsOwnLand(place, x, y);
 
     /// <summary>The middle of the defender's land square nearest a point, or null if the map has none.</summary>
     public (double x, double y)? NearestDefenderLand(double x, double y)
