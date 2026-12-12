@@ -56,9 +56,12 @@ public partial class Campaign
     {
         var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding && u.ArrivesDay <= Today).ToList();
         if (gatherMinute < 0) Gather();
-        RetreatOrReturn(fleet);
         GiveJobs(fleet);
         RefuelOrders(Neighbour);
+        RunOperations(fleet);
+        // The ships out on raids and probes have their orders.
+        fleet.RemoveAll(InOperation);
+        RetreatOrReturn(fleet);
 
         foreach (var u in fleet.Where(u => CanSail(u) && !Fit(u)))
         {
@@ -73,8 +76,9 @@ public partial class Campaign
         // The fleet sails for its goal, but stops short of the first area on the way it knows to be mined too thickly.
         int front = sailing.Count == 0 ? Theatre.AttackerPort : sailing.OrderBy(u => Theatre.Steps(u.Zone, PlanArea)).First().Zone;
         int mined = Theatre.Route(front, PlanArea).Select(a => (int?)a).FirstOrDefault(a => SweepFirst(a.Value) != a.Value) ?? -1;
-        if (gathering && Gathered(main)) gathering = false;
-        int target = retreating ? Theatre.AttackerPort
+        if (MainWaits) Gather();
+        if (gathering && !MainWaits && Gathered(main)) gathering = false;
+        int target = retreating || MainWaits ? Theatre.AttackerPort
             : mined >= 0 ? Theatre.Towards(mined, Theatre.AttackerPort)
             : gathering ? GatherArea : PlanArea;
         int rear = Theatre.Towards(target, Theatre.AttackerPort);

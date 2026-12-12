@@ -99,6 +99,9 @@ public class Unit
     /// <summary>For the player's aircraft: handed to the Air Staff, which chooses its missions. An aircraft in no patrol zone
     /// and not handed to the Air Staff is idle: it stays on the ground. The enemy's aircraft are always the Air Staff's.</summary>
     public bool AirStaff;
+    /// <summary>For the human's ship: what it does in a time jump once its own orders are done, or null for nothing. Ships of a
+    /// force share one.</summary>
+    public StandingOrders Standing;
     /// <summary>Sailing to join its task force or submarine group. It takes up the group's orders once in the same area as
     /// the group's leader.</summary>
     public bool Joining;

@@ -219,7 +219,8 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
             .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice)
                 .Select(i => Row(i, Step(i) * i.StartPrice <= left + 1e-6)).ToList()))
             .ToList();
-        Chosen = counts.OrderByDescending(kv => kv.Key.StartPrice * kv.Value).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.StartPrice <= left + 1e-6)).ToList();
+        // In the order of the list of items for sale, so a row stays in its place as the number chosen changes.
+        Chosen = counts.OrderBy(kv => Names.KindOrder(kv.Key.Kind)).ThenByDescending(kv => kv.Key.StartPrice).ThenBy(kv => kv.Key.Name, StringComparer.Ordinal).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.StartPrice <= left + 1e-6)).ToList();
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
         Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";

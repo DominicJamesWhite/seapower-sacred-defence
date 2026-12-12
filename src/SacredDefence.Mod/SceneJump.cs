@@ -160,17 +160,31 @@ static class CivilJump
         return nm;
     }
 
-    /// <summary>The speed of the units on a route, in knots, as the game orders it: those there now, or one set out to see,
-    /// and taken away again. NaN if neither gives one.</summary>
+    /// <summary>Speeds found by Knots, by route.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CivilianRoute, object> speeds = new();
+
+    /// <summary>The speed of the units on a route, in knots, if it is known without setting one out: of those there now, or
+    /// as found before. NaN otherwise.</summary>
+    internal static double KnownKnots(CivilianRoute game)
+    {
+        var now = game.ActiveUnits.Where(Alive).Select(o => (double)o.Speed.GetDemandedSpeedInKnots(o)).Where(k => k > 1).ToList();
+        if (now.Count > 0) return now.Average();
+        return speeds.TryGetValue(game, out var found) ? (double)found : double.NaN;
+    }
+
+    /// <summary>The speed of the units on a route, in knots, as the game orders it: KnownKnots, or that of one set out to see,
+    /// and taken away again. NaN if neither gives one. Setting one out is slow: the game builds the whole ship.</summary>
     internal static double Knots(CivilianRoute game)
     {
-        var speeds = game.ActiveUnits.Where(Alive).Select(o => (double)o.Speed.GetDemandedSpeedInKnots(o)).Where(k => k > 1).ToList();
-        if (speeds.Count > 0) return speeds.Average();
+        double known = KnownKnots(game);
+        if (!double.IsNaN(known)) return known;
         var probe = Spawn(game);
         if (probe == null) return double.NaN;
         double knots = probe.Speed.GetDemandedSpeedInKnots(probe);
         probe.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
-        return knots > 1 ? knots : double.NaN;
+        if (!(knots > 1)) return double.NaN;
+        speeds.Add(game, knots);
+        return knots;
     }
 
     internal static bool Alive(ObjectBase o) => o != null && !o.IsDestroyed;
@@ -214,11 +228,18 @@ static class CivilJump
     }
 
     /// <summary>Puts on a route the units that would have set out on it during some hours, each where it would be now, up
-    /// to the route's cap, and hands each to a call with the hours since it set out. Returns how many.</summary>
-    internal static int Arrivals(CivilianRoute game, Model m, double hours, Action<ObjectBase, double> placed = null)
+    /// to the route's cap, and hands each to a call with its model and the hours since it set out. The model is made from a
+    /// speed. How many set out is worked out from the speed given, so the route's real speed is found only if any did.
+    /// Returns how many.</summary>
+    internal static int Arrivals(CivilianRoute game, Func<double, Model> model, double guess, double hours, Action<ObjectBase, Model, double> placed = null)
     {
+        double known = KnownKnots(game);
+        var m = model(double.IsNaN(known) ? guess : known);
+        int n = Math.Min(SetOut(game, Math.Min(hours, m.Hours)), Room(game)), made = 0;
+        if (n <= 0) return 0;
+        known = Knots(game);
+        if (!double.IsNaN(known)) m = model(known);
         double window = Math.Min(hours, m.Hours);
-        int n = Math.Min(SetOut(game, window), Room(game)), made = 0;
         var (start, rest) = (game._spawnGeoPosition, game._waypoints);
         try
         {
@@ -233,7 +254,7 @@ static class CivilJump
                 var o = Spawn(game);
                 if (o == null) continue;
                 made++;
-                placed?.Invoke(o, age);
+                placed?.Invoke(o, m, age);
             }
         }
         finally { Traffic.SetPath(game, start, rest); }

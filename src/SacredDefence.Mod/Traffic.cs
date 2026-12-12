@@ -373,9 +373,8 @@ static class Traffic
         }
         foreach (var r in routes)
         {
-            double knots = CivilJump.Knots(r.Game);
-            var m = new CivilJump.Model { Points = r.Points, Nm = r.Nm, Knots = double.IsNaN(knots) ? Knots : knots };
-            added += CivilJump.Arrivals(r.Game, m, hours);
+            var route = r;
+            added += CivilJump.Arrivals(r.Game, knots => new CivilJump.Model { Points = route.Points, Nm = route.Nm, Knots = knots }, Knots, hours);
         }
         Entry.Log.LogInfo($"Time jump: {moved} merchant ships moved on, {gone} reached the end of their lane, {added} set out.");
     }

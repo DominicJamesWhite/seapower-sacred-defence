@@ -273,6 +273,32 @@ public class Commands
             case "disband":
                 Out(c.Disband(int.Parse(w[1])) ?? "Group disbanded. Its ships hold where they are.");
                 break;
+            case "standing":
+            {
+                // "standing <units> hold|port", "patrol <x km> <y km> <radius km>", "escort <units>", or "limits <fuel> <strength>
+                // <weapons>", as percentages or "-" for the fleet's: what ships do in a time jump. "standing all limits" sets
+                // the fleet's.
+                double Share(string t) => t == "-" ? double.NaN : Num(t) / 100;
+                if (w[1] == "all")
+                {
+                    if (w[2] != "limits") throw new FormatException();
+                    c.LimitFleet(Num(w[3]) / 100, Num(w[4]) / 100, Num(w[5]) / 100);
+                    Out("XO orders set.");
+                    break;
+                }
+                var units = Many(w[1]);
+                var why = w[2] switch
+                {
+                    "hold" => c.GiveStanding(units, StandingTask.Hold),
+                    "port" => c.GiveStanding(units, StandingTask.Port),
+                    "patrol" => c.GiveStanding(units, StandingTask.Patrol, Num(w[3]), Num(w[4]), Num(w[5])),
+                    "escort" => c.GiveStanding(units, StandingTask.Escort, escort: Many(w[3])),
+                    "limits" => c.LimitStanding(units, Share(w[3]), Share(w[4]), Share(w[5])),
+                    _ => throw new FormatException(),
+                };
+                Out(why ?? "XO orders set.");
+                break;
+            }
             case "hold":
                 foreach (var u in Many(w[1])) Out(c.Hold(u) ?? $"{u.Name}: holding in {c.Theatre.Zones[u.Zone]}.");
                 break;
@@ -540,11 +566,19 @@ public class Commands
                         if (FightRequested == null) { Out("The tactical view opens only from the game."); break; }
                         FightRequested(c.PendingBattles.FirstOrDefault()?.Id ?? 0);
                         break;
+                    case "forces":
+                        // The human's formations in the game, as ids with commas, each formation's leader first.
+                        c.TakeFormations(w.Skip(2).Select(t => t.Split(',').Select(int.Parse).ToList()).ToList());
+                        break;
                     case "begin":
                         c.BeginTactical(int.Parse(w[2]));
                         break;
                     case "cancel":
                         c.EndTactical();
+                        break;
+                    case "shallow":
+                        // Berth and anchorage slots the game's terrain puts on land or in shallow water, as lat:lon.
+                        c.Theatre.DropShallowSlots(w.Skip(2).Select(t => t.Split(':')).Select(p => (Num(p[0]), Num(p[1]))).ToList());
                         break;
                     case "steps":
                         // Several steps with no positions, as one line, so a long quiet spell keeps the save short.

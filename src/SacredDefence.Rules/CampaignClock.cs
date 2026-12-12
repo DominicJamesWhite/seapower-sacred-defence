@@ -309,12 +309,21 @@ public partial class Campaign
         TacticalDepartures = new List<Unit>();
         if (played == null || Phase == Phase.Over) return 0;
         var byId = played.ToDictionary(u => u.Id);
+        ownOrders.Clear();
+        onSheet.Clear();
         foreach (var s in positions)
         {
             if (!byId.TryGetValue(s.Id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
             (u.X, u.Y) = (s.X, s.Y);
             u.Zone = u.PlacedIn = Theatre.AreaAt(s.X, s.Y);
-            if (s.Route.Count == 0 || !Human.Units.Contains(u)) continue;
+            if (!Human.Units.Contains(u)) continue;
+            if (s.Route.Count == 0)
+            {
+                // With no waypoints it stays where it is, unless the rules have it on its way: home, or to a minefield.
+                if (!u.Refuelling && u.PatrolZone == 0 && u.MineTarget < 0 && !FriendlyPort(Human, u.Destination)) Hold(u);
+                continue;
+            }
+            ownOrders.Add(u);
             // The human's ship sails its waypoints in the tactical view in order, at the speed ordered there.
             var (gx, gy) = s.Route[0];
             u.Destination = u.Station = Theatre.AreaAt(gx, gy);
@@ -342,6 +351,7 @@ public partial class Campaign
         var wasJumping = jumping;
         jumping = true;
         airStop = null;
+        StartReport(minutes);
         if (air != null) AirFromGame(air);
         int done = 0;
         try
@@ -349,6 +359,7 @@ public partial class Campaign
             for (int step = Tuning.StepMinutes; done < minutes; done += step)
             {
                 if (Phase != startPhase) break;
+                jumpMinute = done;
                 // In war a jump runs in the war's ten-minute steps, to find contact. In peace nothing happens between ships,
                 // so it runs a day at a time.
                 // While a probe sails for the defender's waters, the steps are short, so the jump stops near their edge.
@@ -377,6 +388,7 @@ public partial class Campaign
                         PatrolOrders();
                         MinelayingOrders();
                     }
+                    if (WarMinute % 60 == 0) FollowStanding();
                     double hours = Tuning.StepMinutes / 60.0, share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
                     var hurt = Human.Afloat.Where(u => !u.Item.IsAircraft && !u.Sunk).ToDictionary(u => u, u => u.Damage);
                     Move(Player, hours);
@@ -401,9 +413,16 @@ public partial class Campaign
                     var seen = war ? Computer.Afloat.FirstOrDefault(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
                     var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
                     PendingBattles.Clear();
+                    jumpMinute = done + step;
+                    NoteChanges();
                     if (hit != null || seen != null || fresh != null || airStop != null)
                     {
                         done += Tuning.StepMinutes;
+                        var what = hit ?? seen;
+                        LastJump.Stop = hit != null ? JumpStop.Hit : seen != null || fresh != null ? JumpStop.Contact : JumpStop.AirContact;
+                        LastJump.StopUnit = what ?? fresh?.Units.FirstOrDefault(u => Computer.Units.Contains(u) && Tracked(Human, u));
+                        if (what != null) (LastJump.StopX, LastJump.StopY) = (what.X, what.Y);
+                        else if (fresh != null) (LastJump.StopX, LastJump.StopY) = (fresh.X, fresh.Y);
                         if (hit != null)
                             Say($"{hit.Name} {(hit.Sunk ? "lost" : "hit")} near {Theatre.Zones[Theatre.AreaAt(hit.X, hit.Y)]}. {Jumped(done)}", LogKind.War, hit.Zone);
                         else if (seen != null)
@@ -417,13 +436,17 @@ public partial class Campaign
                 }
                 else
                 {
+                    FollowStanding();
                     foreach (var side in sides) Move(side, step / 60.0);
                     for (int m = 0; m < step; m += Tuning.StepMinutes) AirStep();
                     PeaceStep(step);
+                    jumpMinute = done + step;
+                    NoteChanges();
                     // A distress call, a probe setting out or one reaching the defender's waters stops the jump.
                     if (Phase == startPhase && (PeaceTasks(step) ?? ProbeArrived()) is string why)
                     {
                         done += step;
+                        LastJump.Stop = JumpStop.SeaTask;
                         Say($"{why} {Jumped(done)}", LogKind.Sea);
                         break;
                     }
@@ -434,6 +457,10 @@ public partial class Campaign
         {
             jumping = wasJumping;
             foreach (var u in played) u.OrderedKnots = double.NaN;
+            // Arrived, sunk and withdrawn ships are noted too when the last step changed the phase.
+            NoteChanges();
+            if (Phase != startPhase && LastJump.Stop == JumpStop.Done) LastJump.Stop = JumpStop.Phase;
+            EndReport(Math.Min(done, minutes));
         }
         SyncPlayed();
         // Every ship is given its route again after a jump.

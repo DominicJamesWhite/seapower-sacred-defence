@@ -164,6 +164,20 @@ public static class Tuning
     /// leader, and leaves it beyond the second, in km. Design choices.</summary>
     public const int GroupSize = 8;
     public const double GroupKm = 40, GroupLostKm = 80;
+    /// <summary>The attacking admiral's raids and probes: see CampaignOperations. All are design choices.
+    /// <list type="bullet">
+    /// <item>The hours the main force waits before it attacks, from the least patient admiral to the most, and the share of
+    /// that for a plan of strikes, whose time is short.</item>
+    /// <item>The hours between raids, from the boldest admiral to the least, and between probes.</item>
+    /// <item>The share of the fleet that may be out on them, from the least bold to the boldest, and the most ships in each.</item>
+    /// <item>The hours each stays at its target, and the most it may be out before it turns for home.</item>
+    /// <item>The share of strength or weapons left below which it turns for home, and how near a probe must be to what it
+    /// sees.</item>
+    /// <item>The fuel a ship needs to go, as a multiple of the distance one way.</item>
+    /// </list></summary>
+    public static readonly (double least, double most) MainWaitHours = (12, 96), RaidGapHours = (36, 120), RaidShare = (0.3, 0.5);
+    public const double StrikeWaitShare = 0.5, RaidBreakOff = 0.6, RaidWeapons = 0.4, ProbeSeenKm = 100, OperationFuel = 2.5;
+    public const int ProbeGapHours = 48, RaidShips = 4, ProbeShips = 2, RaidStayHours = 8, ProbeStayHours = 6, OperationHours = 96;
     /// <summary>The computer attacker's submarines patrol areas within this many of its goal or of the defender's waters. A
     /// design choice.</summary>
     public const int SubmarineSpreadSteps = 2;

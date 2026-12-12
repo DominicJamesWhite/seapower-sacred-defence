@@ -172,6 +172,9 @@ static class CivilLife
                           + (fresh ? $", {Civilians().Count(o => o._obp._objectIniName.StartsWith("civ_fv_"))} boats placed." : "."));
     }
 
+    /// <summary>An airliner's speed, in knots, until one is seen. A modelling choice.</summary>
+    const double AirlinerKnots = 450;
+
     /// <summary>
     /// Moves the boats and airliners on through a time jump: see CivilJump.
     /// <list type="bullet">
@@ -188,17 +191,15 @@ static class CivilLife
         int moved = 0, gone = 0, added = 0;
         foreach (var r in routes)
         {
-            double knots = CivilJump.Knots(r.Game);
-            if (double.IsNaN(knots))
+            var route = r;
+            CivilJump.Model Model(double kn) => new CivilJump.Model
             {
-                if (r.Air) continue;
-                knots = BoatKnots;
-            }
-            var m = new CivilJump.Model
-            {
-                Points = r.Points, Nm = Traffic.LengthNm(r.Points), Knots = knots,
-                StopAt = !r.Air && r.FishingHours > 0 ? 1 : -1, StopHours = r.FishingHours,
+                Points = route.Points, Nm = Traffic.LengthNm(route.Points), Knots = kn,
+                StopAt = !route.Air && route.FishingHours > 0 ? 1 : -1, StopHours = route.FishingHours,
             };
+            double guess = r.Air ? AirlinerKnots : BoatKnots, knots = CivilJump.KnownKnots(r.Game);
+            if (double.IsNaN(knots)) knots = guess;
+            var m = Model(knots);
             foreach (var o in r.Game.ActiveUnits.Where(CivilJump.Alive).ToList())
             {
                 if (r.Air)
@@ -216,7 +217,7 @@ static class CivilLife
                 if (Place(o, m, age + hours, clock)) moved++;
                 else gone++;
             }
-            added += CivilJump.Arrivals(r.Game, m, hours, r.Air ? null : (o, age) => Place(o, m, age, clock, moved: false));
+            added += CivilJump.Arrivals(r.Game, Model, guess, hours, r.Air ? null : (o, model, age) => Place(o, model, age, clock, moved: false));
         }
         Entry.Log.LogInfo($"Time jump: {moved} boats moved on, {gone} boats and airliners done, {added} set out.");
     }

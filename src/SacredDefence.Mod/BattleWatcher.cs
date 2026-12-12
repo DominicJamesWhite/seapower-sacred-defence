@@ -47,6 +47,9 @@ public class BattleWatcher : MonoBehaviour
         EnemyAirStaff.Drop();
         Shipyard.Drop();
         JumpButtons.Drop();
+        JumpDisplay.Drop();
+        StandingMap.Drop();
+        StandingColumn.Drop();
         Traffic.Drop();
         Minefields.Drop();
         TerritoryTint.Drop();
@@ -99,6 +102,8 @@ public class BattleWatcher : MonoBehaviour
     {
         if (Plan == null || Time.realtimeSinceStartup < nextCheck) return;
         nextCheck = Time.realtimeSinceStartup + 1f;
+        // During a jump the campaign is ahead of the scene.
+        if (jumping && Singleton<MissionManager>.InstanceExists(false)) return;
         try { Tick(); }
         catch (Exception e)
         {
@@ -110,7 +115,7 @@ public class BattleWatcher : MonoBehaviour
     {
         if (Singleton<MissionManager>.InstanceExists(false))
         {
-            if (!inMission) { missionSeenAt = Time.realtimeSinceStartup; pausedAtStart = false; }
+            if (!inMission) { missionSeenAt = Time.realtimeSinceStartup; pausedAtStart = false; harboursChecked = false; floated.Clear(); }
             inMission = true;
             // The campaign mission opens paused, as Survivors' runs do: the game's own pause, which the player lifts the
             // usual way. It is held until the scene has loaded.
@@ -121,13 +126,14 @@ public class BattleWatcher : MonoBehaviour
             }
             // The mission's units appear over the first seconds of loading.
             if (watched == null || watched.Any(w => w.Unit == null && !w.Sunk && Time.realtimeSinceStartup - missionSeenAt < 60f)) Match();
+            Refloat();
             Note();
             NameShips();
             if (!fuelled && Time.realtimeSinceStartup - missionSeenAt < 60f) FuelAircraft();
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
@@ -191,6 +197,180 @@ public class BattleWatcher : MonoBehaviour
             w.Unit = unit;
             w.StartRounds = w.Rounds = Rounds(unit);
             Order(w);
+        }
+    }
+
+    /// <summary>Ships and submarines already checked against the game's terrain by Refloat.</summary>
+    readonly HashSet<Watched> floated = new HashSet<Watched>();
+    /// <summary>Whether the home ports' berths have been checked against the game's terrain in this mission.</summary>
+    bool harboursChecked;
+
+    /// <summary>
+    /// Keeps the home ports' berths and the ships at sea in the game's own terrain, once the scene has loaded.
+    /// <list type="bullet">
+    /// <item>The berths come from the game's height tiles, but the game draws its terrain reprojected for the mission's
+    /// map, and there some berths are on land. Each berth and anchorage slot the game puts on land or in water under
+    /// ShipDepthM is dropped from the rules for the rest of the campaign, and the berth squares on the map move to the
+    /// berths left.</item>
+    /// <item>A ship or submarine on land or in such water moves to a free berth of its home port if it is near it, or else
+    /// to the nearest point the game says is deep enough.</item>
+    /// </list>
+    /// </summary>
+    void Refloat()
+    {
+        if (watched == null || !Singleton<SceneCreator>.InstanceExists(false) || !Singleton<SceneCreator>.Instance.IsLoadingDone) return;
+        var c = Session.Commands?.Campaign;
+        if (c == null) return;
+        if (!harboursChecked)
+        {
+            if (!CheckHarbours(c)) return;
+            harboursChecked = true;
+        }
+        var taken = new List<GeoPosition>();
+        foreach (var w in watched)
+        {
+            if (w.Unit == null || w.Sunk || floated.Contains(w) || !(w.Unit is Vessel || w.Unit is Submarine)) continue;
+            var at = w.Unit._geoPosition;
+            if (!Deep(at, ShipDepthM, out bool unknown))
+            {
+                if (unknown) continue;
+                var to = FreeBerth(c, w, taken) ?? NearestDeep(at, ShipDepthM, taken);
+                if (to is GeoPosition p)
+                {
+                    PutAt(w, p);
+                    taken.Add(p);
+                    Entry.Log.LogInfo(FormattableString.Invariant($"Refloated {w.Unit.name}: {at._latitude:0.#####}, {at._longitude:0.#####} is on land or under {ShipDepthM} m deep in the game's terrain, so it is at {p._latitude:0.#####}, {p._longitude:0.#####}, {at.HeadingRangeMeters(p).Item2:0} m away."));
+                }
+                else Entry.Log.LogWarning(FormattableString.Invariant($"{w.Unit.name} is on land or in shallow water at {at._latitude:0.#####}, {at._longitude:0.#####}, with no water {ShipDepthM} m deep within {RefloatNm} nm."));
+            }
+            floated.Add(w);
+        }
+    }
+
+    /// <summary>
+    /// Checks every berth and anchorage slot of both home ports against the game's terrain, and drops from the rules
+    /// those on land or in shallow water. False while the game has no terrain loaded at a slot, to try again, unless
+    /// the scene has been up a minute.
+    /// </summary>
+    bool CheckHarbours(Campaign c)
+    {
+        var bad = new List<(double lat, double lon)>();
+        bool waited = Time.realtimeSinceStartup - missionSeenAt > 60f;
+        foreach (var side in new[] { c.Human, c.Computer })
+        {
+            if (c.Theatre.HarbourOf(c.HomePort(side)) is not Theatre.Harbour h) continue;
+            int before = bad.Count;
+            foreach (var slot in h.Berths.Concat(h.AnchorageSlots))
+            {
+                var (lat, lon) = c.Theatre.LatLonOf(slot.x, slot.y);
+                if (Deep(new GeoPosition(lat, lon), ShipDepthM, out bool unknown)) continue;
+                if (unknown && !waited) return false;
+                if (!unknown) bad.Add((lat, lon));
+            }
+            if (bad.Count > before)
+                Entry.Log.LogInfo($"Harbour of {c.Theatre.Zones[c.HomePort(side)]}: {bad.Count - before} of {h.Berths.Count + h.AnchorageSlots.Count} slots are on land or under {ShipDepthM} m deep in the game's terrain, and are dropped.");
+        }
+        if (bad.Count == 0) return true;
+        Session.RunQuietly("tactical shallow " + string.Join(" ", bad.Select(p => FormattableString.Invariant($"{p.lat:F6}:{p.lon:F6}"))));
+        MoveBerthSymbols(c);
+        return true;
+    }
+
+    /// <summary>Puts the berth squares already on the maps, drawn from the mission file, on the berths the rules now use.</summary>
+    static void MoveBerthSymbols(Campaign c)
+    {
+        var view = Globals._mainGameViewModel;
+        foreach (var side in new[] { c.Human, c.Computer })
+        {
+            if (c.Theatre.HarbourOf(c.HomePort(side)) is not Theatre.Harbour h) continue;
+            string tag = side == c.Human ? "Own" : "Enemy";
+            var berths = h.Berths.Take(c.BerthCount(side, h)).ToList();
+            foreach (var map in new[] { view?.Map, view?.SecondMap }.Where(m => m != null))
+                foreach (var item in map.DisplayMap.ForegroundElements.OfType<MissionEditorMapSymbolItem>())
+                    for (int i = 0; i < berths.Count; i++)
+                        if (item.SectionName == $"SD_{tag}Berth{i + 1}")
+                        {
+                            var (lat, lon) = c.Theatre.LatLonOf(berths[i].x, berths[i].y);
+                            item.GeoPoint = FormattableString.Invariant($"{lat:F6},{lon:F6}");
+                        }
+        }
+    }
+
+    /// <summary>The first berth of a ship's home port, of those its side uses, that no other ship of the mission is in and
+    /// no point already taken is in. Null if the ship is not near its home port or every such berth is in use.</summary>
+    GeoPosition? FreeBerth(Campaign c, Watched w, List<GeoPosition> taken)
+    {
+        var side = w.Placed.Side == 1 ? c.Human : c.Computer;
+        if (c.Theatre.HarbourOf(c.HomePort(side)) is not Theatre.Harbour h) return null;
+        var (x, y) = c.Theatre.KmOf(w.Unit._geoPosition._latitude, w.Unit._geoPosition._longitude);
+        if (Math.Abs(x - h.Berths[0].x) > Tuning.HarbourSearchKm || Math.Abs(y - h.Berths[0].y) > Tuning.HarbourSearchKm) return null;
+        var others = watched.Where(o => o != w && o.Unit != null && !o.Sunk && (o.Unit is Vessel || o.Unit is Submarine))
+            .Select(o => c.Theatre.KmOf(o.Unit._geoPosition._latitude, o.Unit._geoPosition._longitude))
+            .Concat(taken.Select(t => c.Theatre.KmOf(t._latitude, t._longitude))).ToList();
+        foreach (var b in h.Berths.Take(c.BerthCount(side, h)))
+        {
+            if (others.Any(o => Math.Abs(o.x - b.x) <= Campaign.SlotHalfKm && Math.Abs(o.y - b.y) <= Campaign.SlotHalfKm)) continue;
+            var (lat, lon) = c.Theatre.LatLonOf(b.x, b.y);
+            return new GeoPosition(lat, lon);
+        }
+        return null;
+    }
+
+    /// <summary>The depth of water a ship, a submarine or a berth needs at its point and round it, in metres: a design choice.</summary>
+    const float ShipDepthM = 10;
+    /// <summary>How far Refloat looks for deep water, in nm, in steps of RefloatStepNm.</summary>
+    const float RefloatNm = 5, RefloatStepNm = 0.05f;
+    /// <summary>How far round a point the water must also be deep, in nm: about a ship's length.</summary>
+    const float HullNm = 0.08f;
+
+    /// <summary>Whether the game's terrain has at least some depth of water at a point and at four points a hull's length
+    /// round it. Unknown is set where the game has no terrain loaded there yet.</summary>
+    static bool Deep(GeoPosition at, float metres, out bool unknown)
+    {
+        unknown = false;
+        for (int i = -1; i < 4; i++)
+        {
+            var p = i < 0 ? at : at.GeoOffsetByDistanceOnHeading(HullNm, i * 90f);
+            float h = TerrainUtils.GetRealHeightInMetersAt(p);
+            if (h <= -9999) { unknown = true; return false; }
+            if (h > -metres) return false;
+        }
+        return true;
+    }
+
+    /// <summary>The nearest point to a start with deep water by Deep, looking outwards in rings, and kept a hull's
+    /// length from points already taken. Null if there is none within RefloatNm.</summary>
+    static GeoPosition? NearestDeep(GeoPosition from, float metres, List<GeoPosition> taken)
+    {
+        for (float nm = RefloatStepNm; nm <= RefloatNm; nm += RefloatStepNm)
+        {
+            int steps = Math.Max(8, (int)Math.Ceiling(2 * Math.PI * nm / RefloatStepNm));
+            for (int k = 0; k < steps; k++)
+            {
+                var p = from.GeoOffsetByDistanceOnHeading(nm, 360f * k / steps);
+                p._height = 0;
+                if (taken.Any(t => t.HeadingRangeMeters(p).Item2 < HullNm * 2 * 1852)) continue;
+                if (Deep(p, metres, out _)) return p;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Puts a unit at a point at once. A submarine keeps its depth. Its campaign route, if any, is kept.</summary>
+    static void PutAt(Watched w, GeoPosition at)
+    {
+        try
+        {
+            float depth = w.Unit.transform.position.y;
+            var to = Utils.longLatToLocalV3(at, Globals._currentCenterTile);
+            if (w.Unit is Submarine) to.y = depth;
+            w.Unit.transform.position = to;
+            Physics.SyncTransforms();
+            w.Unit._geoPosition = at;
+        }
+        catch (Exception e)
+        {
+            Entry.Log.LogWarning($"Could not move unit {w.Placed.UnitId} off the land: {e.Message}");
         }
     }
 
@@ -394,17 +574,93 @@ public class BattleWatcher : MonoBehaviour
     /// AirJump.</item>
     /// <item>The scene's own clocks move on: fires, leaks, sonobuoys, weapons in flight and civilian traffic. See
     /// SceneJump.</item>
+    /// <item>It takes several frames, with the game paused and a screen over it that plays the jump back: see
+    /// JumpReplay.</item>
     /// </list>
     /// </summary>
     internal void Jump(int hours)
     {
+        if (jumping || !CanJump || Session.Commands?.Campaign == null) return;
+        jumping = true;
+        StartCoroutine(Frames(Jumping(hours)));
+    }
+
+    /// <summary>Whether a jump is under way.</summary>
+    bool jumping;
+
+    /// <summary>Runs a jump over several frames, and ends it if it fails.</summary>
+    System.Collections.IEnumerator Frames(System.Collections.IEnumerator jump)
+    {
+        while (true)
+        {
+            try
+            {
+                if (!jump.MoveNext()) break;
+            }
+            catch (Exception e)
+            {
+                Entry.Log.LogError($"Time jump: {e}");
+                break;
+            }
+            yield return jump.Current;
+        }
+        jumping = false;
+    }
+
+    /// <summary>A jump: the screen goes up and the game is paused, the rules run, the screen plays the jump back, and the
+    /// scene is moved on.</summary>
+    System.Collections.IEnumerator Jumping(int hours)
+    {
+        bool ours = !GameTime.IsPaused();
+        var plan = Plan;
+        try
+        {
+            if (ours) GameTime.Pause();
+            var start = Singleton<SeaPower.Environment>.InstanceExists() ? Singleton<SeaPower.Environment>.Instance.DateTime : Session.Commands.Campaign.Now;
+            try { JumpReplay.Open(hours, start); }
+            catch (Exception e) { Entry.Log.LogError($"Jump playback: {e}"); JumpReplay.Close(); }
+            // The frame that draws it.
+            yield return null;
+            yield return null;
+            if (!Same(plan)) yield break;
+            var moveOn = RunJump(hours);
+            if (moveOn == null) yield break;
+            while (Same(plan) && Playing()) yield return null;
+            yield return null;
+            if (Same(plan)) moveOn();
+        }
+        finally
+        {
+            JumpReplay.Close();
+            if (ours && Same(plan)) GameTime.UnPause();
+        }
+    }
+
+    /// <summary>Whether the mission a jump began in is still running.</summary>
+    static bool Same(BattlePlan plan) => Plan == plan && Singleton<MissionManager>.InstanceExists(false);
+
+    static bool Playing()
+    {
+        try { return JumpReplay.Step(Time.unscaledDeltaTime); }
+        catch (Exception e)
+        {
+            Entry.Log.LogError($"Jump playback: {e}");
+            return false;
+        }
+    }
+
+    /// <summary>Runs the rules for a jump. Returns the call that then moves the scene on, or null if there is no jump.</summary>
+    Action RunJump(int hours)
+    {
         var c = Session.Commands?.Campaign;
         var plan = Plan;
-        if (c == null || plan == null || watched == null || !CanJump) return;
+        if (c == null || plan == null || watched == null || !CanJump) return null;
         Note();
         var units = c.Player.Units.Concat(c.Neighbour.Units).ToDictionary(u => u.Id);
         var live = watched.Where(w => !w.Sunk && w.Unit != null && !w.Unit.IsDestroyed && !double.IsNaN(w.Lat)
                                       && units.ContainsKey(w.Placed.UnitId)).ToList();
+        var leading = live.ToDictionary(w => w, w => w.Placed.Leads);
+        SyncForces(live);
         Watched LeaderOf(Watched w) =>
             units[w.Placed.UnitId].Group is int g && g > 0
                 ? live.FirstOrDefault(l => l.Placed.Leads && l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == g) : null;
@@ -435,59 +691,135 @@ public class BattleWatcher : MonoBehaviour
         int seaBefore = c.SeaState;
         var timer = System.Diagnostics.Stopwatch.StartNew();
         parts.AddRange(AirJump.Report(plan));
+        JumpDisplay.Begin(c, orders.Keys.Select(w => new JumpDisplay.Force
+        {
+            Lead = w.Placed.UnitId, Ships = ForceOf(w.Placed.UnitId), Goal = orders[w].Points.Count > 0 && !orders[w].Stopped ? orders[w].Points[^1] : null,
+        }).ToList());
+        var lastJump = c.LastJump;
         Session.RunStep($"tactical jump {hours * 60} " + string.Join(" ", parts));
         long rulesMs = timer.ElapsedMilliseconds;
-        AdvanceClock(Session.Commands.Jumped);
-        if (Session.Commands.Jumped > 0)
-        {
-            SceneJump.Run(Session.Commands.Jumped);
-            AirJump.LandAll();
-            EnemyAirStaff.Drop();
-            AirJump.FlyFlights(c, plan);
-        }
+        if (c.LastJump != lastJump)
+            try { JumpReplay.Play(c, c.LastJump); }
+            catch (Exception e) { Entry.Log.LogError($"Jump playback: {e}"); }
+        return MoveOn;
 
-        // Ships the rules lost leave the scene; the rest go where the rules have them.
-        foreach (var w in live.Where(w => units[w.Placed.UnitId].Sunk).ToList())
+        void MoveOn()
         {
-            w.Sunk = w.Reported = true;
-            Depart(plan, units[w.Placed.UnitId]);
-        }
-        var nav = c.Theatre.Nav();
-        bool Sea(double x, double y) => nav == null || nav.IsSea(x, y) || c.IsHarbourSlot(x, y);
-        var taken = new HashSet<(double x, double y)>();
-        // Only ships and submarines are put back: a shore site stays where it stands, as the rules never move one, and a
-        // site on land would otherwise be given a clear sea square.
-        foreach (var spot in live.Where(w => !w.Sunk && (units[w.Placed.UnitId].Item.IsSurface || units[w.Placed.UnitId].Item.IsSubmarine)).GroupBy(w =>
-                 {
-                     var u = units[w.Placed.UnitId];
-                     return (Math.Round(u.X * 2) / 2, Math.Round(u.Y * 2) / 2);
-                 }))
-        {
-            var list = spot.OrderBy(w => w.Placed.UnitId).ToList();
-            var first = units[list[0].Placed.UnitId];
-            var points = list.Count == 1 && Sea(first.X, first.Y)
-                ? new List<(double x, double y)> { (first.X, first.Y) }
-                : c.Theatre.Berths(spot.Key.Item1, spot.Key.Item2, list.Count, taken);
-            for (int i = 0; i < list.Count; i++)
+            timer.Restart();
+            var laps = new List<string>();
+            long lapped = 0;
+            void Lap(string what)
             {
-                var w = list[i];
-                MoveTo(plan, w, points[i].x, points[i].y);
-                if (!w.Placed.Leads) continue;
-                // The human's ship takes back the waypoints it has left, with their own orders, and its speed.
-                if (orders.TryGetValue(w, out var kept) && kept.Points.Count > 0)
-                {
-                    w.Ordered = true;
-                    kept.Restore(w.Unit, c, units[w.Placed.UnitId], plan);
-                    continue;
-                }
-                foreach (var (px, py) in c.PathOf(units[w.Placed.UnitId])) w.Placed.Path.Add(plan.LatLonOf(px, py));
-                w.Ordered = false;
-                Order(w);
+                laps.Add($"{what} {timer.ElapsedMilliseconds - lapped}");
+                lapped = timer.ElapsedMilliseconds;
             }
+            AdvanceClock(Session.Commands.Jumped);
+            if (Session.Commands.Jumped > 0)
+            {
+                SceneJump.Run(Session.Commands.Jumped);
+                Lap("civilians");
+                AirJump.LandAll();
+                EnemyAirStaff.Drop();
+                Lap("landing");
+                AirJump.FlyFlights(c, plan);
+                Lap("flying");
+            }
+
+            // Ships the rules lost leave the scene; the rest go where the rules have them.
+            foreach (var w in live.Where(w => units[w.Placed.UnitId].Sunk).ToList())
+            {
+                w.Sunk = w.Reported = true;
+                Depart(plan, units[w.Placed.UnitId]);
+            }
+            var nav = c.Theatre.Nav();
+            bool Sea(double x, double y) => nav == null || nav.IsSea(x, y) || c.IsHarbourSlot(x, y);
+            var taken = new HashSet<(double x, double y)>();
+            // Only ships and submarines are put back: a shore site stays where it stands, as the rules never move one, and a
+            // site on land would otherwise be given a clear sea square.
+            foreach (var spot in live.Where(w => !w.Sunk && (units[w.Placed.UnitId].Item.IsSurface || units[w.Placed.UnitId].Item.IsSubmarine)).GroupBy(w =>
+                     {
+                         var u = units[w.Placed.UnitId];
+                         return (Math.Round(u.X * 2) / 2, Math.Round(u.Y * 2) / 2);
+                     }))
+            {
+                var list = spot.OrderBy(w => w.Placed.UnitId).ToList();
+                var first = units[list[0].Placed.UnitId];
+                var points = list.Count == 1 && Sea(first.X, first.Y)
+                    ? new List<(double x, double y)> { (first.X, first.Y) }
+                    : c.Theatre.Berths(spot.Key.Item1, spot.Key.Item2, list.Count, taken);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var w = list[i];
+                    MoveTo(plan, w, points[i].x, points[i].y);
+                    if (!w.Placed.Leads) continue;
+                    // The human's ship takes back the waypoints it has left, with their own orders, and its speed.
+                    // One its standing orders steered has new waypoints, theirs.
+                    if (orders.TryGetValue(w, out var kept) && kept.Points.Count > 0 && !c.OnSheet(units[w.Placed.UnitId]))
+                    {
+                        w.Ordered = true;
+                        kept.Restore(w.Unit, c, units[w.Placed.UnitId], plan);
+                        continue;
+                    }
+                    foreach (var (px, py) in c.PathOf(units[w.Placed.UnitId])) w.Placed.Path.Add(plan.LatLonOf(px, py));
+                    w.Ordered = false;
+                    Order(w);
+                }
+            }
+            // The ships moved by the jump are checked against the game's terrain again.
+            floated.Clear();
+            Lap("ships");
+            // Outside a jump, a ship in formation takes orders of its own again, such as to go home for fuel.
+            foreach (var w in live.Where(w => w.Placed.Side == 1)) w.Placed.Leads = leading[w];
+            if (c.LastJump != lastJump) JumpDisplay.End(c, hours);
+            AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+            Session.SaveIfDirty();
+            Lap("rest");
+            Entry.Log.LogInfo($"Time jump: scene, in ms: {string.Join(", ", laps)}");
+            Entry.Log.LogInfo($"Time jump: +{hours}h asked, {Session.Commands.Jumped / 60.0:0.#} h jumped, {c.Phase}; rules {rulesMs} ms, game {timer.ElapsedMilliseconds} ms");
         }
-        AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
-        Session.SaveIfDirty();
-        Entry.Log.LogInfo($"Time jump: +{hours}h asked, {Session.Commands.Jumped / 60.0:0.#} h jumped, {c.Phase}; rules {rulesMs} ms, game {timer.ElapsedMilliseconds - rulesMs} ms");
+    }
+
+    /// <summary>Tells the rules which of the human's ships sail in formation in the game, as the player may form and break
+    /// formations there at any time. Each formation is one force in a jump.</summary>
+    static void SyncForces(List<Watched> live)
+    {
+        var ours = live.Where(w => w.Placed.Side == 1 && (w.Unit is Vessel || w.Unit is Submarine)).ToList();
+        foreach (var w in ours) w.Placed.Leads = !w.Unit.IsFormationWingman;
+        var forces = ours.Where(w => w.Unit.Formation != null).GroupBy(w => w.Unit.Formation).Where(g => g.Count() > 1)
+            .Select(g => string.Join(",", g.OrderByDescending(w => w.Placed.Leads).Select(w => w.Placed.UnitId)));
+        Session.RunStep(("tactical forces " + string.Join(" ", forces)).TrimEnd());
+    }
+
+    /// <summary>Where a campaign unit is in the scene, in km on the theatre's map, or null if it is not there.</summary>
+    internal static (double x, double y)? KmOf(int id)
+    {
+        var w = Instance?.watched?.FirstOrDefault(x => x.Placed.UnitId == id && !x.Sunk && !double.IsNaN(x.Lat));
+        return w == null ? null : Plan.KmOf(w.Lat, w.Lon);
+    }
+
+    /// <summary>The campaign number of one of the human's ships or submarines in the scene, or null for anything else.</summary>
+    internal static int? IdOf(ObjectBase unit) => unit == null ? null
+        : Instance?.watched?.FirstOrDefault(w => w.Placed.Side == 1 && !w.Sunk && w.Unit == unit && (unit is Vessel || unit is Submarine))?.Placed.UnitId;
+
+    /// <summary>The human's forces in the scene: each formation, its leader first, with its name, and each ship in none.</summary>
+    internal static List<(string name, List<int> ids)> Forces()
+    {
+        var ours = (Instance?.watched ?? new List<Watched>())
+            .Where(w => w.Placed.Side == 1 && !w.Sunk && w.Unit != null && (w.Unit is Vessel || w.Unit is Submarine)).ToList();
+        return ours.GroupBy(w => (object)w.Unit.Formation ?? w).Select(g =>
+            (g.Count() > 1 ? g.First().Unit.Formation?.Name : null, g.OrderBy(w => w.Unit.IsFormationWingman).Select(w => w.Placed.UnitId).ToList())).ToList();
+    }
+
+    /// <summary>The campaign numbers of a ship and those in formation with it, itself first.</summary>
+    internal static List<int> ForceOf(int id)
+    {
+        var all = Instance?.watched;
+        var ids = new List<int> { id };
+        var unit = all?.FirstOrDefault(w => w.Placed.UnitId == id && w.Unit != null && !w.Sunk)?.Unit;
+        if (unit?.Formation == null) return ids;
+        ids.AddRange(all.Where(w => w.Placed.Side == 1 && w.Placed.UnitId != id && !w.Sunk && w.Unit != null && (w.Unit is Vessel || w.Unit is Submarine)
+                                    && w.Unit.Formation == unit.Formation).Select(w => w.Placed.UnitId));
+        return ids;
     }
 
     /// <summary>Moves the game's clock and date on by some minutes, and its sky with them.</summary>
@@ -927,6 +1259,10 @@ public class BattleWatcher : MonoBehaviour
         var list = watched ?? new List<Watched>();
         Traffic.Drop();
         Minefields.Drop();
+        JumpDisplay.Drop();
+        EngageErrors.Drop();
+        StandingMap.Drop();
+        StandingColumn.Drop();
         TerritoryTint.Drop();
         CivilLife.Drop();
         Plan = null;

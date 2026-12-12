@@ -317,9 +317,38 @@ public class Theatre
     }
 
     readonly Dictionary<int, Harbour> harbours = new Dictionary<int, Harbour>();
+    /// <summary>Berth and anchorage slots the game's own terrain puts on land or in shallow water, in km: see
+    /// DropShallowSlots.</summary>
+    readonly List<(double x, double y)> shallowSlots = new List<(double x, double y)>();
+
+    /// <summary>How near a slot must be to a dropped point to be dropped, in km: far less than the 0.93 km between slots.</summary>
+    const double SlotMatchKm = 0.05;
+
+    /// <summary>
+    /// Leaves out of the home ports' harbours the berth and anchorage slots at some points, given by latitude and
+    /// longitude. The berths come from the game's height tiles, but the game draws its terrain reprojected for each
+    /// mission's map, and there some of them are on land. The mod finds those in the game's terrain and names them here.
+    /// A harbour keeps all its slots of a kind if every one of them would go.
+    /// </summary>
+    public void DropShallowSlots(IEnumerable<(double lat, double lon)> points)
+    {
+        shallowSlots.AddRange(points.Select(p => KmOf(p.lat, p.lon)));
+        harbours.Clear();
+    }
+
+    bool Shallow((double x, double y) slot) =>
+        shallowSlots.Any(s => Math.Abs(s.x - slot.x) <= SlotMatchKm && Math.Abs(s.y - slot.y) <= SlotMatchKm);
+
+    /// <summary>Some slots without those dropped as shallow, or all of them if every one is.</summary>
+    List<(double x, double y)> Usable(IEnumerable<(double x, double y)> slots)
+    {
+        var all = slots.ToList();
+        var kept = all.Where(s => !Shallow(s)).ToList();
+        return kept.Count > 0 ? kept : all;
+    }
 
     /// <summary>The harbour of the defender's or the attacker's home port, or null for any other area, a map made by
-    /// hand, or a port with no berths in the data.</summary>
+    /// hand, or a port with no berths in the data. Slots dropped as shallow are left out.</summary>
     public Harbour HarbourOf(int port)
     {
         if (Place == null || (port != DefenderPort && port != AttackerPort)) return null;
@@ -327,8 +356,8 @@ public class Theatre
         var data = port == DefenderPort ? Place.DefenderHarbour : Place.AttackerHarbour;
         h = data == null || data.Berths.Length == 0 || double.IsNaN(data.AnchorageLat) ? null : new Harbour
         {
-            Berths = data.Berths.Select(b => KmOf(b.Lat, b.Lon)).ToList(),
-            AnchorageSlots = data.AnchorageSlots.Select(b => KmOf(b.Lat, b.Lon)).ToList(),
+            Berths = Usable(data.Berths.Select(b => KmOf(b.Lat, b.Lon))),
+            AnchorageSlots = Usable(data.AnchorageSlots.Select(b => KmOf(b.Lat, b.Lon))),
             Anchorage = KmOf(data.AnchorageLat, data.AnchorageLon),
         };
         harbours[port] = h;
