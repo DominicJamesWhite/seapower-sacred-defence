@@ -274,6 +274,12 @@ An enemy is not a full copy of the player's economy. Each generated enemy has:
 4. **An attack decision based on cost.** Each month it compares the cost of attacking with what it would gain.
 5. **Tension events** that move the war date earlier or later.
 
+Every attacker doctrine spends 5% on anti-air sites. Doctrines built round small ships also spend 5% on shore missile batteries: the missile-boat, submarine and balanced navies. The computer places each new site when it arrives, on either side:
+
+- **An anti-air site** goes beside the computer's national site with the most value per anti-air site already covering it. It goes only where land lies within its missile's reach of that site.
+- **A shore missile battery,** or an anti-air site with no site to guard, goes on the side's own land nearest the objective.
+- **Sites at one spot** stand 1.5 km apart, round it.
+
 ## Intelligence
 
 You see enemy forces as estimates, such as "3 to 5 frigates, probably Type X". Spending on intelligence narrows the range. The enemy also misjudges you.

@@ -666,4 +666,7 @@ public static class Tuning
     /// <summary>Tonnes of supply-ship cargo one missile or torpedo takes, with its container. A guess: a Harpoon weighs
     /// 0.69 t.</summary>
     public const double TonnesPerRound = 1;
+    /// <summary>How far apart the computer stands shore sites placed at one spot, in km: the 1.5 km the mod already
+    /// keeps between national sites that share a point (NationalSites.SpreadKm), so models do not overlap.</summary>
+    public const double ComputerSiteSpacingKm = 1.5;
 }

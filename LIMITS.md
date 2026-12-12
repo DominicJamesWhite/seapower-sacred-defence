@@ -183,6 +183,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 
 These figures are starting points. None has been tuned.
 
+- **The computer's site shares.** Each attacker doctrine's 5% for anti-air sites, and 5% for shore batteries in three doctrines, has no source. The 1.5 km between sites at one spot is the gap the mod already keeps between national sites.
 - **Income and will shares** come from the research figures in tools/research/infrastructure-sites.md. Each side's sites take 0.3 to 0.7 of its income and 0.2 to 0.6 of its will. A side with little on the map still takes 0.3 of income. Chile on the Beagle Channel is below both, at 0.02 and 0.05, so that place stays a fleet war.
 - **Value** is income share plus will weight, times 2 years of the owner's starting budget. A distant power's sites at the place belong to its hosts, so they use the defender's budget.
 - **Damage follows the game's model of each site.** tools/sites.py reads each model's parts, damage points and target points from the game's land unit files. The game reports the parts it destroys. The site risk estimate counts each hit as striking one part at a target point, for its power times 0.5 to 1.2, as the game's blast does, and a part as lost at 99% of its integrity. The site is destroyed once its lost parts pass 99% of its damage points. Kharg's oil_terminal_3 has 250 damage points and 10 parts, of 25 to 150, so it needs 7 lost parts or more.
@@ -224,6 +225,7 @@ These figures are starting points. None has been tuned.
 
 The rules have run in the console. Nothing below has run in the game.
 
+- **The computer's own sites:** anti-air sites and batteries stand where the rules place them, on land, and fire on what comes in reach.
 - **Models:** every site's model loads by its name, stands on the ground, shows its name and reads as what it stands for.
 - **Places:** sites stand where they should, and the Assab and Ushuaia pairs stand apart. Larak's terminal moves to the shore, and Mina al-Bakr stands on the water.
 - **Shore weapons:** a Styx boat can hit a waterline site after it moves to low ground.

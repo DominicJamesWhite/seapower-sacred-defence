@@ -228,6 +228,7 @@ public partial class Campaign
         StartStocks(Player);
         StartStocks(Neighbour);
         BuildSites();
+        PlaceComputerSites();
         // Every unit has its place from the first day, so the first tactical mission finds both fleets in port.
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         ChooseBaseOwner();
@@ -394,6 +395,7 @@ public partial class Campaign
             PayRunning(side, 1.0 / 12);
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
+            if (side == Computer) PlaceComputerSites();
             DeliverStock(side, 1);
             PayDebts(side);
             FitCosts(side);

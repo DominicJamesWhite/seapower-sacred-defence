@@ -613,7 +613,7 @@ public partial class Campaign
                              * (side == Player ? TradeShare * (1 - (1 - SailingShare) * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
-            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); FitCosts(side); }
+            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); FitCosts(side); if (side == Computer) PlaceComputerSites(); }
             TrainCrews(side, 1.0 / 365);
             Upkeep(side);
             AircraftAvailability(side);
