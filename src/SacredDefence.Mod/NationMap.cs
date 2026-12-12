@@ -226,6 +226,9 @@ static class NationMap
             var text = JumpDisplay.Text($"{s.Name}  {ShipyardModel.ShareOf(s) * 100:0}%", White, 11, true);
             stack.Children.Add(new Border { Background = new SolidColorBrush(LabelBack), Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(0, 2, 0, 0), Child = text, HorizontalAlignment = HorizontalAlignment.Center });
         }
+        // With NATION closed, the pin only shows: clicks pass through to the game's own marker for the site below it. With
+        // NATION open the map is in site mode, and a click on the pin opens the site's card.
+        stack.IsHitTestVisible = label;
         stack.ToolTip = ShipyardModel.SiteTip(c, s, s.Health) + (w == null ? "" : "\n\nWARNING\n" + ShipyardModel.SiteWarningTip(c, w));
         int id = s.Id;
         stack.MouseLeftButtonDown += (o, e) =>
