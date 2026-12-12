@@ -192,6 +192,21 @@ public sealed class Navigation
         return fromDefender[r * cols + c] * step;
     }
 
+    /// <summary>Km from a point to the middle of the nearest sea square, in a straight line: 0 at sea.</summary>
+    public double KmToSea(double x, double y)
+    {
+        if (IsSea(x, y)) return 0;
+        double best = double.MaxValue;
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+            {
+                if (!sea[r * cols + c]) continue;
+                double cx = (c + 0.5) * step, cy = (r + 0.5) * step;
+                best = Math.Min(best, (cx - x) * (cx - x) + (cy - y) * (cy - y));
+            }
+        return best == double.MaxValue ? 0 : Math.Sqrt(best);
+    }
+
     /// <summary>True if the point, in km on the place's map, is on the defender's land, its islands included, as
     /// far as the map's tint shows it.</summary>
     public bool IsDefenderLand(double x, double y) => Territory.IsOwnLand(place, x, y);

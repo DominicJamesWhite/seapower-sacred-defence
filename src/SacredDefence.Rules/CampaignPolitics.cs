@@ -21,8 +21,8 @@ public partial class Campaign
     public double Support = Tuning.SupportStart;
     /// <summary>The extra budget the player has asked for, as a share of the base budget, from 0 to the maximum.</summary>
     public double BudgetExtra;
-    /// <summary>The player may attack in the enemy's own waters.</summary>
-    public bool WeaponsFree;
+    /// <summary>The human's forces may attack in the enemy's own waters: its rung on the ladder is at least 1.</summary>
+    public bool WeaponsFree => RungOf(Human) >= 1;
     double crewLostCounted;
 
     /// <summary>The player's budget this year, with any extra.</summary>
@@ -45,19 +45,19 @@ public partial class Campaign
     /// <summary>The enemy's own waters at a point: on a real map, within 12 nm of its coast; otherwise by the area there.</summary>
     public bool EnemyWatersAt(double x, double y) => Theatre.Nav() is Navigation nav ? nav.EnemyWaters(x, y) : EnemyWaters(Theatre.AreaAt(x, y));
 
-    /// <summary>Whether the player's forces may start a fight in an area today.</summary>
-    public bool PlayerMayAttack(int area) => WeaponsFree || !EnemyWaters(area);
+    /// <summary>Whether the defender's forces may start a fight in an area today: outside the enemy's waters, or anywhere
+    /// from rung 1.</summary>
+    public bool PlayerMayAttack(int area) => RungOf(Player) >= 1 || !EnemyWaters(area);
 
-    /// <summary>Whether the player's forces may start a fight at a point today.</summary>
-    public bool PlayerMayAttackAt(double x, double y) => WeaponsFree || !EnemyWatersAt(x, y);
+    /// <summary>Whether the defender's forces may start a fight at a point today.</summary>
+    public bool PlayerMayAttackAt(double x, double y) => RungOf(Player) >= 1 || !EnemyWatersAt(x, y);
 
+    /// <summary>Lifts the limits on firing: climbs the human to rung 1.</summary>
     public string LiftLimits()
     {
         if (Phase != Phase.War && Phase != Phase.Ceasefire) return "Limits on firing apply only in war.";
-        if (WeaponsFree) return "Your forces may already attack anywhere.";
-        WeaponsFree = true;
-        if (!PlayAttacker) Say("The government lifts its limits: your forces may attack the enemy's coast and ports. Outside powers protest.", LogKind.Politics);
-        return null;
+        if (WeaponsFree || PlayAttacker) return "Your forces may already attack anywhere.";
+        return SetRung(1);
     }
 
     /// <summary>A month of politics in peace: support drifts to the middle, and an extra budget costs support.</summary>
@@ -68,8 +68,9 @@ public partial class Campaign
         CheckSupport();
     }
 
-    /// <summary>A day of politics in war: the player's losses harden support; an extra budget still costs it; lifted limits
-    /// bring outside pressure and cool suppliers.</summary>
+    /// <summary>A day of politics in war: the defender's losses harden support, and the income its sites have lost wears it
+    /// down; an extra budget still costs it; the ladder brings outside pressure by the highest rung either side holds, and
+    /// cools suppliers towards each side by its own rung.</summary>
     void WarPolitics()
     {
         double lost = Player.Units.Where(u => u.Sunk).Sum(u => u.Item.Crew * CrewShare(u.Crew));
@@ -79,13 +80,11 @@ public partial class Campaign
             crewLostCounted = lost;
         }
         Support -= BudgetExtra * Tuning.SupportCostPerExtraPerMonth / 30;
+        SupportWears();
         CheckSupport();
-        if (WeaponsFree)
-        {
-            Pressure += Tuning.WeaponsFreePressure / Tuning.DaysToCeasefire;
-            foreach (var s in Suppliers.All.Where(s => s != Suppliers.Local))
-                Player.Relations[s] = Math.Max(-1, Player.RelationWith(s) - Tuning.WeaponsFreeIllwillPerDay);
-        }
+        Pressure += Tuning.RungPressure[TopRung] / Tuning.DaysToCeasefire;
+        foreach (var side in new[] { Player, Neighbour })
+            if (Tuning.RungIllwillPerDay[RungOf(side)] > 0) Blame(side, Tuning.RungIllwillPerDay[RungOf(side)]);
     }
 
     void CheckSupport()

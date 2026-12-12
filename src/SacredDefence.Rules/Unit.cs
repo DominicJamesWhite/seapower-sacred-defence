@@ -129,6 +129,8 @@ public class Unit
         Station = zone;
         Cost = item.Price;
         Rearm();
+        FuelCargo = SacredDefence.Fuel.CargoTonnes(item);
+        MunitionsCargo = SacredDefence.Fuel.MunitionsTonnes(item);
     }
 
     /// <summary>A ship's or submarine's own name, or null for aircraft and shore sites, which go by number.</summary>
@@ -169,7 +171,23 @@ public class Unit
     /// <summary>What it would cost to fill every magazine from empty.</summary>
     public double FullRearmCost => Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>().Sum(c => Item.LoadOf(c) * Item.RoundPriceOf(c));
 
-    public double TargetReadiness => InRefit ? 0 : Math.Max(0, 1 - OverdueYears * Tuning.OverdueReadinessLossPerYear) * Crew switch
+    /// <summary>Days since its supplier stopped sending spare parts, or 0 while they still come.</summary>
+    public int NoSparesDays;
+
+    /// <summary>For a supply ship: fuel and munitions it carries for other ships, in tonnes. Both are refilled in port.</summary>
+    public double FuelCargo, MunitionsCargo;
+
+    /// <summary>Whether the human has been told it has reached the end of its planned life.</summary>
+    public bool PastLifeNoted;
+
+    /// <summary>Years it has served past the end of its planned life, or 0.</summary>
+    public double YearsPastLife => Math.Max(0, AgeYears - LifeYears);
+
+    /// <summary>The readiness its crew works towards: none in refit, less for a refit overdue, a smaller crew, years past
+    /// its life and days without spare parts.</summary>
+    public double TargetReadiness => InRefit ? 0 : Math.Max(0, 1 - OverdueYears * Tuning.OverdueReadinessLossPerYear)
+        * Math.Max(0, 1 - YearsPastLife * Tuning.OldReadinessLossPerYear)
+        * Math.Max(0, 1 - NoSparesDays * Tuning.SparesCutReadinessLossPerDay) * Crew switch
     {
         Crew.Full => Tuning.FullReadiness,
         Crew.Reduced => Tuning.ReducedReadiness,
@@ -177,8 +195,9 @@ public class Unit
         _ => 0,
     };
 
-    /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
-    public double RunningCostPerYear => Item.RunningCostAt(PayLevel) * Crew switch
+    /// <summary>Yearly running cost at its crew level, higher for each year past its life. A laid-up unit costs what one in
+    /// reserve does.</summary>
+    public double RunningCostPerYear => Item.RunningCostAt(PayLevel) * (1 + YearsPastLife * Tuning.OldRunningCostPerYear) * Crew switch
     {
         Crew.Full => 1.0,
         Crew.Reduced => Tuning.ReducedCrewShare,
@@ -193,4 +212,13 @@ public class Order
     public int MonthsLeft;
     /// <summary>For a used hull, its age in years and what was paid for it in all; otherwise -1 and 0.</summary>
     public double UsedAgeYears = -1, UsedPrice;
+    /// <summary>For a new unit: its price, and how much of it has been paid. The buyer pays a share each month the yard
+    /// works on it, and the rest on delivery. A used hull is paid for when bought, so both are 0.</summary>
+    public double Price, Paid;
+
+    /// <summary>One month's payment: the price spread over the build time.</summary>
+    public double Instalment => Price / Math.Max(1, Item.BuildMonths);
+
+    /// <summary>What is still to be paid.</summary>
+    public double Owed => Math.Max(0, Price - Paid);
 }

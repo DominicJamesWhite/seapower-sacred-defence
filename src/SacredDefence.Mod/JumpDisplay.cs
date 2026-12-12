@@ -15,9 +15,11 @@ namespace SacredDefence.Mod;
 /// What a time jump shows once it ends. Figures only, never sentences.
 /// <list type="bullet">
 /// <item>A bar under the button pressed: how much of the jump was run. Green for all of it, red for a jump cut short.</item>
-/// <item>Lamps under the buttons. A red one is what ended the jump, until it is clicked or the next jump. An orange one is
+/// <item>Lamps under the buttons. A red one is what ended the jump, until it is clicked or the next jump: amber for a warning
+/// of a raid on a site. A click on a site's lamp opens its card in NATION. An orange one is
 /// a limit in a force's standing orders that sent it home, with a count, until it is clicked twice or the force is given
-/// new orders. A grey row holds deliveries, refits and money. A jump in which nothing happened lights none.</item>
+/// new orders. A grey row holds deliveries, refits, repairs finished, hits on enemy sites, money, support and income. A jump
+/// in which nothing happened lights none.</item>
 /// <item>On the map: each force's wake since it was last given orders, with a dashed ring where it was then, and a pin for
 /// each lamp that has a place. After a jump in which nothing happened the wakes go after a few seconds.</item>
 /// <item>Clicking an orange lamp or its pin opens the one order behind it, to change it there.</item>
@@ -35,7 +37,8 @@ static class JumpDisplay
 
     static readonly Color Red = Color.FromRgb(0xc0, 0x4a, 0x3c), Orange = Color.FromRgb(0x6b, 0x4f, 0x2a), OrangeLine = Color.FromRgb(0xd5, 0xa8, 0x76),
         Dark = Color.FromRgb(0x24, 0x26, 0x29), Track = Color.FromRgb(0x3f, 0x41, 0x47), Grey = Color.FromRgb(0x94, 0x9a, 0xa1),
-        Light = Color.FromRgb(0xd7, 0xd7, 0xd7), White = Color.FromRgb(0xff, 0xff, 0xff), Blue = Color.FromRgb(0x4f, 0x9e, 0xe3);
+        Light = Color.FromRgb(0xd7, 0xd7, 0xd7), White = Color.FromRgb(0xff, 0xff, 0xff), Blue = Color.FromRgb(0x4f, 0x9e, 0xe3),
+        Amber = Color.FromRgb(0x9a, 0x6c, 0x14);
 
     /// <summary>A force as a jump begins: its leading ship, all its ships, and where its waypoints in the game end.</summary>
     internal sealed class Force
@@ -139,13 +142,13 @@ static class JumpDisplay
 
     static Unit ShipOf(Campaign c, int id) => c.Human.Units.FirstOrDefault(u => u.Id == id);
 
-    static bool Sheeted(Unit u) => u.Standing != null && u.Standing.Task is StandingTask.Patrol or StandingTask.Escort;
+    static bool Sheeted(Unit u) => u.Standing != null && u.Standing.Task is StandingTask.Patrol or StandingTask.Escort or StandingTask.Cover;
 
     static string Name(Unit u, int ships) => (u.ShipName ?? u.Name) + (ships > 1 ? $" +{ships - 1}" : "");
 
     /// <summary>A ship's standing orders as text, to tell when they change.</summary>
     static string Sheet(Unit u) => u.Standing is not StandingOrders o ? ""
-        : FormattableString.Invariant($"{o.Task} {o.X:0.#} {o.Y:0.#} {o.RadiusKm:0.#} {string.Join(",", o.Escorted)} {o.FuelLimit:0.##} {o.StrengthLimit:0.##} {o.WeaponsLimit:0.##}");
+        : FormattableString.Invariant($"{o.Task} {o.X:0.#} {o.Y:0.#} {o.RadiusKm:0.#} {o.SiteId} {o.CoverKm:0.#} {string.Join(",", o.Escorted)} {o.FuelLimit:0.##} {o.StrengthLimit:0.##} {o.WeaponsLimit:0.##}");
 
     static double Km((double x, double y) a, (double x, double y) b) => Math.Sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 
@@ -232,6 +235,9 @@ static class JumpDisplay
         JumpStop.Contact => r.StopUnit?.Item.IsSubmarine == true ? "Submarine" : "Contact",
         JumpStop.AirContact => "Air contact",
         JumpStop.SeaTask => "Sea task",
+        JumpStop.Warning => "Warning",
+        JumpStop.SiteHit => r.StopSite?.Destroyed == true ? "Site lost" : "Site hit",
+        JumpStop.InReach => "In reach",
         _ => c.Phase switch { Phase.War => "War", Phase.Ceasefire => "Ceasefire", Phase.Over => "War over", _ => "Peace" },
     };
 
@@ -239,8 +245,29 @@ static class JumpDisplay
     {
         JumpStop.Hit => report.StopUnit == null ? "" : report.StopUnit.ShipName ?? report.StopUnit.Name,
         JumpStop.Contact => Nearest() is (int ship, _, _) ? ForceName(ship) : "",
+        JumpStop.Warning or JumpStop.SiteHit or JumpStop.InReach => report.StopSite?.Name ?? "",
         _ => "",
     });
+
+    /// <summary>Whether the jump ended at a site: a warning, a hit on one of the player's, or a ship in reach of the enemy's.</summary>
+    static bool AtSite => report != null && report.StopSite != null && report.Stop is JumpStop.Warning or JumpStop.SiteHit or JumpStop.InReach;
+
+    /// <summary>The colour of the lamp for what ended the jump: amber for a warning, red for the rest.</summary>
+    static Color StopColour => report?.Stop == JumpStop.Warning ? Amber : Red;
+
+    /// <summary>The words on the pin where a jump ended at a site: the warning's window, the site's health, or the ship in
+    /// reach.</summary>
+    static string SitePin(Campaign c)
+    {
+        var s = report.StopSite;
+        return report.Stop switch
+        {
+            JumpStop.Warning when report.StopWarning is SiteWarning w =>
+                $"{s.Name}  {ShipyardModel.WindowText((w.From - c.WarMinute) / 60.0, (w.Until - c.WarMinute) / 60.0)}",
+            JumpStop.SiteHit => $"{s.Name}  {s.Health * 100:0}%",
+            _ => report.StopUnit == null ? s.Name : $"{report.StopUnit.ShipName ?? report.StopUnit.Name}  {s.Name}",
+        };
+    }
 
     /// <summary>The routine facts of the last jump, if any: deliveries, refits and the warning level. Money and support join
     /// them, or a lamp, but do not light the row themselves, as they change in every jump.</summary>
@@ -253,6 +280,11 @@ static class JumpDisplay
         if (made > 0) all.Add(($"New {made}", "Ships delivered"));
         if (into > 0) all.Add(($"Refit {into}", "Ships into refit"));
         if (done > 0) all.Add(($"Refitted {done}", "Ships out of refit"));
+        var c = C;
+        int Sites(JumpEventKind k, Side side) => c == null ? 0 : report.Events.Where(e => e.Kind == k && c.SiteById(e.Site)?.Owner == side).Select(e => e.Site).Distinct().Count();
+        int mended = Sites(JumpEventKind.SiteRepaired, c?.Human), struck = Sites(JumpEventKind.SiteHit, c?.Computer);
+        if (mended > 0) all.Add(($"Repaired {mended}", "Sites repaired"));
+        if (struck > 0) all.Add(($"Enemy sites hit {struck}", "Enemy sites hit"));
         var warning = report.Events.Where(e => e.Kind == JumpEventKind.Warning).ToList();
         if (warning.Count > 0 && warning[0].Was != warning[warning.Count - 1].Became)
             all.Add(($"{warning[0].Was} → {warning[warning.Count - 1].Became}", "Warning level"));
@@ -261,6 +293,8 @@ static class JumpDisplay
         if (Math.Abs(money) >= 0.5) all.Add(($"{(money < 0 ? "−" : "+")}${Math.Abs(money):#,0}m", "Funds"));
         int was = (int)Math.Round(report.SupportBefore * 100), now = (int)Math.Round(report.SupportAfter * 100);
         if (was != now) all.Add(($"{was} → {now}%", "Support"));
+        if (c != null && c.SitesOf(c.Human).Any())
+            all.Add(($"Income {report.IncomeShareAfter * 100:0}%", $"INCOME AGAINST PEACE\nSTART  {report.IncomeShareBefore * 100:0}%\nEND  {report.IncomeShareAfter * 100:0}%"));
         return all;
     }
 
@@ -291,7 +325,7 @@ static class JumpDisplay
         if (stopLit)
         {
             var (label, value) = StopLabel(c);
-            lamps.Children.Add(Lamp(label, value, Red, SeeStop));
+            lamps.Children.Add(Lamp(label, value, StopColour, SeeStop));
         }
         foreach (var m in marks)
         {
@@ -319,6 +353,7 @@ static class JumpDisplay
     static void SeeStop()
     {
         if (report != null && !double.IsNaN(report.StopX)) LookAt(report.StopX, report.StopY);
+        if (AtSite) Shipyard.ShowSite(report.StopSite.Id);
         stopLit = false;
         Settle();
         Redraw();
@@ -524,8 +559,8 @@ static class JumpDisplay
                     w.Points[0].x, w.Points[0].y, VerticalAlignment.Center);
         if (stopLit && report != null && !double.IsNaN(report.StopX))
         {
-            string text = Nearest() is (_, double bearing, double nm) ? $"{bearing:000}°  {nm:0} nm" : StopLabel(C).label;
-            Put(panel, Plain(Text(text, White, 12, true), Red, SeeStop), report.StopX, report.StopY, VerticalAlignment.Bottom);
+            string text = AtSite ? SitePin(C) : Nearest() is (_, double bearing, double nm) ? $"{bearing:000}°  {nm:0} nm" : StopLabel(C).label;
+            Put(panel, Plain(Text(text, White, 12, true), StopColour, SeeStop), report.StopX, report.StopY, VerticalAlignment.Bottom);
         }
         foreach (var m in marks)
         {

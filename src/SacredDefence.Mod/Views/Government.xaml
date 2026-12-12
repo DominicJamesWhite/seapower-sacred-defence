@@ -48,6 +48,52 @@
                 <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12" Foreground="White" TextWrapping="Wrap" />
             </Grid>
         </DataTemplate>
+        <!-- A deterrence bar: the estimate's range, its best guess, a ghost piece for a unit previewed, and the enemy's
+             resolve as a white line across every bar -->
+        <DataTemplate x:Key="GaugeView">
+            <Grid Margin="0,0,0,7" ToolTip="{Binding Tip}" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="78" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Foreground.Normal}" VerticalAlignment="Center" />
+                <Canvas Grid.Column="1" Width="300" Height="12" Background="#22FFFFFF" VerticalAlignment="Center">
+                    <Rectangle Canvas.Left="{Binding BandLeft}" Width="{Binding BandWidth}" Height="12" Fill="{Binding Fill}" Opacity="0.35" />
+                    <Rectangle Canvas.Left="{Binding Guess}" Width="2" Height="12" Fill="{Binding Fill}" />
+                    <Rectangle Canvas.Left="{Binding GhostLeft}" Width="{Binding GhostWidth}" Height="12" Fill="White" Opacity="0.55" Visibility="{Binding GhostVisibility}" />
+                    <Rectangle Canvas.Left="{Binding Line}" Canvas.Top="-3" Width="1" Height="18" Fill="White" Visibility="{Binding LineVisibility}" />
+                </Canvas>
+                <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+        <!-- A mark of the escalation ladder, top rung first: the gauge's spine, lit up to the highest rung held; the rung's
+             button; the daily pressure it adds; and each side's marker -->
+        <DataTemplate x:Key="RungView">
+            <Grid Height="30" ToolTip="{Binding Tip}" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="30" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Width="4" Fill="#3F4147" HorizontalAlignment="Center" />
+                <Rectangle Width="4" Fill="{DynamicResource Brush.Foreground.Highlight}" HorizontalAlignment="Center" Visibility="{Binding Held}" />
+                <Rectangle Width="14" Height="2" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Command="{Binding Command}" IsEnabled="{Binding Enabled}" Focusable="False" Height="24" Padding="6,0" Margin="6,0,0,0"
+                        HorizontalContentAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Text}" FontSize="12" FontWeight="Bold" Width="16" />
+                        <TextBlock Text="{Binding Name}" FontSize="11" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Grid.Column="2" Text="{Binding Pressure}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Foreground.Highlight}" Margin="8,0" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M0,6 L10,0 L10,12 Z" Fill="#4F9EE3" Visibility="{Binding You}" ToolTip="You" Margin="0,0,2,0" />
+                    <Path Data="M0,6 L10,0 L10,12 Z" Fill="#C04A3C" Visibility="{Binding Enemy}" ToolTip="Enemy" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
         <ItemsPanelTemplate x:Key="Across">
             <WrapPanel Orientation="Horizontal" />
         </ItemsPanelTemplate>
@@ -154,6 +200,12 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource Box}" Visibility="{Binding DeterrenceVisibility}">
+                    <StackPanel>
+                        <TextBlock Text="DETERRENCE (ESTIMATE)" Style="{StaticResource BoxTitle}" />
+                        <ItemsControl ItemsSource="{Binding DeterrenceGauges}" ItemTemplate="{StaticResource GaugeView}" />
+                    </StackPanel>
+                </Border>
                 <Border Style="{StaticResource Box}">
                     <StackPanel>
                         <TextBlock Text="BALANCE OF FORCES" Style="{StaticResource BoxTitle}" />
@@ -196,6 +248,12 @@
                     <StackPanel>
                         <TextBlock Text="INTELLIGENCE" Style="{StaticResource BoxTitle}" />
                         <ItemsControl ItemsSource="{Binding IntelChoices}" ItemTemplate="{StaticResource ChoiceView}" ItemsPanel="{StaticResource Across}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Box}" Visibility="{Binding LadderVisibility}">
+                    <StackPanel>
+                        <TextBlock Text="ESCALATION LADDER" Style="{StaticResource BoxTitle}" />
+                        <ItemsControl ItemsSource="{Binding Rungs}" ItemTemplate="{StaticResource RungView}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Box}" Visibility="{Binding WarVisibility}">

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace SacredDefence.Cli;
 
-/// <summary>One campaign played by hand in the terminal. Battles are settled by the auto-resolve.</summary>
+/// <summary>One campaign played by hand in the terminal. In war the clock runs and fleets move, but nothing fights: the
+/// game fights every battle.</summary>
 static class Play
 {
     public static void Run(List<Item> catalogue, int seed, Scenario scenario = null)

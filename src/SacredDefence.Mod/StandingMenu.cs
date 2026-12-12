@@ -10,7 +10,8 @@ using UniRx;
 namespace SacredDefence.Mod;
 
 /// <summary>
-/// The XO ORDERS menu, a force's standing orders: Hold, Patrol, Escort, Port, and the limits at which it goes home. It is in the
+/// The XO ORDERS menu, a force's standing orders: Hold, Patrol, Escort, Cover, Port, and the limits at which it goes home.
+/// Cover lists the player's sites, each with a choice of the station's distance from it. It is in the
 /// game's own right-click menu for the player's ships, submarines and formations, on the map and in the Formation Manager,
 /// and opens from the force's task in the Formation Manager and from its patrol's label on the map.
 /// </summary>
@@ -101,6 +102,8 @@ static class StandingMenu
         all.Add(Item("Hold", f.Task == StandingTask.Hold, () => Order(f, "hold")));
         all.Add(Item("Patrol", f.Task == StandingTask.Patrol, () => RingPicker.Start((x, y, km) => Order(f, Patrol(x, y, km)))));
         all.Add(Item("Escort", f.Task == StandingTask.Escort, () => PointPicker.Start(ship: true, (x, y) => Escort(f, x, y))));
+        var sites = c.SitesOf(c.Human).OrderByDescending(s => s.Value).ToList();
+        if (sites.Count > 0) all.Add(Under(f.Task == StandingTask.Cover ? $"Cover {c.SiteById(f.Orders.SiteId)?.Name}" : "Cover", sites.Select(s => Under(s.Name, CoverItems(c, f, s)))));
         all.Add(Item("Port", f.Task == StandingTask.Port, () => Order(f, "port")));
         all.Add(Under("Home %", Limits(c, f.Orders).Select((l, i) =>
         {
@@ -111,6 +114,25 @@ static class StandingMenu
             return Under($"{l.name} {(now <= 0 ? "Off" : $"{now * 100:0}")}", steps);
         })));
         return all;
+    }
+
+    /// <summary>Distances, in nautical miles, a force covering a site may stand from it, besides the picket's. Design choices.</summary>
+    static readonly int[] CoverMiles = { 5, 10, 20, 30, 40 };
+
+    /// <summary>The distances a force may cover a site from: the picket the rules choose with none given, within its
+    /// anti-air missiles' reach of the site, and some fixed ones.</summary>
+    static IEnumerable<ContextMenuItem> CoverItems(Campaign c, Force f, Site s)
+    {
+        bool here = f.Task == StandingTask.Cover && f.Orders.SiteId == s.Id;
+        double picket = Campaign.CoverKmOf(f.Ships);
+        double now = here ? f.Orders.CoverKm : double.NaN;
+        bool Near(double km) => Math.Abs(now - km) < 0.5;
+        yield return Item($"Picket {picket / Tuning.KmPerNauticalMile:0} nm", here && Near(picket), () => Order(f, $"cover {s.Id}"));
+        foreach (int nm in CoverMiles)
+        {
+            double km = nm * Tuning.KmPerNauticalMile;
+            yield return Item($"{nm} nm", here && Near(km), () => Order(f, FormattableString.Invariant($"cover {s.Id} {km:0.##}")));
+        }
     }
 
     /// <summary>Has a force escort the force with the ship nearest a point. It follows that force's leader first.</summary>

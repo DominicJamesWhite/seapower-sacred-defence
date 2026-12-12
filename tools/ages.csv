@@ -235,7 +235,7 @@ usn_a-7e,1969,1981,529,no,guess,https://en.wikipedia.org/wiki/LTV_A-7_Corsair_II
 ara_a-4q,1957,1960,16,no,guess,https://en.wikipedia.org/wiki/Douglas_A-4_Skyhawk gives 16 ex-A-4B bought 1972; A-4B build years recalled (not found)
 raaf_f-111c,1973,1973,24,no,sourced,https://en.wikipedia.org/wiki/General_Dynamics_F-111C; delivery year; delayed by faults so the airframes were built a few years earlier
 fr_super_etendard,1978,1983,71,no,sourced,https://en.wikipedia.org/wiki/Dassault-Breguet_Super_Étendard
-raf_gr1,1979,1992,228,yes,guess,https://en.wikipedia.org/wiki/Panavia_Tornado gives first delivery and 228; last RAF delivery recalled (not found)
+raf_gr1,1969,1970,61,no,guess,"https://en.wikipedia.org/wiki/Hawker_Siddeley_Harrier gives service from 1 April 1969; https://en.wikipedia.org/wiki/List_of_Harrier_variants gives 61 GR.1 built, then 17 new GR.1A; last GR.1 year a guess from the GR.1A that followed"
 rn_frs1,1978,1988,57,yes,sourced,https://en.wikipedia.org/wiki/British_Aerospace_Sea_Harrier
 jasdf_f-1,1978,1987,77,yes,sourced,https://en.wikipedia.org/wiki/Mitsubishi_F-1
 pla_h-6d,1985,1990,30,yes,guess,https://zh.wikipedia.org/wiki/轰-6 gives series production from 1985; last year and number are guesses

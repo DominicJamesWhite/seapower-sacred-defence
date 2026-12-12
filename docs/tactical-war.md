@@ -59,7 +59,7 @@ The whole campaign runs as one Sea Power tactical mission, from the first day of
 ## What goes
 
 - The campaign map, its panels and its hand-built controls. Removed.
-- The rules' own war model: movement, search, battles, air missions and auto-resolve. The game does these in the mission. The rules keep them for the console app, and the neighbour's commander still plans with them.
+- The rules' own battles and auto-resolve. Removed: the game fights every battle. The rules keep movement, search and air missions for time jumps and the console app, and the neighbour's commander still plans with estimates of what each side could do.
 
 ## Not yet known
 

@@ -7,7 +7,7 @@ namespace SacredDefence;
 
 /// <summary>
 /// The player's typed commands, shared by the terminal and the in-game screen. Each command writes its answer
-/// through Out. The war's clock can stop for battles: see StopForBattles and FightRequested.
+/// through Out. Nothing fights in the terminal: the game fights every battle.
 /// </summary>
 public class Commands
 {
@@ -17,14 +17,13 @@ public class Commands
 
     /// <summary>Where answers go, a line at a time.</summary>
     public Action<string> Out;
-    /// <summary>When set, the war's clock stops at battles so the player can fight them; otherwise they are settled at once.</summary>
-    public bool StopForBattles;
     /// <summary>The enemy's ships whose orders changed in the last "tactical step".</summary>
     public List<Unit> Retasked = new List<Unit>();
     /// <summary>The minutes the last time jump ran.</summary>
     public int Jumped;
 
-    /// <summary>Called by "fight" with the battle to fight. Null where there is no tactical view.</summary>
+    /// <summary>Called by "tactical open" to open the tactical view, with 0 for its number. Null where there is no tactical
+    /// view.</summary>
     public Action<int> FightRequested;
 
     public Commands(Campaign campaign, Action<string> output)
@@ -76,7 +75,7 @@ public class Commands
         return go;
     }
 
-    public string Prompt => c.Phase == Phase.Peace ? "peace" : c.PendingBattles.Count > 0 ? "battle" : "war";
+    public string Prompt => c.Phase == Phase.Peace ? "peace" : "war";
 
     const string PeaceHelp = @"Commands in peace:
   shop                  list what you can buy
@@ -89,6 +88,7 @@ public class Commands
   enemy                 what your intelligence says the neighbour has
   crew <unit> full|reduced|reserve   set a unit's crew level
   defer <unit> [off]    put off a unit's refit, at a cost to its readiness, or allow it again
+  retire <unit>         take a unit in harbour out of service for good
   station <unit> <zone> send a unit to a zone
   form <units> [name]   make a task force or submarine group; the first ship leads, the rest join it: form 3,5,8 Strike Group
   join <group> <units>  add ships to a group; ships elsewhere sail to join it
@@ -104,6 +104,7 @@ public class Commands
   zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
   zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
   minefield <units|-> <lat:lon> <lat:lon> <lat:lon> ...   mark a minefield by its corners and give it minelayers
+  declarefield <id>     declare a minefield, so merchant ships keep away
   zones                 list your patrol zones
   assign <units> <zone id>   assign ships or aircraft to a patrol zone
   airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
@@ -114,6 +115,8 @@ public class Commands
   budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
   intel <0-3>           set your intelligence spending
   suppliers             how each supplier sees you
+  sites                 both sides' national sites: health, value, income share and repair order
+  deterrence            the neighbour's sum before war, as your intelligence sees it
   next [months]         end the month, or several
   quit";
 
@@ -139,6 +142,7 @@ public class Commands
   zone new <cap|patrol|asuw|mines> <zones> [name]   make a patrol zone over zones given with commas
   zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
   minefield <units|-> <lat:lon> <lat:lon> <lat:lon> ...   mark a minefield by its corners and give it minelayers
+  declarefield <id>     declare a minefield, so merchant ships keep away
   zones                 list your patrol zones
   assign <units> <zone id>   assign ships or aircraft to a patrol zone
   airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
@@ -151,12 +155,16 @@ public class Commands
   crew <unit> full|reduced|reserve   set a unit's crew level
   budget <percent>      ask for up to 50% more budget; support for the navy falls while you have it
   weaponsfree           let your forces attack the enemy's own waters; outside powers will press harder
+  rung <0-3>            climb the escalation ladder: 1 weapons free, 2 economic sites, 3 civil sites; step down one rung in a ceasefire
+  sites                 both sides' national sites: health, value, income share and repair order
+  repair <id> [<id> ...]   set the order your crews repair your sites in
+  raid <units> <site>   send ships to a point in range of, or aircraft to strike, an enemy site your rung opens
+  warnings              intelligence's warnings of raids on your sites
+  standing <units> cover <site> [km]   in time jumps, patrol between your site and the enemy's nearest base
   reservists            recall your reservists, once in a war
   conscripts            call up conscripts for the rest of the war
   next [days]           run the war to the next midnight, or several
-  wait <minutes>        run the war on for a time; it stops for battles
-  auto [number]         settle the waiting battles, or one of them, without fighting them yourself
-  fight <number>        fight a battle in the tactical view, with both whole forces; settles every waiting battle
+  wait <minutes>        run the war on for a time
   quit";
 
     bool Command(string[] w)
@@ -183,7 +191,7 @@ public class Commands
                 {
                     var why = c.Buy(c.Human, item);
                     if (why != null) { Out(why); break; }
-                    Out($"Ordered: {item.Name}, {Campaign.Money(item.Price)}, ready in {item.BuildMonths} months.");
+                    Out($"Ordered: {item.Name}, {Campaign.Money(item.Price)}, paid {Campaign.Money(Campaign.FirstPayment(item))} a month over {item.BuildMonths} months, ready then.");
                 }
                 break;
             }
@@ -275,9 +283,9 @@ public class Commands
                 break;
             case "standing":
             {
-                // "standing <units> hold|port", "patrol <x km> <y km> <radius km>", "escort <units>", or "limits <fuel> <strength>
-                // <weapons>", as percentages or "-" for the fleet's: what ships do in a time jump. "standing all limits" sets
-                // the fleet's.
+                // "standing <units> hold|port", "patrol <x km> <y km> <radius km>", "escort <units>", "cover <site> [km]", or
+                // "limits <fuel> <strength> <weapons>", as percentages or "-" for the fleet's: what ships do in a time jump.
+                // "standing all limits" sets the fleet's.
                 double Share(string t) => t == "-" ? double.NaN : Num(t) / 100;
                 if (w[1] == "all")
                 {
@@ -293,6 +301,7 @@ public class Commands
                     "port" => c.GiveStanding(units, StandingTask.Port),
                     "patrol" => c.GiveStanding(units, StandingTask.Patrol, Num(w[3]), Num(w[4]), Num(w[5])),
                     "escort" => c.GiveStanding(units, StandingTask.Escort, escort: Many(w[3])),
+                    "cover" => c.GiveCover(units, int.Parse(w[3]), w.Length > 4 ? Num(w[4]) : double.NaN),
                     "limits" => c.LimitStanding(units, Share(w[3]), Share(w[4]), Share(w[5])),
                     _ => throw new FormatException(),
                 };
@@ -444,6 +453,12 @@ public class Commands
                 Out(c.DeferRefit(unit, defer) ?? (defer ? $"{unit.Name}: refit put off. Its readiness falls while the refit is overdue." : $"{unit.Name}: refit allowed when due."));
                 break;
             }
+            case "retire":
+            {
+                var unit = Find(w[1]);
+                Out(c.Retire(c.Human, unit) ?? $"{unit.Name}: retired.");
+                break;
+            }
             case "stock":
             {
                 if (w.Length >= 3)
@@ -455,7 +470,9 @@ public class Commands
                 {
                     double reload = c.Human.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
                     double coming = c.Human.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
-                    Out($"  {cls,-9} in store {Campaign.Money(c.Human.Stock.GetValueOrDefault(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
+                    Out($"  {cls,-9} in store {Campaign.Money(c.Human.StockOf(cls)),8}, on order {Campaign.Money(coming),8}. One full reload of your fleet costs {Campaign.Money(reload)}.");
+                    foreach (var s in c.Human.Afloat.Where(u => u.Item.LoadOf(cls) > 0).Select(u => u.Item.Supplier).Distinct().OrderBy(s => s))
+                        Out($"    {s,-13} in store {Campaign.Money(c.Human.StockOf(cls, s)),8}{(c.Human.WillSupply(s) ? "" : "  (will not send more)")}");
                 }
                 break;
             }
@@ -464,9 +481,39 @@ public class Commands
                 Out(c.AskBudget(double.Parse(w[1]) / 100) ?? $"Budget {Campaign.Money(c.PlayerBudget)} a year. Support for the navy {c.Support:P0}.");
                 break;
             case "weaponsfree":
-                if (c.PlayAttacker) { Out("Your forces may attack anywhere."); break; }
                 Out(c.LiftLimits() ?? "Your forces may now attack anywhere.");
                 break;
+            case "rung":
+            {
+                int rung = int.Parse(w[1]);
+                Out(c.SetRung(rung) ?? $"Rung {rung}: {Campaign.RungNames[rung]}.");
+                break;
+            }
+            case "sites": Sites(); break;
+            case "warnings": Warnings(); break;
+            case "raid":
+            {
+                // Aircraft strike the site now; ships sail to a point within range of it.
+                var raiders = Many(w[1]);
+                var planes = raiders.Where(u => u.Item.IsAircraft).ToList();
+                if (planes.Count > 0) Out(c.StrikeSiteNow(planes, int.Parse(w[2]), out int sent) ?? $"{sent} aircraft strike the site.");
+                if (planes.Count < raiders.Count)
+                    Out(c.RaidSite(raiders.Except(planes).ToList(), int.Parse(w[2])) ?? "Raid ordered. The ships sail to a point within range.");
+                break;
+            }
+            case "deterrence": Deterrence(); break;
+            case "repair":
+                Out(c.SetRepairOrder(w.Skip(1).Select(int.Parse)) ?? "Repair order set.");
+                break;
+            case "sitehealth":
+            {
+                // Written by the mod as the tactical view reports damage to a site: sitehealth <id> <health from 0 to 1>
+                // [human|computer|unknown, the side whose weapon hit it] [the model's destroyed parts, by comma].
+                var why = c.SetSiteHealth(int.Parse(w[1]), Num(w[2]), w.Length > 3 && w[3] != "unknown" ? w[3] : null,
+                    w.Length > 4 ? w[4].Split(',', StringSplitOptions.RemoveEmptyEntries) : null);
+                if (why != null) Out(why);
+                break;
+            }
             case "minefield":
             {
                 var corners = w.Skip(2).Select(s => s.Split(':')).Select(q => c.Theatre.KmOf(
@@ -478,6 +525,9 @@ public class Commands
                 if (w[1] != "-") foreach (var u in Many(w[1])) Out(c.Assign(u, id) ?? $"{u.Name}: lays mines in {c.ZoneById(id).Name}.");
                 break;
             }
+            case "declarefield":
+                Out(c.DeclareMinefield(c.Human, int.Parse(w[1])) ?? "Minefield declared.");
+                break;
             case "closelanes":
                 Out(c.CloseLanes(c.Human) ?? "The shipping lanes are closed.");
                 break;
@@ -496,7 +546,6 @@ public class Commands
                 break;
             case "next":
             {
-                if (c.PendingBattles.Count > 0) { Battles(); break; }
                 int n = w.Length > 1 ? int.Parse(w[1]) : 1;
                 if (c.Phase == Phase.Peace)
                 {
@@ -513,12 +562,11 @@ public class Commands
                 break;
             }
             case "wait":
-                if (c.PendingBattles.Count > 0) { Battles(); break; }
                 if (RunOn(int.Parse(w[1]))) Status();
                 break;
             case "clock":
                 // The map's clock: runs the war on as game time passes, without a status line each time.
-                if (c.PendingBattles.Count == 0) RunOn(int.Parse(w[1]));
+                RunOn(int.Parse(w[1]));
                 break;
             case "fly":
             {
@@ -534,18 +582,6 @@ public class Commands
                 foreach (var f in c.Flights.Where(f => f.Side == c.Human))
                     Out($"  {Count(f.Planes)}: {Doing(f)}, now over {c.Theatre.Zones[f.Zone]}.");
                 break;
-            case "auto":
-                if (c.PendingBattles.Count == 0) { Out("No battles are waiting."); break; }
-                Auto(w.Length > 1 ? int.Parse(w[1]) : -1);
-                break;
-            case "fight":
-            {
-                var battle = c.PendingBattles.FirstOrDefault(e => e.Id == int.Parse(w[1]));
-                if (battle == null) { Out("No battle with that number is waiting."); break; }
-                if (FightRequested == null) { Out("Battles can only be fought in the tactical view from the game."); break; }
-                FightRequested(battle.Id);
-                break;
-            }
             case "commission":
             {
                 // The starting navy, once, before the first day: item key:count for each choice, none for an empty navy.
@@ -561,10 +597,10 @@ public class Commands
                 switch (w[1])
                 {
                     case "open":
-                        // Typed, or the map's TACTICAL VIEW button: opens it for the first waiting battle, or for none.
+                        // Typed, or the map's TACTICAL VIEW button.
                         if (!c.AtWar) { Out("The tactical view opens only in war."); break; }
                         if (FightRequested == null) { Out("The tactical view opens only from the game."); break; }
-                        FightRequested(c.PendingBattles.FirstOrDefault()?.Id ?? 0);
+                        FightRequested(0);
                         break;
                     case "forces":
                         // The human's formations in the game, as ids with commas, each formation's leader first.
@@ -672,6 +708,7 @@ public class Commands
                         }).ToList();
                         Jumped = c.Jump(int.Parse(w[2]), ships, air);
                         Retasked = new List<Unit>();
+                        if (c.LastJump != null && FightRequested == null) JumpSummary(c.LastJump);
                         break;
                     }
                     case "skip":
@@ -700,7 +737,8 @@ public class Commands
                 int minutes = w.Length > 2 && w[2].StartsWith("t") ? int.Parse(w[2].Substring(1)) : 0;
                 var outcomes = w.Skip(minutes > 0 || (w.Length > 2 && w[2].StartsWith("t")) ? 3 : 2).Select(Outcome).ToList();
                 c.ApplyBattle(int.Parse(w[1]), outcomes, minutes);
-                Settled();
+                Flush();
+                Status();
                 break;
             }
             default: Out("I didn't understand that. Type help."); break;
@@ -769,10 +807,59 @@ public class Commands
 
     void Status()
     {
-        line.Append($"{c.When}. Money {Campaign.Money(c.Human.Treasury)}. Fleet worth {Campaign.Money(c.Human.FleetValue)}, running cost {Campaign.Money(c.Human.Afloat.Sum(u => u.RunningCostPerYear))} a year. People free {Math.Max(0, Campaign.Spare(c.Human)):N0} of {c.Human.Trained:N0}, {c.Human.Intake:N0} trained a year. Budget {Campaign.Money(c.HumanBudget)} a year; " + (c.PlayAttacker ? $"will to fight {c.Will:P0}." : $"support for the navy {c.Support:P0}."));
+        line.Append($"{c.When}. Money {Campaign.Money(c.Human.Treasury)}. Fleet worth {Campaign.Money(c.Human.FleetValue)}, running cost {Campaign.Money(c.Human.Afloat.Sum(u => u.RunningCostPerYear))} a year, payments on orders and credit {Campaign.Money(Campaign.PaymentsPerYear(c.Human))} over the next year. People free {Math.Max(0, Campaign.Spare(c.Human)):N0} of {c.Human.Trained:N0}, {c.Human.Intake:N0} trained a year. Budget {Campaign.Money(c.HumanBudget)} a year; " + (c.PlayAttacker ? $"will to fight {c.Will:P0}." : $"support for the navy {c.Support:P0}."));
         if (c.Phase == Phase.War) line.Append($" Enemy lost {Campaign.Money(c.Computer.ValueLost)}; you lost {Campaign.Money(c.Human.ValueLost)}.");
         if (c.Phase == Phase.Ceasefire) line.Append($" Ceasefire: {c.CeasefireDaysLeft} days left.");
+        if (c.AtWar) line.Append($" Rungs: you {c.RungOf(c.Human)}, enemy {c.RungOf(c.Computer)}.");
+        if (c.Sites.Count > 0) line.Append($" Site income: you {c.SiteIncomeShare(c.Human):P0}, enemy {c.SiteIncomeShare(c.Computer):P0}.");
         Out(line.ToString()); line.Clear();
+    }
+
+    /// <summary>Both sides' national sites: id, kind, rung, health, value and repair order, and each side's income share.</summary>
+    void Sites()
+    {
+        if (c.Sites.Count == 0) { Out("This map has no national sites."); return; }
+        foreach (var side in new[] { c.Human, c.Computer })
+        {
+            var queue = c.RepairQueue(side);
+            Out($"{(side == c.Human ? "Yours" : "The enemy's")}: income share {c.SiteIncomeShare(side):P0}, rung {c.RungOf(side)}, value lost {Campaign.Money(side.SiteValueLost)}.");
+            foreach (var s in c.SitesOf(side))
+            {
+                int place = queue.IndexOf(s);
+                Out($"  {s.Id,3} {s.Name,-40} {s.Kind,-9} rung {s.Rung}  health {s.Health,4:P0}{(s.Destroyed ? " destroyed" : "")}"
+                    + $"  value {Campaign.Money(s.Value),7}  income {s.Row.Income:P0}  will {s.Row.Will:P0}"
+                    + (place >= 0 ? $"  repair #{place + 1}, {c.DaysToMend(s):0} days" : ""));
+            }
+        }
+    }
+
+    /// <summary>In the terminal only: how a time jump ended, and what it noted at sites.</summary>
+    void JumpSummary(JumpReport r)
+    {
+        Out($"Jump: {r.Minutes} of {r.AskedMinutes} min, stop {r.Stop}{(r.StopSite != null ? $" at {r.StopSite.Name}" : "")}{(r.StopUnit != null ? $", {r.StopUnit.Name}" : "")}.");
+        foreach (var e in r.Events.Where(e => e.Site > 0))
+            Out($"  +{e.Minute} min {e.Kind} {c.SiteById(e.Site)?.Name}" + (e.Kind == JumpEventKind.SiteWarning ? $", window {e.Value:0}-{e.Limit:0} h" : e.Kind == JumpEventKind.SiteHit ? $", health {e.Value:P0}" : ""));
+        foreach (var (id, before) in r.SiteHealthBefore)
+            if (r.SiteHealthAfter.TryGetValue(id, out double after) && Math.Abs(after - before) > 1e-9)
+                Out($"  {c.SiteById(id).Name}: health {before:P0} to {after:P0}");
+        Out($"  Your site income {r.IncomeShareBefore:P0} to {r.IncomeShareAfter:P0}.");
+    }
+
+    /// <summary>Intelligence's warnings of raids on the human's sites: those open, then the record of those past.</summary>
+    void Warnings()
+    {
+        foreach (var w in c.Warnings)
+            Out($"  {w.Id,3} {w.Site.Name,-40} {Math.Max(0, w.From - c.WarMinute) / 60}-{(w.Until - c.WarMinute) / 60} h  intelligence {w.IntelLevel}");
+        var (past, cameTrue) = c.WarningRecord;
+        Out($"Open {c.Warnings.Count}. Past {past}, {cameTrue} came true. Intelligence level {c.Human.IntelLevel}.");
+    }
+
+    /// <summary>The neighbour's sum before war in its parts, as the human's intelligence sees it.</summary>
+    void Deterrence()
+    {
+        var (fleet, site, resolve) = c.DeterrenceSeen();
+        string Range((double low, double guess, double high) r) => $"{Campaign.Money(r.guess)} ({Campaign.Money(r.low)} to {Campaign.Money(r.high)})";
+        Out($"Fleet risk {Range(fleet)}. Site risk {Range(site)}. Resolve {Range(resolve)}.");
     }
 
     void Flush()
@@ -791,6 +878,11 @@ public class Commands
         Out($"The war lasted {c.WarDay} days with {c.Ceasefires} ceasefires.");
         Out($"Value sunk: enemy {Campaign.Money(c.Computer.ValueLost)}, yours {Campaign.Money(c.Human.ValueLost)}.");
         Out($"You spent {Campaign.Money(c.Human.SpentOnUnits)} on ships and batteries, {Campaign.Money(c.Human.SpentOnMissiles)} on missiles, and {Campaign.Money(c.Human.SpentOnRunning)} running them.");
+        var (mine, theirs) = c.PlayAttacker ? (c.NeighbourLedger, c.PlayerLedger) : (c.PlayerLedger, c.NeighbourLedger);
+        if (mine != null && c.Sites.Count > 0)
+            Out($"Sites: your income share {mine.IncomeShare:P0}, rung {mine.Rung}, value lost {Campaign.Money(mine.SiteValueLost)}; enemy income share {theirs.IncomeShare:P0}, rung {theirs.Rung}, value lost {Campaign.Money(theirs.SiteValueLost)}.");
+        if (c.Score is ScoreCard sc)
+            Out($"Score {sc.Total:0}: delay {sc.DelayPoints:0}, exchange {sc.ExchangePoints:0}, money left {sc.MoneyPoints:0}, sites kept {sc.SitesPoints:0} ({sc.SitesKept:P0}).");
     }
 
     /// <summary>One used hull on offer, with its terms for the player.</summary>
@@ -858,15 +950,15 @@ public class Commands
 
     public static string Mood(double r) => r >= 0.7 ? "friendly" : r >= 0.3 ? "neutral" : r >= 0 ? "cool" : "hostile, will not sell";
 
-    /// <summary>Runs the war on for some minutes. Returns false if it stopped for battles.</summary>
+    /// <summary>Runs the war on for some minutes. Returns false if the tactical view is open.</summary>
     bool RunOn(int minutes)
     {
         int until = c.WarMinute + minutes;
         return RunWhile(() => c.WarMinute < until);
     }
 
-    /// <summary>Runs the war on while a test holds, showing what happens. Battles stop it, unless StopForBattles is off: then
-    /// they are settled at once. Returns false if it stopped for battles.</summary>
+    /// <summary>Runs the war on while a test holds, showing what happens. Nothing fights. Returns false if the tactical
+    /// view is open, whose time runs the clock.</summary>
     bool RunWhile(Func<bool> more)
     {
         if (c.InTactical)
@@ -876,23 +968,8 @@ public class Commands
         }
         while (c.AtWar && more())
         {
-            if (c.PendingBattles.Count > 0)
-            {
-                if (StopForBattles)
-                {
-                    Flush();
-                    Battles();
-                    return false;
-                }
-                foreach (var e in c.PendingBattles.ToList()) c.AutoBattle(e.Id);
-            }
             c.Step();
             if (c.Log.Count > shown) Flush();
-        }
-        if (c.PendingBattles.Count > 0 && StopForBattles)
-        {
-            Battles();
-            return false;
         }
         return true;
     }
@@ -912,45 +989,6 @@ public class Commands
         if (int.TryParse(text, out int n)) return n - 1 >= 0 && n - 1 < c.Theatre.Zones.Length ? n - 1 : throw new FormatException();
         int i = Array.FindIndex(c.Theatre.Zones, z => string.Equals(z, text, StringComparison.OrdinalIgnoreCase));
         return i >= 0 ? i : throw new FormatException();
-    }
-
-    /// <summary>Settles the waiting battles, or one, by the auto-resolve.</summary>
-    void Auto(int id)
-    {
-        foreach (var e in c.PendingBattles.ToList())
-            if (id < 0 || e.Id == id) c.AutoBattle(e.Id);
-        Settled();
-    }
-
-    /// <summary>Shows what is left once a battle is settled. The clock stays stopped until the player runs it on.</summary>
-    public void Settled()
-    {
-        if (c.PendingBattles.Count > 0)
-        {
-            Battles();
-            return;
-        }
-        Flush();
-        Status();
-    }
-
-    /// <summary>The battles still to settle.</summary>
-    void Battles()
-    {
-        foreach (var e in c.PendingBattles) Out(Describe(e));
-        Out(FightRequested != null ? "Type fight <number> to fight a battle in the tactical view, or auto to settle them all." : "Type auto to settle them.");
-    }
-
-    /// <summary>One waiting battle, in a sentence.</summary>
-    public string Describe(Engagement e)
-    {
-        var ours = e.Units.Where(u => c.Human.Units.Contains(u)).ToList();
-        var theirs = e.Units.Where(u => c.Computer.Units.Contains(u)).ToList();
-        // PlayerFound and EnemyFound are the defender's view.
-        bool found = c.PlayAttacker ? e.EnemyFound : e.PlayerFound, seen = c.PlayAttacker ? e.PlayerFound : e.EnemyFound;
-        return $"Battle {e.Id} near {c.Theatre.Zones[e.Zone]}: your {Count(ours)} against {Count(theirs)}."
-               + (found && seen ? " Each side has found the other." : found ? " You have found them; they have not found you."
-                  : seen ? " They have found you; you have not found them." : " Neither side has found the other.");
     }
 
     public static string Count(List<Unit> units) => units.Count == 0 ? "nothing" :

@@ -521,9 +521,11 @@ static class CivilLife
                 o._homeBase = null;
     }
 
+    /// <summary>The neutral boats, airliners and whales. Land units are left out: a closed national site, such as an oil rig
+    /// or a bridge, stands on the neutral side with a civ_ model.</summary>
     static IEnumerable<ObjectBase> Civilians() =>
         Singleton<ObjectsManager>.Instance._listOfAllObjects.Where(o => o != null && !o.IsDestroyed && o._taskforce == Globals._neutralTaskforce
-                                                                        && o._obp?._objectIniName?.StartsWith("civ_") == true);
+                                                                        && !(o is LandUnit) && o._obp?._objectIniName?.StartsWith("civ_") == true);
 
     /// <summary>Boats and airliners no route runs, as those a save brought back, leave once they reach their last point.</summary>
     internal static void Sweep()

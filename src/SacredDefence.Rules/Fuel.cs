@@ -25,6 +25,26 @@ public static class Fuel
     /// Supply ships draw on the fuel they carry for others, so theirs is not counted either.</summary>
     public static bool Burns(Item i) => i.FuelPoints.Count > 0 && !i.IsSupply;
 
+    /// <summary>Fuel a supply ship carries for other ships, in tonnes: its class's figure in Tuning.SupplyCargo, or for a
+    /// class with none, Tuning.OilerCargoShare of its displacement. 0 for any other ship. Sea Power gives no figure: its
+    /// supply systems are switched off in the vessel files.</summary>
+    public static double CargoTonnes(Item i) =>
+        !i.IsSupply ? 0
+        : Tuning.SupplyCargo.TryGetValue(i.Key, out var c) ? c.fuel
+        : (i.Displacement > 0 ? i.Displacement : Tuning.UnknownDisplacementTonnes) * Tuning.OilerCargoShare;
+
+    /// <summary>Munitions a supply ship carries for other ships, in tonnes, found as for fuel. 0 for a ship that cannot pass
+    /// munitions at sea.</summary>
+    public static double MunitionsTonnes(Item i) =>
+        !i.IsSupply || !i.TransfersMunitions ? 0
+        : Tuning.SupplyCargo.TryGetValue(i.Key, out var c) ? c.munitions
+        : (i.Displacement > 0 ? i.Displacement : Tuning.UnknownDisplacementTonnes) * Tuning.MunitionsCargoShare;
+
+    /// <summary>Tonnes of fuel a ship takes to fill up from a share of a full load: its full load is Tuning.FuelShareOfDisplacement
+    /// of its displacement, or of Tuning.UnknownDisplacementTonnes where the catalogue gives none.</summary>
+    public static double TonnesToFill(Item i, double share) =>
+        Math.Max(0, 1 - share) * (i.Displacement > 0 ? i.Displacement : Tuning.UnknownDisplacementTonnes) * Tuning.FuelShareOfDisplacement;
+
     /// <summary>The share of a full load the ship burns in an hour at a speed in knots.</summary>
     public static double ShareAnHour(Item i, double knots)
     {

@@ -56,6 +56,8 @@ public class Item
     public double CruiseRangeKm;
     /// <summary>An aircraft whose anti-ship weapons are bombs, so it must fly over its target.</summary>
     public bool Overfly;
+    /// <summary>What fixed sites on land its weapons can hit, from the game's weapon files: the best of its rounds.</summary>
+    public LandReach LandAttack;
     /// <summary>Aircraft in the air arm's basic unit, or 0 if no size was found. The enemy orders in units this size.</summary>
     public int UnitSize;
     /// <summary>Mines it can carry and lay in one trip.</summary>
@@ -87,6 +89,41 @@ public class Item
     public bool CarrierCapable;
     /// <summary>Which of this item's figures are guesses rather than sourced.</summary>
     public List<string> Guessed = new List<string>();
+
+    /// <summary>Its torpedoes that can hit a ship: every torpedo on a submarine, anti-ship torpedoes on anything else.
+    /// They are also counted in the anti-ship class. Warhead is the most powerful torpedo's own Power, not an average.</summary>
+    public RoundGroup Torpedo = new RoundGroup();
+    /// <summary>Its anti-ship rounds that are not torpedoes: missiles, and an aircraft's bombs. They are also counted in
+    /// the anti-ship class. Warhead is the average Power.</summary>
+    public RoundGroup AntiShipMissile = new RoundGroup();
+    /// <summary>Its close-in anti-submarine weapons, which the anti-sub class leaves out: RBU, Limbo, Squid, Hedgehog
+    /// and depth charges, from ships and aircraft. Warhead is the average Power.</summary>
+    public RoundGroup CloseAntiSub = new RoundGroup();
+    /// <summary>The game's chance that one of its anti-air missiles kills what it reaches: KillProbability times the
+    /// launch, seeker and warhead reliability, averaged over the anti-air load. 0 with none.</summary>
+    public double AntiAirKill;
+    /// <summary>The longest active and passive ranges of its own sonars, in km, from the game's sensors.ini.</summary>
+    public double SonarActiveKm, SonarPassiveKm;
+    /// <summary>Kinds of its own sonar: "hull", "towed", "vds", "dipping" and "intercept" (one that hears only active
+    /// sonars). Empty with none.</summary>
+    public List<string> SonarKinds = new List<string>();
+    /// <summary>The longest sonar range of any sonobuoy it carries, in km: for an aircraft, in any stock loadout of the era.</summary>
+    public double SonobuoyKm;
+    /// <summary>What a vessel sounds like to a sonar, from its game file. All 0 for aircraft and land units.</summary>
+    public NoiseFigures Noise = new NoiseFigures();
+    /// <summary>Its chaff, decoys, jammers and close-in weapons, from the game's files.</summary>
+    public SoftKillFigures SoftKill = new SoftKillFigures();
+    /// <summary>Its best gun for firing at ships. All 0 with none.</summary>
+    public GunFigures Gun = new GunFigures();
+    /// <summary>The rounds it fires at fixed sites on land, apart from its anti-ship load.</summary>
+    public LandLoad Land = new LandLoad();
+    /// <summary>For an aircraft whose anti-ship load is bombs: how many it drops in one pass. 0 otherwise.</summary>
+    public int Stick;
+    /// <summary>A vessel driven by a reactor, from its game file.</summary>
+    public bool Nuclear;
+    /// <summary>Whether any buyer can have it. False for nuclear-powered vessels: none was exported between 1960 and
+    /// 1985. The catalogue files leave out items not for sale.</summary>
+    public bool ForSale = true;
 
     public bool IsSubmarine => Kind == "submarine";
     public bool IsBattery => Kind == "battery";
@@ -135,4 +172,96 @@ public class Item
     public double WarheadOf(WeaponClass c) => Warhead.TryGetValue(c, out var w) ? w : 0;
     public double RangeOf(WeaponClass c) => RangeKm.TryGetValue(c, out var r) ? r : 0;
     public double RoundPriceOf(WeaponClass c) => RoundPrice.TryGetValue(c, out var p) ? p : 0;
+}
+
+/// <summary>Rounds of one kind an item carries, from the load that has the most of them. Figures the game does not
+/// give for a kind stay 0.</summary>
+public class RoundGroup
+{
+    /// <summary>How many it carries.</summary>
+    public int Rounds;
+    /// <summary>How far the longest-reaching one goes, in km: a missile's longest launch range, a torpedo's run at its
+    /// slowest speed.</summary>
+    public double RangeKm;
+    /// <summary>For torpedoes: the longest run at the fastest speed setting, in km.</summary>
+    public double RangeFastKm;
+    /// <summary>Warhead power as the game rates it (WarheadData Power).</summary>
+    public double Warhead;
+    /// <summary>The game's chance that one round kills what it reaches: KillProbability times its launch, seeker and
+    /// warhead reliability, averaged.</summary>
+    public double Kill;
+    /// <summary>The game's AntiCountermeasuresBonus, averaged: taken from the chance that chaff or a decoy spoofs the
+    /// round. 1 means it cannot be spoofed, the game's value when the file gives none. It can be below 0.</summary>
+    public double AntiCountermeasures;
+    /// <summary>The game's AntiJammerBonus, averaged: taken from the chance that a jammer jams the round.</summary>
+    public double AntiJammer;
+}
+
+/// <summary>What a vessel sounds like to a sonar, from the SensorData of its game file. Sea Power's SonarContactMath
+/// adds these up as the noise the sonar hears.</summary>
+public class NoiseFigures
+{
+    /// <summary>BaseNoise: sound level in dB at 1 m, at rest. A Los Angeles 124, a Foxtrot 134, a Knox 145.</summary>
+    public double BaseDb;
+    /// <summary>FlowNoise: dB added for each knot of speed.</summary>
+    public double FlowDbPerKnot;
+    /// <summary>CavitationNoise: dB added once the screws cavitate.</summary>
+    public double CavitationDb;
+}
+
+/// <summary>An item's defences that turn a missile or torpedo aside, or shoot it down close in, from the game's files.</summary>
+public class SoftKillFigures
+{
+    /// <summary>The best SpoofChance of its chaff, 0 to 1, or 0 with none. The game spoofs a missile with this chance
+    /// less the missile's AntiCountermeasuresBonus (Missile.CalculateHitChance).</summary>
+    public double Chaff;
+    /// <summary>The best SpoofChance of its noisemakers and towed decoys, against torpedoes, or 0 with none.</summary>
+    public double Decoy;
+    /// <summary>The best JamChance of its defensive jammers, 0 to 1, or 0 with none. The game jams a radar-guided
+    /// missile with this chance less its AntiJammerBonus, when the jammer covers the missile's radar band.</summary>
+    public double Jam;
+    /// <summary>Close-in weapon mounts, such as Phalanx or AK-630. Not counted for aircraft.</summary>
+    public int CiwsMounts;
+    /// <summary>The best MissileInterceptChance weapons.ini gives its close-in weapons, as a share, or 0 where it gives none.</summary>
+    public double CiwsIntercept;
+}
+
+/// <summary>An item's best gun for firing at ships: the one with the most powerful shell that can hit a ship.</summary>
+public class GunFigures
+{
+    /// <summary>The shell's MaxRange, in km.</summary>
+    public double RangeKm;
+    /// <summary>The shell's warhead Power. A 127 mm shell 5, a 152 mm 7.4; an Exocet 39.</summary>
+    public double Power;
+    /// <summary>Shells a minute from every mount firing that shell: FireRate times barrels.</summary>
+    public int RoundsPerMinute;
+    /// <summary>Mounts firing that shell.</summary>
+    public int Mounts;
+    /// <summary>Shells of that kind in their magazines.</summary>
+    public int Shells;
+}
+
+/// <summary>The rounds an item fires at fixed sites on land. Only rounds that can hit land count, never torpedoes. For
+/// an aircraft, the stock loadout of the era with the best land reach. Anti-radiation missiles drop out when other land
+/// rounds are in the same load.</summary>
+public class LandLoad
+{
+    /// <summary>Rounds that can hit a site on the shore.</summary>
+    public int Rounds;
+    /// <summary>Of those, the rounds that can hit a site inland too.</summary>
+    public int InlandRounds;
+    /// <summary>Average warhead Power.</summary>
+    public double Warhead;
+    /// <summary>The longest range of these rounds, in km.</summary>
+    public double RangeKm;
+    /// <summary>All bombs, so the aircraft flies over the site.</summary>
+    public bool Bombs;
+    /// <summary>All anti-radiation missiles: they hit only a site with a radar.</summary>
+    public bool RadarOnly;
+    /// <summary>What sites these rounds can reach. The same as the item's LandAttack.</summary>
+    public LandReach Reach;
+    /// <summary>For bombs: how many the aircraft drops in one pass.</summary>
+    public int Stick;
+    /// <summary>For an aircraft: the game's stock loadout these rounds come from.</summary>
+    public string Loadout = "";
 }

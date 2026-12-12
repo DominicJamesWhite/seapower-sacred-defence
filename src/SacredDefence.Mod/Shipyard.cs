@@ -12,13 +12,14 @@ using Panel_ = Noesis.Panel;
 namespace SacredDefence.Mod;
 
 /// <summary>
-/// The campaign's windows in the Tactical View: SHIPYARD, STORES, FLEET and GOVERNMENT, each opened from its own button.
+/// The campaign's windows in the Tactical View: SHIPYARD, STORES, FLEET, GOVERNMENT and NATION, each opened from its own
+/// button.
 /// Only in the campaign mission.
 /// <list type="bullet">
 /// <item>The buttons sit in a row at the top of the screen, centred under the game's compass, where Survivors shows its
 /// readout. They take the style of the game's window buttons, each with its icon and its name.</item>
 /// <item>Each window is the game's own Window control with the game's window template, opened and closed through the
-/// game's window host, as the bar's buttons do. All four show the one ShipyardModel.</item>
+/// game's window host, as the bar's buttons do. All of them show the one ShipyardModel.</item>
 /// </list>
 /// </summary>
 static class Shipyard
@@ -38,7 +39,8 @@ static class Shipyard
         new Panel { Header = "SHIPYARD", View = "Shipyard.xaml", Icon = "shipyard", Tip = "Shipyard", Width = 1280, Height = 760 },
         new Panel { Header = "STORES", View = "Stores.xaml", Icon = "stores", Tip = "Stores", Width = 820, Height = 560 },
         new Panel { Header = "FLEET", View = "Fleet.xaml", Icon = "fleet", Tip = "Fleet", Width = 1080, Height = 720 },
-        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 1220, Height = 680 },
+        new Panel { Header = "GOVERNMENT", View = "Government.xaml", Icon = "government", Tip = "Government", Width = 1220, Height = 720 },
+        new Panel { Header = "NATION", View = "Nation.xaml", Icon = "nation", Tip = "Nation", Width = 1240, Height = 740 },
     };
 
     static MainGameView attachedTo;
@@ -48,9 +50,12 @@ static class Shipyard
     /// <summary>How far below the top of the screen the row sits, in the game's 1080p units: Survivors' readout height.</summary>
     const float RowTop = 40;
 
-    /// <summary>Called once a second while the campaign mission runs: adds the buttons to each new Tactical View.</summary>
+    /// <summary>Called once a second while the campaign mission runs: adds the buttons to each new Tactical View, and keeps
+    /// the sites on the map.</summary>
     internal static void Tick()
     {
+        NationMap.Tick();
+        WatchEnd();
         var view = MainGameView.Instance;
         if (view == null || view == attachedTo) return;
         if (!(view.FindName("UnitStatusWindow") is ToggleButton anchor)) return;
@@ -129,6 +134,32 @@ static class Shipyard
         catch (Exception e) { Entry.Log.LogError($"{p.Header} window: {e}"); }
     }
 
+    /// <summary>Whether a window is open, by its header.</summary>
+    internal static bool IsOpen(string header) => panels.Any(p => p.Header == header && p.Button?.IsChecked == true);
+
+    /// <summary>Opens NATION at a site's card.</summary>
+    internal static void ShowSite(int id)
+    {
+        Model.SelectSite(id);
+        var p = panels.First(x => x.Header == "NATION");
+        if (p.Button != null && p.Button.IsChecked != true) p.Button.IsChecked = true;
+    }
+
+    static Phase? lastPhase;
+
+    /// <summary>Opens NATION, with its ledger, as the war ends.</summary>
+    static void WatchEnd()
+    {
+        var c = Session.Commands?.Campaign;
+        if (c == null) return;
+        if (lastPhase != null && lastPhase != Phase.Over && c.Phase == Phase.Over && c.Sites.Count > 0)
+        {
+            var p = panels.First(x => x.Header == "NATION");
+            if (p.Button != null) p.Button.IsChecked = true;
+        }
+        lastPhase = c.Phase;
+    }
+
     /// <summary>Closes every window, as when the player marks a minefield on the map.</summary>
     internal static void Hide()
     {
@@ -156,6 +187,8 @@ static class Shipyard
             Header = p.Header, CanResize = true, Width = p.Width, Height = p.Height, MinWidth = Math.Min(p.Width, 840), MinHeight = 240,
             X = 200 + 30 * i, Y = 120 + 30 * i, Content = Views.Load(p.View), DataContext = Model,
         };
+        if (p.Header == "SHIPYARD" && w.Content is FrameworkElement shop) WatchHover(shop);
+        if (p.Header == "NATION" && w.Content is FrameworkElement nation) RepairDrag.Attach(nation, Model);
         // The window's close button asks the game's window host about the window's data, which here is the shared model,
         // so the host would refuse it. The window's own close action unticks its button instead, which closes it.
         w.CloseAction = new Act(() => { if (p.Button != null) p.Button.IsChecked = false; });
@@ -173,6 +206,23 @@ static class Shipyard
         else Entry.Log.LogWarning($"{p.Header}: the game's window layout without a scroller was not found; the window scrolls sideways.");
         if (w.Template == null) Entry.Log.LogWarning($"{p.Header}: the game's window template was not found; the window has the default look.");
         return w;
+    }
+
+    /// <summary>The unit under the pointer in SHIPYARD, for the purchase preview: the row it is over, if any.</summary>
+    static void WatchHover(FrameworkElement content)
+    {
+        content.PreviewMouseMove += (s, e) =>
+        {
+            try
+            {
+                Item item = null;
+                for (var at = e.Source as DependencyObject; at != null && at != content; at = VisualTreeHelper.GetParent(at as Visual))
+                    if (at is FrameworkElement { DataContext: ShipyardModel.Row row }) { item = row.Item; break; }
+                Model.Hover(item);
+            }
+            catch (Exception ex) { Entry.Log.LogWarning($"SHIPYARD preview: {ex.Message}"); }
+        };
+        content.MouseLeave += (s, e) => Model.Hover(null);
     }
 
     /// <summary>A command that runs an action.</summary>
@@ -205,6 +255,8 @@ static class Shipyard
         listening = false;
         foreach (var p in panels) (p.Button, p.Window, p.Image) = (null, null, null);
         attachedTo = null;
+        lastPhase = null;
+        NationMap.Drop();
         Model.ClearReferences();
     }
 }
@@ -217,10 +269,12 @@ static class Shipyard
 /// (SECOND-HAND).</item>
 /// <item>STORES: the war stock of missiles and torpedoes, by use, and mines.</item>
 /// <item>FLEET: each ship, submarine and shore site, with its crew level, refit and minefield.</item>
-/// <item>GOVERNMENT: budget, intelligence, suppliers, debts and the war measures.</item>
+/// <item>GOVERNMENT: budget, intelligence, suppliers, debts, the war measures, the deterrence bars in peace and the
+/// escalation ladder in war: see Stakes.cs.</item>
+/// <item>NATION: both sides' sites, the repair order and the ledger: see Nation.cs.</item>
 /// </list>
 /// </summary>
-public sealed class ShipyardModel : Observable
+public sealed partial class ShipyardModel : Observable
 {
     /// <summary>Nothing to let go of: the unit reference opens in the game's own window, which the game closes.</summary>
     internal void ClearReferences() { }
@@ -247,6 +301,8 @@ public sealed class ShipyardModel : Observable
         public double Opacity { get; set; } = 1;
         public bool Selected { get; set; }
         public ICommand Select { get; set; }
+        /// <summary>The unit's type, for the purchase preview.</summary>
+        internal Item Item;
     }
 
     /// <summary>The units of one kind, under a heading that folds, as the builder's type groups do.</summary>
@@ -453,6 +509,7 @@ public sealed class ShipyardModel : Observable
             var key = showingOffer ? c?.Offers.FirstOrDefault(o => o.Id == selectedOffer)?.Item.Key : selected?.Key;
             Art.OpenReference(key);
         });
+        MakeNationCommands();
     }
 
 
@@ -494,6 +551,7 @@ public sealed class ShipyardModel : Observable
             new Fact { Label = "FUNDS", Value = Funds, Tip = FundsTip },
             new Fact { Label = "BUDGET", Value = $"{Campaign.Money(c.HumanBudget)}/yr" },
             new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(running)}/yr" },
+            new Fact { Label = "PAYMENTS", Value = $"{Campaign.Money(Campaign.PaymentsPerYear(c.Human))}/yr", Tip = "Due over the next year on orders and credit." },
             new Fact { Label = "PEOPLE", Value = $"{Math.Max(0, Campaign.Spare(c.Human)):N0}", Tip = $"Trained people not yet in a crew. {c.Human.Intake:N0} are trained a year." },
         };
         RefreshBuilder(c);
@@ -502,6 +560,8 @@ public sealed class ShipyardModel : Observable
         RefreshStores(c);
         RefreshFleet(c);
         RefreshGovernment(c);
+        RefreshPreview(c);
+        RefreshNation(c);
         StoresSituation = $"Missiles, torpedoes and mines in store, by use. An order of missiles or torpedoes arrives in {Tuning.StockDeliveryMonths} months.";
         GovernmentSituation = c.PlayAttacker
             ? $"Your budget is {Campaign.Money(c.HumanBudget)} a year. Your government's will to fight falls as the war goes on."
@@ -520,7 +580,8 @@ public sealed class ShipyardModel : Observable
                      nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading),
                      nameof(OutlookVisibility), nameof(CaseVisibility), nameof(WarFactsVisibility), nameof(WarningText), nameof(WarningTip),
                      nameof(WarningSteps), nameof(CaseLeft), nameof(CaseWidth), nameof(CaseGuess), nameof(CaseLine), nameof(CaseText),
-                     nameof(CaseTip), nameof(Balance), nameof(WarFacts), nameof(SignRows), nameof(SignsEmpty) })
+                     nameof(CaseTip), nameof(Balance), nameof(WarFacts), nameof(SignRows), nameof(SignsEmpty),
+                     nameof(DeterrenceGauges), nameof(DeterrenceVisibility), nameof(Rungs), nameof(LadderVisibility) })
             Changed(name);
     }
 
@@ -536,7 +597,8 @@ public sealed class ShipyardModel : Observable
         {
             Label = Names.ShortClass(o.Item) + (o.UsedAgeYears >= 0 ? " (second-hand)" : ""),
             Value = Months(o.MonthsLeft * Tuning.DaysPerMonth),
-            Tip = o.UsedAgeYears >= 0 ? $"{o.Item.Name}. A second-hand ship cannot be cancelled." : $"{o.Item.Name}. Cancel for a refund.",
+            Tip = o.UsedAgeYears >= 0 ? $"{o.Item.Name}. A second-hand ship cannot be cancelled."
+                : $"{o.Item.Name}. Paid {Campaign.Money(o.Paid)} of {Campaign.Money(o.Price)}, {Campaign.Money(o.Instalment)} a month. Cancel to get back what was paid beyond the work done.",
             Act = o.UsedAgeYears >= 0 ? null : new DelegateCommand(_ => Say($"cancel {n + 1}")),
         }).ToList();
         OrdersEmpty = Orders.Count == 0 ? "Nothing on order." : "";
@@ -556,6 +618,7 @@ public sealed class ShipyardModel : Observable
                 Name = Names.ShortClass(item),
                 Price = Campaign.Money(item.Price),
                 Tip = item.Name + (sells ? "" : item.CanOrder ? $"\n{item.Supplier} will not sell it to you now." : "\nNo longer built."),
+                Item = item,
                 Opacity = sells ? 1 : 0.5,
                 Selected = !showingOffer && item == selected,
                 Select = new DelegateCommand(_ => { selected = it; showingOffer = false; quantity = 1; Answer = ""; Refresh(); }),
@@ -577,6 +640,7 @@ public sealed class ShipyardModel : Observable
                 Name = $"{Names.ShortClass(t.Item)}, {t.AgeYears:0} years old",
                 Price = Campaign.Money(t.Credit ? t.MonthlyPayment : t.Price) + (t.Credit ? "/mo" : ""),
                 Tip = t.Item.Name + (sells ? "" : $"\n{t.Item.Supplier} will not sell it to you now."),
+                Item = t.Item,
                 Opacity = sells ? 1 : 0.5,
                 Selected = showingOffer && id == selectedOffer,
                 Select = new DelegateCommand(_ => { selectedOffer = id; showingOffer = true; Answer = ""; Refresh(); }),
@@ -622,6 +686,8 @@ public sealed class ShipyardModel : Observable
             DetailFacts = new List<Fact>
             {
                 new Fact { Label = "BUILD TIME", Value = selected.CanOrder ? $"{selected.BuildMonths} months" : "No longer built" },
+                new Fact { Label = "PAYMENTS", Value = $"{Campaign.Money(Campaign.FirstPayment(selected) * (selected.IsAircraft ? quantity : 1))} a month",
+                           Tip = "Paid on ordering and then each month the yard works on it, until the price is paid." },
                 new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCostAt(c.Human.PayLevel))} a year" },
                 new Fact { Label = "CREW", Value = selected.Crew > 0 ? $"{selected.Crew:N0}" : "-" },
                 new Fact { Label = "SUPPLIER", Value = selected.Supplier },
@@ -647,16 +713,19 @@ public sealed class ShipyardModel : Observable
                 var (cls, name, word) = k;
                 double reload = c.Human.Afloat.Sum(u => u.Item.LoadOf(cls) * u.Item.RoundPriceOf(cls));
                 double coming = c.Human.StockOrders.Where(o => o.Class == cls).Sum(o => o.Value);
-                double held = c.Human.Stock.GetValueOrDefault(cls);
+                double held = c.Human.StockOf(cls);
                 return new Store
                 {
                     Share = reload > 0 ? Math.Min(1, held / reload) : 0,
                     BarText = reload > 0 ? $"{Campaign.Money(held)} in store: {held / reload:P0} of one reload" : $"{Campaign.Money(held)} in store",
                     Name = name,
-                    InStore = Campaign.Money(c.Human.Stock.GetValueOrDefault(cls)),
+                    InStore = Campaign.Money(held),
                     OnOrder = Campaign.Money(coming),
                     Reload = Campaign.Money(reload),
-                    Tip = $"One full reload of the fleet's {name.ToLower()} weapons costs {Campaign.Money(reload)}. An order arrives in {Tuning.StockDeliveryMonths} months.",
+                    Tip = $"One full reload of the fleet's {name.ToLower()} weapons costs {Campaign.Money(reload)}. An order arrives in {Tuning.StockDeliveryMonths} months."
+                          + "\nEach supplier's rounds fit only its own units. An order is split between them; one that will not send missiles gets none."
+                          + string.Concat(c.Human.Afloat.Where(u => u.Item.LoadOf(cls) > 0).Select(u => u.Item.Supplier).Distinct().OrderBy(s => s)
+                              .Select(s => $"\n{s}: {Campaign.Money(c.Human.StockOf(cls, s))}{(c.Human.WillSupply(s) ? "" : ", will not send more")}")),
                     Order = new DelegateCommand(_ => { if (reload > 0) Say($"stock {word} {reload.ToString(System.Globalization.CultureInfo.InvariantCulture)}"); }),
                 };
             }).ToList();
@@ -863,7 +932,7 @@ public sealed class ShipyardModel : Observable
         if (c.AtWar)
         {
             if (c.Phase == Phase.Ceasefire)
-                WarFacts.Add(new Fact { Label = "Ceasefire", Value = $"{c.CeasefireDaysLeft} d left", Tip = "Both sides repair and rearm. The war resumes when it ends." });
+                WarFacts.Add(new Fact { Label = "Ceasefire", Value = $"{c.CeasefireDaysLeft} d left", Tip = $"Both sides repair and rearm. The war resumes when it ends.\nCeasefire {Tuning.CeasefiresToEndWar} ends the war. The attacker loses unless it has met its aim." });
             else
             {
                 double perDay = c.PressurePerDay;
@@ -871,12 +940,13 @@ public sealed class ShipyardModel : Observable
                 {
                     Label = "Ceasefire pressure", Value = perDay > 0 ? $"{Pct(c.Pressure)}  +{perDay * 100:0.0}%/d" : Pct(c.Pressure),
                     Tip = $"Outside powers press for a ceasefire. At 100% one starts, for {Tuning.CeasefireDays} days.\n"
+                          + $"Ceasefire {Tuning.CeasefiresToEndWar} ends the war. The attacker loses unless it has met its aim.\n"
                           + $"It grows with the share of merchant sailings that do not sail ({Pct(1 - c.SailingShare)} now)"
                           + (c.WeaponsFree ? ", and with weapons free." : ". Weapons free adds to it."),
                 });
             }
             if (c.GoalDaysHeld > 0)
-                WarFacts.Add(new Fact { Label = "Objective held", Value = $"{c.GoalDaysHeld} of {Tuning.DaysToHoldGoal} d", Tip = $"Days the attacker has held the objective. At {Tuning.DaysToHoldGoal} it has won." });
+                WarFacts.Add(new Fact { Label = "Objective held", Value = $"{c.GoalDaysHeld} of {c.DaysToHold} d", Tip = $"Days the attacker has held the objective while it controls the waters there. At {c.DaysToHold} it has won." });
             if (defender)
             {
                 var will = c.WillSeen();
@@ -954,12 +1024,6 @@ public sealed class ShipyardModel : Observable
         {
             new Choice
             {
-                Text = "WEAPONS FREE", Mark = Shown(c.WeaponsFree), Enabled = !c.WeaponsFree,
-                Tip = "Let your forces attack the enemy's coast and ports.\nOutside pressure for a ceasefire grows faster, and suppliers cool.",
-                Command = new DelegateCommand(_ => Say("weaponsfree")),
-            },
-            new Choice
-            {
                 Text = $"RESERVISTS {Tuning.ReservistDays} d", Mark = Shown(c.Human.ReservistsRecalled), Enabled = !c.Human.ReservistsRecalled,
                 Tip = $"Recall reservists, once a war. They report in {Tuning.ReservistDays} days.",
                 Command = new DelegateCommand(_ => Say("reservists")),
@@ -971,17 +1035,16 @@ public sealed class ShipyardModel : Observable
                 Command = new DelegateCommand(_ => Say("conscripts")),
             },
         };
-        // Only a defender waits for weapons free; an attacker's forces may strike anywhere from the start.
-        if (c.PlayAttacker && c.AtWar) WarMeasures.RemoveAt(0);
         if (c.AtWar && c.Lanes.Length > 0)
             WarMeasures.Add(new Choice
             {
                 Text = "CLOSE LANES", Mark = Shown(c.LanesClosedBy == c.Human), Enabled = c.LanesClosedBy == null,
                 Tip = c.LanesClosedBy == c.Computer ? "The enemy has closed the shipping lanes."
-                    : $"Declare the shipping lanes closed. {Tuning.ClosureStops:P0} of merchant ships stay away.\nOutside pressure for a ceasefire grows fast, and suppliers cool.",
+                    : $"Declare the shipping lanes closed. {Tuning.ClosureStops:P0} of merchant ships stay away while your forces control a lane area.\nOutside pressure for a ceasefire grows fast, and suppliers cool.",
                 Command = new DelegateCommand(_ => Say("closelanes")),
             });
         RefreshOutlook(c);
+        RefreshLadder(c);
         Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact
         {
             Label = d.Supplier,

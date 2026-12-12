@@ -16,7 +16,7 @@ namespace SacredDefence.Mod;
 /// <item>After it, every aircraft lands on its base or carrier at once, with the call the game makes at the end of a Task
 /// Force mission. Then each aircraft the rules have in the air is taken off its base's deck and put in the air where the
 /// rules have it, with its fuel, loadout, settings and damage, flying its task. One that was in the air before the jump
-/// takes back all the mod kept of it.</item>
+/// takes back all the mod kept of it. One on a strike is given its target and weapons free: see Attack.</item>
 /// </list>
 /// </summary>
 static class AirJump
@@ -207,6 +207,7 @@ static class AirJump
         var bases = objects._listOfAllUnits.Where(o => o != null && !o.IsDestroyed && o._obp?._flightDeck != null
                                                        && !o._obp._flightDeck.Inoperable.Value && o._geoPosition != null).ToList();
         int flown = 0, grounded = 0;
+        var live = Live();
         bool Holds(ObjectBase o, Taskforce tf, string type) => o != null && !o.IsDestroyed && o._taskforce == tf && o._obp?._flightDeck is FlightDeck d
                                                                && !d.Inoperable.Value && d.GetVehicleByName(type) is VehicleTypeOnBoard v && v.Squadrons.Any(s => s.Numbers > 0);
         foreach (var f in c.Flights.ToList())
@@ -219,13 +220,18 @@ static class AirJump
                 var (x, y) = plan.KmOf(o._geoPosition._latitude, o._geoPosition._longitude);
                 return (x - hx) * (x - hx) + (y - hy) * (y - hy);
             }
+            var aims = f.Homeward ? new Dictionary<Unit, Unit>() : c.StrikeAims(f);
             foreach (var u in f.Planes.Where(u => !u.Sunk))
             {
                 // One that was in the air before the jump goes back to its own base or carrier, if it can.
                 var k = u.GameRef >= 0 && u.GameRef < kept.Count ? kept[u.GameRef] : null;
                 var home = k != null && Holds(k.Home, tf, u.Item.Key) ? k.Home
                     : bases.Where(o => Holds(o, tf, u.Item.Key)).OrderBy(KmFromHome).FirstOrDefault();
-                if (home != null && Fly(c, plan, f, u, home, tf, gx, gy, k)) flown++;
+                if (home != null && Fly(c, plan, f, u, home, tf, gx, gy, k, out var made))
+                {
+                    flown++;
+                    if (f.Mission == Mission.Strike && !f.Homeward) Attack(c, f, made, aims.GetValueOrDefault(u), live);
+                }
                 else grounded++;
             }
         }
@@ -237,8 +243,9 @@ static class AirJump
 
     /// <summary>Takes one aircraft off a deck and puts it in the air: where its flight is, at its cruising height, with its
     /// fuel and loadout, heading for its task.</summary>
-    static bool Fly(Campaign c, BattlePlan plan, Flight f, Unit u, ObjectBase home, Taskforce tf, double gx, double gy, Kept k)
+    static bool Fly(Campaign c, BattlePlan plan, Flight f, Unit u, ObjectBase home, Taskforce tf, double gx, double gy, Kept k, out ObjectBase made)
     {
+        made = null;
         var deck = home._obp._flightDeck;
         var type = deck.GetVehicleByName(u.Item.Key);
         var squadron = type.Squadrons.First(s => s.Numbers > 0);
@@ -251,7 +258,6 @@ static class AirJump
         string loadout = LoadoutFor(type, f);
         var objects = Singleton<ObjectsManager>.Instance;
         var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
-        ObjectBase made;
         try
         {
             made = helicopter
@@ -352,6 +358,54 @@ static class AirJump
             if (target == null || target.IsDestroyed) continue;
             try { k.New.setOrder(k.Order, target, displayOrderText: false); }
             catch (Exception e) { Entry.Log.LogWarning($"Could not give {k.New.name} its order back: {e.Message}"); }
+        }
+    }
+
+    /// <summary>The game's units the mod follows, by the rules' unit id.</summary>
+    static Dictionary<int, ObjectBase> Live()
+    {
+        var live = new Dictionary<int, ObjectBase>();
+        foreach (var (id, _, unit) in BattleWatcher.LiveUnits()) live[id] = unit;
+        return live;
+    }
+
+    /// <summary>
+    /// Gives an aircraft of a strike the rules fly its attack, as the game's own strikes do (BombingRun and MissileAttack
+    /// set the AI's target to destroy): its target, if the game has it, and weapons free unless the human set its weapons in
+    /// the tactical view. A strike on ships takes the target the rules choose for it, near the aim point; a strike on a
+    /// national site takes the site. Without a target, weapons free lets it attack what it finds there.
+    /// </summary>
+    internal static void Attack(Campaign c, Flight f, ObjectBase made, Unit aim, Dictionary<int, ObjectBase> live)
+    {
+        if (made == null || made.IsDestroyed) return;
+        try
+        {
+            ObjectBase target = null;
+            if (f.SiteId > 0) target = NationalSites.OpenTo(c, f.Side).FirstOrDefault(p => p.site.Id == f.SiteId).unit;
+            else if (aim != null) target = live.GetValueOrDefault(aim.Id);
+            if (f.Settings == null) made.SetWeaponStatus(ObjectBase.WeaponStatus.Free);
+            if (target == null || target.IsDestroyed) return;
+            made._ai._objectToDestroy = target;
+            made._ai._ignoreDatalinksTillEngage = true;
+        }
+        catch (Exception e) { Entry.Log.LogWarning($"Could not give {made.name} its attack: {e.Message}"); }
+    }
+
+    /// <summary>
+    /// Gives each aircraft of a strike that starts in the air in the tactical view its attack, as Attack does after a jump.
+    /// Called once the mission's aircraft have appeared, with each paired to the rules' unit it stands for.
+    /// </summary>
+    internal static void Attack(Campaign c, IEnumerable<(ObjectBase made, int unitId)> planes)
+    {
+        if (c == null) return;
+        var live = Live();
+        var flights = new Dictionary<Flight, Dictionary<Unit, Unit>>();
+        foreach (var (made, id) in planes)
+        {
+            var f = c.Flights.FirstOrDefault(x => x.Planes.Any(u => u.Id == id));
+            if (f == null || f.Mission != Mission.Strike || f.Homeward) continue;
+            if (!flights.TryGetValue(f, out var aims)) flights[f] = aims = c.StrikeAims(f);
+            Attack(c, f, made, aims.GetValueOrDefault(f.Planes.First(u => u.Id == id)), live);
         }
     }
 

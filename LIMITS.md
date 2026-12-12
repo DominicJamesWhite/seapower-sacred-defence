@@ -10,7 +10,7 @@ Nothing in this section has been run in the game.
 - **The setup screen has not been seen in the game.** Its view and map textures are built from code; only the maps were checked, by drawing them outside the game.
 - **An attacking player has not been seen in the game.** The console plays it: ordered landings win, and a fleet left idle never lands. The shipyard's GOVERNMENT page and the setup screen's Role choice are built from code only.
 - **The computer defender does not raid your ports or shipping lanes.** It buys by one of three doctrines, and each month puts shore sites and submarines at the objective, surface ships in home waters and minelayers on a minefield. Once its ships track one of your landing ships, by the game's sensors or in a jump by the rules' search, its warships make for it and its submarines for a point in its path. Its warships also sail against your warships it tracks near the objective, its port or its coast, and to break a blockade, if they are at least 0.8 times as strong. Once a blockade is half won, they go whatever the odds. Six hours after the last threat, they go back to their stations. These figures are design choices. Checked in the console only.
-- **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war and recovers 10% in each ceasefire, so an idle attacker's war runs for years.
+- **An attacker who never attacks cannot lose quickly.** Its will to fight falls 0.4% a day of war, so an idle attacker gives up only after 250 days, unless outside pressure forces a second ceasefire first.
 - **Both sides lay mines, anywhere shallow enough at sea.** The computer attacker marks one field on the route from its base to the defender's port when the war starts, and sends its minelayers. A minelayer sunk before it reaches the field lays nothing.
 - **A field's mines are spread evenly.** The rules do not place single mines. A ship's chance of a hit depends on its beam and the mines in the swept lane, not on where in the field it sails.
 - **The computer defender never sweeps.** It has no orders for sweepers, so the attacker's fields stay as laid.
@@ -18,6 +18,9 @@ Nothing in this section has been run in the game.
 - **Sweeping is not seen in the game.** Fields hold no game mines, so a sweeper at work looks like any ship on patrol. The game's own sweeping, which disarms its mines for sweepers under 15 knots, never applies.
 - **Every sweeper clears 4.5 mines a day.** Speed and kind of sweeper make no difference: a minehunter clears no faster than a 1950s sweeper.
 - **Sweepers never hit mines.**
+- **Merchant ships cross a field only where a sourced lane's line passes through it.** A field 2 km to the side of the line catches no merchant ship, though real ships spread across a lane several km wide. A place with no sourced lanes sends 54 sailings a day, the median lane, through any field in an area its trade uses.
+- **Declaring a minefield is a console command only** (`declarefield`). The FLEET window has no button for it yet. The computer declares its field only when its plan is a blockade.
+- **A computer fleet that meets a known thick field waits short of it.** It does not route round the field, and a fleet with no sweepers waits for good.
 - **Sweeping clears only the lane.** The rest of a field stays mined for good, so merchant ships, which cross the whole field, come back only slowly.
 - **A distant power's starting fleet is built like a neighbour's.** It comes from its bloc's suppliers by the same doctrines, so it can hold missile boats and old frigates that a great power would not send.
 - **A computer neighbour buys from every supplier that will sell to its alignment.** It leans West, East or non-aligned, drawn at random, so one navy can mix Soviet aircraft with French boats. The draw is a design choice. A distant power still sends only its own bloc's units.
@@ -171,3 +174,103 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 ## Campaign
 
 - **Island theatres have no real place.** Both keep their hand-made zones, which only the console app plays.
+
+## National sites
+
+### Design choices
+
+These figures are starting points. None has been tuned.
+
+- **Income and will shares** come from the research figures in tools/research/infrastructure-sites.md. Each side's sites take 0.3 to 0.7 of its income and 0.2 to 0.6 of its will. A side with little on the map still takes 0.3 of income. Chile on the Beagle Channel is below both, at 0.02 and 0.05, so that place stays a fleet war.
+- **Value** is income share plus will weight, times 2 years of the owner's starting budget. A distant power's sites at the place belong to its hosts, so they use the defender's budget.
+- **Damage follows the game's model of each site.** tools/sites.py reads each model's parts, damage points and target points from the game's land unit files. The game reports the parts it destroys. The site risk estimate counts each hit as striking one part at a target point, for its power times 0.5 to 1.2, as the game's blast does, and a part as lost at 99% of its integrity. The site is destroyed once its lost parts pass 99% of its damage points. Kharg's oil_terminal_3 has 250 damage points and 10 parts, of 25 to 150, so it needs 7 lost parts or more.
+- **Repair and rebuild days by kind:** terminal 30 and 1,095; port 14 and 365; refinery 120 and 1,095; fuel 21 and 180; field 21 and 365; industry, power and water 90 and 730; city 30 and 1,825; link 30 and 365. Crews mend one lost part at a time, the quickest first. A part takes its share of the parts' integrity of the rebuild days, but no less than the repair days. Kharg's control centre takes 357 days, each hit zone 30 to 119.
+- **Value lost** is the income a site loses until it is mended: its income share, times its owner's budget, times the health lost, for each day it is down. It is booked at once for the days to come, and booked again each day as repairs go on.
+- **Will.** The attacker's damaged economic sites take its will weight in sites.csv times the health lost: Kharg whole takes 0.1, Mina al-Bakr 0.03. It comes back as they are mended. Hits on either side's civil sites harden its owner: the defender's support, or the attacker's will, by half the will weight lost.
+- **Ladder pressure** is 0, 0.5, 1 and 2 times the pressure of all trade stopped. Suppliers' views fall by 0, 0.002, 0.004 and 0.008 a day. A civil site hit adds 0.1 pressure and 0.05 ill will for a whole site's health.
+- **Site risk** assumes the defender climbs to rung 2, and counts one day of raids. Half the ships and submarines get through. Its loss is the income lost until mended at full rate, as the war books it.
+- **Raids** are planned 48 hours before they set out, and come every 24 to 96 hours by the admiral's boldness. Their ships wait at home meanwhile; their aircraft fly other missions, and ready aircraft take the place of any still away when the raid sets out. They pick the site with the most value left times the share of 4 aircraft expected past its fighters and anti-air missiles. They skip sites below 20% health. Their ships sail to a launch point within range of the site, and the game fires.
+- **Site defences in the estimates.** The computer's raid estimate counts an anti-air site or ship whose range reaches the raid's path in from the computer's home port. The game fights the defences.
+- **Warnings:** 0%, 30%, 55% and 80% by intelligence level, with 6 to 12, 12 to 24 or 24 to 48 hours' lead. There are 0.5, 0.25 and 0.125 false warnings for each true one.
+- **Cover** patrols a 10 km square. By default it stands 0.8 of the force's longest anti-air missile range from the site, the share LaunchPoint uses, or 10 km with no anti-air missiles.
+- **A CAP zone over a site** has a 25 km radius.
+- **Models.** No game model shows a power station, desalination plant, city or canal lock. Power and water use industry buildings, cities use warehouses or civil buildings, and pipeline landfalls use fuel tanks.
+- **Placing.** Sites closer than 0.5 km stand 1.5 km apart. A waterline site stands on ground no higher than 2.0 m, searched for within 3 nm, so that shore-only weapons such as the Styx can reach it.
+- **Land-attack reach** is taken from each item's best anti-ship round, bomb or land-attack missile. For an aircraft, every stock loadout the game gives it up to 1985 counts, since the game lets it fly any of them. Bombs on racks count as the bombs they hold. Surface-to-air missiles are left out.
+- **Land load.** An item's land load is the rounds that can hit land, from the stock loadout with the best reach. It decides which units can raid a site, and how far. Anti-radiation missiles alone hit only a site with a radar, and no site model has one. An offshore platform is also hit by any anti-ship missile or bomb.
+
+### Limits
+
+- **Sites left out,** as they lie outside their place's box: Pyongyang, Maanshan, the Maoming refinery, the Bach Ho field, Vung Tau, and the Nido and Cadlao fields.
+- **A large part lost can take a year to mend.** Kharg's control centre is a third of its parts' integrity, so it takes 357 days, and leaves the site at 40% meanwhile.
+- **A health reported without part names,** as for a model the game has wrecked, is met by losing the largest parts that bring the damage nearest.
+- **The game cannot mend a land unit.** A part the rules have mended keeps its burning system in the tactical view until the rules rebuild the site from destroyed.
+- **Damage shown stops at 98%** while the rules count the site standing, as the game destroys a land unit above 99%.
+- **Who fired on a site** is taken from the game's blast. Damage the game reports with no side known climbs no one.
+- **The player's own closed sites** stand on the neutral side, so they show on the map only when the player's sensors see them.
+- **In a time jump, a strike on a site stops the jump** as an air contact before it hits.
+- **The game's own AI may strike a site without warning.** In the tactical view the mod's enemy air staff strikes a site only for 18 hours after a raid on it sets out, so that a warning can come first. The game's own task force AI may still send aircraft at any open site it sees.
+- **A ceasefire's warnings count in no record,** whether or not a raid stood behind them.
+- **Ship raids are rare.** The computer's ships are mostly out with the main force, and many cannot hit land.
+- **Some cover stations are refused,** where the line from the site to the enemy's base crosses land all the way.
+- **The deterrence bars** show only to a defender in peace. The enemy's cover of its sites shows as unknown.
+- **Not built:** an enemy track heading for a site does not turn its ring red; the setup screen does not show the place's sites; sites cannot be hardened, and no second route can be built.
+
+### Not yet tested in the game
+
+The rules have run in the console. Nothing below has run in the game.
+
+- **Models:** every site's model loads by its name, stands on the ground, shows its name and reads as what it stands for.
+- **Places:** sites stand where they should, and the Assab and Ushuaia pairs stand apart. Larak's terminal moves to the shore, and Mina al-Bakr stands on the water.
+- **Shore weapons:** a Styx boat can hit a waterline site after it moves to low ground.
+- **Damage:** destroying systems sets a site burning without destroying it. A site destroyed in the game and rebuilt by the rules comes back with its lost parts broken. `sitehealth` reaches the rules with the right parts and the right side.
+- **Sides:** `TransferToTaskforce` moves a site from the neutral side and back, and the enemy's track follows. Neither side's AI fires on a neutral site. The computer's AI strikes an open one.
+- **Reveal:** each site stays known to its enemy all mission, through a save and load, with no duplicate tracks.
+- **Civil traffic:** the neutral sites do not upset the civilian ships.
+- **Time jumps:** sites do not stop a jump, but a strike on one does. The Warning, Site hit and In reach lamps and pins show and open the site's card.
+- **Raids:** a raid's ships reach their launch point and the game fires at the site.
+- **NATION, GOVERNMENT and SHIPYARD** open and their XAML parses. Health rings draw as part-rings from the top. The map dims under NATION, and clicks still reach the map.
+- **Pins and bars:** site pins stay on their sites at every zoom. Income, ledger and deterrence bars size correctly.
+- **Repair order:** dragging a row moves it, and the ▲ button works without starting a drag.
+- **SHIPYARD preview:** hovering a row changes the preview and the map lines.
+- **Ladder:** the message box opens and OK sends `rung <n>`.
+- **CAP ZONE OVER SITE:** the game draws the zone, lets the player assign aircraft, flies it and keeps it through a save.
+- **Replay:** site rings stand in place and drop at each hit.
+- **Cover menu:** it lists sites and distances, and the cover circle shows on the map.
+- **Ledger:** NATION opens with the ledger when the war ends, and every row fills.
+
+## Faults in the model
+
+These make the rules give wrong or implausible results. Each needs a fix, not tuning. Where a case is given, it was run in the console.
+
+### Air power
+
+- **Smaller limits:**
+  - an aircraft's chance to find a submarine depends on its anti-submarine weapons, not its sonobuoys or sonar;
+  - the attack order the mod gives a rules strike in the tactical view sets the game's target to destroy, as the game's own strikes do, but has not been tried in the game;
+  - flights of one strike from different bases fly slower to arrive together in the rules, but at their own speed in the tactical view.
+
+### Submarines
+
+- **The attacker's sum before war, an estimate, treats the player's submarines as safe from aircraft,** though aircraft sink most of them.
+- **The rules' sonar search is a rough sum.** It decides when a time jump stops for a submarine. A sonar's rated passive range is taken to hold against a target as loud as 140 dB, and grows or shrinks with the target's noise. Layers, the sea bed and convergence zones are left out.
+
+### The strategic war
+
+- **Landings need redesigning: in the game they are almost invisible.** The rules count troops ashore and days held once a day, from a sum of who controls the landing area. None of it is in Sea Power:
+  - no troops come ashore, so there is nothing on land to see, bombard or fight;
+  - landing ships that have unloaded look the same as ships waiting offshore;
+  - the map does not show who controls an area, though the landing, the days held and the troops cut off all turn on it;
+  - the player learns of a landing only from a log line and an "Objective held" figure.
+
+  The war can be lost on a number the player cannot see. A redesign should make the troops real units in the game that can be attacked, show control of each area on the map, and show troops ashore against troops needed.
+
+- **One lane area held enforces a closure of every lane.** On the Strait of Hormuz the attacker needs to control only 1 of 20 lane areas for 95% of sailings to stay away.
+- **In the control estimate, a ship counts in full towards every area it can reach.** A frigate 6 hours' sail away threatens an area as much as one inside it, and one ship can hold several areas at once.
+- **In the control estimate, a ship's anti-air missiles count in full against bombers and again against missiles.**
+
+### Money and logistics
+
+- **The computer saves money it cannot spend.** Its fleet and orders may cost at most 70% of its income to run, and that cap binds within a few years. Over 5 years a $1.6bn neighbour piles up $1.1bn to $1.9bn it never uses.
+- **War stock is shared between a supplier's missiles of one class.** Harpoon in store can still fill a Tomahawk launcher, as both are American anti-ship rounds. Stock ordered before a supplier stops spare parts still arrives.
+- **A side in deficit cuts crews wherever its ships are,** even at sea.

@@ -15,14 +15,20 @@ public enum StandingTask
     Escort,
     /// <summary>Go home and stay there.</summary>
     Port,
+    /// <summary>Patrol a station on the line from one of the human's sites to the enemy's nearest base.</summary>
+    Cover,
 }
 
 /// <summary>A force's standing orders: ships that share one sheet are one force.</summary>
 public class StandingOrders
 {
     public StandingTask Task;
-    /// <summary>For a patrol: its middle and radius, in km on the theatre's map.</summary>
+    /// <summary>For a patrol: its middle and radius, in km on the theatre's map. For cover: its station, and the square
+    /// it patrols round it.</summary>
     public double X, Y, RadiusKm;
+    /// <summary>For cover: the site's id, and the station's distance from it in km.</summary>
+    public int SiteId;
+    public double CoverKm;
     /// <summary>For an escort: the ships of the force it stays with, the one it follows first. It follows the next when that
     /// one is lost.</summary>
     public List<int> Escorted = new List<int>();
@@ -71,6 +77,13 @@ public enum JumpEventKind
     Warning,
     /// <summary>The war began, stopped or ended.</summary>
     Phase,
+    /// <summary>A site lost health: its id is in Site, its health after in Value.</summary>
+    SiteHit,
+    /// <summary>Intelligence warned of a raid on a site: the warning is in WarningId, the site in Site, and the hours from
+    /// then to the window's start and end in Value and Limit.</summary>
+    SiteWarning,
+    /// <summary>One of the human's sites was mended to whole health.</summary>
+    SiteRepaired,
 }
 
 /// <summary>Something that happened in a time jump, as figures for the display.</summary>
@@ -87,10 +100,21 @@ public class JumpEvent
     public double Value = double.NaN, Limit = double.NaN;
     /// <summary>For a change: what it was and what it became.</summary>
     public string Was, Became;
+    /// <summary>For an event at a site: its id, and for a warning, the warning's id. 0 for none.</summary>
+    public int Site, WarningId;
 }
 
 /// <summary>Why a time jump ended.</summary>
-public enum JumpStop { Done, Hit, Contact, AirContact, Phase, SeaTask }
+public enum JumpStop
+{
+    Done, Hit, Contact, AirContact, Phase, SeaTask,
+    /// <summary>Intelligence warned of a raid on one of the human's sites.</summary>
+    Warning,
+    /// <summary>One of the human's sites lost health.</summary>
+    SiteHit,
+    /// <summary>One of the human's ships came within reach of an open enemy site.</summary>
+    InReach,
+}
 
 /// <summary>How a ship stood as a jump began or ended.</summary>
 public struct ShipState
@@ -109,6 +133,13 @@ public class JumpReport
     public Unit StopUnit;
     public double StopX = double.NaN, StopY = double.NaN;
     public double TreasuryBefore, TreasuryAfter, SupportBefore, SupportAfter;
+    /// <summary>For a stop at a site: the site, and the warning if one ended it.</summary>
+    public Site StopSite;
+    public SiteWarning StopWarning;
+    /// <summary>Each site's health as the jump began and ended, by id, both sides'.</summary>
+    public Dictionary<int, double> SiteHealthBefore = new Dictionary<int, double>(), SiteHealthAfter = new Dictionary<int, double>();
+    /// <summary>The share of its sites' income the human's sites brought in as the jump began and ended.</summary>
+    public double IncomeShareBefore, IncomeShareAfter;
     /// <summary>Where each ship went, every few km and where it stopped, by number, with minutes since the jump began.</summary>
     public Dictionary<int, List<(double x, double y, int minute)>> Tracks = new Dictionary<int, List<(double x, double y, int minute)>>();
     public List<JumpEvent> Events = new List<JumpEvent>();
@@ -166,6 +197,64 @@ public partial class Campaign
         return null;
     }
 
+    /// <summary>
+    /// Gives ships one sheet to cover one of the human's sites: a patrol of Tuning.CoverRadiusKm round a station on the line
+    /// from the site to the enemy's nearest base, at a distance in km. With no distance, CoverKmOf: a picket whose anti-air
+    /// missiles still reach over the site, so raids pass it on the way in. It patrols as Patrol does, with the same limits.
+    /// Returns why not, or null.
+    /// </summary>
+    public string GiveCover(List<Unit> units, int siteId, double km = double.NaN)
+    {
+        var s = SiteById(siteId);
+        if (s == null || s.Owner != Human) return "Not one of your sites.";
+        if (double.IsNaN(km) || km <= 0) km = CoverKmOf(units);
+        if (CoverStation(s, km) is not (double x, double y)) return "No station at sea.";
+        var why = GiveStanding(units, StandingTask.Patrol, x, y, Tuning.CoverRadiusKm);
+        if (why != null) return why;
+        var o = units[0].Standing;
+        (o.Task, o.SiteId, o.CoverKm) = (StandingTask.Cover, s.Id, km);
+        return null;
+    }
+
+    /// <summary>How far from a site a force covers it with no distance given: Tuning.CoverReachShare of its longest anti-air
+    /// missile range, or Tuning.CoverRadiusKm with no anti-air missiles.</summary>
+    public static double CoverKmOf(IEnumerable<Unit> units)
+    {
+        double reach = units.Select(u => u.Item.LoadOf(WeaponClass.AntiAir) > 0 ? u.Item.RangeOf(WeaponClass.AntiAir) : 0).DefaultIfEmpty(0).Max();
+        return reach <= 0 ? Tuning.CoverRadiusKm : reach * Tuning.CoverReachShare;
+    }
+
+    /// <summary>The enemy's base nearest a site: its home port, or one of its airbases.</summary>
+    (double x, double y) EnemyBaseNear(Site s)
+    {
+        var enemy = Enemy(s.Owner);
+        var bases = new List<(double x, double y)> { Theatre.Middle(HomePort(enemy)) };
+        bases.AddRange(enemy.Afloat.Where(u => u.Item.IsAirbase && Theatre.IsSea(u.Zone)).Select(u => (u.X, u.Y)));
+        return bases.OrderBy(b => (b.x - s.X) * (b.x - s.X) + (b.y - s.Y) * (b.y - s.Y)).First();
+    }
+
+    /// <summary>
+    /// Where a force covering a site stands: on the line from the site to the enemy's nearest base, a distance from the
+    /// site, but no further than the base. If that point is on land, the nearest point at sea along the line, towards the
+    /// site first, then beyond. Null if the line never crosses the sea.
+    /// </summary>
+    public (double x, double y)? CoverStation(Site s, double km)
+    {
+        var (bx, by) = EnemyBaseNear(s);
+        double dx = bx - s.X, dy = by - s.Y, length = Math.Sqrt(dx * dx + dy * dy);
+        if (length < 1e-6) return null;
+        (dx, dy) = (dx / length, dy / length);
+        double want = Math.Min(km, length);
+        var nav = Theatre.Nav();
+        bool Sea(double t) => nav == null || nav.IsSea(s.X + dx * t, s.Y + dy * t);
+        for (double back = 0; back <= length; back += 1)
+        {
+            foreach (double t in new[] { want - back, want + back })
+                if (t >= 0 && t <= length && Sea(t)) return (s.X + dx * t, s.Y + dy * t);
+        }
+        return null;
+    }
+
     /// <summary>Sets the limits at which a force goes home, as shares from 0 to 1, 0 for never, NaN for the fleet's.</summary>
     public string LimitStanding(List<Unit> units, double fuel, double strength, double weapons)
     {
@@ -196,7 +285,7 @@ public partial class Campaign
             s.Charge ??= Human.Units.FirstOrDefault(u => o.Escorted.Contains(u.Id));
         }
         var sailing = ships.Where(u => u.Crew != Crew.None && !u.InRefit && u.Zone != Theatre.Passage).ToList();
-        if (o?.Task != StandingTask.Patrol || sailing.Count == 0 || Theatre.Nav() is not Navigation nav) return s;
+        if (o?.Task is not (StandingTask.Patrol or StandingTask.Cover) || sailing.Count == 0 || Theatre.Nav() is not Navigation nav) return s;
         double knots = sailing.Min(OwnKnots), kmAnHour = knots * Tuning.KmPerNauticalMile;
         double limit = LimitsOf(o).fuel;
         foreach (var u in sailing)
@@ -398,12 +487,21 @@ public partial class Campaign
     // ---------- The jump's report ----------
 
     (Phase phase, WarningLevel warning, HashSet<int> serving, HashSet<int> refit, HashSet<int> refuelling, HashSet<int> sunk, Dictionary<int, double> damage) seenLast;
+    /// <summary>Each site's health at the last step of a jump, and the warnings already noted.</summary>
+    Dictionary<int, double> sitesSeen = new Dictionary<int, double>();
+    readonly HashSet<int> warningsSeen = new HashSet<int>();
 
     void StartReport(int minutes)
     {
         jumpMinute = 0;
-        LastJump = new JumpReport { From = Now, AskedMinutes = minutes, TreasuryBefore = Human.Treasury, SupportBefore = Support };
+        LastJump = new JumpReport
+        {
+            From = Now, AskedMinutes = minutes, TreasuryBefore = Human.Treasury, SupportBefore = Support,
+            SiteHealthBefore = Sites.ToDictionary(s => s.Id, s => s.Health), IncomeShareBefore = SiteIncomeShare(Human),
+        };
         foreach (var u in Human.Afloat.Where(Groupable)) LastJump.Before[u.Id] = StateOf(u);
+        warningsSeen.Clear();
+        warningsSeen.UnionWith(Warnings.Select(w => w.Id));
         LookForReport();
     }
 
@@ -416,6 +514,7 @@ public partial class Campaign
             new HashSet<int>(ships.Where(u => u.Refuelling).Select(u => u.Id)),
             new HashSet<int>(ships.Where(u => u.Sunk).Select(u => u.Id)),
             ships.ToDictionary(u => u.Id, u => u.Damage));
+        sitesSeen = Sites.ToDictionary(s => s.Id, s => s.Health);
     }
 
     /// <summary>How far a ship sails, in km, between the points kept of its track.</summary>
@@ -452,8 +551,32 @@ public partial class Campaign
             var e = Note(JumpEventKind.Phase, Enumerable.Empty<Unit>());
             (e.Was, e.Became) = (was.phase.ToString(), Phase.ToString());
         }
+        foreach (var s in Sites)
+        {
+            if (!sitesSeen.TryGetValue(s.Id, out double health)) continue;
+            if (s.Health < health - 1e-9) NoteSite(JumpEventKind.SiteHit, s).Value = s.Health;
+            else if (s.Owner == Human && health < 1 && s.Health >= 1) NoteSite(JumpEventKind.SiteRepaired, s);
+        }
+        foreach (var w in Warnings.Where(w => warningsSeen.Add(w.Id)))
+        {
+            var e = NoteSite(JumpEventKind.SiteWarning, w.Site);
+            (e.WarningId, e.Value, e.Limit) = (w.Id, Math.Max(0, w.From - WarMinute) / 60.0, (w.Until - WarMinute) / 60.0);
+        }
         LookForReport();
     }
+
+    JumpEvent NoteSite(JumpEventKind kind, Site s)
+    {
+        var e = Note(kind, Enumerable.Empty<Unit>());
+        (e.Site, e.X, e.Y) = (s.Id, s.X, s.Y);
+        return e;
+    }
+
+    /// <summary>The human's ships and submarines at sea within reach of an enemy site their weapons can hit and its rung
+    /// opens, each with the site.</summary>
+    IEnumerable<(Unit, Site)> SiteReach() =>
+        Human.Afloat.Where(u => Groupable(u) && Theatre.IsSea(u.Zone) && u.Zone != Theatre.Passage && !InPort(Human, u))
+            .SelectMany(u => SitesInReach(Human, u).Select(s => (u, s)));
 
     void EndReport(int minutes)
     {
@@ -461,6 +584,8 @@ public partial class Campaign
         LastJump.Minutes = minutes;
         LastJump.TreasuryAfter = Human.Treasury;
         LastJump.SupportAfter = Support;
+        LastJump.SiteHealthAfter = Sites.ToDictionary(s => s.Id, s => s.Health);
+        LastJump.IncomeShareAfter = SiteIncomeShare(Human);
         foreach (var u in Human.Afloat.Where(Groupable)) LastJump.After[u.Id] = StateOf(u);
     }
 }

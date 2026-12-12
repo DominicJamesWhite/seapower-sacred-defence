@@ -9,11 +9,13 @@ namespace SacredDefence;
 /// <list type="bullet">
 /// <item>Refits: every ship spends about a year in refit every four years, in its home port. In peace a side can put a
 /// refit off; the ship stays available but its readiness falls the longer the refit is overdue. No refit starts in war.</item>
-/// <item>Age: a unit leaves service at the end of its life.</item>
+/// <item>Age: a unit serves until its owner retires it. Past the end of its planned life it costs more to run and its
+/// readiness falls, more each year.</item>
 /// <item>Repair: light damage is mended in port in days. Heavy damage needs a dry dock, and takes many months. A side has
 /// only a few docks, so heavily damaged ships wait their turn.</item>
 /// <item>Time at sea: each ship can stay away from port only as long as its fuel lasts. Then it must go home,
-/// unless a supply ship in the same area refills it.</item>
+/// unless a supply ship in the same area refills it. A supply ship carries only so much fuel and munitions, and loads
+/// again in port.</item>
 /// <item>Reloading: most launchers reload only in port. A few can be refilled at sea from a supply ship that carries munitions.</item>
 /// <item>Aircraft: only part of an air arm is fit to fly on any day.</item>
 /// </list>
@@ -81,11 +83,11 @@ public partial class Campaign
         foreach (var u in side.Afloat.ToList())
         {
             u.AgeYears = (Today - u.CommissionDay) / 360.0;
-            if (Phase == Phase.Peace && u.AgeYears >= u.LifeYears)
+            // A unit past its life serves on, at a rising cost and falling readiness, until its owner retires it.
+            if (side == Human && u.YearsPastLife > 0 && !u.PastLifeNoted)
             {
-                u.Retired = true;
-                if (side == Human) Say($"{u.Name} reaches the end of its service life and is retired.", LogKind.Fleet);
-                continue;
+                u.PastLifeNoted = true;
+                Say($"{u.Name}: end of planned life. Running cost up, readiness down, each year it serves on.", LogKind.Fleet);
             }
             if (!HasRefits(u.Item)) continue;
             if (u.InRefit)
@@ -155,6 +157,12 @@ public partial class Campaign
     void SupplyOrders(Side side)
     {
         var supply = side.Afloat.Where(u => u.Item.IsSupply && u.Crew != Crew.None && !u.InRefit).ToList();
+        // A supply ship in port loads its cargo again.
+        foreach (var s in supply.Where(s => InPort(side, s)))
+        {
+            s.FuelCargo = Fuel.CargoTonnes(s.Item);
+            s.MunitionsCargo = Fuel.MunitionsTonnes(s.Item);
+        }
         var low = new List<Unit>();
         var rearmed = new List<Unit>();
         foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && (u.Item.EnduranceDays > 0 || Fuel.Burns(u.Item))))
@@ -174,20 +182,29 @@ public partial class Campaign
                 }
                 continue;
             }
-            var tanker = supply.FirstOrDefault(s => s != u && Alongside(s, u));
+            var tanker = supply.FirstOrDefault(s => CanRefuel(s, u));
             if (tanker != null)
             {
-                u.DaysAtSea = 0;
-                u.Fuel = 1;
-                u.FuelWarned = false;
-                u.Refuelling = false;
-                if (u.Item.ReloadAtSea && tanker.Item.TransfersMunitions)
+                // Fuel comes out of the supply ship's cargo: what fills the ship, judged by its fuel left or, for a ship
+                // that counts days at sea, by the share of its endurance used.
+                double left = Fuel.Burns(u.Item) ? u.Fuel : 1 - Math.Clamp(u.DaysAtSea / Math.Max(1, u.Item.EnduranceDays), 0, 1);
+                double need = Fuel.TonnesToFill(u.Item, left);
+                double share = need <= tanker.FuelCargo ? 1 : tanker.FuelCargo / need;
+                tanker.FuelCargo = Math.Max(0, tanker.FuelCargo - need);
+                if (Fuel.Burns(u.Item)) u.Fuel += (1 - u.Fuel) * share;
+                u.DaysAtSea = (int)(u.DaysAtSea * (1 - share));
+                if (share >= 1)
+                {
+                    u.FuelWarned = false;
+                    u.Refuelling = false;
+                }
+                if (u.Item.ReloadAtSea && tanker.MunitionsCargo > 0)
                 {
                     double before = u.RearmCost();
-                    Rearm(side, u);
+                    tanker.MunitionsCargo -= Rearm(side, u, tanker.MunitionsCargo);
                     if (u.RearmCost() < before) rearmed.Add(u);
                 }
-                continue;
+                if (share >= 1) continue;
             }
             u.DaysAtSea++;
             double days = Fuel.Burns(u.Item) ? 0 : u.Item.EnduranceDays;
@@ -204,6 +221,10 @@ public partial class Campaign
             if (low.Count > 0)
                 Say($"Low on fuel, heading for port: {string.Join(", ", low.GroupBy(u => u.Item.Name).Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}"))}.", LogKind.Fuel, low[0].Zone);
     }
+
+    /// <summary>Whether a supply ship can refuel a ship now: crewed, out of refit, alongside it and with fuel left to give.</summary>
+    public bool CanRefuel(Unit supply, Unit u) =>
+        supply != u && supply.Item.IsSupply && supply.Crew != Crew.None && !supply.InRefit && supply.FuelCargo > 0 && Alongside(supply, u);
 
     /// <summary>Picks the aircraft fit to fly today.</summary>
     void AircraftAvailability(Side side)

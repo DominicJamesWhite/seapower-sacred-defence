@@ -55,6 +55,7 @@ public class BattleWatcher : MonoBehaviour
         TerritoryTint.Drop();
         CivilLife.Drop();
         SeaTasks.Drop();
+        NationalSites.Drop();
     }
 
     sealed class Watched
@@ -133,7 +134,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
@@ -177,6 +178,8 @@ public class BattleWatcher : MonoBehaviour
             var planes = flying.Where(o => o._taskforce == taskforce && o._obp._objectIniName == g.Key.Type).Take(shares.Count).ToList();
             for (int i = 0; i < planes.Count; i++)
                 AirJump.SetFuel(planes[i], shares[i]);
+            // A strike the rules flew attacks once the game has it.
+            AirJump.Attack(Session.Commands?.Campaign, planes.Zip(g.Select(p => p.UnitId), (o, id) => (o, id)));
         }
         fuelled = true;
     }
@@ -462,6 +465,8 @@ public class BattleWatcher : MonoBehaviour
                 FormattableString.Invariant($"{w.Placed.UnitId}:{Math.Min(1, w.Damage):0.###}:{w.Left:0.###}"))));
             foreach (var w in changed) (w.ReportedDamage, w.ReportedLeft) = (w.Damage, w.Left);
         }
+        // Damage to national sites, as for ships.
+        if (plan.Campaign) NationalSites.Report(c);
         // In war the campaign learns which of the human's ships the computer's side tracks, from the game's own sensors.
         if (c.Phase == Phase.War) Session.RunStep(("tactical seen " + string.Join(",", SeenByComputer())).TrimEnd());
         // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
@@ -484,6 +489,7 @@ public class BattleWatcher : MonoBehaviour
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         LandDeliveries(c, plan);
+        if (plan.Campaign) NationalSites.Sync(c, plan);
         if (plan.Campaign) Shipyard.Refresh();
         var orders = Session.Commands.Retasked.ToList();
         if (c.Phase == Phase.War) orders = orders.Union(FormComputer(c)).ToList();
@@ -689,6 +695,8 @@ public class BattleWatcher : MonoBehaviour
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
+        // Damage the game did to national sites since the last step counts before the rules run on.
+        NationalSites.Report(c);
         var timer = System.Diagnostics.Stopwatch.StartNew();
         parts.AddRange(AirJump.Report(plan));
         JumpDisplay.Begin(c, orders.Keys.Select(w => new JumpDisplay.Force
@@ -1114,7 +1122,8 @@ public class BattleWatcher : MonoBehaviour
             if (v?.Object != null && v.HasLiveTrack && byObject.TryGetValue(v.Object, out int id)) yield return id;
     }
 
-    /// <summary>Whether the two sides are in contact now.</summary>
+    /// <summary>Whether the two sides are in contact now: a weapon or air strike in flight, or a live track on an enemy ship,
+    /// submarine or land unit other than a national site.</summary>
     static bool InContact()
     {
         foreach (var (side, enemy) in new[] { (Globals._playerTaskforce, Globals._enemyTaskforce), (Globals._enemyTaskforce, Globals._playerTaskforce) })
@@ -1127,6 +1136,9 @@ public class BattleWatcher : MonoBehaviour
             {
                 var o = v?.Object;
                 if (o == null || o.IsDestroyed || o._taskforce != enemy || o is Aircraft || o is Helicopter) continue;
+                // Both sides know every national site all the time. A site counts only through a weapon or strike in
+                // flight against it, which the first check catches.
+                if (NationalSites.IsSite(o)) continue;
                 if (v.HasLiveTrack) return true;
             }
         }
@@ -1319,6 +1331,9 @@ public class BattleWatcher : MonoBehaviour
         if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }
         elapsed = lastContact = stepped = 0;
         held.Clear();
+        // Damage to national sites since the last step, from the last look at them.
+        NationalSites.Report(Session.Commands.Campaign);
+        NationalSites.Drop();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
     }
 }

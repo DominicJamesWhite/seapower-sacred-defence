@@ -65,8 +65,7 @@ Unusual delays are noted in each section. Where a normal figure can be told apar
 | fr_sa-321 | Super Frelon | South Africa | not found | 1967 | not found | — |
 | fr_alouette_III | Alouette III | any buyer | not found | not found | not found | — |
 | rn_frs1 | Sea Harrier FRS.51 | India | November 1979 | 27 January 1983 (handover in UK) | 38 | high |
-| raf_gr1 | Tornado IDS | Saudi Arabia | 26 September 1985 | 26 March 1986 | 6 | high |
-| raf_gr1 | Tornado GR1 | Royal Air Force | 29 July 1976 | 5 June 1979 (first production aircraft accepted) | 34 | medium |
+| raf_gr1 | Harrier GR.1 | Royal Air Force | early 1967 | 1 April 1969 (entered service) | 27 | medium |
 | rn_nimrod_mr1/mr2 | Nimrod MR1 | Royal Air Force | January 1966 | 2 October 1969 | 44 | high |
 | rn_nimrod_mr1/mr2 | Nimrod MR2 (conversion) | Royal Air Force | 1975 (programme start) | 23 August 1979 | about 44–55 | low |
 | rn_lynx_has2 | Lynx Mk 25 | Netherlands | November 1974 | 16 December 1976 | 25 | medium |
@@ -338,16 +337,14 @@ Sources:
 - Indian Navy: https://indiannavy.nic.in/node/14523 — "In November 1979, post government approval, Naval HQ placed an order for 06 Sea Harrier FRS Mk 51 fighters and 02 T Mk 60 Trainers"; "The first three Sea Harriers ... landed at Dabolim, Goa on 16 December 1983."
 - Search summary: "On January 27, 1983, the first Sea Harrier for the Indian Navy was officially handed over at a ceremony at Dunsfold."
 
-### Tornado (raf_gr1)
+### Harrier GR.1 (raf_gr1)
 
-- **Saudi Arabia.** The memorandum of understanding for 48 Tornado IDS and 24 ADV was signed on 26 September 1985. The first four IDS reached Dhahran on 26 March 1986. The gap is 6 months. This was unusual: Britain diverted Tornados from Royal Air Force production to Saudi Arabia, and British Aerospace replaced them later. Confidence: high.
-- **Royal Air Force.** The Batch 1 production contract was signed on 29 July 1976. The first production aircraft was accepted on 5 June 1979. The first went to the training unit at Cottesmore on 1 July 1980. The gap is 34 months to acceptance and 47 months to the unit. Confidence: medium.
+The game's raf_gr1 is the Harrier GR.1, not the Tornado.
+
+- **Royal Air Force.** The order for 60 production aircraft came in early 1967. The GR.1 entered service on 1 April 1969. The gap is about 27 months, from February 1967 as the middle of "early 1967". This was the first production order, not an order from a running line. Confidence: medium.
 
 Sources:
-- Aerospace Global News: https://aerospaceglobalnews.com/?p=19914 — "the first four IDS were delivered to King Abdul Aziz Air Base, at Dhahran on 26 March 1986."
-- Hansard, 30 June 1989: https://api.parliament.uk/historic-hansard/written-answers/1989/jun/30/tornado-aircraft — the decision "to divert a small number of Tornados to Saudi Arabia" was announced on 26 February 1986.
-- Hansard, 7 November 1986: https://api.parliament.uk/historic-hansard/written-answers/1986/nov/07/tornado-aircraft — British Aerospace to replace the diverted aircraft.
-- Key.aero: https://key.aero/article/raf-tornados-steadfast-strikers — production authorised in July 1976; first GR1 to the RAF in July 1980.
+- https://en.wikipedia.org/wiki/Hawker_Siddeley_Harrier: "An order for 60 production aircraft, designated as Harrier GR.1, was received in early 1967"; "it officially entered service with the RAF on 1 April 1969."
 
 ### Nimrod (rn_nimrod_mr1/mr2)
 

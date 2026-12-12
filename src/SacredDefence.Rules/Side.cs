@@ -3,10 +3,12 @@ using System.Linq;
 
 namespace SacredDefence;
 
-/// <summary>Missiles for the war stock, on order.</summary>
+/// <summary>Missiles for the war stock, on order from one supplier.</summary>
 public class StockOrder
 {
     public WeaponClass Class;
+    /// <summary>The nation that makes the rounds: the supplier of the units that fire them.</summary>
+    public string Supplier;
     public double Value;
     public int MonthsLeft;
 }
@@ -29,14 +31,28 @@ public class Side
     public int NextPatrolZone = 1;
     /// <summary>How each supplier sees this side, from -1 to 1.</summary>
     public Dictionary<string, double> Relations = new Dictionary<string, double>();
-    /// <summary>Suppliers that have stopped sending spare parts.</summary>
+    /// <summary>Suppliers that have stopped sending spare parts and missiles. Missiles already in store can still be used.</summary>
     public HashSet<string> SparesCut = new HashSet<string>();
     /// <summary>0 to 3. Each level costs money and narrows the error in what this side knows of the enemy.</summary>
     public int IntelLevel;
 
-    /// <summary>Missiles and torpedoes in store, by weapon class, as their value in millions. Stock on order.</summary>
-    public Dictionary<WeaponClass, double> Stock = new Dictionary<WeaponClass, double>();
+    /// <summary>Missiles and torpedoes in store, as their value in millions, by weapon class and by the supplier that
+    /// makes them. A unit reloads only from its own supplier's rounds: Styx in store cannot fill an Exocet launcher.
+    /// Stock on order.</summary>
+    public Dictionary<(WeaponClass Class, string Supplier), double> Stock = new Dictionary<(WeaponClass, string), double>();
     public List<StockOrder> StockOrders = new List<StockOrder>();
+
+    /// <summary>The value in store of one weapon class, from every supplier.</summary>
+    public double StockOf(WeaponClass c) => Stock.Where(kv => kv.Key.Class == c).Sum(kv => kv.Value);
+
+    /// <summary>The value in store of one weapon class from one supplier.</summary>
+    public double StockOf(WeaponClass c, string supplier) => Stock.TryGetValue((c, supplier), out var v) ? v : 0;
+
+    /// <summary>For the computer: the unit it is saving for, how many, and the month it chose it, or null.</summary>
+    public Item Plan;
+    public int PlanCount, PlanMonth;
+    /// <summary>For the computer: units past their life that its orders will replace, retired when each order arrives.</summary>
+    public Dictionary<Order, Unit> Replaces = new Dictionary<Order, Unit>();
     /// <summary>Credit for used ships, paid monthly.</summary>
     public List<Debt> Debts = new List<Debt>();
 
@@ -55,6 +71,12 @@ public class Side
 
     // Ledgers, in millions.
     public double SpentOnUnits, SpentOnRunning, SpentOnMissiles, SpentOnIntel, ValueLost;
+    /// <summary>The value its national sites have lost to damage, in millions, counted as the damage happens. Repairs do
+    /// not give it back.</summary>
+    public double SiteValueLost;
+    /// <summary>The ids of its sites in the order its crews repair them. Sites not listed come after, most valuable
+    /// first.</summary>
+    public List<int> RepairOrder = new List<int>();
 
     /// <summary>The names of the player's groups, by number. A group lives while any unit afloat belongs to it.</summary>
     public Dictionary<int, string> GroupNames = new Dictionary<int, string>();
@@ -84,6 +106,10 @@ public class Side
 
 
     public bool WillSell(Item item) => RelationWith(item.Supplier) >= Tuning.RefuseBelow;
+
+    /// <summary>Whether a supplier will send missiles now: it must be willing to sell, and must not have stopped spare parts.</summary>
+    public bool WillSupply(string supplier) =>
+        supplier == Suppliers.Local || RelationWith(supplier) >= Tuning.RefuseBelow && !SparesCut.Contains(supplier);
 
     /// <summary>Records a purchase's effect on suppliers' views.</summary>
     public void NoteBought(Item item)

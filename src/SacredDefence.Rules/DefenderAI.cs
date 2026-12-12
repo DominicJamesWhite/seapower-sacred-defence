@@ -7,7 +7,7 @@ namespace SacredDefence;
 /// <summary>
 /// The computer's defender, when the human attacks. It plays one of three of the console app's scripted strategies,
 /// drawn for each campaign: denial, balanced or air, the three that won most often in its sweeps. Each month it asks for
-/// money while support allows, spends down to a reserve, and stations its forces; in war it restations them every 30
+/// money while support allows, buys within its means, and stations its forces; in war it restations them every 30
 /// days and hands idle aircraft to the Air Staff every day.
 /// </summary>
 public class DefenderAI
@@ -29,27 +29,15 @@ public class DefenderAI
         (Name, buys) = Doctrines[new Random(seed ^ 0x51d3).Next(Doctrines.Length)];
     }
 
-    /// <summary>Spends down to a reserve of six months' running costs, up to three orders a month.</summary>
+    /// <summary>Keeps a reserve of six months' running costs, tops up its war stock, and buys as the computer does: one
+    /// planned unit at a time, by its doctrine, saving for it (Campaign.ComputerBuys).</summary>
     public void Month(Campaign c)
     {
         var side = c.Player;
         c.AskBudget(c.Support >= 0.6 ? 0.25 : c.Support < 0.4 ? 0 : c.BudgetExtra);
         double reserve = side.Afloat.Sum(u => u.RunningCostPerYear) / 2 + 50;
         c.TopUpStock(side, 1, reserve);
-        for (int n = 0; n < 3; n++)
-        {
-            double money = side.Treasury - reserve;
-            var options = c.Catalogue.Where(i => buys.ContainsKey(i.Kind) && i.CanOrder && i.Price <= money && side.WillSell(i)
-                                                 && Campaign.CanCrew(side, i)).ToList();
-            if (options.Count == 0) return;
-            var kinds = options.Select(i => i.Kind).Distinct().ToList();
-            double roll = rng.NextDouble() * kinds.Sum(k => buys[k]);
-            string kind = kinds.Last();
-            foreach (var k in kinds)
-                if ((roll -= buys[k]) <= 0) { kind = k; break; }
-            var ofKind = options.Where(i => i.Kind == kind).ToList();
-            c.Buy(side, ofKind[rng.Next(ofKind.Count)]);
-        }
+        c.DefenderBuys(buys, reserve, rng);
     }
 
     /// <summary>Shore sites and submarines at the objective, surface ships in home waters, minelayers to a minefield

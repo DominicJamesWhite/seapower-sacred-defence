@@ -248,7 +248,7 @@ usaf_e-3a,82,USD,1977,high,unit procurement cost from the SAR of 31 Mar 1977 for
 usaf_f-4e,3.71,USD,1970,high,FMS flyaway unit price for aircraft ordered before 31 Dec 1970 (FRUS 1969-76 vol E-4 doc 103)
 usaf_f-5e,1.64,USD,1972,medium,flyaway cost of 28 F-5E from US production $45.9m / 28 (FRUS 1969-76 vol XVII doc 268)
 rn_lynx_has2,20.7,FRF,1979,medium,French Navy 14 Lynx for 290 MFRF programme authorisation; spares separate (French Senate report no. 77 1978-79 annex 8)
-raf_gr1,13,GBP,1982,high,unit production cost excluding support weapons and spares at Sep 1982 prices (Hansard 28 Mar 1983)
+raf_gr1,2.8,USD,1968,medium,"Harrier GR.1: ""Price is $2.8 million each"" after the RAF order for 60 is filled (Aviation Week & Space Technology 29 Jan 1968); a maker's export price"
 fr_sa-321,1.0,USD,1967,medium,South Africa 16 Super Frelons for $16.0m / 16 (CIA ER IM 72-151 Oct 1972)
 raaf_f-111c,10.87,AUD,1973,medium,final programme cost A$260.963m / 24; programme unit cost with spares and training (Australian Hansard HoR 15 Apr 1980)
 usa_mim-23_launcher,30,USD,1979,high,One Hawk battery of six launchers costs about dols 30 million; missiles priced separately (FRUS 1977-80 vol XVIII doc 32)
@@ -531,3 +531,11 @@ w:wp_as-11,0.288,USD,1984,guess,as the HARM
 w:pla_yj-1,0.5,USD,1988,guess,as the YJ-8 estimate in costs.csv
 w:fr_f17*,0.675,USD,1985,medium,$650000-700000 in mid-1980s dollars (Forecast International; prices-weapons-2.md)
 w:knm_penguin*,1.566,USD,1992,low,"US Navy production unit cost for 101 helicopter Mk 2 Mod 7, then-year dollars, year assumed (GAO NSIAD-95-95); a small late run, so likely high"
+w:wp_sa-3,0.03,USD,1966,guess,"as the SA-2's Soviet export price in costs.csv: a smaller missile of the same maker and years; no source found"
+w:wp_sa-6,0.06,USD,1977,guess,"as the Improved Hawk in costs.csv, a mobile missile of the same size and years; no source found"
+w:wp_as-6,0.4,USD,1975,guess,"two-thirds of the AS-4 estimate in costs.csv: a missile two-thirds its weight; no source found"
+w:pla_type-2,0.001,USD,1975,guess,as the other iron bombs in costs.csv
+w:rn_sea_skua,0.1,USD,1982,guess,"a light anti-ship missile, as the Sea Killer 2 in costs.csv. Hansard (30 Mar 1981) gives only the whole programme, development included: 200m pounds at September 1980 prices"
+w:wp_at-2,0.108,SUR,1985,guess,"a 533 mm anti-submarine homing torpedo, as the SET-65 in costs.csv; no source found"
+w:wp_umgt-1,0.108,SUR,1985,guess,"an anti-submarine homing torpedo of the 1980s, as the SET-65 in costs.csv; no source found"
+w:ger_sst4,0.5,USD,1989,guess,"the export version of the Seal (DM2), as the DM2 in costs.csv; no source found"

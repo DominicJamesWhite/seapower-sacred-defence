@@ -28,11 +28,11 @@ public class PatrolZone
     /// <summary>For a combat air patrol: the task force it follows, or 0. Its fighters then guard the area the task force is
     /// in, wherever it goes.</summary>
     public int Parent;
-    /// <summary>For a minefield: its corners in km, the mines in it, the mines in the lane the enemy sweeps through it, and
-    /// whether the enemy knows of it, from a hit or from sweeping.</summary>
+    /// <summary>For a minefield: its corners in km, the mines in it, the mines in the lane the enemy sweeps through it,
+    /// whether it is known, from a hit, from sweeping or from a declaration, and whether its side has declared it.</summary>
     public List<(double x, double y)> Corners = new List<(double x, double y)>();
     public double Mines, LaneMines;
-    public bool Known;
+    public bool Known, Declared;
 }
 
 /// <summary>
@@ -343,7 +343,7 @@ public partial class Campaign
             {
                 ZoneType.CombatAirPatrol => u.Item.Kind == "fighter",
                 ZoneType.MaritimePatrol => Searcher(u),
-                ZoneType.AntiSurface => Striker(u) || u.Item.Kind == "fighter",
+                ZoneType.AntiSurface => AttacksShips(u) || u.Item.Kind == "fighter",
                 _ => false,
             };
             if (!fits) return $"Can not assign {u.Name} to {z.Name}. Type mismatch.";
@@ -469,7 +469,7 @@ public partial class Campaign
                     break;
                 case ZoneType.AntiSurface:
                 {
-                    var strikers = planes.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
+                    var strikers = planes.Where(u => AttacksShips(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
                     if (strikers.Count == 0) break;
                     int best = -1;
                     double bestValue = 0;
@@ -508,7 +508,7 @@ public partial class Campaign
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (!MayAttack(Human, zone)) return "Your rules of engagement do not allow attacks there.";
         var ready = Grounded(Human).Where(planes.Contains).Where(u => Reaches(Human, u, zone)).ToList();
-        var strikers = ready.Where(u => Striker(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
+        var strikers = ready.Where(u => AttacksShips(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         if (strikers.Count == 0) return "None of those aircraft is ready, armed against ships and in reach.";
         var go = ready.Where(u => strikers.Contains(u) || u.Item.Kind == "fighter").ToList();
         Launch(Human, Mission.Strike, zone, go);
@@ -554,15 +554,16 @@ public partial class Campaign
     // ---------- Cancelling a purchase ----------
 
     /// <summary>
-    /// Cancels a new ship or other item on order. The money for work not yet done comes back: all of it if building has not
-    /// started, nothing once it is finished. A second-hand ship cannot be cancelled: it has been paid for or is on credit.
+    /// Cancels a new ship or other item on order. What was paid beyond the work done comes back. A second-hand ship cannot be
+    /// cancelled: it has been paid for or is on credit.
     /// </summary>
     public string CancelOrder(Order order, out double refund)
     {
         refund = 0;
         if (!Human.Orders.Contains(order)) return "No such order.";
         if (order.UsedAgeYears >= 0) return "A second-hand ship cannot be cancelled.";
-        refund = order.Item.Price * Math.Clamp((double)order.MonthsLeft / Math.Max(1, order.Item.BuildMonths), 0, 1);
+        double done = 1 - Math.Clamp((double)order.MonthsLeft / Math.Max(1, order.Item.BuildMonths), 0, 1);
+        refund = Math.Max(0, order.Paid - order.Price * done);
         Human.Orders.Remove(order);
         Human.Treasury += refund;
         Human.SpentOnUnits -= refund;

@@ -17,8 +17,8 @@ public class Contact
 /// <summary>
 /// The war runs on a clock, in steps of ten minutes.
 /// <list type="bullet">
-/// <item>Each step, ships sail towards their orders at their cruising speed, both sides search, aircraft fly, and fleets
-/// that meet may fight. A battle stops the clock until it is settled.</item>
+/// <item>Each step, ships sail towards their orders at their cruising speed, both sides search, and aircraft fly. The
+/// rules fight no battle: in the game a time jump stops where a fight starts, and the game fights it.</item>
 /// <item>Each hour, the enemy's commanders and the player's minelayers give their orders.</item>
 /// <item>Each midnight, the day's accounts are kept: money, upkeep, weather, politics, repairs, control of the sea, the
 /// enemy's aim and will, and ceasefires.</item>
@@ -54,12 +54,12 @@ public partial class Campaign
 
     /// <summary>
     /// Runs the war on by one step of ten minutes, or keeps midnight's accounts when midnight comes. Returns false, and does
-    /// nothing, when not at war or while a battle waits to be settled: settle each in PendingBattles, by AutoBattle or by
-    /// ApplyBattle, then step again.
+    /// nothing, when not at war or while the tactical view is open. Nothing fights in these steps: the game fights every
+    /// battle.
     /// </summary>
     public bool Step()
     {
-        if (!AtWar || PendingBattles.Count > 0 || InTactical) return false;
+        if (!AtWar || InTactical) return false;
         // Midnight's accounts take a step of their own, which takes no time.
         if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
         {
@@ -69,19 +69,9 @@ public partial class Campaign
             return true;
         }
         if (Phase == Phase.War) WarStep();
+        SiteStep();
         WarMinute += Tuning.StepMinutes;
         return true;
-    }
-
-    /// <summary>Runs the war on to the next midnight's accounts, settling every battle with the auto-resolve.</summary>
-    public void AdvanceDay()
-    {
-        int day = WarDay;
-        while (AtWar && WarDay == day && !InTactical)
-        {
-            foreach (var e in PendingBattles.ToList()) AutoBattle(e.Id);
-            Step();
-        }
     }
 
     /// <summary>The units in the tactical view while it is open, or null. They move, search and fight there, so the campaign
@@ -233,6 +223,7 @@ public partial class Campaign
             Sweep((double)Tuning.StepMinutes / Tuning.MinutesPerDay);
             LayMines();
         }
+        if (AtWar) SiteStep();
         if (AtWar) WarMinute += Tuning.StepMinutes;
         else if (Phase == Phase.Peace)
         {
@@ -298,8 +289,11 @@ public partial class Campaign
     /// <item>A jump stops when the phase changes: the war starts, a ceasefire starts or ends, or the war ends. In war it
     /// also stops when one of the human's ships is hit, when the human first tracks an enemy ship it did not track as the
     /// jump began, at a battle with a unit not already in contact then, or when a strike nears its target or a patrol
-    /// nears enemy fighters. The human's ships listen for submarines by
-    /// sonar, as SearchSubmarines does. Whatever follows is the game's to fight.</item>
+    /// nears enemy fighters. Both sides listen for submarines by sonar, as SearchSubmarines does. Whatever follows is the
+    /// game's to fight.</item>
+    /// <item>After those, in war, it stops when intelligence warns of a raid on one of the human's sites, when one of its
+    /// sites loses health, or when one of its ships or submarines first comes within reach of an enemy site that its
+    /// weapons can hit and its rung opens. The human's forces never fire on a site in a jump.</item>
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
@@ -342,11 +336,13 @@ public partial class Campaign
         if (Phase == Phase.War)
         {
             FindBattles();
-            standing.UnionWith(PendingBattles.SelectMany(e => e.Units));
-            PendingBattles.Clear();
+            standing.UnionWith(fights.SelectMany(e => e.Units));
+            fights.Clear();
             SearchSubmarines(Human, Computer);
             trackedAtStart.UnionWith(Computer.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && Tracked(Human, u)));
         }
+        // The human's ships already within reach of an open enemy site as the jump starts: they do not stop it again.
+        var reachAtStart = new HashSet<(Unit, Site)>(SiteReach());
         string Jumped(int m) => $"Time jumped {(m + 30) / 60} h.";
         var wasJumping = jumping;
         jumping = true;
@@ -391,6 +387,7 @@ public partial class Campaign
                     if (WarMinute % 60 == 0) FollowStanding();
                     double hours = Tuning.StepMinutes / 60.0, share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
                     var hurt = Human.Afloat.Where(u => !u.Item.IsAircraft && !u.Sunk).ToDictionary(u => u, u => u.Damage);
+                    var siteHealth = SitesOf(Human).ToDictionary(s => s, s => s.Health);
                     Move(Player, hours);
                     Move(Neighbour, hours);
                     FuelOrders(Player);
@@ -402,19 +399,47 @@ public partial class Campaign
                         Search(Player, Neighbour, share);
                         Search(Neighbour, Player, share);
                         SearchSubmarines(Human, Computer);
+                        SearchSubmarines(Computer, Human);
                         FindBattles();
                     }
                     AirStep();
+                    SiteStep();
                     WarMinute += Tuning.StepMinutes;
                     // The jump stops, in this order, when one of the human's ships is hit, as by a mine; when the human
                     // first tracks an enemy ship; or at a battle with a unit not in contact as the jump began, as when an
                     // unseen submarine fires. The battle is fought in the game.
                     var hit = hurt.Keys.FirstOrDefault(u => u.Sunk || u.Damage > hurt[u] + 1e-9);
                     var seen = war ? Computer.Afloat.FirstOrDefault(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
-                    var fresh = PendingBattles.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
-                    PendingBattles.Clear();
+                    var fresh = fights.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
+                    // An enemy ship come to fire on one of the human's sites: the game fights it.
+                    var raider = raidersInReach.FirstOrDefault();
+                    seen ??= raider;
+                    fights.Clear();
+                    // Then, after those, when intelligence warns of a raid on one of the human's sites, when one of its
+                    // sites loses health, or when one of its forces first comes within reach of an open enemy site. The
+                    // deputy answers none of them: the human decides.
+                    var warned = warnedThisStep.FirstOrDefault();
+                    var struck = siteHealth.Keys.FirstOrDefault(s => s.Health < siteHealth[s] - 1e-9);
+                    var reach = war ? SiteReach().FirstOrDefault(p => !reachAtStart.Contains(p)) : default;
                     jumpMinute = done + step;
                     NoteChanges();
+                    if (hit == null && seen == null && fresh == null && airStop == null && (warned != null || struck != null || reach.Item1 != null))
+                    {
+                        done += Tuning.StepMinutes;
+                        var site = warned?.Site ?? struck ?? reach.Item2;
+                        LastJump.Stop = warned != null ? JumpStop.Warning : struck != null ? JumpStop.SiteHit : JumpStop.InReach;
+                        LastJump.StopSite = site;
+                        LastJump.StopWarning = warned;
+                        LastJump.StopUnit = warned == null && struck == null ? reach.Item1 : null;
+                        (LastJump.StopX, LastJump.StopY) = (site.X, site.Y);
+                        Say(LastJump.Stop switch
+                        {
+                            JumpStop.Warning => $"Warning: {site.Name}. {Jumped(done)}",
+                            JumpStop.SiteHit => $"{site.Name} {(site.Destroyed ? "destroyed" : "hit")}. {Jumped(done)}",
+                            _ => $"{reach.Item1.Name} in reach of {site.Name}. {Jumped(done)}",
+                        }, LogKind.War, Theatre.AreaAt(site.X, site.Y));
+                        break;
+                    }
                     if (hit != null || seen != null || fresh != null || airStop != null)
                     {
                         done += Tuning.StepMinutes;
@@ -494,7 +519,8 @@ public partial class Campaign
         }
         if (PeaceMinute < Tuning.DaysPerMonth * day) return;
         PeaceMinute -= Tuning.DaysPerMonth * day;
-        AdvanceMonth();
+        // Ships have sailed through the month step by step, so only the accounts are left.
+        MonthAccounts();
     }
 
     /// <summary>Whether a jump is running: ships in the tactical view are moved by the rules, not by the game.</summary>
@@ -514,24 +540,11 @@ public partial class Campaign
             u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
             u.Route.Clear();
         }
-        int monthEnd = Today + Tuning.DaysPerMonth;
-        foreach (var side in new[] { Player, Neighbour })
-            foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !played.Contains(u) && !u.InRefit
-                                                     && u.ArrivesDay <= monthEnd).OrderBy(u => u.Id).ToList())
-            {
-                // Arrived during the month: from here it counts as in the theatre, so ships after it take other berths.
-                u.ArrivesDay = Math.Min(u.ArrivesDay, Today);
-                u.PassageDaysLeft = 0;
-                var (gx, gy) = Goal(u);
-                (u.X, u.Y) = (gx, gy);
-                bool known = u.Destination >= 0 && u.Destination < Theatre.Areas.Count && Theatre.IsSea(u.Destination);
-                u.Zone = u.PlacedIn = known ? u.Destination : Theatre.AreaAt(gx, gy);
-                u.Route.Clear();
-            }
+        PlaceAtGoals(Today + Tuning.DaysPerMonth);
         var enemy = played.Where(u => Computer.Units.Contains(u) && (u.Item.IsSurface || u.Item.IsSubmarine)).ToList();
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY, u.FleetKnots, u.Group));
         PeaceMinute %= Tuning.MinutesPerDay;
-        AdvanceMonth();
+        MonthAccounts();
         SyncPlayed();
         foreach (var u in enemy)
         {
@@ -581,8 +594,9 @@ public partial class Campaign
         LayMines();
         Search(Player, Neighbour, share);
         Search(Neighbour, Player, share);
+        SearchSubmarines(Player, Neighbour);
+        SearchSubmarines(Neighbour, Player);
         AirStep();
-        FindBattles();
     }
 
     // ---------- Midnight ----------
@@ -594,10 +608,12 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * (side == Player ? TradeShare * (1 - (1 - SailingShare) * Tuning.BlockadeIncomeLoss) : 1);
+            // Each side's income falls with the income its damaged sites no longer bring in; the defender's also with its trade.
+            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * SiteIncomeShare(side)
+                             * (side == Player ? TradeShare * (1 - (1 - SailingShare) * Tuning.BlockadeIncomeLoss) : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
-            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); }
+            if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); FitCosts(side); }
             TrainCrews(side, 1.0 / 365);
             Upkeep(side);
             AircraftAvailability(side);
@@ -609,6 +625,7 @@ public partial class Campaign
             defender.Air(this);
         }
         SpareParts();
+        SitesDay();
 
         if (Phase == Phase.Ceasefire)
         {
@@ -650,8 +667,12 @@ public partial class Campaign
         UpdateControl();
         Land();
         bool met = AimMet(out string how);
+        // The attacker's will falls with the day's losses: its ships' value lost, and on its own, the change since the last
+        // day's end in the will its damaged economic sites take (SiteWillLoss), which repairs give back.
         Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBeforeToday) / Math.Max(1, resolveAtWarStart * 2))
-                * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1);
+                * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1)
+                + SiteWillLoss - siteLostBeforeToday;
+        siteLostBeforeToday = SiteWillLoss;
 
         if (met) End(false, $"{how} You have lost the war.", $"{how} You have won the war.");
         else if (Will <= 0) End(true, $"{AttackerName(true)} gives up. You have won the war.", "Your government gives up the war. You have lost the war.");
@@ -659,12 +680,18 @@ public partial class Campaign
             End(true, $"{AttackerName(true)} has no warships left. You have won the war.", "You have no warships left. You have lost the war.");
         else if (Pressure >= 1)
         {
+            // The last forced ceasefire ends the war as it stands. The attacker has not met its aim, so it has lost.
+            Ceasefires++;
+            if (Ceasefires >= Tuning.CeasefiresToEndWar)
+            {
+                End(true, $"Outside powers impose a lasting ceasefire. {AttackerName(true)} has not got what it wanted. You have won the war.",
+                    "Outside powers impose a lasting ceasefire before you met your aim. You have lost the war.");
+                return;
+            }
             Phase = Phase.Ceasefire;
             CeasefireDaysLeft = Tuning.CeasefireDays;
-            Ceasefires++;
-            Will = Math.Min(1, Will + Tuning.WillRecovery);
             LandAllFlights();
-            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm.", LogKind.War);
+            Say($"Outside pressure forces a ceasefire for {Tuning.CeasefireDays} days. Both sides repair and rearm. If pressure forces another, the war ends as it stands.", LogKind.War);
         }
     }
 
@@ -852,7 +879,7 @@ public partial class Campaign
                     km = Advance(u, Theatre.Areas[u.Zone].X, Theatre.Areas[u.Zone].Y, km);
                     if (km <= 0) break;
                     double days = Theatre.DistanceKm(u.Zone, next) / KmPerDay(u);
-                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => s.Item.IsSupply && s != u && Alongside(s, u));
+                    bool escorted = u.Item.IsSupply || side.Afloat.Any(s => CanRefuel(s, u));
                     if (!escorted && !CanStayOut(u, days)) break;
                     u.PassageTo = next;
                     u.PassageDaysLeft = (int)Math.Ceiling(days);
@@ -1022,7 +1049,7 @@ public partial class Campaign
                 continue;
             }
             // A supply ship alongside fills it up at midnight.
-            if (side.Afloat.Any(s => s.Item.IsSupply && s.Crew != Crew.None && !s.InRefit && s != u && Alongside(s, u))) continue;
+            if (side.Afloat.Any(s => CanRefuel(s, u))) continue;
             u.Refuelling = true;
             u.Destination = NearestPort(side, u.Zone);
             low.Add(u);
@@ -1036,13 +1063,14 @@ public partial class Campaign
     // ---------- Searching ----------
 
     /// <summary>
-    /// How far a unit sees ships: its sea-search radar, cut by the horizon from its height. A submarine sees to its
-    /// periscope's horizon. An aircraft with no sea-search radar searches by eye.
+    /// How far a unit sees ships: its sea-search radar, cut by the horizon from its height. A submarine hears ships by its
+    /// passive sonar, out to its rated range, or sees them to its periscope's horizon if that is further. An aircraft with
+    /// no sea-search radar searches by eye.
     /// </summary>
     static double Reach(Unit u)
     {
         if (u.Item.IsAircraft) return u.Item.SurfaceRadarKm > 0 ? Math.Min(u.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
-        if (u.Item.IsSubmarine) return Tuning.SubmarineHorizonKm;
+        if (u.Item.IsSubmarine) return Math.Max(Tuning.SubmarineHorizonKm, u.Item.SonarPassiveKm);
         return Math.Min(u.Item.SurfaceRadarKm, u.Item.IsShore ? Tuning.ShoreHorizonKm : Tuning.ShipHorizonKm);
     }
 
@@ -1078,21 +1106,22 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// A side listens for the enemy's submarines at sea. Each of its ships and submarines with a sonar searches out to its
-    /// sonar's longest range, from the game's data. Each step, an enemy submarine within reach is found with the searcher's
-    /// readiness as the chance, as Search does for ships. Run only in time jumps: elsewhere the game's sensors do this.
+    /// A side listens for the enemy's submarines at sea, every step of war away from the tactical view, where the game's
+    /// sensors do this. Each of its ships and submarines with a sonar listens: see WeaponReach.HearsKm. A ship also searches with
+    /// active sonar. A submarine on station creeps at Tuning.SubQuietKnots; one on its way is louder, at its transit speed.
+    /// Each step, each listener finds an enemy submarine with Tuning.SonarSearchChance times its readiness as the chance,
+    /// less as the submarine lies further beyond its hearing. Aircraft hunt submarines in the air staff's rules.
     /// </summary>
     void SearchSubmarines(Side side, Side enemy)
     {
         var targets = enemy.Afloat.Where(u => u.Item.IsSubmarine && Theatre.IsSea(u.Zone) && !u.Sunk && u.ArrivesDay <= Today).ToList();
         if (targets.Count == 0) return;
-        var ears = side.Afloat.Where(u => !u.Item.IsAircraft && !u.Item.IsShore && u.Item.SonarKm > 0 && Theatre.IsSea(u.Zone)
-                                          && u.Crew != Crew.None && !u.InRefit && u.Readiness > 0 && u.ArrivesDay <= Today).ToList();
+        var ears = side.Afloat.Where(u => !u.Item.IsAircraft && !u.Item.IsShore && (u.Item.SonarActiveKm > 0 || u.Item.SonarPassiveKm > 0)
+                                          && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.Readiness > 0 && u.ArrivesDay <= Today).ToList();
         foreach (var t in targets)
         {
-            double miss = 1;
-            foreach (var u in ears)
-                if ((t.X - u.X) * (t.X - u.X) + (t.Y - u.Y) * (t.Y - u.Y) <= u.Item.SonarKm * u.Item.SonarKm) miss *= 1 - u.Readiness;
+            double knots = t.Zone == t.Destination ? Tuning.SubQuietKnots : Knots(t), miss = 1;
+            foreach (var u in ears) miss *= 1 - WeaponReach.FindChance(u, t, knots, Tuning.SonarSearchChance);
             if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
         }
     }
@@ -1114,13 +1143,6 @@ public partial class Campaign
         }
     }
 
-    /// <summary>A side learns that enemy ships it saw in an area have left it.</summary>
-    void Forget(Side side, int zone)
-    {
-        if (!contacts.TryGetValue(side, out var seen)) return;
-        foreach (var c in seen.Values.Where(c => c.Zone == zone && c.Unit.Zone != zone).ToList()) seen.Remove(c.Unit);
-    }
-
     bool Fresh(Contact c) => !c.Unit.Sunk && WarMinute - c.Minute <= Tuning.ContactMinutes;
 
     /// <summary>The enemy units a side has seen lately, with where and when it last saw each.</summary>
@@ -1131,17 +1153,20 @@ public partial class Campaign
     bool Tracked(Side side, Unit enemy) =>
         contacts.TryGetValue(side, out var seen) && seen.TryGetValue(enemy, out var c) && !enemy.Sunk && WarMinute - c.Minute <= Tuning.StepMinutes;
 
-    // ---------- Battles ----------
+    // ---------- Where fights start ----------
 
-    /// <summary>Battles waiting to be settled. The clock waits for them.</summary>
-    public readonly List<Engagement> PendingBattles = new List<Engagement>();
+    /// <summary>The fights found in this step of a time jump. The rules do not fight them: the jump stops, and the game
+    /// fights them. Cleared at the end of each step.</summary>
+    readonly List<Engagement> fights = new List<Engagement>();
     int nextBattleId = 1;
-    /// <summary>The war minute each unit last fought.</summary>
+    /// <summary>The war minute each unit last fought, as the game reports it.</summary>
     readonly Dictionary<Unit, int> lastFought = new Dictionary<Unit, int>();
 
-    /// <summary>Whether a unit can open fire on ships: it has anti-ship rounds, a crew, and is not sheltering or held back.</summary>
+    /// <summary>Whether a unit can open fire: it has anti-ship rounds, a warship's gun or anti-submarine weapons, a crew,
+    /// and is not sheltering or held back.</summary>
     bool CanOpenFire(Side side, Unit u) =>
-        (u.Item.IsSurface || u.Item.IsBattery || u.Item.IsSubmarine) && u.RoundsOf(WeaponClass.AntiShip) > 0 && Theatre.IsSea(u.Zone)
+        (u.Item.IsSurface || u.Item.IsBattery || u.Item.IsSubmarine) && Theatre.IsSea(u.Zone)
+        && (u.RoundsOf(WeaponClass.AntiShip) > 0 || u.Item.IsWarship && u.Item.Gun.Power > 0 || WeaponReach.AntiSubReach(u) > 0)
         && u.Crew != Crew.None && !u.InRefit && !(Rough && u.Item.Kind == "boat");
 
     /// <summary>Units that can take part in a battle: ships, submarines and shore sites at sea, not on passage.</summary>
@@ -1149,26 +1174,28 @@ public partial class Campaign
         side.Afloat.Where(u => !u.Item.IsAircraft && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.ArrivesDay <= Today && !SiteAway(u));
 
     /// <summary>
-    /// A battle starts when a unit that can fire on ships has a current track on an enemy ship within its weapons' range.
-    /// Everyone within reach joins it: units within sight of one already in it, and enemies within each other's weapon
-    /// range. Units that have just fought each other do not start another battle between them for a while.
+    /// Finds where fights start, into fights. A fight starts when a unit that can fire has a current track on an enemy ship
+    /// or submarine within the reach of a weapon that can hit it: see WeaponReach.Reaches. A tracked submarine is a target
+    /// for ships with anti-submarine weapons and for submarines. Others join it: see Joins. Units that fought lately in the
+    /// game do not start another fight between them for a while. The rules fight none of them: a time jump stops at the
+    /// first, and the game fights it.
     /// </summary>
     void FindBattles()
     {
-        var busy = new HashSet<Unit>(PendingBattles.SelectMany(e => e.Units));
+        var busy = new HashSet<Unit>(fights.SelectMany(e => e.Units));
         foreach (var (side, enemy) in new[] { (Player, Neighbour), (Neighbour, Player) })
         {
-            var targets = enemy.Afloat.Where(u => u.Item.IsSurface && Theatre.IsSea(u.Zone) && Tracked(side, u)).ToList();
+            var targets = enemy.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && Theatre.IsSea(u.Zone) && Tracked(side, u)).ToList();
             if (targets.Count == 0) continue;
             foreach (var shooter in side.Afloat.Where(u => CanOpenFire(side, u)).ToList())
             {
                 if (busy.Contains(shooter)) continue;
-                var target = targets.FirstOrDefault(t => !busy.Contains(t) && Battle.InRange(shooter, t)
+                var target = targets.FirstOrDefault(t => !busy.Contains(t) && WeaponReach.Reaches(shooter, t, true)
                     && !(side == Player && !PlayerMayAttackAt(t.X, t.Y))
                     && !(Recent(shooter) && Recent(t)));
                 if (target == null) continue;
                 var e = Engage(shooter, target, busy);
-                PendingBattles.Add(e);
+                fights.Add(e);
                 busy.UnionWith(e.Units);
             }
         }
@@ -1176,7 +1203,7 @@ public partial class Campaign
 
     bool Recent(Unit u) => lastFought.TryGetValue(u, out int at) && WarMinute - at < Tuning.BattleGapMinutes;
 
-    /// <summary>A battle between a shooter and its target, with everyone within reach of either.</summary>
+    /// <summary>A fight between a shooter and its target, with everyone within reach of either.</summary>
     Engagement Engage(Unit shooter, Unit target, HashSet<Unit> busy)
     {
         var members = new HashSet<Unit> { shooter, target };
@@ -1193,25 +1220,29 @@ public partial class Campaign
                 grew = true;
             }
         }
-        foreach (var u in members) lastFought[u] = WarMinute;
         double x = (shooter.X + target.X) / 2, y = (shooter.Y + target.Y) / 2;
-        var e = new Engagement { Id = nextBattleId++, X = x, Y = y, Zone = Theatre.AreaAt(x, y), Minute = WarMinute, Units = members.ToList() };
-        e.PlayerFound = members.Any(u => Neighbour.Units.Contains(u) && Tracked(Player, u));
-        e.EnemyFound = members.Any(u => Player.Units.Contains(u) && Tracked(Neighbour, u));
-        return e;
+        return new Engagement { Id = nextBattleId++, X = x, Y = y, Zone = Theatre.AreaAt(x, y), Minute = WarMinute, Units = members.ToList() };
     }
 
-    /// <summary>Whether a unit joins a battle through one of its members: a friend within sight of it, or an enemy within
-    /// either's weapon range.</summary>
-    static bool Joins(Unit u, Unit member, bool friends)
+    /// <summary>
+    /// Whether a unit joins a fight through one of its members:
+    /// <list type="bullet">
+    /// <item>a friend in formation with it, within Tuning.FormationKm, or one whose anti-air missiles cover it;</item>
+    /// <item>an enemy that can fire on it, or that it can fire on, with a weapon that reaches and a track by the firer's
+    /// side (WeaponReach.Reaches). A submarine reaches only as far as its torpedoes run, or its missiles with a track.</item>
+    /// </list>
+    /// Weapon range alone does not draw a unit in, so a fight does not chain across hundreds of km.
+    /// </summary>
+    bool Joins(Unit u, Unit member, bool friends)
     {
-        double km = Battle.Km(u, member);
-        if (friends) return km <= Tuning.ShipHorizonKm;
-        return km <= Math.Max(Tuning.ShipHorizonKm, Math.Max(u.Item.RangeOf(WeaponClass.AntiShip), member.Item.RangeOf(WeaponClass.AntiShip)));
+        if (friends) return WeaponReach.Km(u, member) <= Tuning.FormationKm || WeaponReach.Defends(u, member);
+        var us = Player.Units.Contains(u) ? Player : Neighbour;
+        var them = us == Player ? Neighbour : Player;
+        return WeaponReach.Reaches(u, member, Tracked(us, member)) || WeaponReach.Reaches(member, u, Tracked(them, u));
     }
 }
 
-/// <summary>A battle waiting to be settled: where it is, and every unit taking part.</summary>
+/// <summary>Where a fight starts or is fought: its middle, and every unit taking part.</summary>
 public class Engagement
 {
     public int Id;
@@ -1219,6 +1250,4 @@ public class Engagement
     public double X, Y;
     public int Zone, Minute;
     public List<Unit> Units;
-    /// <summary>Whether each side had a track on the other when it began.</summary>
-    public bool PlayerFound, EnemyFound;
 }

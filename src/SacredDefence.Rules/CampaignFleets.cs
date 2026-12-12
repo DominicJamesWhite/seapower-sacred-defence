@@ -201,20 +201,32 @@ public partial class Campaign
     }
 
     /// <summary>The attacker's submarines spread over the areas round its goal and the defender's waters: each takes the area
-    /// with the fewest, its goal first.</summary>
+    /// with the fewest, its goal first. A damaged one goes home to be mended.</summary>
     void SubmarineOrders()
     {
+        SubmarinesHome(Neighbour, Theatre.AttackerPort);
         foreach (var u in subAreas.Keys.Where(u => u.Sunk || u.Retired).ToList()) subAreas.Remove(u);
         int waters = Theatre.DefenderWaters;
         var areas = Theatre.SeaAreas.Where(a => !Theatre.IsPort(a) && (a == PlanArea || a == waters
                 || Theatre.Steps(a, PlanArea) <= Tuning.SubmarineSpreadSteps || Theatre.Steps(a, waters) <= Tuning.SubmarineSpreadSteps))
             .OrderBy(a => a == PlanArea ? 0 : a == waters ? 1 : 2).ThenBy(a => Theatre.Steps(a, Theatre.DefenderPort)).ThenBy(a => a).ToList();
         if (areas.Count == 0) areas.Add(waters);
-        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine && CanSail(u)).OrderBy(u => u.Id))
+        foreach (var sub in Neighbour.Afloat.Where(u => u.Item.IsSubmarine && CanSail(u) && Fit(u)).OrderBy(u => u.Id))
         {
             if (!subAreas.TryGetValue(sub, out int area))
                 subAreas[sub] = area = areas.OrderBy(a => subAreas.Values.Count(x => x == a)).First();
             Send(sub, area);
+        }
+    }
+
+    /// <summary>A side's damaged submarines, not fit to fight (see Fit), go home to be mended, and give up their areas.</summary>
+    void SubmarinesHome(Side side, int port)
+    {
+        foreach (var sub in side.Afloat.Where(u => u.Item.IsSubmarine && CanSail(u) && !Fit(u)))
+        {
+            subAreas.Remove(sub);
+            Send(sub, port);
+            LeaveGroup(sub);
         }
     }
 
@@ -306,12 +318,13 @@ public partial class Campaign
     /// <item>A blockade: with the objective in the enemy's hands, it goes to look for the enemy there, on the same
     /// odds. Once the blockade is half won, it goes whatever the odds.</item>
     /// </list>
-    /// Its warships sail as a group. Shore sites, minelayers on a minefield, badly damaged ships, ships in refit and ships
-    /// going home for fuel keep their orders. With no reason to be out for Tuning.DefenderGiveUpHours, all go back to their
+    /// Its warships sail as a group, but stop short of a known enemy minefield too thick to cross. Shore sites, minelayers on a minefield, badly damaged ships, ships in refit and ships
+    /// going home for fuel keep their orders, but a badly damaged submarine goes home. With no reason to be out for Tuning.DefenderGiveUpHours, all go back to their
     /// stations.
     /// </summary>
     void DefenderOrders()
     {
+        SubmarinesHome(Player, Theatre.DefenderPort);
         var (ox, oy) = Theatre.Middle(Theatre.Objective);
         double FromObjective(Unit u) => (u.X - ox) * (u.X - ox) + (u.Y - oy) * (u.Y - oy);
         bool Free(Unit u) => CanSail(u) && u.PatrolZone == 0 && u.Strength >= Tuning.RetreatBelow;
@@ -370,7 +383,14 @@ public partial class Campaign
         if (shipsGo)
         {
             intercepting = true;
-            foreach (var u in ships) Station(u, Theatre.AreaAt(x, y), x, y);
+            // Each ship stops short of a known enemy field on its way that is too thick to cross.
+            int goal = Theatre.AreaAt(x, y);
+            foreach (var u in ships)
+            {
+                int stop = ShortOfMines(Player, u.Zone, goal);
+                if (stop == goal) Station(u, goal, x, y);
+                else Station(u, stop);
+            }
             FormUp(Player, ships, "Sortie");
         }
         if (subs.Count == 0) return;

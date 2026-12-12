@@ -10,7 +10,9 @@ namespace SacredDefence.Mod;
 /// helicopters. Every ten game minutes of war, this plans what that AI does poorly:
 /// <list type="bullet">
 /// <item>Strikes: on the most valuable group of ships or sites the computer tracks, flown from as many bases and carriers as
-/// it needs. The game's own strikes come from one base, at the first target it finds.</item>
+/// it needs. The game's own strikes come from one base, at the first target it finds. A ship and a site are weighed
+/// alike, by what a typical strike would destroy of each: see Campaign.StrikeWorth. The human's national sites count only
+/// under a raid the rules have set out.</item>
 /// <item>Searches: patrol aircraft go to the areas the campaign's rules search, each to a different one. The game's own
 /// patrols stay near their base.</item>
 /// </list>
@@ -80,7 +82,12 @@ static class EnemyAirStaff
 
         var units = c.Human.Units.ToDictionary(u => u.Id);
         var worth = BattleWatcher.LiveUnits().Where(u => u.side == 1 && units.ContainsKey(u.id)).GroupBy(u => u.unit)
-            .ToDictionary(g => g.Key, g => units[g.First().id].Item.Price);
+            .ToDictionary(g => g.Key, g => c.StrikeWorth(units[g.First().id]));
+        // The human's national sites under a raid the rules have set out, worth what a strike would destroy of them. Only
+        // those, so that every strike on a site follows a raid the human could be warned of.
+        var raided = new HashSet<Site>(c.SitesUnderAirRaid());
+        foreach (var (unit, site) in NationalSites.OpenTo(c, c.Computer))
+            if (raided.Contains(site)) worth[unit] = c.StrikeWorth(site);
         double Worth(ObjectBase o) => worth.TryGetValue(o, out double w) ? w : o.HasRole(ObjectBaseParameters.UnitRoles.Airfield) ? AirfieldWorth : 0;
 
         // What the computer knows: where it last had each, not where each really is.

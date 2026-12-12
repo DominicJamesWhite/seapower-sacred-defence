@@ -27,7 +27,7 @@ rn_lynx_has2,20.7,FRF,1979,medium,French Navy 14 Lynx for 290 MFRF programme aut
 rn_wasp_has1,0.25,USD,1968,low,analogy with the Alouette III; both are light turbine naval helicopters (CIA ER IM 72-151 Oct 1972)
 rn_wessex_has3,0.259,A£,1962,low,RAN 27 Wessex 31 for A£7m including spares; a HAS.1-type export, not the HAS.3 (Australian Aviation ADF series no. 7)
 rn_nimrod_mr1,12,GBP,1985,low,stands in with the Nimrod MR2 unit production cost; the MR2 is a converted MR1 (Hansard 22 Apr 1985)
-raf_gr1,13,GBP,1982,high,unit production cost excluding support weapons and spares at Sep 1982 prices (Hansard 28 Mar 1983)
+raf_gr1,2.8,USD,1968,medium,"Harrier GR.1: ""Price is $2.8 million each"" after the RAF order for 60 is filled (Aviation Week & Space Technology 29 Jan 1968); a maker's export price"
 rn_canberra,0.294,GBP,1957,medium,Indian contract £20m for 68 Canberras / 68 (Flight Feb 1957 via FlightGlobal 20 Feb 2007)
 fr_alouette_III,0.25,USD,1968,medium,South Africa 32 Alouettes for $8.0m / 32 (CIA ER IM 72-151 Oct 1972)
 fr_sa-321,1.0,USD,1967,medium,South Africa 16 Super Frelons for $16.0m / 16 (CIA ER IM 72-151 Oct 1972)
@@ -193,18 +193,19 @@ Row: `rn_nimrod_mr1,12,GBP,1985,low,...`
   - Hansard, 18 Nov 1968: "Capital Cost per Squadron £ million ... Nimrod 26.5". The number of aircraft in a squadron is not given.
   - Hansard, 9 Dec 1974, gives £442m at Sep 1973 prices for eight extra Nimrods. That is £55m each, which is out of line with every other figure and may be a misprint. Not used.
 
-### raf_gr1: Tornado GR1
+### raf_gr1: Harrier GR.1
 
-Row: `raf_gr1,13,GBP,1982,high,...`
+The game's raf_gr1 is the Hawker Siddeley Harrier GR.1, not the Tornado GR1.
 
-- Source: Hansard, 28 Mar 1983: "the most recent estimates of the unit production costs to the United Kingdom of the Tornado GR1 and F2 aircraft, excluding support, weapons and spares, are respectively £13 million and £16.8 million at September 1982 economic conditions."
-  - URL: https://api.parliament.uk/historic-hansard/written-answers/1983/mar/28/tornado-aircraft
-- What it includes: unit production cost without support, weapons and spares. This is close to flyaway.
+Row: `raf_gr1,2.8,USD,1968,medium,...`
+
+- Source: Aviation Week & Space Technology, 29 January 1968, reprinted online: "Price is $2.8 million each." The maker gave it for export sales "after a British Royal Air Force order for 60 is filled."
+  - URL: https://aviationweek.com/defense-space/first-production-hawker-siddeley-harrier-1968
+- What it includes: a maker's quoted export price. It does not say what support is in it.
 - Other figures:
-  - Hansard, 29 Oct 1979: "The unit production cost of the GR1 aircraft is estimated to be £9 million ... at September 1978 economic conditions." It adds that the costs "include the amortised value of the tooling".
-  - Lords, 7 Dec 1981: £11.4m at September 1980 prices.
-  - Hansard, 6 Jul 1987: £18.0m at 1986-87 outturn prices.
-  - Hansard, 22 Apr 1985: programme cost "Tornado F2 and GR1 combined £9,743 million".
+  - Hansard, 1 May 1968: the unit cost was not given; "Negotiations with the contractors are still in progress." https://api.parliament.uk/historic-hansard/written-answers/1968/may/01/harrier-aircraft-cost
+  - Hansard, 24 June 1968: no price agreed yet; 120 Harriers would cost about one-eighth less each than 60.
+  - The AV-8A, its US export version, cost $3.72m in FY1973 (usmc_av-8a in costs.csv).
 
 ### rn_canberra: English Electric Canberra
 

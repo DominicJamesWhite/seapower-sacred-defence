@@ -77,7 +77,7 @@ The game's own vessel files give no crew number for any of these classes. Only o
 | ara_a-4q | A-4Q Skyhawk | 1 | pilot (the A-4Q is a rebuilt single-seat A-4B) | 1 | medium |
 | raaf_f-111c | F-111C | 2 | pilot, navigator | 2 | medium |
 | fr_super_etendard | Super Étendard | 1 | pilot | 1 | medium |
-| raf_gr1 | Tornado GR1 | 2 | pilot, navigator | 1 | medium |
+| raf_gr1 | Harrier GR.1 | 1 | pilot | 1 | high |
 | rn_frs1 | Sea Harrier FRS1 | 1 | pilot | 1 | medium |
 | jasdf_f-1 | Mitsubishi F-1 | 1 | pilot | 1 | medium |
 | pla_h-6d | H-6D | 4 | pilot, co-pilot, electronic warfare and radio officer, navigator-bombardier (source covers all H-6s) | 6 | medium |

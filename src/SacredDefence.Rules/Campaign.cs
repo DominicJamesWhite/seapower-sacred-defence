@@ -13,8 +13,9 @@ public class Scenario
     public double PlayerBudget = 400, NeighbourBudget = 1600;
     /// <summary>The value of each navy's fleet on the first day.</summary>
     public double PlayerStartFleet = 1500, NeighbourStartFleet = 6000;
-    /// <summary>If no war has started this many months after the neighbour is ready, it attacks anyway.</summary>
-    public int MaxDelayMonths = 240;
+    /// <summary>If no war has started this many months after the neighbour is ready, it attacks anyway. The default is
+    /// DEFCON 6's, the default tension.</summary>
+    public int MaxDelayMonths = DefconTimings[6].latestMonths;
     /// <summary>The player's troops on the objective. A modelling choice: about one battalion.</summary>
     public int Garrison = 600;
     /// <summary>Dry docks able to take a frigate: Argentina had 3 or 4 (tools/research/logistics.md). The neighbour's is a
@@ -226,6 +227,7 @@ public partial class Campaign
         StartCrews(Neighbour);
         StartStocks(Player);
         StartStocks(Neighbour);
+        BuildSites();
         // Every unit has its place from the first day, so the first tactical mission finds both fleets in port.
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         ChooseBaseOwner();
@@ -292,22 +294,41 @@ public partial class Campaign
         if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
         if (!Buyable(side, item)) return "Shore sites and mines are for the defender's coast only.";
-        if (side.Treasury < item.Price * count)
-            return count > 1 ? $"You have {Money(side.Treasury)}; {count} cost {Money(item.Price * count)}." : $"You have {Money(side.Treasury)}; it costs {Money(item.Price)}.";
+        if (side.Treasury < FirstPayment(item) * count)
+            return count > 1 ? $"You have {Money(side.Treasury)}; the first payment on {count} is {Money(FirstPayment(item) * count)}."
+                : $"You have {Money(side.Treasury)}; the first payment is {Money(FirstPayment(item))}.";
         return null;
     }
 
-    /// <summary>Orders an item. Returns why not, or null on success.</summary>
+    /// <summary>What an order costs on the day it is placed: one month's share of the price. The rest is paid month by month
+    /// while the yard works on it.</summary>
+    public static double FirstPayment(Item item) => item.Price / Math.Max(1, item.BuildMonths);
+
+    /// <summary>Orders an item and pays the first month's share of its price. Returns why not, or null on success.</summary>
     public string Buy(Side side, Item item)
     {
         if (WhyNotBuy(side, item) is string why) return why;
-        side.Treasury -= item.Price;
-        side.SpentOnUnits += item.Price;
+        var order = new Order { Item = item, MonthsLeft = item.BuildMonths, Price = item.Price };
+        Pay(side, order, order.Instalment);
         side.NoteBought(item);
         NoteShowpiece(side, item);
-        side.Orders.Add(new Order { Item = item, MonthsLeft = item.BuildMonths });
+        side.Orders.Add(order);
         return null;
     }
+
+    /// <summary>Pays up to some money towards an order.</summary>
+    static void Pay(Side side, Order order, double money)
+    {
+        money = Math.Min(money, order.Owed);
+        if (money <= 0) return;
+        order.Paid += money;
+        side.Treasury -= money;
+        side.SpentOnUnits += money;
+    }
+
+    /// <summary>What a side's orders will cost it in the coming year, at one month's share each, with its credit payments.</summary>
+    public static double PaymentsPerYear(Side side) =>
+        side.Orders.Sum(o => Math.Min(o.Owed, o.Instalment * 12)) + side.Debts.Sum(d => d.MonthlyPayment * Math.Min(12, d.PaymentsLeft));
 
     /// <summary>Whether a side may buy a kind of item at all: shore sites and mines only go on the defender's coast and in
     /// its waters, so the attacker buys neither.</summary>
@@ -337,17 +358,50 @@ public partial class Campaign
     // ---------- Peace ----------
 
     /// <summary>One month of peace. May start the war.</summary>
+    /// <summary>One month of peace, run at once: ships first reach where they are bound, as a month's sailing takes them
+    /// there, then the month's accounts. May start the war.</summary>
     public void AdvanceMonth()
+    {
+        if (Phase != Phase.Peace) return;
+        PlaceAtGoals(Today + Tuning.DaysPerMonth);
+        MonthAccounts();
+    }
+
+    /// <summary>
+    /// Ships and submarines outside the tactical view that arrive by a day, or are already in the theatre, go straight to
+    /// where they are bound: a ship delivered abroad reaches its home port, and one called home for refit reaches harbour.
+    /// Ships in refit stay in their yard.
+    /// </summary>
+    void PlaceAtGoals(int byDay)
+    {
+        foreach (var side in new[] { Player, Neighbour })
+            foreach (var u in side.Afloat.Where(u => (u.Item.IsSurface || u.Item.IsSubmarine) && (played == null || !played.Contains(u))
+                                                     && !u.InRefit && u.ArrivesDay <= byDay).OrderBy(u => u.Id).ToList())
+            {
+                // Arrived during the month: from here it counts as in the theatre, so ships after it take other berths.
+                u.ArrivesDay = Math.Min(u.ArrivesDay, Today);
+                u.PassageDaysLeft = 0;
+                var (gx, gy) = Goal(u);
+                (u.X, u.Y) = (gx, gy);
+                bool known = u.Destination >= 0 && u.Destination < Theatre.Areas.Count && Theatre.IsSea(u.Destination);
+                u.Zone = u.PlacedIn = known ? u.Destination : Theatre.AreaAt(gx, gy);
+                u.Route.Clear();
+            }
+    }
+
+    /// <summary>A month's accounts in peace: money, readiness, deliveries, crews, upkeep and buying. May start the war.</summary>
+    void MonthAccounts()
     {
         if (Phase != Phase.Peace) return;
         foreach (var side in new[] { Player, Neighbour })
         {
-            side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) / 12;
+            side.Treasury += YearlyIncome(side) / 12;
             PayRunning(side, 1.0 / 12);
             DriftReadiness(side, 1.0);
             Deliver(side, monthsPassed: 1);
             DeliverStock(side, 1);
             PayDebts(side);
+            FitCosts(side);
             TrainCrews(side, 1.0 / 12);
             Upkeep(side);
         }
@@ -369,6 +423,47 @@ public partial class Campaign
         NoteWarning();
     }
 
+    /// <summary>A side's income in peace, in millions a year: its budget, less what its damaged sites no longer bring in.</summary>
+    double YearlyIncome(Side side) => (side == Player ? PlayerBudget : side.BudgetPerYear) * SiteIncomeShare(side);
+
+    /// <summary>
+    /// A side whose treasury is below zero cuts crews until its income covers its running costs, its payments for orders
+    /// and credit, and the deficit spread over Tuning.DeficitRepayYears. Full crews are reduced first, then reduced crews
+    /// go to reserve. Units past their life go first, then those that cost most to run for what they are worth.
+    /// </summary>
+    void FitCosts(Side side)
+    {
+        if (side.Treasury >= 0) return;
+        double income = YearlyIncome(side);
+        double Costs() => side.Afloat.Sum(u => u.RunningCostPerYear) + PaymentsPerYear(side) + side.IntelLevel * Tuning.IntelCostPerLevel
+                          - side.Treasury / Tuning.DeficitRepayYears;
+        if (Costs() <= income) return;
+        double before = side.Afloat.Sum(u => u.RunningCostPerYear);
+        var cut = new List<Unit>();
+        foreach (var from in new[] { Crew.Full, Crew.Reduced })
+            foreach (var u in side.Afloat.Where(u => u.Crew == from).OrderByDescending(u => u.YearsPastLife)
+                         .ThenByDescending(u => u.RunningCostPerYear / Math.Max(1, u.BookValue)).ThenBy(u => u.Id).ToList())
+            {
+                if (Costs() <= income) break;
+                u.Crew = from == Crew.Full ? Crew.Reduced : Crew.Reserve;
+                if (!cut.Contains(u)) cut.Add(u);
+            }
+        if (side == Human && cut.Count > 0)
+            Say($"Treasury {Money(side.Treasury)}. Crews cut, saving {Money(before - side.Afloat.Sum(u => u.RunningCostPerYear))} a year: {Commands.Count(cut)}.", LogKind.Fleet);
+    }
+
+    /// <summary>Takes a unit out of service. The human may retire its own units in harbour; the computer retires a unit
+    /// past its life when a new one replaces it. Returns why not, or null.</summary>
+    public string Retire(Side side, Unit u)
+    {
+        if (u == null || !side.Units.Contains(u) || u.Sunk || u.Retired) return "No such unit in service.";
+        if (side == Human && !u.Item.IsAircraft && !u.Item.IsShore && !InPort(side, u)) return $"{u.Name} must be in harbour to retire.";
+        u.Retired = true;
+        u.RefitUntilDay = 0;
+        if (side == Human) Say($"{u.Name} retired.", LogKind.Fleet);
+        return null;
+    }
+
     void PayRunning(Side side, double years)
     {
         double running = side.Afloat.Sum(u => u.RunningCostPerYear) * years;
@@ -378,14 +473,17 @@ public partial class Campaign
         side.SpentOnIntel += intel;
     }
 
+    /// <summary>Readiness moves towards its target. A unit without spare parts loses readiness as fast as its target
+    /// falls, not only at the usual rate.</summary>
     void DriftReadiness(Side side, double months)
     {
         foreach (var u in side.Afloat)
         {
             double target = u.TargetReadiness * (1 - ConscriptShare(side) * Tuning.ConscriptReadinessLoss);
+            double loss = Tuning.ReadinessLossPerMonth + (u.NoSparesDays > 0 ? Tuning.SparesCutReadinessLossPerDay * Tuning.DaysPerMonth : 0);
             u.Readiness = u.Readiness < target
                 ? Math.Min(target, u.Readiness + Tuning.ReadinessGainPerMonth * months)
-                : Math.Max(target, u.Readiness - Tuning.ReadinessLossPerMonth * months);
+                : Math.Max(target, u.Readiness - loss * months);
         }
     }
 
@@ -406,8 +504,12 @@ public partial class Campaign
                 if (n >= Tuning.HullsBuildingPerSupplier) continue;
             }
             order.MonthsLeft -= monthsPassed;
+            // The buyer pays for each month of work, and the rest on delivery.
+            Pay(side, order, order.MonthsLeft > 0 ? order.Instalment * monthsPassed : order.Owed);
             if (order.MonthsLeft > 0) continue;
             side.Orders.Remove(order);
+            // The computer retires the old unit this one replaces, and its crew moves to the new one.
+            if (side.Replaces.Remove(order, out var replaced) && !replaced.Sunk && !replaced.Retired) Retire(side, replaced);
             if (order.Item.IsMinefield)
             {
                 side.MinesInStock += Tuning.MinesPerField;
@@ -481,17 +583,133 @@ public partial class Campaign
             weights["patrol"] = weights.GetValueOrDefault("patrol") + 1;
         }
         if (Player.Afloat.Count(u => u.Item.Kind == "strike") >= 6) weights["fighter"] = weights.GetValueOrDefault("fighter") + 2;
-        double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
-        for (int n = 0; n < 3; n++)
+        ComputerBuys(Neighbour, BuyingRoles(weights, doctrineWeights),
+            i => NeighbourBloc.Contains(i.Supplier) && !i.IsShore
+                 && (!i.IsMinefield || Neighbour.Afloat.Any(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft))
+                 && (!i.IsLanding || WantsLandingShips),
+            Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare, rng);
+    }
+
+    /// <summary>The computer defender's buying, by its doctrine's kinds of unit, keeping some money in hand.</summary>
+    public void DefenderBuys(Dictionary<string, double> weights, double reserve, Random r) =>
+        ComputerBuys(Player, BuyingRoles(weights, null), i => true, reserve, r);
+
+    /// <summary>
+    /// The roles the computer buys for. A doctrine chosen for its starting fleet keeps its roles. Otherwise each kind of
+    /// unit is a role, with its weight as its share. Kinds weighted above the basis, as the neighbour reacts to the player,
+    /// become extra roles with the extra weight.
+    /// </summary>
+    List<NavyRole> BuyingRoles(Dictionary<string, double> weights, Dictionary<string, double> basis)
+    {
+        if (ComputerDoctrine == null)
+            return weights.Where(w => w.Value > 0).Select(w => new NavyRole(w.Key, w.Value, i => i.Kind == w.Key)).ToList();
+        var roles = ComputerDoctrine.Roles.ToList();
+        double scale = roles.Sum(r => r.Share) / Math.Max(1e-9, (basis ?? weights).Values.Sum());
+        if (basis != null)
+            foreach (var w in weights.Where(w => w.Value > basis.GetValueOrDefault(w.Key)))
+                roles.Add(new NavyRole(w.Key, (w.Value - basis.GetValueOrDefault(w.Key)) * scale, i => i.Kind == w.Key));
+        return roles;
+    }
+
+    /// <summary>
+    /// The computer's buying, for either side it plays. It plans one purchase at a time and saves for it.
+    /// <list type="bullet">
+    /// <item>The plan fills the role furthest below its share of the fleet, by the new price of the units in it and on order.</item>
+    /// <item>In that role it picks among the two classes the role prefers, or the three dearest, that it could sustain:
+    /// the fleet and its orders must cost no more than Tuning.ComputerRunningShareMax of the income to run, the
+    /// supplier's yard must finish its hulls within Tuning.YardYearsAhead years, and crews must be free.</item>
+    /// <item>It orders once the first payment leaves the money kept in hand, and the year's payments fit the income left
+    /// after running costs. Until then it saves. A plan that cannot be sustained, or waits more than Tuning.PlanWaitMonths,
+    /// is dropped.</item>
+    /// <item>Each order replaces the oldest unit of its kind past its life, if any: that unit is retired when the new one
+    /// arrives.</item>
+    /// </list>
+    /// </summary>
+    void ComputerBuys(Side side, List<NavyRole> roles, Func<Item, bool> allowed, double reserve, Random r)
+    {
+        double income = YearlyIncome(side);
+        bool Usable(Item i) => allowed(i) && i.CanOrder && side.WillSell(i) && Buyable(side, i);
+        for (int n = 0; n < Tuning.ComputerOrdersPerMonth; n++)
         {
-            var item = Choose(weights, i => NeighbourBloc.Contains(i.Supplier) && i.CanOrder && !i.IsShore
-                                            && (!i.IsMinefield || Neighbour.Afloat.Any(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft))
-                                            && (!i.IsLanding || WantsLandingShips)
-                                            && i.Price * (i.IsAircraft ? OrderSize(i) : 1) <= Neighbour.Treasury - reserve
-                                            && CanCrew(Neighbour, i, i.IsAircraft ? OrderSize(i) : 1));
-            if (item == null) break;
-            for (int k = item.IsAircraft ? OrderSize(item) : 1; k > 0; k--) Buy(Neighbour, item);
+            if (side.Plan != null && (Month - side.PlanMonth > Tuning.PlanWaitMonths || !Usable(side.Plan) || !Sustainable(side, side.Plan, side.PlanCount, income)))
+                side.Plan = null;
+            if (side.Plan == null && !ChoosePlan(side, roles, Usable, income, r)) return;
+            var plan = side.Plan;
+            int count = side.PlanCount;
+            double yearly = Math.Min(plan.Price, plan.Price / Math.Max(1, plan.BuildMonths) * 12) * count;
+            double free = income * (1 - Tuning.ComputerSpareShare) - side.Afloat.Sum(u => u.RunningCostPerYear) - PaymentsPerYear(side);
+            if (side.Treasury - reserve < FirstPayment(plan) * count || yearly > free) return;
+            var old = Replaceable(side, plan, count);
+            for (int k = 0; k < count; k++)
+            {
+                if (Buy(side, plan) != null) break;
+                if (k < old.Count) side.Replaces[side.Orders[side.Orders.Count - 1]] = old[k];
+            }
+            side.Plan = null;
         }
+    }
+
+    /// <summary>Chooses the computer's next purchase. Returns whether it found one.</summary>
+    bool ChoosePlan(Side side, List<NavyRole> roles, Func<Item, bool> usable, double income, Random r)
+    {
+        double total = roles.Sum(x => x.Share);
+        if (total <= 0) return false;
+        // Each unit afloat or on order counts in the first role it fits, by its class's new price.
+        var held = new double[roles.Count];
+        foreach (var item in side.Afloat.Select(u => u.Item).Concat(side.Orders.Select(o => o.Item)))
+        {
+            int at = roles.FindIndex(x => x.Fits(item));
+            if (at >= 0) held[at] += item.Price;
+        }
+        double heldTotal = Math.Max(1e-9, held.Sum());
+        foreach (int at in Enumerable.Range(0, roles.Count).OrderByDescending(k => roles[k].Share / total - held[k] / heldTotal))
+        {
+            var role = roles[at];
+            int room = role.AirWing ? WingRoom(side) : int.MaxValue;
+            var options = Catalogue.Where(i => usable(i) && role.Fits(i)).Select(i => (i, n: Math.Min(room, i.IsAircraft ? OrderSize(i) : 1)))
+                .Where(x => x.n > 0 && x.i.Price * x.n <= income * Tuning.MostBudgetForOneOrder && Sustainable(side, x.i, x.n, income)).ToList();
+            if (options.Count == 0) continue;
+            options = role.Prefer != null
+                ? options.OrderByDescending(x => role.Prefer(x.i)).ThenBy(x => x.i.Key).Take(2).ToList()
+                : options.OrderByDescending(x => x.i.Price).ThenBy(x => x.i.Key).Take(3).ToList();
+            var pick = options[r.Next(options.Count)];
+            (side.Plan, side.PlanCount, side.PlanMonth) = (pick.i, pick.n, Month);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Room for more carrier aircraft in the side's carriers, afloat and on order.</summary>
+    static int WingRoom(Side side)
+    {
+        var items = side.Afloat.Select(u => u.Item).Concat(side.Orders.Select(o => o.Item)).ToList();
+        return items.Where(i => i.IsCarrier).Sum(i => i.AirWing) - items.Count(i => i.IsAircraft && i.CarrierCapable);
+    }
+
+    /// <summary>The oldest units of an item's kind past their life that new ones would replace, up to a count, leaving out
+    /// those already to be replaced.</summary>
+    static List<Unit> Replaceable(Side side, Item item, int count) =>
+        side.Afloat.Where(u => u.Item.Kind == item.Kind && u.YearsPastLife > 0 && !side.Replaces.ContainsValue(u))
+            .OrderByDescending(u => u.YearsPastLife).ThenBy(u => u.Id).Take(count).ToList();
+
+    /// <summary>
+    /// Whether the computer could sustain more of an item: the fleet with its orders and these, less the old units they
+    /// replace, costs no more than Tuning.ComputerRunningShareMax of the income to run with full crews; for a hull, the
+    /// supplier's yard would finish it and the hulls before it within Tuning.YardYearsAhead years; and crews will be free.
+    /// </summary>
+    bool Sustainable(Side side, Item item, int count, double income)
+    {
+        double run = side.Afloat.Where(u => !side.Replaces.ContainsValue(u)).Sum(u => u.Item.RunningCostAt(side.PayLevel) * (1 + u.YearsPastLife * Tuning.OldRunningCostPerYear))
+                     + side.Orders.Sum(o => o.Item.RunningCostAt(side.PayLevel))
+                     + (item.RunningCostAt(side.PayLevel) * count)
+                     - Replaceable(side, item, count).Sum(u => u.RunningCostPerYear);
+        if (run > income * Tuning.ComputerRunningShareMax) return false;
+        if (Hull(item))
+        {
+            int queued = side.Orders.Where(o => Hull(o.Item) && o.UsedAgeYears < 0 && o.Item.Supplier == item.Supplier).Sum(o => o.MonthsLeft);
+            if ((queued + item.BuildMonths * count) / (double)Tuning.HullsBuildingPerSupplier > Tuning.YardYearsAhead * 12) return false;
+        }
+        return CanCrew(side, item, count);
     }
 
     void Events()
@@ -539,12 +757,25 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// The neighbour's staff estimate of what an attack would cost it, in millions. It imagines its fleet where its plan
-    /// needs it, and asks two things: how much damage the player could do to it there each day, and how long the player's
-    /// ships, batteries and submarines there would last against its own strikes. The player's aircraft fly from home, so
-    /// they keep striking for the whole campaign. The loss is never more than the fleet is worth.
+    /// The neighbour's staff estimate of what an attack would cost it, in millions: the fleet risk and the site risk
+    /// together. Both use the same error of its staff's.
     /// </summary>
     public double EstimatedAttackCost(double? knownError = null)
+    {
+        // The neighbour's own staff err; a caller that gives the error draws no chance.
+        double error = knownError ?? Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
+        double fleet = FleetRisk(error);
+        return fleet >= double.MaxValue ? fleet : fleet + SiteRisk(error);
+    }
+
+    /// <summary>
+    /// The fleet risk: what the defender could do to the attacker's fleet, in millions. The neighbour imagines its fleet
+    /// where its plan needs it, and asks two things: how much damage the player could do to it there each day, and how long
+    /// the player's ships, batteries and submarines there would last against its own strikes. The player's aircraft fly
+    /// from home, so they keep striking for the whole campaign. The loss is never more than the fleet is worth. An estimate
+    /// the attacker plans with before war; it resolves nothing.
+    /// </summary>
+    double FleetRisk(double error)
     {
         int area = PlanArea;
         var fleet = Neighbour.Afloat.Where(u => u.Item.IsSurface).ToList();
@@ -553,8 +784,6 @@ public partial class Campaign
         foreach (var u in fleet) u.Zone = area;
         // Mines the player could lay there during the campaign count as if already laid.
         (imaginedArea, imaginedLaneMines) = (area, MinesLayable(area, CampaignDays) * Math.Min(1, Tuning.SweptLaneWidthKm / Math.Max(0.1, Theatre.Areas[area].WidthKm)));
-        // The neighbour's own staff err; a caller that gives the error draws no chance.
-        double error = knownError ?? Math.Exp(Gaussian() * Tuning.NeighbourIntelError);
         double theirs = Threat(Player, Neighbour, area) * error;
         // Aircraft fly from home and submarines cannot be struck from the air: both last the whole campaign.
         double lasting = (Threat(Player, Neighbour, area, onlyAircraft: true) + Threat(Player, Neighbour, area, onlySubmarines: true)) * error;
@@ -563,10 +792,10 @@ public partial class Campaign
         imaginedArea = -1;
 
         double days = CampaignDays;
-        // Ships and shore sites there last until the enemy's strikes destroy them. Shore sites must be found first, which takes
-        // as many patrols as the chance of finding one allows.
-        double toDestroy = Player.Afloat.Where(u => u.Zone == area && u.Item.IsSurface).Sum(u => u.HitPoints)
-                           + Player.Afloat.Where(u => u.Zone == area && u.Item.IsShore).Sum(u => u.HitPoints) / Tuning.AirBatteryFindChance;
+        // Ships and shore sites that can strike there last until the enemy's strikes destroy them. Shore sites must be found
+        // first, which takes as many patrols as the chance of finding one allows.
+        double toDestroy = Player.Afloat.Where(u => u.Item.IsSurface && Covers(u, area)).Sum(u => u.HitPoints)
+                           + Player.Afloat.Where(u => u.Item.IsShore && Covers(u, area)).Sum(u => u.HitPoints) / Tuning.AirBatteryFindChance;
         double lasts = ours <= 0 ? days : Math.Min(days, toDestroy / ours);
         double damage = (theirs - lasting) * lasts + lasting * days;
         double hitPoints = fleet.Sum(u => u.HitPoints);
@@ -578,7 +807,7 @@ public partial class Campaign
     double CampaignDays => WarPlan switch
     {
         Plan.Blockade => Tuning.BlockadeDaysToWin,
-        Plan.Land => Tuning.DaysToHoldGoal + 2 * SailDays(Theatre.AttackerPort, Theatre.Objective),
+        Plan.Land => DaysToHold + 2 * DaysToSail(Theatre.AttackerPort, LandingArea),
         _ => Tuning.StrikeCampaignDays,
     };
 
@@ -635,6 +864,7 @@ public partial class Campaign
         RallyAtWarStart();
         EndPeaceTasks();
         StartAim();
+        StartRungs();
         ComputerClosesLanes();
         ComputerLaysMines();
         if (PlayAttacker)
@@ -650,21 +880,8 @@ public partial class Campaign
         Say(View($"War. {AttackerName(true)} attacks. It wants {AimDescription}.", $"War. You attack {DefenderName}. Your aim is {AimDescription}."), LogKind.War);
     }
 
-    /// <summary>Settles a waiting battle with the auto-resolve.</summary>
-    public void AutoBattle(int id)
-    {
-        var e = PendingBattles.FirstOrDefault(x => x.Id == id);
-        if (e == null) return;
-        PendingBattles.Remove(e);
-        var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttackAt(e.X, e.Y));
-        if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
-        Battles.Add(report);
-        Say(Describe(report), LogKind.Battle, report.Zone);
-    }
-
     /// <summary>
-    /// Settles the waiting battles with the result of a battle fought in Sea Power. The mission held both sides' whole
-    /// forces in the theatre, so it settles every battle that was waiting.
+    /// Takes the result of the tactical view, where Sea Power fought with both sides' whole forces in the theatre.
     /// <list type="bullet">
     /// <item>Each unit takes its fate, damage and rounds left.</item>
     /// <item>Ships and submarines stay where the battle left them.</item>
@@ -672,19 +889,18 @@ public partial class Campaign
     /// <item>The clock runs on by the time the tactical view ran. See CatchUp.</item>
     /// </list>
     /// </summary>
+    /// <param name="id">The tactical view's number, as "tactical begin" gave it. Not read.</param>
     public void ApplyBattle(int id, IEnumerable<UnitOutcome> outcomes, int minutes = 0)
     {
-        // Battle 0 is a visit to the tactical view with no battle waiting.
-        var e = PendingBattles.FirstOrDefault(x => x.Id == id);
-        if (e == null && id != 0) return;
-        PendingBattles.Clear();
-        var report = new BattleReport { Zone = e?.Zone ?? Theatre.Objective, A = Player, B = Neighbour };
+        var report = new BattleReport { Zone = Theatre.Objective, A = Player, B = Neighbour };
         var units = Player.Units.Concat(Neighbour.Units).ToDictionary(u => u.Id);
         foreach (var o in outcomes)
         {
             if (!units.TryGetValue(o.UnitId, out var u) || u.Sunk) continue;
             var side = Player.Units.Contains(u) ? Player : Neighbour;
-            lastFought[u] = WarMinute;
+            // Only units that fired or were hit wait before they fight again.
+            if (o.MissilesFired > 0 || o.Sunk || o.DamageShare * u.HitPoints > u.Damage + 1e-9 || o.Rounds.Any(kv => kv.Value < u.RoundsOf(kv.Key)))
+                lastFought[u] = WarMinute;
             foreach (var kv in o.Rounds) u.Rounds[kv.Key] = Math.Min(u.Item.LoadOf(kv.Key), Math.Max(0, kv.Value));
             if (u.Item.IsAircraft && !double.IsNaN(o.Fuel) && !o.Sunk) Aloft(side, u, o);
             else if (u.Item.IsAircraft) Land(side, u, o.Flew);
@@ -727,49 +943,60 @@ public partial class Campaign
     {
         Phase = Phase.Over;
         PlayerWon = playerWon;
+        KeepLedger();
         Say(View(defenderView, attackerView), LogKind.War);
     }
 
     /// <summary>Whether the human won, once the war is over; null before.</summary>
     public bool? HumanWon => PlayerWon == null ? null : PlayAttacker ? !PlayerWon : PlayerWon;
 
-    /// <summary>Refills a unit's magazines from the side's war stock, as far as the stock goes. Rounds with no price yet
-    /// reload freely. A supplier that has stopped sending spares stops its missiles too.</summary>
-    void Rearm(Side side, Unit u)
+    /// <summary>Refills a unit's magazines from the side's war stock of its own supplier's rounds, as far as the stock goes.
+    /// Rounds with no price yet reload freely. Rounds already in store can be used after the supplier stops sending more.</summary>
+    void Rearm(Side side, Unit u) => Rearm(side, u, double.PositiveInfinity);
+
+    /// <summary>The same, taking at most some tonnes of rounds, as from a supply ship. Returns the tonnes taken.</summary>
+    double Rearm(Side side, Unit u, double tonnes)
     {
-        if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return;
+        double taken = 0;
         foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
         {
             int missing = u.Item.LoadOf(c) - u.RoundsOf(c);
             if (missing <= 0) continue;
             double price = u.Item.RoundPriceOf(c);
-            int added = price <= 0 ? missing : Math.Min(missing, (int)(side.Stock.GetValueOrDefault(c) / price + 1e-9));
+            int added = price <= 0 ? missing : Math.Min(missing, (int)(side.StockOf(c, u.Item.Supplier) / price + 1e-9));
+            added = Math.Min(added, (int)((tonnes - taken) / Tuning.TonnesPerRound + 1e-9));
             if (added <= 0) continue;
             u.Rounds[c] = u.RoundsOf(c) + added;
-            side.Stock[c] = Math.Max(0, side.Stock.GetValueOrDefault(c) - added * price);
+            taken += added * Tuning.TonnesPerRound;
+            if (price > 0) side.Stock[(c, u.Item.Supplier)] = Math.Max(0, side.StockOf(c, u.Item.Supplier) - added * price);
         }
+        return taken;
     }
 
     /// <summary>Whether the side's war stock holds any round that a unit has room for.</summary>
-    bool CanTakeRounds(Side side, Unit u)
-    {
-        if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return false;
-        return Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>()
-            .Any(c => u.Item.LoadOf(c) > u.RoundsOf(c) && side.Stock.GetValueOrDefault(c) + 1e-9 >= u.Item.RoundPriceOf(c));
-    }
+    bool CanTakeRounds(Side side, Unit u) =>
+        Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>()
+            .Any(c => u.Item.LoadOf(c) > u.RoundsOf(c) && side.StockOf(c, u.Item.Supplier) + 1e-9 >= u.Item.RoundPriceOf(c));
 
+    /// <summary>
+    /// In war, a supplier on bad terms with a side may stop sending spare parts, either side alike. Each day without
+    /// spares lowers the readiness its units work towards, and their readiness falls with it.
+    /// </summary>
     void SpareParts()
     {
-        foreach (var supplier in Suppliers.All)
+        foreach (var side in new[] { Player, Neighbour })
         {
-            if (Player.SparesCut.Contains(supplier) || Player.RelationWith(supplier) >= Tuning.SparesRiskBelow) continue;
-            if (!Player.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
-            if (rng.NextDouble() >= Tuning.SparesCutChancePerDay) continue;
-            Player.SparesCut.Add(supplier);
-            if (!PlayAttacker) Say($"{supplier} stops sending spare parts and missiles for its ships.", LogKind.Warning);
+            foreach (var supplier in Suppliers.All)
+            {
+                if (side.SparesCut.Contains(supplier) || side.RelationWith(supplier) >= Tuning.SparesRiskBelow) continue;
+                if (!side.Afloat.Any(u => u.Item.Supplier == supplier)) continue;
+                if (rng.NextDouble() >= Tuning.SparesCutChancePerDay) continue;
+                side.SparesCut.Add(supplier);
+                if (side == Human) Say($"{supplier} stops sending spare parts and missiles for its ships. Missiles in store can still be used.", LogKind.Warning);
+                else Say($"{supplier} stops sending spare parts and missiles to {Foe(false)}.", LogKind.Warning);
+            }
+            foreach (var u in side.Afloat.Where(u => side.SparesCut.Contains(u.Item.Supplier))) u.NoSparesDays++;
         }
-        foreach (var u in Player.Afloat.Where(u => Player.SparesCut.Contains(u.Item.Supplier)))
-            u.Readiness = Math.Max(0, u.Readiness - Tuning.SparesCutReadinessLossPerDay);
     }
 
     /// <summary>The computer's side tracks these units of the human's, as the game's sensors report them in the tactical
@@ -783,20 +1010,16 @@ public partial class Campaign
     // ---------- Results ----------
 
     /// <summary>
-    /// A battle report in a few short sentences that say whose forces did what: "Enemy air strike: G6, 28 aircraft.
-    /// You fired 12, 4 hit. Enemy fired 40, 9 hit. You lost: Osa II missile boat 7, 2 Komar missile boats. Enemy lost: 3 Q-5s."
+    /// A battle report in a few short sentences that say whose forces did what: "Battle: G6. You fired 12. Enemy fired 40.
+    /// You lost: Osa II missile boat 7, 2 Komar missile boats. Enemy lost: 3 Q-5s."
     /// </summary>
     public string Describe(BattleReport r)
     {
-        string place = Theatre.InText(r.Zone);
-        string head = r.Air
-            ? r.Sorties > 0 ? $"{(r.By == Human ? "Your" : "Enemy")} air strike: {place}, {r.Sorties} aircraft." : $"Air fight: {place}."
-            : $"Battle: {place}.";
-        var parts = new List<string> { head };
+        var parts = new List<string> { $"Battle: {Theatre.InText(r.Zone)}." };
         foreach (var side in new[] { Human, Computer })
         {
-            int fired = r.FiredBy(side), hit = r.HitBy(side);
-            if (fired > 0) parts.Add($"{(side == Human ? "You" : "Enemy")} fired {fired}, {hit} hit.");
+            int fired = r.FiredBy(side);
+            if (fired > 0) parts.Add($"{(side == Human ? "You" : "Enemy")} fired {fired}.");
         }
         string Lost(IEnumerable<Unit> units) => string.Join(", ", units.GroupBy(u => u.Item.Name)
             .Select(g => g.Count() == 1 ? g.First().Name : $"{g.Count()} {g.Key}{(g.Key.EndsWith("s") ? "" : "s")}"));
@@ -835,15 +1058,15 @@ public partial class Campaign
             {
                 case Plan.Land:
                     return ("TROOPS", $"{Landed:N0}/{TroopsNeeded:N0}",
-                        $"Enemy troops ashore on {Theatre.ObjectiveLabel}. With {TroopsNeeded:N0} ashore and supplied for {Tuning.DaysToHoldGoal} days, the enemy wins. Held {GoalDaysHeld} days.");
+                        $"Enemy troops ashore on {LandingLabel}. With {TroopsNeeded:N0} ashore and supplied for {DaysToHold} days while it controls the waters there, the enemy wins. Held {GoalDaysHeld} days.");
                 case Plan.Blockade:
                     return ("BLOCKADE", $"{BlockadeDays}/{Tuning.BlockadeDaysToWin} d",
                         $"Days the enemy has held your trade route. At {Tuning.BlockadeDaysToWin} days your economy collapses and the enemy wins.");
                 default:
-                    double lost = Player.ValueLost - playerLostAtWarStart;
+                    double lost = StrikeLost;
                     double share = lost / Math.Max(1, playerValueAtWarStart);
                     return ("LOSSES", $"{share:P0}/{Tuning.StrikeShareToWin:P0}",
-                        $"Share of your forces the enemy has destroyed. At {Tuning.StrikeShareToWin:P0}, if it lost less than it destroyed, the enemy wins.");
+                        $"Value of your forces and sites the enemy has destroyed, as a share of your forces. At {Tuning.StrikeShareToWin:P0}, if it lost less than it destroyed, the enemy wins.");
             }
         }
     }

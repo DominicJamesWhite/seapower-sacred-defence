@@ -160,14 +160,15 @@ public partial class Campaign
         }
     }
 
-    /// <summary>The neighbour buys a used hull from its bloc when one is cheapest for its age: a chance each month.</summary>
+    /// <summary>The neighbour buys a used hull from its bloc when one is cheapest for its age: a chance each month. Like a
+    /// new unit, it must be one the neighbour could run and crew.</summary>
     void NeighbourBuysUsed()
     {
         if (marketRng == null || marketRng.NextDouble() >= Tuning.NeighbourUsedChance) return;
         double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
         var best = Offers.Where(o => NeighbourBloc.Contains(o.Item.Supplier) && Neighbour.WillSell(o.Item)
                                      && (!o.Item.IsLanding || WantsLandingShips)
-                                     && CanCrew(Neighbour, o.Item, 1))
+                                     && Sustainable(Neighbour, o.Item, 1, YearlyIncome(Neighbour)))
             .Select(o => (o, t: TermsFor(Neighbour, o)))
             .Where(x => (x.t.Credit ? x.t.MonthlyPayment : x.t.Price) <= Neighbour.Treasury - reserve)
             .OrderBy(x => x.t.Price / x.o.Item.ValueAt(x.o.AgeYears)).FirstOrDefault();
