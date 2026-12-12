@@ -45,7 +45,8 @@ public static partial class TrafficData
 /// Merchant traffic in war, and the outside pressure it brings.
 /// <list type="bullet">
 /// <item>Sailing: in peace every normal sailing sails. In war a share stays away: ships hit near the lanes keep some
-/// away, a closed lane keeps most away, and mines keep away the share they would sink.</item>
+/// away, a closure keeps most away while the side that declared it controls the lanes, and mines keep away the share
+/// they would sink.</item>
 /// <item>Pressure: outside powers press for a ceasefire in step with the share of sailings that do not sail. A war that
 /// leaves trade alone builds none.</item>
 /// <item>Blame: suppliers turn against the side that hits merchant ships or closes the lanes.</item>
@@ -65,22 +66,45 @@ public partial class Campaign
     public Lane[] Lanes => TrafficData.For(Theatre.Place?.Name);
     /// <summary>The place's commercial ports with their port calls, both sides'.</summary>
     public TradePort[] TradePorts => PortData.For(Theatre.Place?.Name);
-    /// <summary>Whether a commercial port is the human's.</summary>
-    public bool IsHumanPort(TradePort p) => Theatre.Place != null && p.SideA == Theatre.Place.PlayerIsA;
+    /// <summary>Whether a commercial port is the defender's: the place's PlayerIsA names the defender's coast.</summary>
+    public bool IsDefenderPort(TradePort p) => Theatre.Place != null && p.SideA == Theatre.Place.PlayerIsA;
+    /// <summary>Whether a commercial port is the human's: the defender's when the human defends, the attacker's when it
+    /// attacks.</summary>
+    public bool IsHumanPort(TradePort p) => Theatre.Place != null && IsDefenderPort(p) != PlayAttacker;
 
     /// <summary>The share of normal merchant sailings that sail today.</summary>
-    public double SailingShare => !AtWar ? 1
-        : (LanesClosedBy != null ? 1 - Tuning.ClosureStops : 1) * (1 - Deterred) * (1 - OwnTradeLost);
+    public double SailingShare => !AtWar ? 1 : (1 - ClosureShare) * (1 - Deterred) * (1 - OwnTradeLost);
 
-    /// <summary>Declares the shipping lanes closed, a war measure. Most merchant ships stay away at once, but outside
-    /// pressure grows fast and suppliers turn against the side that closed them.</summary>
+    /// <summary>The share of sailings a declared closure keeps away today: Tuning.ClosureStops while the side that declared
+    /// it controls any of the place's lane areas alone, so it can sink what sails; none while it controls none. Merchant
+    /// ships it actually hits keep more away through Deterred.</summary>
+    public double ClosureShare => LanesClosedBy != null && ClosureEnforced ? Tuning.ClosureStops : 0;
+
+    /// <summary>Whether the side that declared the lanes closed controls any lane area alone.</summary>
+    public bool ClosureEnforced
+    {
+        get
+        {
+            if (LanesClosedBy == null) return false;
+            var holds = LanesClosedBy == Player ? Control.Player : Control.Neighbour;
+            return Theatre.Place != null && Theatre.Place.Lanes.Any(a => Controls.GetValueOrDefault(a) == holds);
+        }
+    }
+
+    /// <summary>Whether the place has shipping lanes to close.</summary>
+    public bool HasLanes => Theatre.Place != null && Theatre.Place.Lanes.Length > 0;
+
+    /// <summary>Declares the shipping lanes closed, a war measure. Most merchant ships stay away while the side that closed
+    /// them controls the lanes, but outside pressure grows and suppliers turn against it. A map with no lanes has nothing
+    /// to close.</summary>
     public string CloseLanes(Side side)
     {
         if (!AtWar) return "Shipping lanes can only be closed in war.";
+        if (!HasLanes) return "This map has no shipping lanes to close.";
         if (LanesClosedBy != null) return LanesClosedBy == side ? "You have already closed the shipping lanes." : "The enemy has already closed the shipping lanes.";
         LanesClosedBy = side;
-        Say(side == Human ? "You declare the shipping lanes closed. Most merchant ships stay away. Outside powers protest."
-                          : $"{(side == Neighbour ? AttackerName(true) : DefenderName)} declares the shipping lanes closed. Most merchant ships stay away.",
+        Say(side == Human ? "You declare the shipping lanes closed. Merchant ships stay away while your forces control the lanes. Outside powers protest."
+                          : $"{(side == Neighbour ? AttackerName(true) : DefenderName)} declares the shipping lanes closed. Merchant ships stay away while its forces control the lanes.",
             LogKind.War);
         return null;
     }
@@ -110,14 +134,14 @@ public partial class Campaign
     void TradeDay()
     {
         Pressure += (1 - SailingShare) / Tuning.DaysToCeasefire;
-        if (LanesClosedBy != null) Blame(LanesClosedBy, Tuning.ClosureStops * Tuning.MiningIllwillPerDay);
+        if (LanesClosedBy != null) Blame(LanesClosedBy, ClosureShare * Tuning.MiningIllwillPerDay);
         Deterred *= Math.Pow(0.5, 1.0 / Tuning.DeterredHalfLifeDays);
     }
 
-    /// <summary>A computer attacker whose plan is a blockade closes the lanes on the first day, as Iran's Revolutionary
-    /// Guard declared the Strait of Hormuz closed within hours of the first strikes in 2026.</summary>
+    /// <summary>A computer attacker whose plan is a blockade closes the lanes on the first day, if the place has any, as
+    /// Iran's Revolutionary Guard declared the Strait of Hormuz closed within hours of the first strikes in 2026.</summary>
     void ComputerClosesLanes()
     {
-        if (!PlayAttacker && WarPlan == Plan.Blockade && LanesClosedBy == null) CloseLanes(Neighbour);
+        if (!PlayAttacker && WarPlan == Plan.Blockade && LanesClosedBy == null && HasLanes) CloseLanes(Neighbour);
     }
 }

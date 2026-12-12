@@ -28,7 +28,9 @@ public partial class Campaign
     /// <summary>Days the attacker has blockaded the player's trade, in all.</summary>
     public int BlockadeDays;
     /// <summary>The value of the player's forces when the war began, and what each side had lost by then.</summary>
-    double playerValueAtWarStart, playerLostAtWarStart, neighbourLostAtWarStart;
+    double playerValueAtWarStart, neighbourValueAtWarStart, playerLostAtWarStart, neighbourLostAtWarStart;
+    /// <summary>What each side's sites had lost when the war began.</summary>
+    double playerSiteLostAtWarStart, neighbourSiteLostAtWarStart;
     /// <summary>Landing ships that have put their troops ashore and must go home to embark more.</summary>
     readonly HashSet<Unit> unloaded = new HashSet<Unit>();
 
@@ -79,12 +81,37 @@ public partial class Campaign
         [Aim.Punish] = "to punish it",
     };
 
-    /// <summary>Where the plan needs control: the objective, or, for a strike, wherever the player's ships are.</summary>
-    int PlanArea => WarPlan == Plan.Strike ? Theatre.DefenderWaters : Theatre.Objective;
+    /// <summary>Where the plan needs control: the objective; for a strike, wherever the player's ships are; for a landing,
+    /// where the troops go ashore.</summary>
+    int PlanArea => WarPlan == Plan.Strike ? Theatre.DefenderWaters : WarPlan == Plan.Land ? LandingArea : Theatre.Objective;
+
+    /// <summary>Where the attacker lands: the objective, or, to overthrow the government, the waters next to the defender's
+    /// home port, which stands for its capital, as at Grenada in 1983.</summary>
+    public int LandingArea => WarAim == Aim.ChangeGovernment ? Theatre.DefenderWaters : Theatre.Objective;
+
+    /// <summary>What the landing area is called in messages.</summary>
+    public string LandingLabel => WarAim == Aim.ChangeGovernment ? "the coast near the capital" : Theatre.ObjectiveLabel;
+
+    /// <summary>Days the attacker must keep its troops ashore and supplied to win: the days the defender's ships take to
+    /// sail there from its home port, then Tuning.DaysToHoldGoal, so a far defender can arrive before the time runs out.</summary>
+    public int DaysToHold => Tuning.DaysToHoldGoal + DaysToSail(Theatre.DefenderPort, LandingArea);
+
+    /// <summary>Days for a typical ship to sail from one area to another, counting the days of long links on a map made by
+    /// hand.</summary>
+    int DaysToSail(int from, int to)
+    {
+        if (Theatre.Place != null) return SailDays(from, to);
+        int days = 0, at = from;
+        foreach (int next in Theatre.Route(from, to)) { days += Theatre.DaysBetween(at, next); at = next; }
+        return days;
+    }
 
     void StartAim()
     {
         playerValueAtWarStart = Player.FleetValue;
+        neighbourValueAtWarStart = Neighbour.FleetValue;
+        playerSiteLostAtWarStart = Player.SiteValueLost;
+        neighbourSiteLostAtWarStart = Neighbour.SiteValueLost;
         playerLostAtWarStart = Player.ValueLost;
         neighbourLostAtWarStart = Neighbour.ValueLost;
         Landed = 0;
@@ -102,33 +129,44 @@ public partial class Campaign
     /// <summary>Landing ships back in the attacker's port take on troops again, whoever gives their orders.</summary>
     void Reembark() => unloaded.RemoveWhere(s => s.Zone == Theatre.AttackerPort);
 
-    /// <summary>Moves the attacker's landing ships: into the objective once the player no longer controls it, home to embark
-    /// more troops after they unload. Their escorts sail with them, and stay out while any is out.</summary>
+    /// <summary>Moves the attacker's landing ships: into the landing area once the player no longer controls it, home to
+    /// embark more troops after they unload. Their escorts sail with them, and stay out while any is out.</summary>
     void LandingOrders()
     {
-        bool safe = Controls.GetValueOrDefault(Theatre.Objective) != Control.Player
-                    && Neighbour.Afloat.Any(u => u.Zone == Theatre.Objective && u.Item.IsSurface && !u.Item.IsLanding);
+        int area = LandingArea;
+        bool safe = Controls.GetValueOrDefault(area) != Control.Player
+                    && Neighbour.Afloat.Any(u => u.Zone == area && u.Item.IsSurface && !u.Item.IsLanding);
         bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
         var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && CanSail(u)).ToList();
-        foreach (var ship in ships) Send(ship, unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : Theatre.Objective);
+        foreach (var ship in ships) Send(ship, unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : area);
         var escorts = Neighbour.Afloat.Where(u => EscortType(u) && jobs.GetValueOrDefault(u, FleetJob.Main) == FleetJob.Landing && CanSail(u)).ToList();
-        bool going = ships.Any(u => u.Destination == Theatre.Objective);
-        foreach (var u in escorts) Send(u, going ? Theatre.Objective : Theatre.AttackerPort);
+        bool going = ships.Any(u => u.Destination == area);
+        foreach (var u in escorts) Send(u, going ? area : Theatre.AttackerPort);
         FormUp(Neighbour, ships.Concat(escorts), "Landing force");
         foreach (var u in Neighbour.Afloat.Where(u => u.Item.IsLanding && !CanSail(u))) LeaveGroup(u);
     }
 
-    /// <summary>Landing ships at the objective put their troops ashore, unless the player controls the waters there.</summary>
+    /// <summary>Landing ships in the landing area put their troops ashore, but only while the attacker controls the waters
+    /// there alone.</summary>
     void Land()
     {
-        if (WarPlan != Plan.Land || Rough || Controls.GetValueOrDefault(Theatre.Objective) == Control.Player) return;
-        var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == Theatre.Objective && !unloaded.Contains(u)).ToList();
+        int area = LandingArea;
+        if (WarPlan != Plan.Land || Rough || Controls.GetValueOrDefault(area) != Control.Neighbour) return;
+        var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == area && !unloaded.Contains(u)).ToList();
         if (ships.Count == 0) return;
         int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
         Landed += troops;
         unloaded.UnionWith(ships);
-        Say(View($"{ships.Count} enemy landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.",
-            $"{ships.Count} of your landing ships put {troops} troops ashore on {Theatre.ObjectiveLabel}. {Landed:N0} of the {TroopsNeeded:N0} you need are ashore."), LogKind.War, Theatre.Objective);
+        Say(View($"{ships.Count} enemy landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.",
+            $"{ships.Count} of your landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} you need are ashore."), LogKind.War, area);
+    }
+
+    /// <summary>Troops ashore wear down each day the attacker does not control the waters off them alone: they are cut off
+    /// from supply.</summary>
+    void CutOff()
+    {
+        if (WarPlan != Plan.Land || Landed <= 0 || Controls.GetValueOrDefault(LandingArea) == Control.Neighbour) return;
+        Landed = (int)(Landed * (1 - Tuning.CutOffTroopLossPerDay));
     }
 
     /// <summary>Whether the attacker has met its aim today. Updates the plan's own count.</summary>
@@ -138,25 +176,39 @@ public partial class Campaign
         switch (WarPlan)
         {
             case Plan.Land:
+                // A day held counts only while the attacker controls the waters alone. A day cut off counts for nothing,
+                // and costs troops: once too few are ashore, the count starts again.
+                CutOff();
                 bool ashore = Landed >= TroopsNeeded;
-                GoalDaysHeld = ashore && control != Control.Player ? GoalDaysHeld + 1 : 0;
-                how = View($"The enemy has {Landed} troops on {Theatre.ObjectiveLabel} and has kept them supplied for {GoalDaysHeld} days.",
-                    $"You have {Landed} troops on {Theatre.ObjectiveLabel} and have kept them supplied for {GoalDaysHeld} days.");
-                return GoalDaysHeld >= Tuning.DaysToHoldGoal;
+                GoalDaysHeld = !ashore ? 0 : control == Control.Neighbour ? GoalDaysHeld + 1 : GoalDaysHeld;
+                how = View($"The enemy has {Landed} troops on {LandingLabel} and has kept them supplied for {GoalDaysHeld} days.",
+                    $"You have {Landed} troops on {LandingLabel} and have kept them supplied for {GoalDaysHeld} days.");
+                return GoalDaysHeld >= DaysToHold;
             case Plan.Blockade:
-                if (control == Control.Neighbour) BlockadeDays++;
+                // A day counts when the attacker holds the trade route, or when the defender's sites are so damaged that
+                // its economy is ruined anyway. The second is a design choice: see Tuning.RuinedIncomeShare.
+                if (control == Control.Neighbour || SiteIncomeShare(Player) < Tuning.RuinedIncomeShare) BlockadeDays++;
                 how = View($"The enemy has blockaded your trade for {BlockadeDays} days. Your economy has collapsed.",
                     $"You have blockaded {DefenderName}'s trade for {BlockadeDays} days. Its economy has collapsed.");
                 return BlockadeDays >= Tuning.BlockadeDaysToWin;
             default:
-                // A punishing blow must cost the enemy less than it inflicts, or it is no win.
-                double lost = Player.ValueLost - playerLostAtWarStart, paid = Neighbour.ValueLost - neighbourLostAtWarStart;
+                // A punishing blow must cost the enemy less than it inflicts, or it is no win. Both sides' losses count
+                // their sites' value lost with their forces, as at Praying Mantis. The share is still of the defender's
+                // forces at the start. Design choices.
+                double lost = StrikeLost, paid = Neighbour.ValueLost - neighbourLostAtWarStart + Neighbour.SiteValueLost - neighbourSiteLostAtWarStart;
                 how = View($"The enemy has destroyed {Money(lost)} of your forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what you had, for {Money(paid)} of its own.",
                     $"You have destroyed {Money(lost)} of the enemy's forces, {lost / Math.Max(1, playerValueAtWarStart):P0} of what it had, for {Money(paid)} of your own.");
-                return lost >= Tuning.StrikeShareToWin * playerValueAtWarStart && paid < lost;
+                // The blow must also last: see Tuning.StrikeMinWarDays.
+                return WarDay >= Tuning.StrikeMinWarDays && lost >= Tuning.StrikeShareToWin * playerValueAtWarStart && paid < lost;
         }
     }
 
-    /// <summary>A blockade cuts the player's income from trade while it lasts.</summary>
-    double TradeShare => WarPlan == Plan.Blockade && Controls.GetValueOrDefault(PlanArea) == Control.Neighbour ? 1 - Tuning.BlockadeIncomeLoss : 1;
+    /// <summary>What a strike counts as the defender's loss since the war began: its forces and its sites' value lost.</summary>
+    double StrikeLost => Player.ValueLost - playerLostAtWarStart + Player.SiteValueLost - playerSiteLostAtWarStart;
+
+    /// <summary>The attacker cuts the player's income from trade while it controls the area a blockade aims at, or any area
+    /// the player's trade passes through, whatever its plan.</summary>
+    double TradeShare => WarPlan == Plan.Blockade && Controls.GetValueOrDefault(PlanArea) == Control.Neighbour
+                         || Theatre.SeaAreas.Any(a => Theatre.Areas[a].Trade && Controls.GetValueOrDefault(a) == Control.Neighbour)
+        ? 1 - Tuning.BlockadeIncomeLoss : 1;
 }

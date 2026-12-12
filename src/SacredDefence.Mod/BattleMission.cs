@@ -44,6 +44,8 @@ sealed class BattlePlan
     public readonly List<Placed> Units = new List<Placed>();
     /// <summary>Aircraft, counted by type at the end rather than matched one by one.</summary>
     public readonly List<Placed> Aircraft = new List<Placed>();
+    /// <summary>Both sides' national sites: see NationalSites.</summary>
+    public readonly List<PlacedSite> Sites = new List<PlacedSite>();
 
     /// <summary>The theatre, whose own conversion is used when it is a real place, so a point is the same in both views.</summary>
     public Theatre Theatre;
@@ -142,21 +144,22 @@ static class BattleMission
     {
         var centre = new GeoPosition(plan.Lat, plan.Lon);
         string place = c.Theatre.Zones[battle.Zone];
-        // Task force 1 is the human's side, defender or attacker. Only a defender waits for weapons free.
-        bool limited = !c.PlayAttacker && !c.PlayerMayAttack(battle.Zone);
+        // Task force 1 is the human's side, defender or attacker. Each side waits for weapons free in the other's waters.
+        bool limited = !c.MayAttack(c.Human, battle.Zone);
         var ours = Vessels(c, c.Human);
         var theirs = Vessels(c, c.Computer);
 
         var sections = new StringBuilder();
         var counts = new Dictionary<string, int>();
         militaryFields.Clear();
-        airfieldNames.Clear();
+        unitNames.Clear();
         var formations = new Dictionary<int, List<string>>();
         // The two sides' ships take sea squares from one list, so ports on one body of water do not share squares.
         var taken = new HashSet<(double x, double y)>();
         Forces(c, c.Human, 1, theirs, plan, sections, counts, formations, taken);
         Forces(c, c.Computer, 2, ours, plan, sections, counts, formations, taken);
         if (campaign) CivilAirfields(c, plan, sections, counts);
+        if (campaign) PlaceSites(c, plan, sections, counts);
 
         var ini = new StringBuilder();
         ini.AppendLine(campaign ? "; Written by Sacred Defence for the campaign." : "; Written by Sacred Defence for one battle; rewritten for every battle.");
@@ -179,7 +182,7 @@ static class BattleMission
                            "\\nEnd the mission from the pause menu to go back to the campaign view.|Good luck");
         }
         // The game reads a unit's own name from the language section.
-        foreach (var (section, name) in airfieldNames) ini.AppendLine($"{section}NameOverride={name}");
+        foreach (var (section, name) in unitNames) ini.AppendLine($"{section}NameOverride={name}");
         ini.AppendLine();
         Harbours(c, ini);
         ini.AppendLine("[General]");
@@ -310,7 +313,7 @@ static class BattleMission
         {
             var s = Open(ini, counts, tf, "LandUnit", u.Item.Key, u.Readiness);
             u.SceneHit = 0;
-            if (u.SiteName != null) airfieldNames.Add((s, u.SiteName));
+            if (u.SiteName != null) unitNames.Add((s, u.SiteName));
             // A site the player placed stands where they put it; others where the map puts them.
             var at = u.SitePlaced ? Geo(plan, u.X, u.Y) : Geography.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
@@ -345,7 +348,7 @@ static class BattleMission
         foreach (var (zone, name, lat, lon) in fields)
         {
             var s = Open(ini, counts, tf, "LandUnit", Airfield, 0.6);
-            if (name != null) airfieldNames.Add((s, name));
+            if (name != null) unitNames.Add((s, name));
             ini.AppendLine(Invariant($"GeoPosition={lat:F6},{lon:F6},low"));
             militaryFields.Add(new GeoPosition(lat, lon));
             ini.AppendLine("Heading=0");
@@ -377,8 +380,8 @@ static class BattleMission
         }
     }
 
-    /// <summary>The names of the airfields in the mission being written, by section.</summary>
-    static readonly List<(string section, string name)> airfieldNames = new List<(string, string)>();
+    /// <summary>The names of the airfields and national sites in the mission being written, by section.</summary>
+    static readonly List<(string section, string name)> unitNames = new List<(string, string)>();
 
     /// <summary>Where each side's airfields stand in the mission being written, so a civil airfield is not put on top of one.</summary>
     static readonly List<GeoPosition> militaryFields = new List<GeoPosition>();
@@ -409,7 +412,7 @@ static class BattleMission
             ini.AppendLine($"Type={Airfield}");
             ini.AppendLine("VariantReference=Variant1");
             ini.AppendLine("CrewSkill=Trained");
-            airfieldNames.Add(($"{key}{counts[key]}", l.Name));
+            unitNames.Add(($"{key}{counts[key]}", l.Name));
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("CustomAirGroup=True");
@@ -417,6 +420,37 @@ static class BattleMission
             ini.AppendLine("FlightDeckAIDisabled=True");
             ini.AppendLine("FlightDeck_AutocalculateAmmo=True");
             foreach (var t in jets) ini.AppendLine($"{t}=Squadron1,{AirlinersPerType},Trained");
+        }
+    }
+
+    /// <summary>
+    /// Both sides' national sites, each as its game model, named after it. A site its enemy's rung keeps closed stands on
+    /// the neutral side, so no one's AI strikes it; an open one on its owner's side. NationalSites follows them once the
+    /// mission has loaded: their damage, their side as the rungs change, and what the enemy knows of them.
+    /// </summary>
+    static void PlaceSites(Campaign c, BattlePlan plan, StringBuilder ini, Dictionary<string, int> counts)
+    {
+        foreach (var p in NationalSites.Place(c, plan))
+        {
+            var site = c.SiteById(p.SiteId);
+            int tf = NationalSites.SideOf(c, site);
+            string section;
+            if (tf == 0)
+            {
+                string key = "NeutralLandUnit";
+                counts[key] = counts.TryGetValue(key, out var n) ? n + 1 : 1;
+                section = $"{key}{counts[key]}";
+                ini.AppendLine();
+                ini.AppendLine($"[{section}]");
+                ini.AppendLine($"Type={p.Type}");
+                ini.AppendLine("VariantReference=Variant1");
+                ini.AppendLine("CrewSkill=Trained");
+            }
+            else section = Open(ini, counts, tf, "LandUnit", p.Type, 0.6);
+            unitNames.Add((section, site.Name));
+            ini.AppendLine(Invariant($"GeoPosition={p.Lat:F6},{p.Lon:F6},low"));
+            ini.AppendLine("Heading=0");
+            plan.Sites.Add(p);
         }
     }
 

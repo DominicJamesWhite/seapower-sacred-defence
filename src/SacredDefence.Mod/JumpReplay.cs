@@ -18,6 +18,8 @@ namespace SacredDefence.Mod;
 /// stops the bar there, in red.</item>
 /// <item>The map goes dark, and a dot for each of the player's forces sails the track it took. Limits reached and hits
 /// appear where and when they happened.</item>
+/// <item>Both sides' sites stand as fixed rings, which drop at the moment of each hit. A hit on one of the player's sites
+/// shows a red pin there, and a warning an amber one.</item>
 /// <item>A click ends the playback. Nothing else on the screen takes a click, and no key works, until the jump is
 /// done.</item>
 /// </list>
@@ -34,7 +36,7 @@ static class JumpReplay
 
     static readonly Color Dark = Color.FromArgb(0xe6, 0x18, 0x1a, 0x1d), Shade = Color.FromArgb(0x90, 0, 0, 0), Clear = Color.FromArgb(1, 0, 0, 0),
         Rail = Color.FromRgb(0x3f, 0x41, 0x47), Green = Color.FromRgb(0x63, 0xb9, 0x70), Red = Color.FromRgb(0xc0, 0x4a, 0x3c),
-        Orange = Color.FromRgb(0x6b, 0x4f, 0x2a), Blue = Color.FromRgb(0x56, 0xa8, 0xf0), White = Color.FromRgb(0xff, 0xff, 0xff), Light = Color.FromRgb(0xd7, 0xd7, 0xd7);
+        Orange = Color.FromRgb(0x6b, 0x4f, 0x2a), Amber = Color.FromRgb(0x9a, 0x6c, 0x14), Blue = Color.FromRgb(0x56, 0xa8, 0xf0), White = Color.FromRgb(0xff, 0xff, 0xff), Light = Color.FromRgb(0xd7, 0xd7, 0xd7);
 
     /// <summary>A force's track on one map: the minute and place on the screen of each point.</summary>
     sealed class Trail
@@ -46,6 +48,15 @@ static class JumpReplay
         /// <summary>The end of the line drawn so far, and the stretches drawn, so one sailed often is drawn once.</summary>
         public Point? Drawn;
         public readonly HashSet<(int, int, int, int)> Done = new();
+    }
+
+    /// <summary>A site's ring on one map: its arc, and its health from each minute.</summary>
+    sealed class SiteRing
+    {
+        public Ellipse Arc;
+        public float Size, Thickness;
+        public List<(int minute, double health)> Steps;
+        public double Shown;
     }
 
     /// <summary>One thing that happened, on one map.</summary>
@@ -62,6 +73,7 @@ static class JumpReplay
     static readonly List<(Grid grid, Canvas canvas)> canvases = new();
     static readonly List<Trail> trails = new();
     static readonly List<Pin> pins = new();
+    static readonly List<SiteRing> rings = new();
 
     static DateTime from;
     static int asked, minutes;
@@ -150,6 +162,7 @@ static class JumpReplay
         canvases.Clear();
         trails.Clear();
         pins.Clear();
+        rings.Clear();
     }
 
     // ---------- The map ----------
@@ -190,6 +203,27 @@ static class JumpReplay
             canvas.Children.Add(t.Dot);
             trails.Add(t);
         }
+        // The sites, fixed, each ring dropping as it is hit and ending at its health after the jump.
+        foreach (var s in c.Sites)
+        {
+            if (On(s.X, s.Y) is not Point at) continue;
+            double start = report.SiteHealthBefore.TryGetValue(s.Id, out double h) ? h : c.HealthSeen(s).guess;
+            const float size = 14, thickness = 3;
+            var ring = NationMap.Ring(start, s.Owner == c.Human ? ShipyardModel.OwnColour : ShipyardModel.EnemyColour, size, thickness);
+            Canvas.SetLeft(ring, at.X - size / 2);
+            Canvas.SetTop(ring, at.Y - size / 2);
+            canvas.Children.Add(ring);
+            var steps = report.Events.Where(e => e.Kind == JumpEventKind.SiteHit && e.Site == s.Id && !double.IsNaN(e.Value))
+                .OrderBy(e => e.Minute).Select(e => (e.Minute, e.Value)).ToList();
+            if (report.SiteHealthAfter.TryGetValue(s.Id, out double end)) steps.Add((minutes, end));
+            rings.Add(new SiteRing { Arc = (Ellipse)ring.Children[1], Size = size, Thickness = thickness, Steps = steps, Shown = start });
+        }
+        foreach (var e in report.Events.Where(e => e.Kind is JumpEventKind.SiteHit or JumpEventKind.SiteWarning))
+        {
+            var site = c.SiteById(e.Site);
+            if (site == null || site.Owner != c.Human || On(e.X, e.Y) is not Point p) continue;
+            AddPin(canvas, e.Minute, e.Kind == JumpEventKind.SiteHit ? "Site hit" : "Warning", e.Kind == JumpEventKind.SiteHit ? Red : Amber, p);
+        }
         // Each kind of thing that happened to a force is shown once, where it first happened.
         var told = new HashSet<(JumpEventKind, int)>();
         foreach (var e in report.Events)
@@ -201,7 +235,7 @@ static class JumpReplay
             AddPin(canvas, e.Minute, limit ? JumpDisplay.LabelOf(kind) : kind.ToString(), limit ? Orange : Red, p);
         }
         if (cutShort && !double.IsNaN(report.StopX) && On(report.StopX, report.StopY) is Point stop)
-            AddPin(canvas, minutes, JumpDisplay.StopName(c, report), Red, stop);
+            AddPin(canvas, minutes, JumpDisplay.StopName(c, report), report.Stop == JumpStop.Warning ? Amber : Red, stop);
     }
 
     static void AddPin(Canvas canvas, int minute, string text, Color back, Point at)
@@ -243,6 +277,15 @@ static class JumpReplay
             Canvas.SetTop(t.Dot, at.Y - 4);
         }
         foreach (var p in pins.Where(p => p.Minute <= minute && p.Shown.Visibility != Visibility.Visible)) p.Shown.Visibility = Visibility.Visible;
+        foreach (var r in rings)
+        {
+            double health = r.Shown;
+            foreach (var (at, h) in r.Steps)
+                if (at <= minute) health = h;
+            if (Math.Abs(health - r.Shown) < 1e-6) continue;
+            r.Shown = health;
+            r.Arc.StrokeDashArray = ShipyardModel.Dash(health, r.Size, r.Thickness);
+        }
     }
 }
 

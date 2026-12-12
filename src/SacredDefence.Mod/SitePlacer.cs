@@ -76,9 +76,8 @@ sealed class SitePlacer : InteractionState
     static bool OnOwnLand(GeoPosition at)
     {
         var c = Session.Commands?.Campaign;
-        var nav = c?.Theatre.Nav();
-        if (nav == null) return false;
+        if (c?.Theatre.Nav() == null) return false;
         var (x, y) = c.Theatre.KmOf(at._latitude, at._longitude);
-        return nav.IsDefenderLand(x, y);
+        return c.OnHumanLand(x, y);
     }
 }

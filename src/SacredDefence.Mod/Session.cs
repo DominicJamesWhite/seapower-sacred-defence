@@ -107,7 +107,7 @@ static class Session
         lines.Clear();
         output.Clear();
         scenario = chosen;
-        Commands = new Commands(new Campaign(catalogue, seed, chosen), Say) { StopForBattles = true };
+        Commands = new Commands(new Campaign(catalogue, seed, chosen), Say);
     }
 
     /// <summary>The save's first lines: the seed, then the choices made on the setup screen.</summary>

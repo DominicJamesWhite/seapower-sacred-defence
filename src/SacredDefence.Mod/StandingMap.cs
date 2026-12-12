@@ -16,6 +16,8 @@ namespace SacredDefence.Mod;
 /// <item>A circle for each patrol, with a label: the force, the radius, and the days its fuel lasts there. A click on the
 /// label opens the force's menu. The dot in the middle drags the patrol, and the one on its edge its radius.</item>
 /// <item>A thin dashed line from a force to its patrol, and a thick line from an escort to the ship it stays with.</item>
+/// <item>For cover: the patrol round its station, with a dashed line from the station to the site it covers. Its label names
+/// the site and the station's distance. Its dots do not drag: the station follows from the site and the distance.</item>
 /// <item>Red for an order that cannot be carried out: a cross where fuel turns the force back, or where the ship escorted
 /// was lost.</item>
 /// </list>
@@ -36,12 +38,17 @@ static class StandingMap
         public StandingMenu.Force Force;
         public StandingState State;
         public bool Patrol;
+        /// <summary>For cover: the site's name and place, and the station's distance from it in km.</summary>
+        public bool Cover;
+        public string SiteName;
+        public double SiteX, SiteY, CoverKm;
         /// <summary>Where the force is, and the ship it escorts.</summary>
         public (double x, double y) At, Charge;
         /// <summary>The patrol's middle and radius.</summary>
         public double X, Y, Km;
 
-        public string Label => $"{Force.Name}  {Km / Tuning.KmPerNauticalMile:0} nm" + (double.IsNaN(State.Days) ? "" : $"  {State.Days:0.#} d");
+        public string Label => (Cover ? $"{Force.Name}  {SiteName}  {CoverKm / Tuning.KmPerNauticalMile:0} nm" : $"{Force.Name}  {Km / Tuning.KmPerNauticalMile:0} nm")
+                               + (double.IsNaN(State.Days) ? "" : $"  {State.Days:0.#} d");
     }
 
     static List<Drawn> drawn = new();
@@ -80,14 +87,16 @@ static class StandingMap
     {
         if (C == null || overlay == null || dragged != null) return;
         var now = new List<Drawn>();
-        foreach (var f in StandingMenu.Forces().Where(f => f.Task is StandingTask.Patrol or StandingTask.Escort))
+        foreach (var f in StandingMenu.Forces().Where(f => f.Task is StandingTask.Patrol or StandingTask.Escort or StandingTask.Cover))
         {
             var o = f.Orders;
             var d = new Drawn
             {
                 Force = f, State = C.StateOf(f.Ships), At = BattleWatcher.KmOf(f.Lead) ?? (f.Ships[0].X, f.Ships[0].Y),
-                X = o.X, Y = o.Y, Km = Math.Max(LeastKm, o.RadiusKm), Patrol = o.Task == StandingTask.Patrol,
+                X = o.X, Y = o.Y, Km = Math.Max(LeastKm, o.RadiusKm), Patrol = o.Task is StandingTask.Patrol or StandingTask.Cover,
+                Cover = o.Task == StandingTask.Cover,
             };
+            if (d.Cover && C.SiteById(o.SiteId) is Site site) (d.SiteName, d.SiteX, d.SiteY, d.CoverKm) = (site.Name, site.X, site.Y, o.CoverKm);
             if (!d.Patrol)
             {
                 if (d.State.Charge == null) continue;
@@ -139,6 +148,12 @@ static class StandingMap
                     continue;
                 }
                 Circle(ctx.Palette.Stroke(colour, 1.5f), d.X, d.Y, d.Km);
+                if (d.Cover && d.SiteName != null)
+                {
+                    var toSite = ctx.Palette.Stroke(colour, 1f, 0.8f);
+                    (toSite.DashLength, toSite.GapLength) = (8, 4);
+                    Line(toSite, At(d.X, d.Y), At(d.SiteX, d.SiteY));
+                }
                 double km = Km(d.At, (d.X, d.Y));
                 if (km <= d.Km) continue;
                 var thin = ctx.Palette.Stroke(colour, 1f, 0.6f);
@@ -177,6 +192,7 @@ static class StandingMap
             var ring = d;
             var label = JumpDisplay.Plain(JumpDisplay.Text(d.Label, White, 11), d.State.Failed ? Red : Blue, () => StandingMenu.Open(ring.Force.Lead));
             Add(panel, label, d.X, d.Y + d.Km, VerticalAlignment.Bottom);
+            if (d.Cover) continue;
             var middle = Dot();
             var edge = Dot();
             Add(panel, middle, d.X, d.Y);

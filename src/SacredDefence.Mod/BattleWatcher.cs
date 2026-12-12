@@ -53,8 +53,10 @@ public class BattleWatcher : MonoBehaviour
         Traffic.Drop();
         Minefields.Drop();
         TerritoryTint.Drop();
+        BorderWatch.Drop();
         CivilLife.Drop();
         SeaTasks.Drop();
+        NationalSites.Drop();
     }
 
     sealed class Watched
@@ -133,13 +135,14 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); NationFlags.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); NationFlags.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); BorderWatch.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
             {
                 if (held.Count > 0) ResumeFire();
                 FreeComputer();
+                LimitFire(Session.Commands.Campaign);
             }
             if (InContact()) lastContact = elapsed;
             while (elapsed - stepped >= StepSeconds)
@@ -177,6 +180,8 @@ public class BattleWatcher : MonoBehaviour
             var planes = flying.Where(o => o._taskforce == taskforce && o._obp._objectIniName == g.Key.Type).Take(shares.Count).ToList();
             for (int i = 0; i < planes.Count; i++)
                 AirJump.SetFuel(planes[i], shares[i]);
+            // A strike the rules flew attacks once the game has it.
+            AirJump.Attack(Session.Commands?.Campaign, planes.Zip(g.Select(p => p.UnitId), (o, id) => (o, id)));
         }
         fuelled = true;
     }
@@ -465,6 +470,8 @@ public class BattleWatcher : MonoBehaviour
                 FormattableString.Invariant($"{w.Placed.UnitId}:{Math.Min(1, w.Damage):0.###}:{w.Left:0.###}"))));
             foreach (var w in changed) (w.ReportedDamage, w.ReportedLeft) = (w.Damage, w.Left);
         }
+        // Damage to national sites, as for ships.
+        if (plan.Campaign) NationalSites.Report(c);
         // In war the campaign learns which of the human's ships the computer's side tracks, from the game's own sensors.
         if (c.Phase == Phase.War) Session.RunStep(("tactical seen " + string.Join(",", SeenByComputer())).TrimEnd());
         // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
@@ -472,6 +479,72 @@ public class BattleWatcher : MonoBehaviour
         if (report) quietSteps = 0;
         Session.RunStep(report ? ("tactical step " + string.Join(" ", at)).TrimEnd() : "tactical step");
         AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+        Follow(c, plan, null);
+    }
+
+    /// <summary>Where and when each of the human's ships last asked to follow its standing orders.</summary>
+    readonly Dictionary<int, (double lat, double lon, double at)> followed = new Dictionary<int, (double lat, double lon, double at)>();
+
+    /// <summary>A force was given a new task: its waypoints are cleared and it follows the task at once.</summary>
+    internal static void FollowNow(List<int> ids)
+    {
+        var c = Session.Commands?.Campaign;
+        if (Instance?.watched == null || c == null || Plan == null) return;
+        foreach (var w in Instance.watched.Where(w => w.Placed.Side == 1 && !w.Sunk && w.Unit != null && ids.Contains(w.Placed.UnitId)))
+        {
+            ClearWaypoints(w.Unit);
+            Instance.followed.Remove(w.Placed.UnitId);
+        }
+        Instance.Follow(c, Plan, ids);
+    }
+
+    /// <summary>
+    /// The human's ships with standing orders, other than Hold, that have no waypoints left in the game follow their
+    /// sheets now, as in a time jump (Campaign.FollowLive). A ship in formation counts as out of waypoints when its leader
+    /// is. A ship that has not moved since it last asked asks again only after a game hour, so a force in port or on
+    /// station does not ask at every step. Those whose sheet sends them somewhere get waypoints for it.
+    /// </summary>
+    void Follow(Campaign c, BattlePlan plan, List<int> now)
+    {
+        if (watched == null || c.Phase == Phase.Over) return;
+        var units = c.Human.Units.ToDictionary(u => u.Id);
+        var ours = watched.Where(w => w.Placed.Side == 1 && !w.Sunk && w.Unit != null && !w.Unit.IsDestroyed && !double.IsNaN(w.Lat)
+                                      && (w.Unit is Vessel || w.Unit is Submarine) && units.ContainsKey(w.Placed.UnitId)).ToList();
+        bool NoWaypoints(Watched w)
+        {
+            var lead = w.Unit.IsFormationWingman && w.Unit.Formation != null
+                ? ours.FirstOrDefault(o => o.Unit.Formation == w.Unit.Formation && !o.Unit.IsFormationWingman) ?? w : w;
+            return lead.Unit.GetNumberOfWaypoints() == 0;
+        }
+        var idle = new List<Watched>();
+        foreach (var w in ours)
+        {
+            var u = units[w.Placed.UnitId];
+            if (u.Standing == null || u.Standing.Task == StandingTask.Hold || !NoWaypoints(w)) continue;
+            if (now == null && followed.TryGetValue(u.Id, out var last) && Math.Abs(last.lat - w.Lat) + Math.Abs(last.lon - w.Lon) < 1e-5
+                && elapsed - last.at < 3600) continue;
+            idle.Add(w);
+        }
+        if (idle.Count == 0) return;
+        foreach (var w in idle) followed[w.Placed.UnitId] = (w.Lat, w.Lon, elapsed);
+        Session.RunStep("tactical follow " + string.Join(" ", idle.Select(w =>
+        {
+            var (x, y) = plan.KmOf(w.Lat, w.Lon);
+            return FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
+        })));
+        foreach (var u in Session.Commands.Retasked)
+        {
+            var w = ours.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads);
+            if (w == null) continue;
+            w.Placed.Path.Clear();
+            foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
+            if (u.OrderedKnots > 0.5) w.Placed.Knots = u.OrderedKnots;
+            ClearWaypoints(w.Unit);
+            w.Ordered = false;
+            Order(w);
+        }
+        Session.Commands.Retasked = new List<Unit>();
+        StandingMap.Refresh();
     }
 
     /// <summary>What follows a step of the campaign's clock in the tactical view: news, war, sea state, ships that leave
@@ -487,6 +560,7 @@ public class BattleWatcher : MonoBehaviour
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         LandDeliveries(c, plan);
+        if (plan.Campaign) NationalSites.Sync(c, plan);
         if (plan.Campaign) Shipyard.Refresh();
         var orders = Session.Commands.Retasked.ToList();
         if (c.Phase == Phase.War) orders = orders.Union(FormComputer(c)).ToList();
@@ -692,6 +766,8 @@ public class BattleWatcher : MonoBehaviour
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
         int seaBefore = c.SeaState;
+        // Damage the game did to national sites since the last step counts before the rules run on.
+        NationalSites.Report(c);
         var timer = System.Diagnostics.Stopwatch.StartNew();
         parts.AddRange(AirJump.Report(plan));
         JumpDisplay.Begin(c, orders.Keys.Select(w => new JumpDisplay.Force
@@ -989,8 +1065,81 @@ public class BattleWatcher : MonoBehaviour
     }
 
     /// <summary>As the game saves the campaign mission, units take back the settings they had before the fighting stopped,
-    /// so the save does not keep the hold as their own. The next tick holds their fire again.</summary>
-    internal static void BeforeSave() => Instance?.ResumeFire();
+    /// or before the limit on firing tightened them, so the save does not keep either as their own. The next tick holds or
+    /// limits their fire again.</summary>
+    internal static void BeforeSave()
+    {
+        Instance?.ResumeFire();
+        Instance?.FreeLimited();
+    }
+
+    /// <summary>Units the limit on firing has set weapons tight, to set weapons free again when it no longer holds.</summary>
+    readonly HashSet<ObjectBase> limited = new HashSet<ObjectBase>();
+
+    /// <summary>
+    /// In war, a side below rung 1 may not start a fight in the enemy's waters, and no side may start one in a third
+    /// country's waters, as in a time jump (Campaign.MayAttackAt). The game sets fire per unit, not per target, so this is
+    /// the nearest it can come:
+    /// <list type="bullet">
+    /// <item>A weapons-free unit is set weapons tight while it is where its side may not start a fight, or while the nearest
+    /// enemy unit it has identified is. The game's AI engages the nearest unit it has identified first
+    /// (ActionTask_CheckForTargets). Weapons tight still lets it fire at what attacks it.</item>
+    /// <item>It goes back to weapons free once neither holds.</item>
+    /// <item>A unit set to hold or weapons tight by its own commander is left alone.</item>
+    /// </list>
+    /// A unit ordered by hand to attack a target still fires.
+    /// </summary>
+    void LimitFire(Campaign c)
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null || c == null) return;
+        foreach (var o in objects)
+        {
+            if (o == null || o.IsDestroyed || !o.isUnit() || o._geoPosition == null
+                || (o._taskforce != Globals._playerTaskforce && o._taskforce != Globals._enemyTaskforce)) continue;
+            var side = o._taskforce == Globals._playerTaskforce ? c.Human : c.Computer;
+            bool keep = !MayFireAt(c, side, o) || NearestFoe(o) is ObjectBase foe && !MayFireAt(c, side, foe);
+            if (keep && o._weaponStatus == ObjectBase.WeaponStatus.Free)
+            {
+                o._weaponStatus = ObjectBase.WeaponStatus.Tight;
+                limited.Add(o);
+            }
+            else if (!keep && limited.Remove(o) && o._weaponStatus == ObjectBase.WeaponStatus.Tight)
+                o._weaponStatus = ObjectBase.WeaponStatus.Free;
+        }
+        limited.RemoveWhere(o => o == null || o.IsDestroyed);
+    }
+
+    /// <summary>Whether a side may start a fight where an object is.</summary>
+    static bool MayFireAt(Campaign c, Side side, ObjectBase o)
+    {
+        var (x, y) = c.Theatre.KmOf(o._geoPosition._latitude, o._geoPosition._longitude);
+        return c.MayAttackAt(side, x, y);
+    }
+
+    /// <summary>The nearest hostile unit an object's side has identified, or null.</summary>
+    static ObjectBase NearestFoe(ObjectBase o)
+    {
+        ObjectBase best = null;
+        double bestDistance = double.MaxValue;
+        foreach (var v in o._taskforce.PlottingTable.LocalVehicles)
+        {
+            var k = v.Key;
+            if (k == null || k.IsDestroyed || !k.isUnit() || v.Value == null || !v.Value.Identified.Value || k._geoPosition == null
+                || o._taskforce.RelationshipTo(k._taskforce) != RelationsState.Hostile) continue;
+            double d = o._geoPosition.GetDistance(k._geoPosition);
+            if (d < bestDistance) (best, bestDistance) = (k, d);
+        }
+        return best;
+    }
+
+    /// <summary>Sets every unit the limit on firing tightened back to weapons free.</summary>
+    void FreeLimited()
+    {
+        foreach (var o in limited)
+            if (o != null && !o.IsDestroyed && o._weaponStatus == ObjectBase.WeaponStatus.Tight) o._weaponStatus = ObjectBase.WeaponStatus.Free;
+        limited.Clear();
+    }
 
     /// <summary>Holds fire again at once after a save, if the fighting is stopped.</summary>
     internal static void AfterSave()
@@ -1100,7 +1249,7 @@ public class BattleWatcher : MonoBehaviour
     }
 
     /// <summary>Takes away a unit's waypoints.</summary>
-    static void ClearWaypoints(ObjectBase unit)
+    internal static void ClearWaypoints(ObjectBase unit)
     {
         var root = unit._userRoot;
         if (root?.TaskViewModels == null) return;
@@ -1117,7 +1266,8 @@ public class BattleWatcher : MonoBehaviour
             if (v?.Object != null && v.HasLiveTrack && byObject.TryGetValue(v.Object, out int id)) yield return id;
     }
 
-    /// <summary>Whether the two sides are in contact now.</summary>
+    /// <summary>Whether the two sides are in contact now: a weapon or air strike in flight, or a live track on an enemy ship,
+    /// submarine or land unit other than a national site.</summary>
     static bool InContact()
     {
         // Both sides know where each other's fixed sites are, so a track on one is no contact. A weapon or strike in flight
@@ -1135,6 +1285,9 @@ public class BattleWatcher : MonoBehaviour
             {
                 var o = v?.Object;
                 if (o == null || o.IsDestroyed || o._taskforce != enemy || o is Aircraft || o is Helicopter || fixedSites.Contains(o)) continue;
+                // Both sides know every national site all the time. A site counts only through a weapon or strike in
+                // flight against it, which the first check catches.
+                if (NationalSites.IsSite(o)) continue;
                 if (v.HasLiveTrack) return true;
             }
         }
@@ -1272,6 +1425,7 @@ public class BattleWatcher : MonoBehaviour
         StandingMap.Drop();
         StandingColumn.Drop();
         TerritoryTint.Drop();
+        BorderWatch.Drop();
         CivilLife.Drop();
         Plan = null;
         watched = null;
@@ -1327,6 +1481,9 @@ public class BattleWatcher : MonoBehaviour
         if (elapsed - stepped >= StepSeconds / 2) { Plan = plan; watched = list; StepCampaign(); Plan = null; watched = null; }
         elapsed = lastContact = stepped = 0;
         held.Clear();
+        // Damage to national sites since the last step, from the last look at them.
+        NationalSites.Report(Session.Commands.Campaign);
+        NationalSites.Drop();
         Session.Run($"result {plan.Battle} " + string.Join(" ", parts));
     }
 }

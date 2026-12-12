@@ -19,6 +19,9 @@ static class CatalogueFile
             // Unpriced items are left out. Items with no build time stay, for starting forces, but cannot be ordered.
             if (e.GetProperty("price").ValueKind == JsonValueKind.Null)
                 continue;
+            // Items no buyer can have, such as nuclear-powered vessels, are left out too.
+            if (e.TryGetProperty("for_sale", out var forSale) && forSale.ValueKind == JsonValueKind.False)
+                continue;
             var item = new Item
             {
                 Key = e.GetProperty("key").GetString(),
@@ -42,6 +45,7 @@ static class CatalogueFile
                 AirRadarKm = e.GetProperty("air_radar_km").GetDouble(),
                 CruiseRangeKm = e.GetProperty("cruise_range_km").GetDouble(),
                 Overfly = e.GetProperty("overfly").GetBoolean(),
+                LandAttack = Reach(e.TryGetProperty("land_attack", out var land) && land.ValueKind == JsonValueKind.String ? land.GetString() : null),
                 MineLoad = e.TryGetProperty("mines", out var mines) && mines.ValueKind == JsonValueKind.Number ? mines.GetInt32() : 0,
                 DamagePoints = e.TryGetProperty("damage_points", out var dp) && dp.ValueKind == JsonValueKind.Number ? dp.GetDouble() : 0,
                 BeamM = e.TryGetProperty("beam_m", out var beam) && beam.ValueKind == JsonValueKind.Number ? beam.GetDouble() : 0,
@@ -66,12 +70,63 @@ static class CatalogueFile
                 item.RoundPrice[cls] = e.GetProperty("reload").GetProperty(name).GetDouble();
                 if (e.TryGetProperty("range_km", out var ranges)) item.RangeKm[cls] = ranges.GetProperty(name).GetDouble();
             }
+            item.Torpedo = Group(Obj(e, "torpedo"));
+            item.AntiShipMissile = Group(Obj(e, "antiship_missile"));
+            item.CloseAntiSub = Group(Obj(e, "close_antisub"));
+            item.AntiAirKill = Num(e, "antiair_kill");
+            item.SonarActiveKm = Num(e, "sonar_active_km");
+            item.SonarPassiveKm = Num(e, "sonar_passive_km");
+            if (e.TryGetProperty("sonar_kinds", out var kinds) && kinds.ValueKind == JsonValueKind.Array)
+                item.SonarKinds = kinds.EnumerateArray().Select(k => k.GetString()).ToList();
+            item.SonobuoyKm = Num(e, "sonobuoy_km");
+            var noise = Obj(e, "noise");
+            item.Noise = new NoiseFigures { BaseDb = Num(noise, "base_db"), FlowDbPerKnot = Num(noise, "flow_db_per_knot"), CavitationDb = Num(noise, "cavitation_db") };
+            var soft = Obj(e, "soft_kill");
+            item.SoftKill = new SoftKillFigures
+            {
+                Chaff = Num(soft, "chaff"), Decoy = Num(soft, "decoy"), Jam = Num(soft, "jam"),
+                CiwsMounts = (int)Num(soft, "ciws_mounts"), CiwsIntercept = Num(soft, "ciws_intercept"),
+            };
+            var gun = Obj(e, "gun");
+            item.Gun = new GunFigures
+            {
+                RangeKm = Num(gun, "range_km"), Power = Num(gun, "power"), RoundsPerMinute = (int)Num(gun, "rounds_per_min"),
+                Mounts = (int)Num(gun, "mounts"), Shells = (int)Num(gun, "shells"),
+            };
+            var landLoad = Obj(e, "land");
+            item.Land = new LandLoad
+            {
+                Rounds = (int)Num(landLoad, "rounds"), InlandRounds = (int)Num(landLoad, "inland_rounds"), Warhead = Num(landLoad, "warhead"),
+                RangeKm = Num(landLoad, "range_km"), Bombs = Flag(landLoad, "bombs"), RadarOnly = Flag(landLoad, "radar_only"),
+                Reach = Reach(landLoad.ValueKind == JsonValueKind.Object && landLoad.TryGetProperty("reach", out var r) && r.ValueKind == JsonValueKind.String ? r.GetString() : null),
+                Stick = (int)Num(landLoad, "stick"),
+                Loadout = landLoad.ValueKind == JsonValueKind.Object && landLoad.TryGetProperty("loadout", out var l) && l.ValueKind == JsonValueKind.String ? l.GetString() : "",
+            };
+            item.Stick = (int)Num(e, "stick");
+            item.Nuclear = Flag(e, "nuclear");
+            item.ForSale = true;
             if (e.TryGetProperty("fuel_points", out var points))
                 foreach (var point in points.EnumerateArray()) item.FuelPoints.Add((point[0].GetDouble(), point[1].GetDouble()));
             items.Add(item);
         }
         return items;
     }
+
+    /// <summary>What fixed sites an item can hit, from its "land_attack": "none", "shore" or "any". None if missing.</summary>
+    static LandReach Reach(string s) => s == "any" ? LandReach.Any : s == "shore" ? LandReach.Shore : LandReach.None;
+
+    /// <summary>A member that is a JSON object, or an empty element if there is none.</summary>
+    static JsonElement Obj(JsonElement e, string key) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Object ? v : default;
+    /// <summary>A number member, or 0 if it is missing.</summary>
+    static double Num(JsonElement e, string key) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
+    /// <summary>A true-or-false member, or false if it is missing.</summary>
+    static bool Flag(JsonElement e, string key) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.True;
+    /// <summary>A group of rounds, such as "torpedo". All 0 if it is missing.</summary>
+    static RoundGroup Group(JsonElement g) => new RoundGroup
+    {
+        Rounds = (int)Num(g, "rounds"), RangeKm = Num(g, "range_km"), RangeFastKm = Num(g, "range_fast_km"), Warhead = Num(g, "warhead"),
+        Kill = Num(g, "kill"), AntiCountermeasures = Num(g, "anti_cm"), AntiJammer = Num(g, "anti_jam"),
+    };
 
     /// <summary>Looks for model/catalogue.json in the current folder and the folders above it.</summary>
     static string Find()

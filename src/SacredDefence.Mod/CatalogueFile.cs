@@ -16,6 +16,8 @@ static class CatalogueFile
         {
             // Unpriced items are left out. Items with no build time stay, for starting forces, but cannot be ordered.
             if (e["price"].Type == JTokenType.Null) continue;
+            // Items no buyer can have, such as nuclear-powered vessels, are left out too.
+            if (e["for_sale"] != null && e["for_sale"].Type == JTokenType.Boolean && !(bool)e["for_sale"]) continue;
             var item = new Item
             {
                 Key = (string)e["key"],
@@ -39,6 +41,7 @@ static class CatalogueFile
                 AirRadarKm = (double)e["air_radar_km"],
                 CruiseRangeKm = (double)e["cruise_range_km"],
                 Overfly = (bool)e["overfly"],
+                LandAttack = Reach((string)e["land_attack"]),
                 MineLoad = Int(e, "mines"),
                 DamagePoints = Num(e, "damage_points"),
                 BeamM = Num(e, "beam_m"),
@@ -63,6 +66,38 @@ static class CatalogueFile
                 item.RoundPrice[cls] = (double)e["reload"][name];
                 if (e["range_km"] != null) item.RangeKm[cls] = (double)e["range_km"][name];
             }
+            item.Torpedo = Group(e["torpedo"] as JObject);
+            item.AntiShipMissile = Group(e["antiship_missile"] as JObject);
+            item.CloseAntiSub = Group(e["close_antisub"] as JObject);
+            item.AntiAirKill = Num(e, "antiair_kill");
+            item.SonarActiveKm = Num(e, "sonar_active_km");
+            item.SonarPassiveKm = Num(e, "sonar_passive_km");
+            if (e["sonar_kinds"] is JArray kinds) item.SonarKinds = kinds.Select(k => (string)k).ToList();
+            item.SonobuoyKm = Num(e, "sonobuoy_km");
+            var noise = e["noise"] as JObject;
+            item.Noise = new NoiseFigures { BaseDb = Num(noise, "base_db"), FlowDbPerKnot = Num(noise, "flow_db_per_knot"), CavitationDb = Num(noise, "cavitation_db") };
+            var soft = e["soft_kill"] as JObject;
+            item.SoftKill = new SoftKillFigures
+            {
+                Chaff = Num(soft, "chaff"), Decoy = Num(soft, "decoy"), Jam = Num(soft, "jam"),
+                CiwsMounts = Int(soft, "ciws_mounts"), CiwsIntercept = Num(soft, "ciws_intercept"),
+            };
+            var gun = e["gun"] as JObject;
+            item.Gun = new GunFigures
+            {
+                RangeKm = Num(gun, "range_km"), Power = Num(gun, "power"), RoundsPerMinute = Int(gun, "rounds_per_min"),
+                Mounts = Int(gun, "mounts"), Shells = Int(gun, "shells"),
+            };
+            var land = e["land"] as JObject;
+            item.Land = new LandLoad
+            {
+                Rounds = Int(land, "rounds"), InlandRounds = Int(land, "inland_rounds"), Warhead = Num(land, "warhead"),
+                RangeKm = Num(land, "range_km"), Bombs = Bool(land, "bombs"), RadarOnly = Bool(land, "radar_only"),
+                Reach = Reach((string)land?["reach"]), Stick = Int(land, "stick"), Loadout = (string)land?["loadout"] ?? "",
+            };
+            item.Stick = Int(e, "stick");
+            item.Nuclear = Bool(e, "nuclear");
+            item.ForSale = true;
             if (e["fuel_points"] is JArray points)
                 foreach (var point in points) item.FuelPoints.Add(((double)point[0], (double)point[1]));
             items.Add(item);
@@ -70,7 +105,17 @@ static class CatalogueFile
         return items;
     }
 
-    static double Num(JObject e, string key) => e[key] != null && (e[key].Type == JTokenType.Float || e[key].Type == JTokenType.Integer) ? (double)e[key] : 0;
+    /// <summary>What fixed sites an item can hit, from its "land_attack": "none", "shore" or "any". None if missing.</summary>
+    static LandReach Reach(string s) => s == "any" ? LandReach.Any : s == "shore" ? LandReach.Shore : LandReach.None;
+
+    /// <summary>A group of rounds, such as "torpedo". All 0 if it is missing.</summary>
+    static RoundGroup Group(JObject g) => new RoundGroup
+    {
+        Rounds = Int(g, "rounds"), RangeKm = Num(g, "range_km"), RangeFastKm = Num(g, "range_fast_km"), Warhead = Num(g, "warhead"),
+        Kill = Num(g, "kill"), AntiCountermeasures = Num(g, "anti_cm"), AntiJammer = Num(g, "anti_jam"),
+    };
+
+    static double Num(JObject e, string key) => e != null && e[key] != null && (e[key].Type == JTokenType.Float || e[key].Type == JTokenType.Integer) ? (double)e[key] : 0;
     static int Int(JObject e, string key) => (int)Num(e, key);
-    static bool Bool(JObject e, string key) => e[key] != null && e[key].Type == JTokenType.Boolean && (bool)e[key];
+    static bool Bool(JObject e, string key) => e != null && e[key] != null && e[key].Type == JTokenType.Boolean && (bool)e[key];
 }

@@ -10,7 +10,12 @@ Reads three sources and writes model/catalogue.json:
 - The game's own files: what each unit carries, and how big it is.
 
 Prices become today's US dollars at purchasing power parity, as in Seapower Survivors.
-A unit's price is its hull plus the missiles and torpedoes in its magazines.
+A unit's price is its hull plus the missiles and torpedoes in its magazines. Bomb racks count as the bombs they hold.
+
+Beyond the weapon classes it gives, from the game's files: torpedoes and anti-ship missiles apart, close-in anti-submarine
+weapons, sonar ranges and kinds, a vessel's noise, chaff, decoys, jammers and close-in weapons, the best anti-ship gun,
+a separate load for hitting land, an aircraft's bombs per pass, and nuclear power. Nuclear-powered vessels are marked
+not for sale.
 
 Set SEAPOWER_DIR if the game is not in D:\\SteamLibrary\\steamapps\\common\\Sea Power.
 """
@@ -211,7 +216,7 @@ def rounds(sections):
                     systems = sections.get("WeaponSystems", {})
                     ammo = _dated(systems.get(ammo, ""), int(systems.get("LoadoutDate_Default", LOADOUT_YEAR)))
                 counts[ammo] += int(re.sub(r"\D", "", m.get(f"Ammunition{i}_Count", "0")) or 0)
-    return counts
+    return unpack(counts)
 
 
 _SENSORS = None
@@ -256,6 +261,86 @@ def weapon_class(ammo, submarine, aircraft=False):
     return None, power
 
 
+# The game's guidance types that let a round hit any land unit without a LandAttackCapability: anti-radiation (4),
+# laser (5) and TV (6). From the comment block in the game's weapon files.
+LAND_GUIDANCE = {"4", "5", "6"}
+LAND_REACH = ("none", "shore", "any")
+
+
+def rack_contents(ammo):
+    """The round a bomb rack holds, such as usn_mk-82 for the TER usn_ter_mk82_3, or the round itself if it is no rack."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return ammo
+    sections = read_ini(path)
+    if sections.get("General", {}).get("Type", "") != "Container":
+        return ammo
+    return sections.get("Ammunition", {}).get("Ammunition", "").split("//")[0].strip() or ammo
+
+
+# The last year of the era. A stock loadout dated after it does not count towards what an aircraft can hit.
+ERA_END = 1985
+
+
+def stock_land_reach(sections, submarine):
+    """The best land reach over every stock loadout the game gives an aircraft in the era, whether or not the model flies
+    it. The game lets an aircraft fly any of its stock loadouts, so this is what it can hit in the tactical view. The
+    loadouts the model lists set only its price and fighting figures."""
+    systems = sections.get("WeaponSystems", {})
+    best = 0
+    for loadout in [l.strip() for l in systems.get("AvailableLoadouts", "").split(",") if l.strip()]:
+        if int(systems.get(f"LoadoutDate_{loadout}", 0) or 0) > ERA_END:
+            continue
+        try:
+            counts = loadout_rounds(sections, loadout)
+        except KeyError:
+            continue
+        for a in counts:
+            a = rack_contents(a)
+            if weapon_class(a, submarine, True)[0] == "antiship" or is_land_attack(a):
+                best = max(best, LAND_REACH.index(land_reach(a)))
+    return best
+
+
+def land_reach(ammo):
+    """What fixed sites on land a round can hit: "none", "shore" or "any". The game's rule, from the decompiled
+    AmmunitionParameters and ObjectBase.MatchesTargetCategory:
+    - LandAttackCapability=All, or Installation without ShoreTargetsOnly: any;
+    - ShoreTargetsOnly, alone or with Installation: shore, a unit at most 2.27 m above the sea;
+    - no LandAttackCapability, but anti-radiation, laser or TV guidance: any;
+    - a bomb: any;
+    - anything else, guns included: none."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return "none"
+    sections = read_ini(path)
+    general = sections.get("General", {})
+    capability = ""
+    for section in sections.values():
+        if "LandAttackCapability" in section:
+            capability = section["LandAttackCapability"]
+    flags = {f.strip() for f in capability.split(",") if f.strip()}
+    if "All" in flags or ("Installation" in flags and "ShoreTargetsOnly" not in flags):
+        return "any"
+    if "ShoreTargetsOnly" in flags:
+        return "shore"
+    if sections.get("Guidance", {}).get("GuidanceType", "") in LAND_GUIDANCE:
+        return "any"
+    if general.get("Type", "") == "Bomb":
+        return "any"
+    return "none"
+
+
+def is_land_attack(ammo):
+    """A missile made only for land targets, such as the Tomahawk TLAM-C. weapon_class gives it no class."""
+    path = DATA / "ammunition" / f"{ammo}.ini"
+    if not path.exists():
+        return False
+    sections = read_ini(path)
+    return (sections.get("General", {}).get("TargetType", "") == "ASuW"
+            and any("Vessel" in s.get("CanNotAttackTypes", "") for s in sections.values()))
+
+
 def weapon_seeker_km(ammo):
     """How far a round's seeker sees, in km, as the game gives it: the longer of its active and passive seeker ranges.
     0 for a round with no seeker, such as an unguided bomb."""
@@ -295,16 +380,21 @@ def weapon_range_km(ammo):
     return round(best * 1.852, 1)
 
 
-def loadout_rounds(sections, loadout):
-    """What an aircraft carries in one of its stock loadouts, with dated weapons resolved as the game does."""
+def loadout_systems(sections, loadout):
+    """What an aircraft carries in one of its stock loadouts, hardpoint group by hardpoint group, with dated weapons
+    resolved and bomb racks unpacked as the game does. Gives for each group (rounds, salvo), where salvo is how many of
+    each round the group drops in one pass: the loadout's SalvoFireAmount, or a rack's own (a TER or MER gives 1000,
+    so the whole rack falls at once), or 1."""
     systems = sections.get("WeaponSystems", {})
     year = int(systems.get(f"LoadoutDate_{loadout}", LOADOUT_YEAR))
-    counts = collections.Counter()
+    groups, found = [], False
     for name, section in sections.items():
         m = re.fullmatch(r"WeaponSystem(\d+)" + re.escape(loadout), name)
         if not m:
             continue
+        found = True
         base = sections.get("WeaponSystem" + m.group(1), {})
+        counts, salvo = collections.Counter(), {}
         for key, value in section.items():
             if not re.fullmatch(r"Station\d+", key):
                 continue
@@ -316,9 +406,27 @@ def loadout_rounds(sections, loadout):
                 continue
             # A station on a multiple rack carries one round for each position the rack lists.
             positions = [x for x in re.split(r"[,|;]", base.get(parts[1] + "Positions", "")) if x.strip()] if len(parts) > 1 else []
-            counts[ammo] += max(1, len(positions) // 3)
-    if not counts and not any(re.fullmatch(r"WeaponSystem\d+" + re.escape(loadout), n) for n in sections):
+            n = max(1, len(positions) // 3)
+            inner, each, rack_salvo = rack(ammo)
+            counts[inner] += n * each
+            if rack_salvo:
+                salvo[inner] = max(salvo.get(inner, 1), rack_salvo)
+        for entry in section.get("SalvoFireAmount", "").split("|"):
+            if "," in entry:
+                ammo, n = entry.split(",", 1)
+                if re.sub(r"\D", "", n):
+                    salvo[ammo.strip()] = int(re.sub(r"\D", "", n))
+        groups.append((counts, salvo))
+    if not found:
         raise KeyError(f"no loadout {loadout}")
+    return groups
+
+
+def loadout_rounds(sections, loadout):
+    """What an aircraft carries in one of its stock loadouts, with dated weapons resolved and bomb racks unpacked."""
+    counts = collections.Counter()
+    for c, _ in loadout_systems(sections, loadout):
+        counts.update(c)
     return counts
 
 
@@ -385,6 +493,326 @@ def sonar_km(sections):
         for key in ("ActiveRange", "PassiveRange"):
             best = max(best, float(re.sub(r"[^\d.]", "", sensor.get(key, "0").split("//")[0]) or 0))
     return best
+
+
+_AMMO = {}
+
+
+def ammo_ini(ammo):
+    """The game's file for a round, read once, or an empty one if there is no such round."""
+    if ammo not in _AMMO:
+        path = DATA / "ammunition" / f"{ammo}.ini"
+        _AMMO[ammo] = read_ini(path) if path.exists() else {}
+    return _AMMO[ammo]
+
+
+def _num(value, default=0.0):
+    """A number from a value in the game's files, with any comment and unit cut off."""
+    value = re.sub(r"[^\d.\-]", "", str(value).split("//")[0])
+    try:
+        return float(value)
+    except ValueError:
+        return default
+
+
+def rack(ammo):
+    """What one station loaded with a round holds: (round, how many, salvo). A bomb rack (Type=Container), such as the
+    TER usn_ter_mk82_3, holds NumberOfAttachments of its round, and salvo is its SalvoFireAmount: how many the game drops
+    in one pass. Anything else holds one of itself, and salvo is 0 for none given. A pod with no round, such as a jammer,
+    stays as it is."""
+    sections = ammo_ini(ammo)
+    if sections.get("General", {}).get("Type", "") != "Container":
+        return ammo, 1, 0
+    held = sections.get("Ammunition", {})
+    inner = held.get("Ammunition", "").split("//")[0].strip()
+    if not inner:
+        return ammo, 1, 0
+    return inner, int(_num(held.get("NumberOfAttachments", "1"), 1)) or 1, int(_num(held.get("SalvoFireAmount", "1"), 1))
+
+
+def unpack(counts):
+    """Rounds with every bomb rack replaced by the bombs it holds."""
+    out = collections.Counter()
+    for ammo, n in counts.items():
+        inner, each, _ = rack(ammo)
+        out[inner] += n * each
+    return out
+
+
+def _systems(sections, kind):
+    """The unit's own weapon systems of one game Type, such as Gun or CIWS: (section, its entry in weapons.ini)."""
+    global _WEAPONS
+    if _WEAPONS is None:
+        _WEAPONS = read_ini(DATA / "systems" / "weapons.ini")
+    return [(s, _WEAPONS.get(s.get("SystemName", ""), {})) for name, s in sections.items()
+            if re.fullmatch(r"WeaponSystem\d+", name) and s.get("Type") == kind]
+
+
+_WEAPONS = None
+
+
+def _sensors(sections, kind):
+    """The unit's own sensors of one game Type, such as Sonar or ECM: their entries in sensors.ini."""
+    surface_radar_km(sections)
+    return [_SENSORS.get(s.get("SystemName", ""), {}) for name, s in sections.items()
+            if re.fullmatch(r"SensorSystem\d+", name) and s.get("Type") == kind]
+
+
+def _magazine_rounds(sections, system):
+    """The rounds one weapon system fires and how many its magazine holds, with dated weapons resolved."""
+    out = collections.Counter()
+    magazine = sections.get(system.get("AssociatedMagazine", ""), {})
+    weapons = sections.get("WeaponSystems", {})
+    for i in range(1, int(_num(magazine.get("NumberOfAmmunitionTypes", "1"), 1)) + 1):
+        ammo = magazine.get(f"Ammunition{i}", "")
+        if ammo.startswith("DateBased_"):
+            ammo = _dated(weapons.get(ammo, ""), int(weapons.get("LoadoutDate_Default", LOADOUT_YEAR)))
+        if ammo:
+            out[ammo] += int(_num(magazine.get(f"Ammunition{i}_Count", "0")))
+    if not magazine and system.get("Ammunition"):
+        out[system["Ammunition"]] += 0
+    return out
+
+
+def torpedo_fast_km(ammo):
+    """How far a torpedo runs at its fastest speed setting, in km: the shortest of its SpeedSettingRanges, or its
+    MaxLaunchRange where it has one speed."""
+    best = 0.0
+    for section in ammo_ini(ammo).values():
+        if "SpeedSettingRanges" in section:
+            return round(min(_num(x) for x in section["SpeedSettingRanges"].split(",") if x.strip()) * 1.852, 1)
+        if "MaxLaunchRange" in section:
+            best = max(best, _num(section["MaxLaunchRange"]))
+    return round(best * 1.852, 1)
+
+
+def kill_chance(ammo):
+    """The game's chance that one round hits and kills what it reaches: KillProbability times its launch, seeker and
+    warhead reliability, with the game's defaults of 0.5 and 1 (AmmunitionParameters)."""
+    s = ammo_ini(ammo)
+    guidance = s.get("Guidance", {})
+    p = _num(s.get("WarheadData", {}).get("KillProbability", "0.5"), 0.5)
+    for k in ("LaunchReliability", "SeekerReliability", "WarheadReliability"):
+        p *= _num(guidance.get(k, "1"), 1)
+    return p
+
+
+def anti_countermeasures(ammo):
+    """A round's AntiCountermeasuresBonus and AntiJammerBonus. The game takes each from the chance that chaff or a
+    decoy spoofs it, or that a jammer jams it. Both default to 1, immune, when the file gives none."""
+    guidance = ammo_ini(ammo).get("Guidance", {})
+    return _num(guidance.get("AntiCountermeasuresBonus", "1"), 1), _num(guidance.get("AntiJammerBonus", "1"), 1)
+
+
+def power(ammo):
+    return _num(ammo_ini(ammo).get("WarheadData", {}).get("Power", "0"))
+
+
+def is_radar_homing(ammo):
+    """An anti-radiation missile: GuidanceType 4. It homes on a radar, so it hits only sites that have one."""
+    return ammo_ini(ammo).get("Guidance", {}).get("GuidanceType", "").strip() == "4"
+
+
+def group(carried, keep, count):
+    """The rounds of one kind across an item's loads. carried is its loads; keep picks the rounds of the kind. The load
+    with the most of them counts, as for the weapon classes. Gives its rounds (times count) and those rounds by name."""
+    best = collections.Counter()
+    for counts in carried:
+        these = collections.Counter({a: n for a, n in counts.items() if n and keep(a)})
+        if sum(these.values()) > sum(best.values()):
+            best = these
+    return sum(best.values()) * count, best
+
+
+def mean(chosen, f):
+    """The average of f over the chosen rounds, weighted by how many of each there are. 0 for none."""
+    n = sum(chosen.values())
+    return round(sum(f(a) * k for a, k in chosen.items()) / n, 3) if n else 0.0
+
+
+def stick(groups, bombs):
+    """Bombs an aircraft drops in one pass: for each hardpoint group, the most of one kind of bomb it releases at
+    once, added up over the groups."""
+    total = 0
+    for counts, salvo in groups:
+        total += max((min(n, salvo.get(a, 1)) for a, n in counts.items() if a in bombs), default=0)
+    return total
+
+
+def gun(sections):
+    """The unit's best gun for shooting at ships: the one with the most powerful shell that can hit a ship. Gives its
+    range in km (the shell's MaxRange), the shell's Power, the shells a minute from every mount firing that shell
+    (FireRate times barrels, as WeaponSystemGun does), how many mounts, and how many shells they hold."""
+    mounts = []
+    for system, record in _systems(sections, "Gun"):
+        rate = _num(system.get("FireRate") or record.get("FireRate") or "60", 60) or 60
+        sequential = (system.get("FireSequential") or record.get("FireSequential") or "").lower() == "true"
+        barrels = 1 if sequential else max(1, int(_num(system.get("NumberOfGuns", "1"), 1)))
+        for ammo, shells in _magazine_rounds(sections, system).items():
+            general = ammo_ini(ammo).get("General", {})
+            if general.get("Type") != "Projectile" or "ASuW" not in (general.get("TargetType"), general.get("SecondaryTargetType")):
+                continue
+            mounts.append((ammo, rate * barrels, shells))
+    if not mounts:
+        return {"range_km": 0.0, "power": 0.0, "rounds_per_min": 0, "mounts": 0, "shells": 0}
+    best = max({a for a, _, _ in mounts}, key=lambda a: (power(a), _num(ammo_ini(a).get("Physics", {}).get("MaxRange", "0"))))
+    mine = [m for m in mounts if m[0] == best]
+    return {"range_km": round(_num(ammo_ini(best).get("Physics", {}).get("MaxRange", "0")) / 1000, 1), "power": power(best),
+            "rounds_per_min": round(sum(r for _, r, _ in mine)), "mounts": len(mine), "shells": sum(s for _, _, s in mine)}
+
+
+SONAR_KINDS = {"Hull": "hull", "Towed": "towed", "VDS": "vds", "Dipping": "dipping", "ActiveIntercept": "intercept"}
+
+
+def sonar_kit(sections):
+    """The unit's sonars from the game's sensors.ini: the longest active and passive ranges in km, and their kinds."""
+    active = passive = 0.0
+    kinds = set()
+    for sensor in _sensors(sections, "Sonar"):
+        active = max(active, _num(sensor.get("ActiveRange", "0")))
+        passive = max(passive, _num(sensor.get("PassiveRange", "0")))
+        if sensor.get("Type") in SONAR_KINDS:
+            kinds.add(SONAR_KINDS[sensor["Type"]])
+    return active, passive, sorted(kinds)
+
+
+def sonobuoy_km(loads):
+    """The longest range of the sonar in any sonobuoy the unit carries in its loads, in km, from sensors.ini."""
+    surface_radar_km({})
+    best = 0.0
+    for counts in loads:
+        for ammo in counts:
+            s = ammo_ini(ammo)
+            if s.get("General", {}).get("Type") != "Sonobuoy":
+                continue
+            name = next((sec["Sonar"] for sec in s.values() if "Sonar" in sec), "")
+            sensor = _SENSORS.get(name, {})
+            best = max(best, _num(sensor.get("ActiveRange", "0")), _num(sensor.get("PassiveRange", "0")))
+    return best
+
+
+def noise(sections):
+    """What a vessel sounds like to a sonar, from its file: BaseNoise in dB at 1 m, FlowNoise in dB added for each knot,
+    and CavitationNoise in dB added once its screws cavitate. SonarContactMath sets the target's noise from these.
+    Zeros for a unit with none."""
+    data = sections.get("SensorData", {})
+    return {k: _num(data.get(f, "0")) for k, f in (("base_db", "BaseNoise"), ("flow_db_per_knot", "FlowNoise"), ("cavitation_db", "CavitationNoise"))}
+
+
+def soft_kill(sections, aircraft):
+    """The unit's defences that turn a missile or torpedo aside, from the game's files.
+    - chaff: the best SpoofChance of the chaff it carries. Missile.CalculateHitChance takes the missile's
+      AntiCountermeasuresBonus from it.
+    - decoy: the best SpoofChance of its noisemakers and towed decoys, against torpedoes.
+    - jam: the best JamChance of its defensive jammers (ECM of Type Defensive or Universal; the game's default is 0.15).
+      The game takes the missile's AntiJammerBonus from it, when the jammer covers the missile's radar band.
+    - ciws: close-in weapon mounts, and the best MissileInterceptChance weapons.ini gives one, as a share. 0 where it
+      gives none; weapons.ini calls it the chance to stop a missile with no defence rating."""
+    chaff = decoy = 0.0
+    towed = {s["Countermeasure"].split("//")[0].strip() for name, s in sections.items()
+             if re.fullmatch(r"DecoySystem\d+", name) and s.get("Countermeasure")}
+    for ammo in list(rounds(sections)) + sorted(towed):
+        s = ammo_ini(ammo)
+        kind = s.get("General", {}).get("Type", "")
+        spoof = _num(s.get("ECM", {}).get("SpoofChance", "0.3"), 0.3)
+        if kind == "Chaff":
+            chaff = max(chaff, spoof)
+        elif kind in ("Noisemaker", "MOSS") or ammo in towed:
+            decoy = max(decoy, spoof)
+    jam = max((_num(e.get("JamChance", "0.15"), 0.15) for e in _sensors(sections, "ECM") if e.get("Type") in ("Defensive", "Universal")), default=0.0)
+    ciws = [] if aircraft else _systems(sections, "CIWS")  # an aircraft's CIWS is its cannon
+    best = max((_num(r.get("MissileInterceptChance", "0")) for _, r in ciws), default=0.0)
+    return {"chaff": chaff, "decoy": decoy, "jam": round(jam, 3), "ciws_mounts": len(ciws), "ciws_intercept": round(max(0.0, best) / 100, 3)}
+
+
+def nuclear(sections):
+    """A vessel driven by a reactor: its MainPowerSystem is of Type Nuclear in the game's file."""
+    return sections.get("MainPowerSystem", {}).get("Type", "") == "Nuclear"
+
+
+def land_load(candidates, count, submarine, aircraft, sections):
+    """The rounds an item fires at fixed sites on land, apart from its anti-ship load. Only rounds that can hit land
+    count: anti-ship and land-attack rounds whose land reach is not none, never torpedoes. Of its loads, the one with
+    the best land reach counts, then the one not only of anti-radiation missiles, then the one with the most warhead
+    power. In it, anti-radiation missiles drop out when other land rounds are there: they hit only a site with a radar.
+    For an aircraft the candidates are every stock loadout of the era, as for land_attack."""
+    best, best_key = None, None
+    for name, counts, groups in candidates:
+        land = {a: n for a, n in counts.items() if n and ammo_type(a) != "Torpedo" and land_reach(a) != "none"
+                and (weapon_class(a, submarine, aircraft)[0] == "antiship" or is_land_attack(a))}
+        if not land:
+            continue
+        plain = {a: n for a, n in land.items() if not is_radar_homing(a)}
+        radar_only = not plain
+        use = land if radar_only else plain
+        reach = max(LAND_REACH.index(land_reach(a)) for a in land)
+        key = (reach, not radar_only, sum(n * power(a) for a, n in use.items()))
+        if best_key is None or key > best_key:
+            best, best_key = (name, use, groups, radar_only, reach), key
+    if best is None:
+        return {"rounds": 0, "inland_rounds": 0, "warhead": 0.0, "range_km": 0.0, "bombs": False, "radar_only": False, "reach": "none", "stick": 0, "loadout": ""}
+    name, use, groups, radar_only, reach = best
+    bombs = {a for a in use if ammo_type(a) == "Bomb"}
+    return {"rounds": sum(use.values()) * count,
+            "inland_rounds": sum(n for a, n in use.items() if land_reach(a) == "any") * count, "warhead": round(mean(use, power), 1),
+            "range_km": max(weapon_range_km(a) for a in use), "bombs": bool(bombs) and len(bombs) == len(use),
+            "radar_only": radar_only, "reach": LAND_REACH[reach], "stick": stick(groups, bombs) * count if groups else 0,
+            "loadout": name}
+
+
+def extras(key, item, sections, carried, listed, count, submarine, aircraft):
+    """The figures beyond the weapon classes: torpedoes and anti-ship missiles apart, close-in anti-submarine weapons,
+    sonar, noise, soft kill, guns, land attack and nuclear power. carried is the loads the weapon classes use; listed is
+    every load the item flies, before anti-ship missiles push out the bombs."""
+    torpedo_n, torpedoes = group(carried, lambda a: weapon_class(a, submarine, aircraft)[0] == "antiship" and ammo_type(a) == "Torpedo", count)
+    missile_n, missiles = group(carried, lambda a: weapon_class(a, submarine, aircraft)[0] == "antiship" and ammo_type(a) != "Torpedo", count)
+    air_n, air = group(carried, lambda a: weapon_class(a, submarine, aircraft)[0] == "antiair", count)
+    close_n, close = group(listed, lambda a: ammo_type(a) in ("RBU", "AirDepthCharge"), count)
+    active, passive, kinds = sonar_kit(sections)
+    out = {
+        "torpedo": {"rounds": torpedo_n, "range_km": max((weapon_range_km(a) for a in torpedoes), default=0.0),
+                    "range_fast_km": max((torpedo_fast_km(a) for a in torpedoes), default=0.0),
+                    "warhead": max((power(a) for a in torpedoes), default=0.0),
+                    "anti_cm": mean(torpedoes, lambda a: anti_countermeasures(a)[0])},
+        "antiship_missile": {"rounds": missile_n, "range_km": max((weapon_range_km(a) for a in missiles), default=0.0),
+                             "warhead": round(mean(missiles, power), 1), "kill": mean(missiles, kill_chance),
+                             "anti_cm": mean(missiles, lambda a: anti_countermeasures(a)[0]),
+                             "anti_jam": mean(missiles, lambda a: anti_countermeasures(a)[1])},
+        "antiair_kill": mean(air, kill_chance),
+        "close_antisub": {"rounds": close_n, "range_km": max((weapon_range_km(a) for a in close), default=0.0),
+                          "warhead": round(mean(close, power), 1)},
+        "sonar_active_km": active, "sonar_passive_km": passive, "sonar_kinds": kinds,
+        "noise": noise(sections),
+        "soft_kill": soft_kill(sections, aircraft),
+        "gun": gun(sections),
+        "nuclear": nuclear(sections),
+    }
+    if aircraft:
+        systems = sections.get("WeaponSystems", {})
+        stock, groups_of = [], {}
+        for loadout in [l.strip() for l in systems.get("AvailableLoadouts", "").split(",") if l.strip()]:
+            if int(systems.get(f"LoadoutDate_{loadout}", 0) or 0) > ERA_END:
+                continue
+            try:
+                g = loadout_systems(sections, loadout)
+            except KeyError:
+                continue
+            counts = collections.Counter()
+            for c, _ in g:
+                counts.update(c)
+            stock.append((loadout, counts, g))
+            groups_of[loadout] = g
+        out["sonobuoy_km"] = sonobuoy_km([c for _, c, _ in stock])
+        out["land"] = land_load(stock, count, submarine, aircraft, sections)
+        # Bombs in one pass for the anti-ship load, when it is bombs.
+        bombs = {a for a in missiles if ammo_type(a) == "Bomb"}
+        chosen = [l for l in item["loadouts"].split("+") if l and collections.Counter({a: n for a, n in loadout_rounds(sections, l).items() if a in missiles}) == missiles]
+        out["stick"] = stick(groups_of.get(chosen[0], []) if chosen else [], bombs) * count if bombs else 0
+    else:
+        out["sonobuoy_km"] = sonobuoy_km(carried)
+        out["land"] = land_load([("", c, []) for c in carried], count, submarine, aircraft, sections)
+        out["stick"] = 0
+    return out
 
 
 def _guesses(key, item, sections, guessed):
@@ -529,7 +957,7 @@ def main():
                 "build_months": build_months(item), "hull": price, "armament": 0.0,
                 "price": price, "displacement": 0.0,
                 "load": {c: 0 for c in CLASSES}, "warhead": {c: 0 for c in CLASSES}, "reload": {c: 0 for c in CLASSES},
-                "surface_radar_km": 0.0, "sonar_km": 0.0, "seeker_km": 0.0, "visual_id_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "unit_size": None,
+                "surface_radar_km": 0.0, "sonar_km": 0.0, "seeker_km": 0.0, "visual_id_km": 0.0, "air_radar_km": 0.0, "cruise_range_km": 0, "overfly": False, "land_attack": "none", "unit_size": None,
                 "guessed": sorted(({"price"} if "sea_mine" in guessed else set()) | ({"build_months"} if item["measure"] in ("guess", "assumed") else set())),
             })
             continue
@@ -548,6 +976,13 @@ def main():
         # stock loadouts, since it flies whichever its mission needs; its price includes its costliest loadout.
         # Anti-ship missiles come first: if any loadout has them, the loadouts of bombs alone do not count.
         carried = [rounds(sections)] if not aircraft else [loadout_rounds(sections, l) for l in item["loadouts"].split("+") if l]
+        listed = list(carried)
+        # What fixed sites it can hit: the best of the anti-ship and land-attack rounds in any of its loads, bombs included.
+        # For an aircraft, every stock loadout of the era counts, not only those listed.
+        land = max((LAND_REACH.index(land_reach(a)) for counts in carried for a in counts
+                    if weapon_class(a, submarine, aircraft)[0] == "antiship" or is_land_attack(a)), default=0)
+        if aircraft:
+            land = max(land, stock_land_reach(sections, submarine))
         if aircraft:
             def strikes(counts, bomb):
                 return any(weapon_class(a, submarine, True)[0] == "antiship" and (ammo_type(a) == "Bomb") == bomb for a in counts)
@@ -610,6 +1045,7 @@ def main():
             "air_radar_km": air_radar_km(sections),
             "cruise_range_km": round(cruise_range_km(sections)) if aircraft else 0,
             "overfly": overfly,
+            "land_attack": LAND_REACH[land],
             "unit_size": int(item["unit_size"]) if item.get("unit_size") else None,
             "troops": int(item["troops"]) if item.get("troops") else 0,
             "mines": int(item["mines"]) if item.get("mines") else 0,
@@ -625,6 +1061,9 @@ def main():
             "top_knots": 0.0 if aircraft or folder == "land_units" else float(sections.get("Physics", {}).get("MaxForwardVelocity", "0").split("//")[0] or 0),
             "cruise_knots": aircraft_cruise_knots(sections)[0] if aircraft else float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
         })
+        catalogue[-1].update(extras(key, item, sections, carried, listed, count, submarine, aircraft))
+        # No nuclear-powered warship was exported between 1960 and 1985, so none is for sale to any buyer.
+        catalogue[-1]["for_sale"] = not catalogue[-1]["nuclear"]
         if aircraft and aircraft_cruise_knots(sections)[1]:
             catalogue[-1]["guessed"] = sorted(set(catalogue[-1]["guessed"]) | {"cruise speed"})
     rows = read_rows("items.csv")

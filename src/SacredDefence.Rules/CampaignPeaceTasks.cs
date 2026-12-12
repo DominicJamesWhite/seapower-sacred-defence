@@ -76,10 +76,10 @@ public partial class Campaign
     /// <summary>The distress call open now, or null.</summary>
     public Distress OpenDistress => Distresses.LastOrDefault(d => !d.Closed);
 
-    /// <summary>The defender's territorial sea: within 12 nm of its land, islands included. On a map with no navigation
-    /// mask, the defender's coastal areas.</summary>
+    /// <summary>The defender's territorial sea, as the map's tint draws it: within 12 nm of its land, islands included, up to
+    /// the median line with another coast. On a map with no navigation mask, the defender's coastal areas.</summary>
     public bool DefenderWatersAt(double x, double y) => Theatre.Nav() is Navigation nav
-        ? nav.IsSea(x, y) && nav.KmFromDefenderLand(x, y) <= Tuning.TerritorialSeaKm
+        ? nav.DefenderWaters(x, y) ?? nav.IsSea(x, y) && nav.KmFromDefenderLand(x, y) <= Tuning.TerritorialSeaKm
         : Theatre.IsDefenderCoast(Theatre.AreaAt(x, y));
 
     /// <summary>

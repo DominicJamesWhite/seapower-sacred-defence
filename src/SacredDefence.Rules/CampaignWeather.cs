@@ -45,41 +45,65 @@ public partial class Campaign
 
     public bool Rough => SeaState >= 6;
 
-    /// <summary>The share of its strength a ship fights with in today's seas, from a Royal Navy table of fighting
-    /// capability lost by sea state (tools/research/limits-other.md).</summary>
-    public double WeatherFactor => SeaState >= 7 ? 1 - Tuning.SevereSeaLoss : SeaState >= 6 ? 1 - Tuning.RoughSeaLoss : 1;
-
     // ---------- War stocks ----------
 
-    /// <summary>What it costs to fill every magazine of a side's units once, by weapon class.</summary>
-    static double OneReload(Side side, WeaponClass c) => side.Afloat.Sum(u => u.Item.LoadOf(c) * u.Item.RoundPriceOf(c));
+    /// <summary>What it costs to fill every magazine of a side's units from one supplier once, in one weapon class.</summary>
+    static double OneReload(Side side, WeaponClass c, string supplier) =>
+        side.Afloat.Where(u => u.Item.Supplier == supplier).Sum(u => u.Item.LoadOf(c) * u.Item.RoundPriceOf(c));
+
+    /// <summary>The suppliers whose units a side has afloat.</summary>
+    static IEnumerable<string> FleetSuppliers(Side side) => side.Afloat.Select(u => u.Item.Supplier).Distinct();
 
     void StartStocks(Side side)
     {
         foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
-            side.Stock[c] = OneReload(side, c) * Tuning.StartingStockReloads;
+            foreach (var s in FleetSuppliers(side))
+                side.Stock[(c, s)] = OneReload(side, c, s) * Tuning.StartingStockReloads;
     }
 
-    /// <summary>Orders missiles for the war stock, by value. They arrive after the delivery time.</summary>
+    /// <summary>
+    /// Orders missiles of a weapon class for the war stock, by value. The money is split between the suppliers whose units
+    /// fire that class, by what one reload of each supplier's units costs. A supplier that refuses to sell or has stopped
+    /// spare parts sends nothing, and its share is not spent. The rounds arrive after the delivery time.
+    /// </summary>
     public string OrderStock(Side side, WeaponClass c, double value)
     {
         if (value <= 0) return "Nothing to order.";
         if (side.Treasury < value) return $"You have {Money(side.Treasury)}.";
+        var shares = FleetSuppliers(side).Select(s => (s, reload: OneReload(side, c, s))).Where(x => x.reload > 0).ToList();
+        double total = shares.Sum(x => x.reload);
+        if (total <= 0) return "No unit of yours fires that kind of weapon.";
+        var open = shares.Where(x => side.WillSupply(x.s)).ToList();
+        if (open.Count == 0) return $"No supplier will send them: {string.Join(", ", shares.Select(x => x.s))}.";
+        foreach (var (s, reload) in open) OrderStock(side, c, s, value * reload / total);
+        var shut = shares.Where(x => !side.WillSupply(x.s)).Select(x => x.s).ToList();
+        return shut.Count == 0 || side != Human ? null : $"Ordered, except from {string.Join(", ", shut)}, which will not send them.";
+    }
+
+    /// <summary>Orders missiles of a weapon class from one supplier, by value. Returns why not, or null.</summary>
+    public string OrderStock(Side side, WeaponClass c, string supplier, double value)
+    {
+        if (value <= 0) return "Nothing to order.";
+        if (!side.WillSupply(supplier)) return $"{supplier} will not send them.";
+        if (side.Treasury < value) return $"You have {Money(side.Treasury)}.";
         side.Treasury -= value;
         side.SpentOnMissiles += value;
-        side.StockOrders.Add(new StockOrder { Class = c, Value = value, MonthsLeft = Tuning.StockDeliveryMonths });
+        side.StockOrders.Add(new StockOrder { Class = c, Supplier = supplier, Value = value, MonthsLeft = Tuning.StockDeliveryMonths });
         return null;
     }
 
-    /// <summary>Tops a side's stock up to a number of reloads of its current fleet, as far as money allows.</summary>
+    /// <summary>Tops a side's stock up to a number of reloads of its current fleet, supplier by supplier, as far as money
+    /// allows and suppliers will send.</summary>
     public void TopUpStock(Side side, double reloads, double keep)
     {
         foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
-        {
-            double coming = side.StockOrders.Where(o => o.Class == c).Sum(o => o.Value);
-            double want = OneReload(side, c) * reloads - side.Stock.GetValueOrDefault(c) - coming;
-            if (want > 0) OrderStock(side, c, Math.Min(want, Math.Max(0, side.Treasury - keep)));
-        }
+            foreach (var s in FleetSuppliers(side).ToList())
+            {
+                if (!side.WillSupply(s)) continue;
+                double coming = side.StockOrders.Where(o => o.Class == c && o.Supplier == s).Sum(o => o.Value);
+                double want = OneReload(side, c, s) * reloads - side.StockOf(c, s) - coming;
+                if (want > 0) OrderStock(side, c, s, Math.Min(want, Math.Max(0, side.Treasury - keep)));
+            }
     }
 
     void DeliverStock(Side side, int months)
@@ -89,7 +113,7 @@ public partial class Campaign
             o.MonthsLeft -= months;
             if (o.MonthsLeft > 0) continue;
             side.StockOrders.Remove(o);
-            side.Stock[o.Class] = side.Stock.GetValueOrDefault(o.Class) + o.Value;
+            side.Stock[(o.Class, o.Supplier)] = side.StockOf(o.Class, o.Supplier) + o.Value;
         }
     }
 }

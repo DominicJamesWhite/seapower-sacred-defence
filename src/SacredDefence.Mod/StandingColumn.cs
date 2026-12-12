@@ -167,6 +167,8 @@ static class StandingColumn
             StandingTask.Patrol => (C.Theatre.Zones[C.Theatre.AreaAt(o.X, o.Y)],
                 $"{o.RadiusKm / Tuning.KmPerNauticalMile:0} nm" + (double.IsNaN(s.Days) ? "" : $"  {s.Days:0.#} d"), s.Failed),
             StandingTask.Escort => ((s.Failed ? "✕ " : "") + (s.Charge == null ? "" : StandingMenu.NameOf(s.Charge)), "", s.Failed),
+            StandingTask.Cover => (C.SiteById(o.SiteId)?.Name ?? "",
+                $"{o.CoverKm / Tuning.KmPerNauticalMile:0} nm" + (double.IsNaN(s.Days) ? "" : $"  {s.Days:0.#} d"), s.Failed),
             _ => ("", "", false),
         };
     }

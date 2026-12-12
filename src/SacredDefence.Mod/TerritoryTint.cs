@@ -13,8 +13,8 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// A light tint over each side's land and 12 nm territorial sea on the 2D map, from Territory in the rules:
 /// <list type="bullet">
-/// <item>The player's side is in the map's friendly colour and the enemy's in its hostile colour, so the tint follows the
-/// map's day and night themes as unit markers do. Sea is tinted more lightly than land.</item>
+/// <item>The human's side, defender or attacker, is in the map's friendly colour and the computer's in its hostile colour,
+/// so the tint follows the map's day and night themes as unit markers do. Sea is tinted more lightly than land.</item>
 /// <item>The tint is drawn as the game draws its play area: below every other drawing, and never picked by a click.</item>
 /// <item>It is one entry, "Territory", in the map's own Map Features menu, beside the play area. It is on whenever a
 /// campaign's mission loads, as the game's own map features are, and the entry is taken away when the mission ends.</item>
@@ -34,8 +34,10 @@ sealed class TerritoryTint : MapRenderable
     static readonly List<MapSourceSet> addedTo = new();
 
     readonly List<(Waters waters, List<GeoPosition> corners)> shapes;
+    /// <summary>Whether the human plays the defender, whose land and sea are then the friendly ones.</summary>
+    readonly bool humanDefends;
 
-    TerritoryTint(List<(Waters, List<GeoPosition>)> shapes) => this.shapes = shapes;
+    TerritoryTint(List<(Waters, List<GeoPosition>)> shapes, bool humanDefends) => (this.shapes, this.humanDefends) = (shapes, humanDefends);
 
     /// <summary>Each second of a campaign's mission: puts the tint on the map once the map is there.</summary>
     internal static void Tick(Campaign c)
@@ -50,7 +52,7 @@ sealed class TerritoryTint : MapRenderable
                 .Select(s => (s.Waters, s.Corners.Select(p => t.LatLonOf(p.x, p.y)).Select(p => new GeoPosition(p.lat, p.lon)).ToList()))
                 .ToList();
             if (made.Count == 0) return;
-            shown = new TerritoryTint(made);
+            shown = new TerritoryTint(made, !c.PlayAttacker);
             AddFeature();
             Entry.Log.LogInfo($"Territory: {made.Count} shapes, {made.Sum(s => s.Item2.Count)} corners.");
         }
@@ -101,8 +103,9 @@ sealed class TerritoryTint : MapRenderable
         var none = palette.Stroke(MapColor.None, 0f);
         foreach (var (waters, corners) in shapes)
         {
-            bool own = waters == Waters.OwnLand || waters == Waters.OwnSea;
-            bool land = waters == Waters.OwnLand || waters == Waters.EnemyLand;
+            bool defenders = waters == Waters.DefenderLand || waters == Waters.DefenderSea;
+            bool own = defenders == humanDefends;
+            bool land = waters == Waters.DefenderLand || waters == Waters.AttackerLand;
             var fill = palette.Fill(own ? MapColor.Friendly : MapColor.Hostile);
             float opacity = land ? LandOpacity : SeaOpacity;
             fill.A *= opacity;

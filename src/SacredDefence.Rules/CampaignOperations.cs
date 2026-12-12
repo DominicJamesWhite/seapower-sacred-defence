@@ -11,6 +11,8 @@ public enum OperationKind
     Raid,
     /// <summary>One or two ships look where the attacker's knowledge has gone stale.</summary>
     Probe,
+    /// <summary>Ships, boats or aircraft fire on one of the enemy's national sites, and come home: see SiteRaidOrders.</summary>
+    SiteRaid,
 }
 
 /// <summary>A small operation beside the main force: its ships, where they go, and when they come back.</summary>
@@ -23,6 +25,15 @@ public class Operation
     public int Began, Reached = -1, Turned = -1;
     /// <summary>Why it turned for home, or null if it was lost first.</summary>
     public string Why;
+
+    /// <summary>For a raid on a site: the site, the aircraft kept for it, the war minute it sets out, whether it has, and
+    /// the point at sea its ships fire from, in km on the theatre's map. The operation is planned at Began, and its ships
+    /// and aircraft wait at home until Sails.</summary>
+    public Site Site;
+    public List<Unit> Planes = new List<Unit>();
+    public int Sails = -1;
+    public bool Sailed;
+    public double LaunchX = double.NaN, LaunchY = double.NaN;
 }
 
 /// <summary>
@@ -82,6 +93,8 @@ public partial class Campaign
         OpenCampaign();
         foreach (var o in Operations.ToList())
         {
+            // Raids on sites are run by SiteRaidOrders.
+            if (o.Kind == OperationKind.SiteRaid) continue;
             o.Ships.RemoveAll(u => u.Retired);
             var left = o.Ships.Where(u => !u.Sunk).ToList();
             if (left.Count == 0 || o.Turned >= 0 && left.All(u => u.Zone == Theatre.AttackerPort))
@@ -98,15 +111,7 @@ public partial class Campaign
             foreach (var u in left.Where(u => !CanSail(u))) LeaveGroup(u);
         }
 
-        // Only part of the fleet goes: never so much that the main attack is spoiled.
-        double whole = fleet.Where(u => u.Item.IsWarship && Fit(u)).Sum(u => u.HitPoints);
-        double spare = whole * Between(Tuning.RaidShare.least, Tuning.RaidShare.most, Boldness)
-                       - Operations.SelectMany(o => o.Ships).Where(u => !u.Sunk).Sum(u => u.HitPoints);
-        var free = fleet.Where(u => u.Item.IsWarship && u.Zone == Theatre.AttackerPort && CanSail(u) && Fit(u) && !InOperation(u)
-                                    && jobs.GetValueOrDefault(u, JobOf(u)) is FleetJob.Main or FleetJob.Boats
-                                    && !(Rough && u.Item.Kind == "boat") && FuelShare(u) is not < 0.8 && WeaponsLeft(u) >= Tuning.ReturnAbove
-                                    && u.RoundsOf(WeaponClass.AntiShip) > 0)
-            .OrderByDescending(OwnKnots).ThenBy(u => u.Id).ToList();
+        var free = RaidPool(fleet, out double spare);
 
         // Fixed sites stand inland of the shore, out of reach of most ships' missiles, so raids by sea do not seek them.
         var seen = ContactsOf(Neighbour).Where(c => (c.Unit.Item.IsSurface || c.Unit.Item.IsShore) && !c.Unit.Item.IsFixedSite && Theatre.IsSea(c.Zone)).ToList();
@@ -141,6 +146,20 @@ public partial class Campaign
             Operations.Add(o);
             foreach (var u in ships) { LeaveGroup(u); Send(u, target); sortie.Remove(u); }
         }
+    }
+
+    /// <summary>The attacker's ships free to go on a raid or probe, fastest first, and the strength, in hit points, that may
+    /// still go: only part of the fleet goes, never so much that the main attack is spoiled.</summary>
+    List<Unit> RaidPool(List<Unit> fleet, out double spare)
+    {
+        double whole = fleet.Where(u => u.Item.IsWarship && Fit(u)).Sum(u => u.HitPoints);
+        spare = whole * Between(Tuning.RaidShare.least, Tuning.RaidShare.most, Boldness)
+                - Operations.SelectMany(o => o.Ships).Where(u => !u.Sunk).Sum(u => u.HitPoints);
+        return fleet.Where(u => u.Item.IsWarship && u.Zone == Theatre.AttackerPort && CanSail(u) && Fit(u) && !InOperation(u)
+                                && jobs.GetValueOrDefault(u, JobOf(u)) is FleetJob.Main or FleetJob.Boats
+                                && !(Rough && u.Item.Kind == "boat") && FuelShare(u) is not < 0.8 && WeaponsLeft(u) >= Tuning.ReturnAbove
+                                && u.RoundsOf(WeaponClass.AntiShip) > 0)
+            .OrderByDescending(OwnKnots).ThenBy(u => u.Id).ToList();
     }
 
     /// <summary>Whether a raid or probe can go to an area: at sea, not its own port, with no known thick minefield on the way.</summary>

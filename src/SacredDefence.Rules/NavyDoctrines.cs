@@ -64,17 +64,21 @@ public sealed class NavyDoctrine
     internal static NavyRole Landing(double s) => new("Landing ships", s, i => i.IsLanding, i => i.Troops);
 
     /// <summary>Doctrines for an attacker, the larger navy. The first role is its core: a doctrine is open to a navy only
-    /// if it can afford one unit of that role with that role's share.</summary>
+    /// if it can afford one unit of that role with that role's share. Every attacker keeps surface-to-air sites to cover
+    /// its national sites, and coastal navies keep shore missile batteries. Their 5% shares are design choices: no source
+    /// gives the share of a navy's money spent on shore sites. The other roles were scaled down to make room.</summary>
     public static readonly NavyDoctrine[] Attacker =
     {
         // Carrier navy: CBO 1977 buying costs, carrier 24%, air wing 43%, escorts 33% (tools/research/navy-doctrines.md).
-        new("Blue-water carrier navy", Carriers(0.24), CarrierAir(0.40), AirDefence(0.18), AswEscorts(0.12), Supply(0.06)),
-        new("Blue-water missile navy", MissileShips(0.40), Submarines(0.20), AswEscorts(0.15), Patrol(0.10), Supply(0.10), Sweepers(0.05)),
+        new("Blue-water carrier navy", Carriers(0.24), CarrierAir(0.38), AirDefence(0.17), AswEscorts(0.11), Supply(0.05), SamSites(0.05)),
+        new("Blue-water missile navy", MissileShips(0.38), Submarines(0.19), AswEscorts(0.14), Patrol(0.10), Supply(0.10), Sweepers(0.04), SamSites(0.05)),
         // Long-range air: 70-80 of about 100 aircraft in a Soviet strike carried missiles (tools/research/navy-doctrines.md).
-        new("Long-range air power", LongRangeStrike(0.65), Fighters(0.20), Patrol(0.10), EarlyWarning(0.05)),
-        new("Missile-boat navy", MissileBoats(0.45), AswEscorts(0.15), Submarines(0.15), Fighters(0.15), Sweepers(0.10)),
-        new("Submarine navy", Submarines(0.55), AswEscorts(0.15), Patrol(0.15), MissileBoats(0.10), Sweepers(0.05)),
-        new("Balanced fleet", AirDefence(0.20), AswEscorts(0.20), MissileBoats(0.15), Submarines(0.15), Fighters(0.15), Strike(0.10), Sweepers(0.05)),
+        new("Long-range air power", LongRangeStrike(0.62), Fighters(0.19), Patrol(0.09), EarlyWarning(0.05), SamSites(0.05)),
+        // Coastal navies also kept shore missile batteries: the Soviet Navy's coastal missile troops, and the Styx-family
+        // batteries of Iran, Iraq, Egypt, Syria and North Korea.
+        new("Missile-boat navy", MissileBoats(0.40), AswEscorts(0.14), Submarines(0.13), Fighters(0.14), Sweepers(0.09), Batteries(0.05), SamSites(0.05)),
+        new("Submarine navy", Submarines(0.50), AswEscorts(0.13), Patrol(0.14), MissileBoats(0.09), Sweepers(0.04), Batteries(0.05), SamSites(0.05)),
+        new("Balanced fleet", AirDefence(0.18), AswEscorts(0.18), MissileBoats(0.13), Submarines(0.13), Fighters(0.13), Strike(0.09), Sweepers(0.06), Batteries(0.05), SamSites(0.05)),
     };
 
     /// <summary>Doctrines for the computer's defender, by the names its buying plan uses (DefenderAI).</summary>

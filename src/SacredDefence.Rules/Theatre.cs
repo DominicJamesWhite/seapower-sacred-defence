@@ -12,8 +12,9 @@ public class Area
     public double X, Y;
     /// <summary>The areas a ship can sail to in a day.</summary>
     public List<int> Links = new List<int>();
-    /// <summary>Whether the defender's coast or islands border it, so its shore sites can stand there.</summary>
-    public bool DefenderCoast;
+    /// <summary>Whether the defender's coast or islands border it, so its shore sites can stand there, and the same for the
+    /// attacker's.</summary>
+    public bool DefenderCoast, AttackerCoast;
     /// <summary>Width across the route ships take through it, in km, and typical depth, in metres. From the real place it is based on.</summary>
     public double WidthKm, DepthM;
     /// <summary>Whether the defender's trade passes through it.</summary>
@@ -124,7 +125,7 @@ public class Theatre
         if (SeaStateData.ByPlace.TryGetValue(place.Name, out var seas))
             for (int m = 0; m < 12; m++) (t.RoughChance[m], t.SevereChance[m]) = seas[m];
         foreach (var c in place.Cells)
-            t.Areas.Add(new Area { Name = c.Name, X = c.X, Y = c.Y, WidthKm = place.CellKm, DepthM = c.DepthM, DefenderCoast = c.DefenderCoast });
+            t.Areas.Add(new Area { Name = c.Name, X = c.X, Y = c.Y, WidthKm = place.CellKm, DepthM = c.DepthM, DefenderCoast = c.DefenderCoast, AttackerCoast = c.AttackerCoast });
         for (int i = 0; i < place.Cells.Length; i++)
             foreach (int j in place.Cells[i].Links)
                 if (!t.Areas[i].Links.Contains(j)) t.Areas[i].Links.Add(j);
@@ -164,8 +165,9 @@ public class Theatre
     /// <summary>An area's name inside a sentence: a grid reference as it is, a name made by hand in lower case.</summary>
     public string InText(int area) => Place != null ? Areas[area].Name : Areas[area].Name.ToLowerInvariant();
 
-    /// <summary>Where new shore sites go: the defender's coast cell nearest the objective.</summary>
-    public int ShoreSiteArea => Enumerable.Range(0, Areas.Count).Where(IsDefenderCoast).OrderBy(a => Steps(a, Objective)).DefaultIfEmpty(DefenderPort).First();
+    /// <summary>Where a side's new shore sites go: its coast cell nearest the objective, or its port.</summary>
+    public int ShoreSiteArea(bool defender) => Enumerable.Range(0, Areas.Count).Where(a => IsCoastOf(defender, a))
+        .OrderBy(a => Steps(a, Objective)).DefaultIfEmpty(defender ? DefenderPort : AttackerPort).First();
 
     /// <summary>
     /// A strait between two coasts, about the size of the Strait of Hormuz: 400 km from port to port.
@@ -410,6 +412,12 @@ public class Theatre
 
     /// <summary>Areas where the defender's shore sites can stand: those its coast or islands border.</summary>
     public bool IsDefenderCoast(int area) => Areas[area].DefenderCoast;
+
+    /// <summary>Areas where the attacker's shore sites can stand: those its coast or islands border, and its port's.</summary>
+    public bool IsAttackerCoast(int area) => Areas[area].AttackerCoast || area == AttackerPort;
+
+    /// <summary>Areas where a side's shore sites can stand: the defender's, or the attacker's.</summary>
+    public bool IsCoastOf(bool defender, int area) => defender ? IsDefenderCoast(area) : IsAttackerCoast(area);
 
     /// <summary>The area next to the defender's port on the way to the objective: where its ships wait in reserve.</summary>
     public int DefenderWaters => Towards(DefenderPort, Objective);

@@ -8,9 +8,8 @@ namespace SacredDefence;
 /// Each nation's own military sites on a real map: its air bases, and the ammunition depot and dry docks at its naval
 /// base. A side starts with them and cannot buy more. Each holds part of something the rules count:
 /// <list type="bullet">
-/// <item>An air base: aircraft stand at it and fly from it. Out of action, nothing flies from it. When rules combat puts
-/// it out of action, the aircraft on the ground there are lost, as the game loses them when an airfield's flight deck is
-/// knocked out.</item>
+/// <item>An air base: aircraft stand at it and fly from it. Out of action, nothing flies from it, and the game destroys
+/// the aircraft on the ground there.</item>
 /// <item>The depot: the war stock. A hit destroys the share of the stock that its damage is of the depot's strength left.
 /// Out of action, nothing rearms from the stock.</item>
 /// <item>A dry dock: heavy repair for one ship. Out of action, it repairs nothing.</item>
@@ -133,30 +132,14 @@ public partial class Campaign
         }
     }
 
-    /// <summary>
-    /// What follows from damage done to fixed sites: the depot's share of the war stock is destroyed. When the damage
-    /// came from the rules' own combat, aircraft on the ground at an air base it puts out of action are lost too. In the
-    /// tactical view the game destroys them itself, and reports them lost.
-    /// </summary>
-    void SiteDamaged(Unit site, double before, BattleReport report)
+    /// <summary>What follows from damage the game does to a fixed site: the depot's share of the war stock is destroyed.
+    /// The game destroys aircraft on a wrecked airfield itself, and reports them lost.</summary>
+    void SiteDamaged(Unit site, double before)
     {
-        if (!site.Item.IsFixedSite || site.Damage <= before) return;
+        if (!site.Item.IsFixedSite || site.Damage <= before || !site.Item.IsDepot) return;
         var side = Player.Units.Contains(site) ? Player : Neighbour;
-        if (site.Item.IsDepot)
-        {
-            double left = site.HitPoints - before;
-            double share = left <= 1e-9 ? 1 : Math.Min(1, (site.Damage - before) / left);
-            foreach (var c in side.Stock.Keys.ToList()) side.Stock[c] *= 1 - share;
-        }
-        if (report != null && site.Item.IsAirbase && before < site.HitPoints * Tuning.SiteWorksBelow && !site.SiteWorks)
-            foreach (var plane in side.Afloat.Where(p => p.Item.IsAircraft && p.AtSite == site.Id && p.Flight == null && p.CarrierId == 0).ToList())
-                Lose(plane, side, report);
-    }
-
-    /// <summary>Works out what a battle in the rules did to the fixed sites it hit.</summary>
-    void SitesHit(BattleReport report)
-    {
-        foreach (var (site, before) in report.SitesBefore) SiteDamaged(site, before, report);
-        report.SitesBefore.Clear();
+        double left = site.HitPoints - before;
+        double share = left <= 1e-9 ? 1 : Math.Min(1, (site.Damage - before) / left);
+        foreach (var c in side.Stock.Keys.ToList()) side.Stock[c] *= 1 - share;
     }
 }
