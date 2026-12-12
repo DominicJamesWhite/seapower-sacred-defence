@@ -78,7 +78,7 @@ public partial class Campaign
     public double NeededFleetRatio => Tuning.AttackValueRatio / Math.Pow(1 + Tuning.ResolveGrowthPerYear, Math.Max(0, Month - EarliestWarMonth) / 12.0);
 
     /// <summary>The spread of the human's estimates, as of its force estimates: halved by each level of intelligence.</summary>
-    public double SeenSpread => Tuning.IntelError / Math.Pow(2, Player.IntelLevel);
+    public double SeenSpread => Tuning.IntelError / Math.Pow(2, Human.IntelLevel);
 
     /// <summary>This month's error of an estimate, the same each time it is asked: a factor near 1. Each kind of estimate
     /// has its own. The error drifts from month to month, not drawn afresh, so an estimate changes slowly unless the truth

@@ -400,7 +400,8 @@ static class NationalSites
 
     /// <summary>
     /// Sends the rules the parts of each site the game has destroyed since the last report, by name, with the side whose
-    /// weapons hit it meanwhile: "human", "computer", or "unknown" if the game named none. The human counts if both did.
+    /// weapons hit it meanwhile: "human", "computer", or "unknown" if the game named none. If both did, the side that does
+    /// not own the site counts.
     /// A site the game has destroyed whole is sent with health 0. Runs at each step of the campaign's clock, before a
     /// jump, and as the mission ends.
     /// </summary>
@@ -414,7 +415,10 @@ static class NationalSites
             var fresh = now.Where(n => !h.BaseBroken.Contains(n)).OrderBy(n => n).ToList();
             bool wreck = h.Wrecked && c.SiteById(h.Placed.SiteId) is Site s && !s.Destroyed;
             if (fresh.Count == 0 && !wreck) continue;
-            string by = h.HitBy.Contains(1) ? "human" : h.HitBy.Contains(2) ? "computer" : "unknown";
+            // When both sides hit it, the side that does not own it is the one that attacked it.
+            bool both = h.HitBy.Contains(1) && h.HitBy.Contains(2);
+            string by = both ? (c.SiteById(h.Placed.SiteId)?.Owner == c.Human ? "computer" : "human")
+                : h.HitBy.Contains(1) ? "human" : h.HitBy.Contains(2) ? "computer" : "unknown";
             double health = h.Wrecked ? 0 : 1 - h.Damage;
             string parts = fresh.Count > 0 ? " " + string.Join(",", fresh) : "";
             // A wreck is sent by its health, so the rules lose parts until it is destroyed.

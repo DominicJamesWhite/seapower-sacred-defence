@@ -567,7 +567,8 @@ public static class Tuning
     public const double AttackValueRatio = 1.5;
     /// <summary>Share of expected damage that ends in a sinking, for the neighbour's cost estimate.</summary>
     public const double DamageToLossShare = 0.6;
-    /// <summary>How wrong the neighbour's view of the player is: the spread of a log-normal error.</summary>
+    /// <summary>How wrong the computer's view of the human is: the spread of a log-normal error. The neighbour's sum before
+    /// war uses it, and so does the computer's judgement of a site's air cover when it plans a raid.</summary>
     public const double NeighbourIntelError = 0.25;
     /// <summary>Share of its budget the neighbour keeps in hand rather than spending.</summary>
     public const double NeighbourReserveShare = 0.1;

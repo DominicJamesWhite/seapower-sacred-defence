@@ -83,7 +83,7 @@ static class NationMap
             reachKey = key;
             reach = item == null ? new List<Site>() : c.SitesReachedBy(item);
         }
-        return string.Join("|", c.Sites.Select(s => FormattableString.Invariant($"{s.Id}:{s.Health:0.00}:{c.WarningOn(s)?.Id}:{(c.WarningOn(s) is SiteWarning w ? (w.From - c.WarMinute) / 30 : 0)}")))
+        return string.Join("|", c.Sites.Select(s => FormattableString.Invariant($"{s.Id}:{c.HealthSeen(s).guess:0.00}:{c.WarningOn(s)?.Id}:{(c.WarningOn(s) is SiteWarning w ? (w.From - c.WarMinute) / 30 : 0)}")))
                + $"|{Shipyard.IsOpen("NATION")}|{Shipyard.Model.SelectedSite}|{key}|{c.Phase}";
     }
 
@@ -201,7 +201,7 @@ static class NationMap
     {
         bool own = s.Owner == c.Human;
         float size = big ? 26 : 16, thick = big ? 4 : 3;
-        var ring = Ring(s.Health, own ? ShipyardModel.OwnColour : ShipyardModel.EnemyColour, size, thick);
+        var ring = Ring(c.HealthSeen(s).guess, own ? ShipyardModel.OwnColour : ShipyardModel.EnemyColour, size, thick);
         if (w != null || chosen)
             ring.Children.Insert(0, new Ellipse
             {

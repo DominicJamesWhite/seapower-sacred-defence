@@ -95,7 +95,9 @@ static class EnemyAirStaff
                 && v.Key.isUnit() && !v.Key.IsAirUnit && !v.Key.isSubmerged() && v.Value.IsClassified && !v.Value.IsDormant.Value && v.Value.PositionEstimate.HasValue
                 && side.RelationshipTo(v.Key._taskforce) == RelationsState.Hostile)
             .Select(v => (target: v.Key, at: v.Value.PositionEstimate.Value.Item1, worth: Worth(v.Key))).ToList();
-        var targets = known.Where(k => k.worth > 0 && !side._taskforceAirstrikeTargets.Contains(k.target)).Select(k =>
+        // At rung 0 the computer's side may not start a fight in the human's waters, as in a time jump.
+        bool Open(GeoPosition at) { var (x, y) = c.Theatre.KmOf(at._latitude, at._longitude); return c.MayAttackAt(c.Computer, x, y); }
+        var targets = known.Where(k => k.worth > 0 && !side._taskforceAirstrikeTargets.Contains(k.target) && Open(k.at)).Select(k =>
         {
             var near = known.Where(o => o.target == k.target || o.at.GetDistance(k.at) <= TargetNm * UnitsPerNm).ToList();
             return (k.target, k.at, near.Count, worth: near.Sum(o => o.worth));

@@ -181,16 +181,27 @@ public partial class Campaign
     bool KeptForRaid(Unit u) => Operations.Any(o => o.Kind == OperationKind.SiteRaid && !o.Sailed && o.Planes.Contains(u) && o.Sails <= WarMinute);
 
     /// <summary>The share of a raid's aircraft the computer expects to get through to a site, from a point: past the
-    /// human's fighters, as AirSurvival counts them, and past the anti-air missiles of the defenders on the way in. An
-    /// estimate for choosing a target; it resolves nothing.</summary>
-    double RaidGetsThrough(Site s, int planes, double fromX, double fromY)
+    /// human's fighters, as AirSurvival counts them, and past the anti-air missiles of the defenders on the way in. Its
+    /// staff misjudge that cover: the aircraft they expect the defenders to shoot down are multiplied by seen, their error.
+    /// An estimate for choosing a target; it resolves nothing.</summary>
+    double RaidGetsThrough(Site s, int planes, double fromX, double fromY, double seen = 1)
     {
         if (planes <= 0) return 1;
         double fighters = AirSurvival(planes, Computer, s.Owner, Theatre.AreaAt(s.X, s.Y));
         double kills = DefendersOnPath(s, fromX, fromY).Sum(d =>
             Math.Min(d.RoundsOf(WeaponClass.AntiAir), (d.Item.LoadOf(WeaponClass.AntiAir) >= Tuning.LargeMagazine ? Tuning.SamChannelsLarge : Tuning.SamChannelsSmall)
-                                                       * Tuning.SamsPerAircraft) * Tuning.SamKillAircraftChance * d.Readiness);
+                                                       * Tuning.SamsPerAircraft) * Tuning.SamKillAircraftChance * d.Readiness) * seen;
         return fighters * Math.Max(0, 1 - kills / planes);
+    }
+
+    /// <summary>The error of the computer's staff in judging a site's cover, drawn once for each raid it plans: a
+    /// log-normal factor with the spread of Tuning.NeighbourIntelError, the same error it plans the war with. It uses
+    /// the admiral's dice, so the campaign's other draws are not shifted.</summary>
+    double RaidCoverError()
+    {
+        if (staffDice == null) DrawAdmiral();
+        double u1 = 1 - staffDice.NextDouble(), u2 = staffDice.NextDouble();
+        return Math.Exp(Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2) * Tuning.NeighbourIntelError);
     }
 
     /// <summary>
@@ -233,7 +244,7 @@ public partial class Campaign
     /// point, after Tuning.OperationHours, or once the site is destroyed or no longer open.</item>
     /// <item>With no raid on a site planned or out, once the gap its boldness sets has passed, it plans one against the
     /// human's open site most worth it that it has aircraft or ships to hit and reach: its value left, times the share of
-    /// a raid's aircraft it expects to get past the site's defences (RaidGetsThrough). Ships go from those free in port,
+    /// a raid's aircraft it expects to get past the site's defences, with its staff's error (RaidGetsThrough). Ships go from those free in port,
     /// as for other raids, and missile boats from wherever they are. Only an attacker sends ships: the computer defender
     /// keeps its ships for its own waters.</item>
     /// </list>
@@ -248,8 +259,11 @@ public partial class Campaign
         if (siteRaidFrom < 0) siteRaidFrom = WarMinute + (int)(gap / 2);
         if (WarMinute < siteRaidFrom || Operations.Any(o => o.Kind == OperationKind.SiteRaid)) return;
         var (hx, hy) = Theatre.Middle(HomePort(computer));
+        // Its staff judge the sites' cover with an error drawn for this plan, so a site whose cover moved in late can catch
+        // a raid that expected it to be bare.
+        double seen = RaidCoverError();
         var targets = SitesOf(Human).Where(s => MayAttackSite(computer, s) && s.Health >= Tuning.SiteRaidLeastHealth)
-            .OrderByDescending(s => s.Value * s.Health * RaidGetsThrough(s, Tuning.SiteRaidPlanes, hx, hy)).ThenBy(s => s.Id).ToList();
+            .OrderByDescending(s => s.Value * s.Health * RaidGetsThrough(s, Tuning.SiteRaidPlanes, hx, hy, seen)).ThenBy(s => s.Id).ToList();
         if (targets.Count == 0) return;
 
         var fleet = computer == Neighbour ? Neighbour.Afloat.Where(u => u.Item.IsSurface && !u.Item.IsLanding && u.ArrivesDay <= Today).ToList() : new List<Unit>();

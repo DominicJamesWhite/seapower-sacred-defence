@@ -11,8 +11,9 @@ namespace SacredDefence;
 /// <item>Showpieces: a large, visible order raises support.</item>
 /// <item>War: being attacked hardens a defender's support, and its losses harden it further, weighted by the people lost,
 /// so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead.</item>
-/// <item>Limits on firing: at the start of a war the player's forces may attack only outside the enemy's own waters. Lifting the
-/// limit lets them strike the enemy's coast and ports, but outside powers press harder for a ceasefire and suppliers cool.</item>
+/// <item>Limits on firing: at rung 0 a side's forces may attack only outside the enemy's own waters. Rung 1 lets them
+/// strike the enemy's coast and ports, but outside powers press harder for a ceasefire and suppliers cool. Each side keeps
+/// this limit by its own rung.</item>
 /// </list>
 /// </summary>
 public partial class Campaign
@@ -35,28 +36,35 @@ public partial class Campaign
         return null;
     }
 
-    /// <summary>The enemy's own waters. On a real map, its territorial sea: within 12 nm of its coast or islands, from the
-    /// UN Convention on the Law of the Sea, at the area's middle. Otherwise, areas nearer its port than the player's, away
-    /// from the player's coast.</summary>
-    public bool EnemyWaters(int area) => Theatre.Nav() is Navigation nav
-        ? nav.EnemyWaters(Theatre.Areas[area].X, Theatre.Areas[area].Y)
+    /// <summary>The attacker's own waters. On a real map, its territorial sea: within 12 nm of its coast or islands, from
+    /// the UN Convention on the Law of the Sea, at the area's middle. Otherwise, areas nearer its port than the defender's,
+    /// away from the defender's coast.</summary>
+    public bool AttackerWaters(int area) => Theatre.Nav() is Navigation nav
+        ? nav.AttackerWaters(Theatre.Areas[area].X, Theatre.Areas[area].Y)
         : !Theatre.IsDefenderCoast(area) && Theatre.Steps(area, Theatre.AttackerPort) < Theatre.Steps(area, Theatre.DefenderPort);
 
-    /// <summary>The enemy's own waters at a point: on a real map, within 12 nm of its coast; otherwise by the area there.</summary>
-    public bool EnemyWatersAt(double x, double y) => Theatre.Nav() is Navigation nav ? nav.EnemyWaters(x, y) : EnemyWaters(Theatre.AreaAt(x, y));
+    /// <summary>The attacker's own waters at a point: on a real map, within 12 nm of its coast; otherwise by the area there.</summary>
+    public bool AttackerWatersAt(double x, double y) => Theatre.Nav() is Navigation nav ? nav.AttackerWaters(x, y) : AttackerWaters(Theatre.AreaAt(x, y));
 
-    /// <summary>Whether the defender's forces may start a fight in an area today: outside the enemy's waters, or anywhere
-    /// from rung 1.</summary>
-    public bool PlayerMayAttack(int area) => RungOf(Player) >= 1 || !EnemyWaters(area);
+    /// <summary>The defender's own waters in an area, at its middle: see DefenderWatersAt.</summary>
+    public bool DefenderWaters(int area) => DefenderWatersAt(Theatre.Areas[area].X, Theatre.Areas[area].Y);
 
-    /// <summary>Whether the defender's forces may start a fight at a point today.</summary>
-    public bool PlayerMayAttackAt(double x, double y) => RungOf(Player) >= 1 || !EnemyWatersAt(x, y);
+    /// <summary>A side's own waters in an area, or at a point.</summary>
+    public bool WatersOf(Side owner, int area) => owner == Player ? DefenderWaters(area) : AttackerWaters(area);
+    public bool WatersOfAt(Side owner, double x, double y) => owner == Player ? DefenderWatersAt(x, y) : AttackerWatersAt(x, y);
+
+    /// <summary>Whether a side's forces may start a fight in an area today: outside the enemy's own waters, or anywhere
+    /// from rung 1. Both sides keep this limit, each by its own rung.</summary>
+    public bool MayAttack(Side side, int area) => RungOf(side) >= 1 || !WatersOf(Enemy(side), area);
+
+    /// <summary>Whether a side's forces may start a fight at a point today.</summary>
+    public bool MayAttackAt(Side side, double x, double y) => RungOf(side) >= 1 || !WatersOfAt(Enemy(side), x, y);
 
     /// <summary>Lifts the limits on firing: climbs the human to rung 1.</summary>
     public string LiftLimits()
     {
         if (Phase != Phase.War && Phase != Phase.Ceasefire) return "Limits on firing apply only in war.";
-        if (WeaponsFree || PlayAttacker) return "Your forces may already attack anywhere.";
+        if (WeaponsFree) return "Your forces may already attack anywhere.";
         return SetRung(1);
     }
 

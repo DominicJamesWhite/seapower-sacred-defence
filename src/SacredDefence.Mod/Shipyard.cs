@@ -464,7 +464,7 @@ public sealed partial class ShipyardModel : Observable
     public string SupportTip { get; private set; } = "";
     public double SupportValue { get; private set; }
     public Visibility WarVisibility { get; private set; } = Visibility.Collapsed;
-    /// <summary>Shown only to a defender: an attacker's budget is fixed, and it has no coast of its own to fortify.</summary>
+    /// <summary>Shown only to a defender: an attacker's budget is fixed.</summary>
     public Visibility DefenderVisibility { get; private set; } = Visibility.Visible;
     public string SupportLabel { get; private set; } = "SUPPORT";
     public string MeasuresHeading { get; private set; } = "WAR MEASURES";

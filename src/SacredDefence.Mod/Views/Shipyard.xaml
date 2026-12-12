@@ -177,7 +177,7 @@
                             <ItemsControl ItemsSource="{Binding AircraftGroups}" ItemTemplate="{StaticResource TypeGroup}" />
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="SHORE" Visibility="{Binding DefenderVisibility}">
+                    <TabItem Header="SHORE">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding ShoreGroups}" ItemTemplate="{StaticResource TypeGroup}" />
                         </ScrollViewer>

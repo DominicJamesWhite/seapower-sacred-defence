@@ -1191,7 +1191,7 @@ public partial class Campaign
             {
                 if (busy.Contains(shooter)) continue;
                 var target = targets.FirstOrDefault(t => !busy.Contains(t) && WeaponReach.Reaches(shooter, t, true)
-                    && !(side == Player && !PlayerMayAttackAt(t.X, t.Y))
+                    && MayAttackAt(side, t.X, t.Y)
                     && !(Recent(shooter) && Recent(t)));
                 if (target == null) continue;
                 var e = Engage(shooter, target, busy);

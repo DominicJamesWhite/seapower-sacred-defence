@@ -19,10 +19,51 @@ public class SiteCover
 /// <item>The purchase preview: how much a unit would add to the deterrence bars, and the enemy sites it would reach.</item>
 /// <item>A site's cover against air attack.</item>
 /// <item>The ladder's daily pressure by rung.</item>
+/// <item>The computer's sites' damage as the human's intelligence sees it.</item>
 /// </list>
 /// </summary>
 public partial class Campaign
 {
+    /// <summary>The first kind of estimate for SeenError that belongs to a site: each site's is this plus its id.</summary>
+    const int SiteSeenKind = 1000;
+
+    /// <summary>
+    /// A site's health as the human sees it: a best guess, and the range it is sure of. The human knows its own sites'
+    /// exactly. It judges the computer's with the error of its force estimates (SeenError and SeenSpread), each site with
+    /// an error of its own, so more intelligence narrows the range. Before the war no site has been hit, so every site is
+    /// known to be whole. A site's value is not judged: what a site carries is common knowledge
+    /// (docs/stakes-and-loops.md).
+    /// </summary>
+    public (double low, double guess, double high) HealthSeen(Site s, double health)
+    {
+        if (s == null || s.Owner == Human || Phase == Phase.Peace) return (health, health, health);
+        double guess = Math.Clamp(health * SeenError(SiteSeenKind + s.Id), 0, 1), spread = Math.Exp(SeenSpread);
+        return (Math.Clamp(guess / spread, 0, 1), guess, Math.Clamp(guess * spread, 0, 1));
+    }
+
+    /// <summary>A site's health now as the human sees it.</summary>
+    public (double low, double guess, double high) HealthSeen(Site s) => HealthSeen(s, s.Health);
+
+    /// <summary>The days a site takes to mend as the human sees them: exact for its own; for the computer's, the true days
+    /// scaled by the damage the human guesses over the true damage.</summary>
+    public double DaysToMendSeen(Site s)
+    {
+        if (s.Owner == Human || s.Health >= 1) return DaysToMend(s);
+        return DaysToMend(s) * (1 - HealthSeen(s).guess) / (1 - s.Health);
+    }
+
+    /// <summary>A side's income share as the human sees it: exact for its own; for the computer, from the health it guesses
+    /// for each of its sites.</summary>
+    public double SiteIncomeShareSeen(Side side)
+    {
+        if (side == Human || side == Neighbour && Distant) return SiteIncomeShare(side);
+        return Math.Max(0, 1 - SitesOf(side).Sum(s => s.Row.Income * (1 - HealthSeen(s).guess)));
+    }
+
+    /// <summary>The value a side's sites have lost, in millions, as the human sees it: exact for its own; for the
+    /// computer, with the error of its force estimates.</summary>
+    public double SiteValueLostSeen(Side side) => side == Human ? side.SiteValueLost : side.SiteValueLost * SeenError(SiteSeenKind - 1);
+
     /// <summary>
     /// How much a number of units of an item would add to the defender's fleet risk and site risk, as the human's
     /// intelligence sees them: the best guesses of DeterrenceSeen with the units and without. Design choices:
@@ -37,7 +78,7 @@ public partial class Campaign
     {
         if (item == null || count <= 0 || PlayAttacker || item.IsMinefield) return (0, 0);
         var before = DeterrenceSeen();
-        int zone = item.IsSurface || item.IsSubmarine ? PlanArea : item.IsShore ? Theatre.ShoreSiteArea : Theatre.DefenderPort;
+        int zone = item.IsSurface || item.IsSubmarine ? PlanArea : item.IsShore ? Theatre.ShoreSiteArea(true) : Theatre.DefenderPort;
         var (x, y) = Theatre.Middle(zone);
         var added = Enumerable.Range(0, count).Select(_ => new Unit(0, item, 1.0, zone) { X = x, Y = y, PayLevel = Player.PayLevel }).ToList();
         Player.Units.AddRange(added);
@@ -59,7 +100,7 @@ public partial class Campaign
     {
         if (item == null) return new List<Site>();
         var side = Human;
-        int zone = side == Player ? item.IsShore ? Theatre.ShoreSiteArea : Theatre.DefenderPort : Theatre.AttackerPort;
+        int zone = item.IsShore ? Theatre.ShoreSiteArea(side == Player) : side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
         var (x, y) = Theatre.Middle(zone);
         var u = new Unit(0, item, 1.0, zone) { X = x, Y = y };
         return SitesOf(Computer).Where(s => CanHit(item, s) && CanReach(side, u, s)).OrderByDescending(s => s.Value).ToList();

@@ -207,7 +207,7 @@ static class JumpReplay
         foreach (var s in c.Sites)
         {
             if (On(s.X, s.Y) is not Point at) continue;
-            double start = report.SiteHealthBefore.TryGetValue(s.Id, out double h) ? h : s.Health;
+            double start = report.SiteHealthBefore.TryGetValue(s.Id, out double h) ? h : c.HealthSeen(s).guess;
             const float size = 14, thickness = 3;
             var ring = NationMap.Ring(start, s.Owner == c.Human ? ShipyardModel.OwnColour : ShipyardModel.EnemyColour, size, thickness);
             Canvas.SetLeft(ring, at.X - size / 2);

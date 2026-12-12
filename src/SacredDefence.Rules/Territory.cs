@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace SacredDefence;
 
-/// <summary>Whose land or territorial sea a map square is, from the player's side.</summary>
-public enum Waters : byte { None, OwnLand, EnemyLand, OwnSea, EnemySea }
+/// <summary>Whose land or territorial sea a map square is: the defender's or the attacker's.</summary>
+public enum Waters : byte { None, DefenderLand, AttackerLand, DefenderSea, AttackerSea }
 
 /// <summary>
 /// Each side's land and 12 nm territorial sea on a real place, as shapes to tint on the map. The squares come from the
@@ -26,43 +26,43 @@ public static class Territory
         public List<(double x, double y)> Corners = new List<(double x, double y)>();
     }
 
-    /// <summary>The squares of a place, row by row from the south, with the player's coast as chosen; null if the place
+    /// <summary>The squares of a place, row by row from the south, with the defender's coast as chosen; null if the place
     /// has no mask with both sides on it.</summary>
     public static Waters[,] Squares(PlaceCells place)
     {
         var mask = place?.TintMask ?? place?.SidesMask;
         if (mask == null || mask.Length == 0) return null;
         int rows = mask.Length, cols = mask[0].Length;
-        char ownLand = place.PlayerIsA ? 'A' : 'B', enemyLand = place.PlayerIsA ? 'B' : 'A';
-        char ownSea = char.ToLowerInvariant(ownLand), enemySea = char.ToLowerInvariant(enemyLand);
+        char defenderLand = place.PlayerIsA ? 'A' : 'B', attackerLand = place.PlayerIsA ? 'B' : 'A';
+        char defenderSea = char.ToLowerInvariant(defenderLand), attackerSea = char.ToLowerInvariant(attackerLand);
         var squares = new Waters[rows, cols];
         var shared = new List<(int r, int c)>();
-        var ownCoast = new List<(int r, int c)>();
-        var enemyCoast = new List<(int r, int c)>();
+        var defenderCoast = new List<(int r, int c)>();
+        var attackerCoast = new List<(int r, int c)>();
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
                 char k = mask[r][c];
-                squares[r, c] = k == ownLand ? Waters.OwnLand : k == enemyLand ? Waters.EnemyLand
-                    : k == ownSea ? Waters.OwnSea : k == enemySea ? Waters.EnemySea : Waters.None;
+                squares[r, c] = k == defenderLand ? Waters.DefenderLand : k == attackerLand ? Waters.AttackerLand
+                    : k == defenderSea ? Waters.DefenderSea : k == attackerSea ? Waters.AttackerSea : Waters.None;
                 if (k == 'x') shared.Add((r, c));
-                if ((k == ownLand || k == enemyLand) && Coast(mask, r, c))
-                    (k == ownLand ? ownCoast : enemyCoast).Add((r, c));
+                if ((k == defenderLand || k == attackerLand) && Coast(mask, r, c))
+                    (k == defenderLand ? defenderCoast : attackerCoast).Add((r, c));
             }
         foreach (var (r, c) in shared)
-            squares[r, c] = Nearest(ownCoast, r, c) <= Nearest(enemyCoast, r, c) ? Waters.OwnSea : Waters.EnemySea;
+            squares[r, c] = Nearest(defenderCoast, r, c) <= Nearest(attackerCoast, r, c) ? Waters.DefenderSea : Waters.AttackerSea;
         return squares;
     }
 
-    /// <summary>True if a point, in km on the place's map, is on the player's coast's land. It reads the same squares as
-    /// the tint, so the land tinted as the defender's is exactly the land where its shore sites may stand.</summary>
-    public static bool IsOwnLand(PlaceCells place, double x, double y)
+    /// <summary>True if a point, in km on the place's map, is on the defender's land, or the attacker's. It reads the same
+    /// squares as the tint, so the land tinted as a side's is exactly the land where its shore sites may stand.</summary>
+    public static bool IsLandOf(PlaceCells place, bool defender, double x, double y)
     {
         var mask = place?.TintMask ?? place?.SidesMask;
         if (mask == null) return false;
         int pad = place.TintMask != null ? place.TintPad : 0;
         int c = (int)Math.Floor(x / place.MaskKm) + pad, r = (int)Math.Floor(y / place.MaskKm) + pad;
-        return r >= 0 && r < mask.Length && c >= 0 && c < mask[r].Length && mask[r][c] == (place.PlayerIsA ? 'A' : 'B');
+        return r >= 0 && r < mask.Length && c >= 0 && c < mask[r].Length && mask[r][c] == (place.PlayerIsA == defender ? 'A' : 'B');
     }
 
     /// <summary>A land square with sea, or other land, beside it on one of its four sides.</summary>

@@ -319,7 +319,7 @@ public partial class Campaign
         double bestValue = 0;
         foreach (int zone in ContactsOf(side).Select(c => c.Zone).Distinct())
         {
-            if (Theatre.IsPort(zone) || !Theatre.IsSea(zone) || side == Player && !PlayerMayAttack(zone)) continue;
+            if (Theatre.IsPort(zone) || !Theatre.IsSea(zone) || !MayAttack(side, zone)) continue;
             if (Flights.Any(f => f.Side == side && f.Mission == Mission.Strike && f.Target == zone && !f.Homeward)) continue;
             double value = Worth(side, zone);
             if (value > bestValue && strikers.Any(u => Reaches(side, u, zone))) { best = zone; bestValue = value; }

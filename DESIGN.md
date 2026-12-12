@@ -177,7 +177,7 @@ In this era, aircraft decided naval wars as much as ships did. The two great nav
 
 How it works:
 
-- **Airbases** stand on the coast. They can be bought and placed on the player's coast or islands, defended by anti-air missile sites, and attacked. Aircraft fly from the nearest base their side can use. A **carrier** is an airbase that moves with its fleet: it takes as many carrier aircraft as its air wing holds, and those aboard are lost if it sinks.
+- **Airbases** stand on the coast. They can be bought and placed on the player's coast or islands, as attacker or defender, defended by anti-air missile sites, and attacked. Aircraft fly from the nearest base their side can use. A **carrier** is an airbase that moves with its fleet: it takes as many carrier aircraft as its air wing holds, and those aboard are lost if it sinks.
 - **Aircraft are bought by the airframe**, in any number. Each type has a role: strike, fighter, patrol, radar or helicopter. It carries only the game's own stock loadouts for that type. The enemy orders in its air arm's real unit size, such as 10 Tu-22Ms or 12 F-14s.
 - **Range** comes from the game's cruise range for the type. An aircraft reaches any zone within about a third of it.
 - **Flights.** Aircraft fly as flights from their base, at their cruising speed from the game. A flight goes out, does its work and comes home. On the ground its aircraft rearm and are made ready again in 4 hours. Patrols and fighters on guard stay over their zone for as long as their fuel allows after the way out and back. A fighter on guard far from its base stays only minutes.
@@ -251,7 +251,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 - **Support for the navy.** One measure, from 0 to 1, of the government's backing. It drifts back to the middle in peace. A large, visible order of $500m or more raises it. This makes a showpiece ship useful even when it is no use in the war: it buys support for a bigger budget. When the player is the hegemon, support should also buy delay, when its leaders want more time: not yet modelled.
 - **Losses and public will.** Being attacked hardens a defender's support, and its losses harden it further, as Britain's did in 1982 and Argentina's after the Belgrano. Losses count by the people lost, so one big ship sunk counts for more than several boats. The attacker's will falls with its losses instead, and it gives up when its will runs out.
-- **Limits on firing.** At the start of a war the player's forces may attack only outside the enemy's own waters. On a real map these are its territorial sea: within 12 nm of its coast and islands, as in the UN Convention on the Law of the Sea, judged at the position of the fight or the target. They still return fire there. Lifting the limit lets them strike the enemy's coast and ports, but outside pressure for a ceasefire grows half as fast again, and suppliers cool towards the player.
+- **Limits on firing.** At rung 0 a side's forces may attack only outside the enemy's own waters. Both sides keep this limit, each by its own rung. On a real map a side's own waters are its territorial sea: within 12 nm of its coast and islands, as in the UN Convention on the Law of the Sea, judged at the position of the fight or the target. Forces still return fire there. Climbing to rung 1 lets them strike the enemy's coast and ports, but outside pressure for a ceasefire grows half as fast again, and suppliers cool towards that side.
 - **Basing rights.** On the distant islands map, the player's home port is about 20 days' sailing away, by way of a friendly foreign island base, as Ascension was in 1982. One supplier owns the base. While its view of the player stays good, the player's ships refuel, rearm and mend light damage there, and aircraft fly from it. If relations fall, for example after lifting limits on firing, the rights are withdrawn.
 
 ## Doctrine
@@ -304,6 +304,7 @@ Buying from several suppliers is safer but costs more. Each missile type needs i
 Each side has 2 to 8 real places on the map that earn its money or hold its people's will: oil terminals, ports, refineries, fuel depots, oil fields, industry, power stations, water plants, cities and links such as bridges and canal locks. 148 sites stand at 25 places. tools/sites.csv lists them with their sources, and tools/research/infrastructure-sites.md gives the figures.
 
 - **Value.** A site's value is its share of its side's income plus its weight in its side's will, times 2 years of its side's budget. Both sides see every site's value exactly.
+- **What the player sees of enemy sites.** An enemy site's health, its days to mend, the enemy's income share and its value lost show as the player's intelligence judges them: a best guess and a range, with the error of the force estimates. Each site has its own error. The ledger at the end of the war shows the truth.
 - **Income.** Each side's income is multiplied by the health of its sites, weighted by their shares. Each side's sites add up to 0.3 to 0.7 of its income. The rest is inland, out of reach.
 - **Damage.** Each site is the game's model of it, with its parts and damage points. The game fights every attack on a site and reports the parts it destroys. A site loses health only from those reports. A site is destroyed once its lost parts pass 99% of its damage points, as the game destroys it. Kharg needs 7 lost parts or more.
 - **Value lost.** A hit costs its owner the income the site loses until it is mended. The cost is booked at once and corrected as repairs go on.
@@ -316,12 +317,14 @@ Each side holds a rung from 0 to 3. A rung decides which of the enemy's sites th
 
 | Rung | Name | Opens | Outside pressure |
 |---|---|---|---|
-| 0 | Limited | Nothing: a defender holds its fire | None |
-| 1 | Weapons free | Warships, bases and airfields, but no national site | Half of all trade stopped |
+| 0 | Limited | Warships outside the enemy's own waters, but no national site | None |
+| 1 | Weapons free | Warships, bases and airfields anywhere, but no national site | Half of all trade stopped |
 | 2 | Economic sites | Terminals, ports, refineries, fuel, fields and industry | All trade stopped |
 | 3 | Civil sites | Power, water, cities and links | Twice all trade stopped |
 
 - The player climbs in GOVERNMENT. A side that fires on a site its rung keeps closed climbs to that site's rung.
+- Every side starts at rung 0, except a computer attacker whose plan needs it to fire in the defender's waters. It starts at rung 1: always under the Strike plan, whose target is the defender's port, and under a blockade or landing when the area its fleet is sent to lies in the defender's waters.
+- In the tactical view the game sets fire for each unit, not each target. A unit of a side below rung 1 is set weapons tight while it is in the enemy's waters, or while the nearest enemy unit it has identified is there. Weapons tight still lets it fire at what attacks it. It is set weapons free again once neither holds. The computer's air staff strikes no target in the human's waters until the computer holds rung 1.
 - The computer matches the player's rung within 1 to 3 days. A bold computer admiral climbs to rung 2 on its own once its will falls below a half.
 - In a ceasefire, each side may step down one rung.
 - Sites the enemy's rung keeps closed stand on the neutral side in the tactical view, so neither side's AI fires on them.
@@ -331,7 +334,7 @@ Each side holds a rung from 0 to 3. A rung decides which of the enemy's sites th
 - **Weapons.** Only weapons the game lets hit land can hit a site, and every attack fires a unit's land load: the rounds that can hit land, from its stock loadout with the best reach. Styx-family missiles hit only sites at the waterline. Bombs, the TLAM-C and air-to-ground missiles hit any site. Anti-radiation missiles hit only a site with a radar. Exocet, Harpoon, Gabriel, Otomat and guns hit none, except oil rigs.
 - **Air strikes.** The player's aircraft strike an open enemy site only when the player orders it with `raid`. The Air Staff never does. The `raid` order also sends ships to a point at sea within range of a site; the game fires.
 - **Defences.** The game fights a site's defences. The planning estimates count anti-air sites and ships whose range reaches the raid's path in.
-- **The computer's raids.** Every 24 to 96 hours the computer plans a raid on the player's open site most worth it: value left, weighed by how many aircraft it expects past the site's defences. A raid sets out 48 hours later with up to 4 aircraft and up to 4 ships. Its ships sail to a launch point within range of the site. Its ships wait at home meanwhile; its aircraft fly other missions, and ready ones take the place of any still away.
+- **The computer's raids.** Every 24 to 96 hours the computer plans a raid on the player's open site most worth it: value left, weighed by how many aircraft it expects past the site's defences. Its staff misjudge those defences by the computer's intelligence error, drawn once for each raid it plans, so an anti-air site moved in late can catch a raid that expected a bare target. A raid sets out 48 hours later with up to 4 aircraft and up to 4 ships. Its ships sail to a launch point within range of the site. Its ships wait at home meanwhile; its aircraft fly other missions, and ready ones take the place of any still away.
 - **Warnings.** Intelligence may warn of a raid before it sets out. The chance is 0%, 30%, 55% or 80% by intelligence level, with 6 to 48 hours' notice. Some warnings are false. These figures are starting points, to be tuned in play.
 - **Cover.** The Cover standing order keeps a force on station between a site and the enemy's nearest base, by default as a picket at 0.8 of its anti-air missile range, so its missiles still reach the site. Raids from that base pass it on the way in.
 

@@ -17,6 +17,8 @@ public sealed class Navigation
     readonly bool[] sea;
     readonly bool[] enemy;
     readonly bool[] defender;
+    /// <summary>The attacker's land, from the mask with both sides on it.</summary>
+    readonly bool[] attacker;
     readonly HashSet<int> islets;
 
     public Navigation(PlaceCells place)
@@ -28,6 +30,8 @@ public sealed class Navigation
         sea = new bool[rows * cols];
         enemy = new bool[rows * cols];
         defender = new bool[rows * cols];
+        attacker = new bool[rows * cols];
+        char attackerLand = place.PlayerIsA ? 'B' : 'A';
         islets = new HashSet<int>(place.Islets ?? System.Array.Empty<int>());
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
@@ -35,6 +39,8 @@ public sealed class Navigation
                 sea[r * cols + c] = place.Mask[r][c] == '.' || place.Mask[r][c] == 'e';
                 enemy[r * cols + c] = place.Mask[r][c] == 'e';
                 defender[r * cols + c] = place.Mask[r][c] == 'd';
+                attacker[r * cols + c] = place.SidesMask != null && r < place.SidesMask.Length && c < place.SidesMask[r].Length
+                                         && place.SidesMask[r][c] == attackerLand;
             }
     }
 
@@ -207,19 +213,21 @@ public sealed class Navigation
         return best == double.MaxValue ? 0 : Math.Sqrt(best);
     }
 
-    /// <summary>True if the point, in km on the place's map, is on the defender's land, its islands included, as
-    /// far as the map's tint shows it.</summary>
-    public bool IsDefenderLand(double x, double y) => Territory.IsOwnLand(place, x, y);
+    /// <summary>True if the point, in km on the place's map, is on the defender's land, or the attacker's, its islands
+    /// included, as far as the map's tint shows it.</summary>
+    public bool IsLandOf(bool defenderSide, double x, double y) => Territory.IsLandOf(place, defenderSide, x, y);
 
-    /// <summary>The middle of the defender's land square nearest a point, or null if the map has none.</summary>
-    public (double x, double y)? NearestDefenderLand(double x, double y)
+    /// <summary>The middle of the defender's land square, or the attacker's, nearest a point, or null if the map has
+    /// none.</summary>
+    public (double x, double y)? NearestLandOf(bool defenderSide, double x, double y)
     {
+        var land = defenderSide ? defender : attacker;
         (double x, double y)? best = null;
         double bestKm = double.MaxValue;
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
-                if (!defender[r * cols + c]) continue;
+                if (!land[r * cols + c]) continue;
                 double cx = (c + 0.5) * step, cy = (r + 0.5) * step;
                 double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
                 if (d < bestKm) (best, bestKm) = ((cx, cy), d);
@@ -228,7 +236,7 @@ public sealed class Navigation
     }
 
     /// <summary>True if the point is in the attacker's territorial sea: within 12 nm of its coast or islands.</summary>
-    public bool EnemyWaters(double x, double y)
+    public bool AttackerWaters(double x, double y)
     {
         int c = Col(x), r = Row(y);
         return Inside(c, r) && enemy[r * cols + c];

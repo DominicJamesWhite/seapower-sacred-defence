@@ -158,7 +158,7 @@ public partial class Campaign
     /// <summary>The same entries as Log, with what kind of news each is and where it happened.</summary>
     public readonly List<LogEntry> Entries = new List<LogEntry>();
     public readonly List<BattleReport> Battles = new List<BattleReport>();
-    /// <summary>What the player believes the neighbour has, by kind: a low and high estimate.</summary>
+    /// <summary>What the human believes the computer has, by kind: a low and high estimate.</summary>
     public readonly Dictionary<string, (int low, int high)> EnemyEstimate = new Dictionary<string, (int, int)>();
 
     static readonly Dictionary<string, Dictionary<string, double>> Doctrines = new Dictionary<string, Dictionary<string, double>>
@@ -293,7 +293,6 @@ public partial class Campaign
         if (!item.InProduction) return $"The {item.Name} is no longer built.";
         if (!item.CanOrder) return $"No build time is known for the {item.Name} yet, so it cannot be ordered.";
         if (!side.WillSell(item)) return $"{item.Supplier} refuses to sell to you.";
-        if (!Buyable(side, item)) return "Shore sites and mines are for the defender's coast only.";
         if (side.Treasury < FirstPayment(item) * count)
             return count > 1 ? $"You have {Money(side.Treasury)}; the first payment on {count} is {Money(FirstPayment(item) * count)}."
                 : $"You have {Money(side.Treasury)}; the first payment is {Money(FirstPayment(item))}.";
@@ -330,11 +329,7 @@ public partial class Campaign
     public static double PaymentsPerYear(Side side) =>
         side.Orders.Sum(o => Math.Min(o.Owed, o.Instalment * 12)) + side.Debts.Sum(d => d.MonthlyPayment * Math.Min(12, d.PaymentsLeft));
 
-    /// <summary>Whether a side may buy a kind of item at all: shore sites and mines only go on the defender's coast and in
-    /// its waters, so the attacker buys neither.</summary>
-    public bool Buyable(Side side, Item item) => side == Player || !item.IsShore;
-
-    /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
+    /// <summary>Sends a unit to a zone. Shore sites stay on their own side's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone) => Station(unit, zone, double.NaN, double.NaN);
 
     /// <summary>Sends a unit to a point at sea, in km on the map, inside a zone. NaN for the zone's middle.</summary>
@@ -343,7 +338,7 @@ public partial class Campaign
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
         if (unit.Item.IsShore && PlacesSites && Human.Units.Contains(unit)) return "Shore sites are placed on the map.";
-        if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
+        if (unit.Item.IsShore && !Theatre.IsCoastOf(SideOf(unit) == Player, zone)) return "Shore sites can only stand on your coast or islands.";
         if (unit.InRefit) return $"{unit.Name} is in refit in its yard.";
         unit.Destination = zone;
         unit.Station = zone;
@@ -516,9 +511,8 @@ public partial class Campaign
                 if (side == Human) Say($"{Tuning.MinesPerField} mines delivered. {side.MinesInStock} in store.", LogKind.Delivery);
                 continue;
             }
-            int zone = side == Player
-                ? order.Item.IsShore ? Theatre.ShoreSiteArea : Theatre.DefenderPort
-                : Theatre.AttackerPort;
+            int zone = order.Item.IsShore ? Theatre.ShoreSiteArea(side == Player)
+                : side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
             // A distant power's new ships sail from home and enter the region where the passage ends.
             bool sails = side == Neighbour && Distant && (order.Item.IsSurface || order.Item.IsSubmarine);
             if (sails) zone = Theatre.EntryArea;
@@ -584,7 +578,7 @@ public partial class Campaign
         }
         if (Player.Afloat.Count(u => u.Item.Kind == "strike") >= 6) weights["fighter"] = weights.GetValueOrDefault("fighter") + 2;
         ComputerBuys(Neighbour, BuyingRoles(weights, doctrineWeights),
-            i => NeighbourBloc.Contains(i.Supplier) && !i.IsShore
+            i => NeighbourBloc.Contains(i.Supplier)
                  && (!i.IsMinefield || Neighbour.Afloat.Any(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft))
                  && (!i.IsLanding || WantsLandingShips),
             Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare, rng);
@@ -628,7 +622,7 @@ public partial class Campaign
     void ComputerBuys(Side side, List<NavyRole> roles, Func<Item, bool> allowed, double reserve, Random r)
     {
         double income = YearlyIncome(side);
-        bool Usable(Item i) => allowed(i) && i.CanOrder && side.WillSell(i) && Buyable(side, i);
+        bool Usable(Item i) => allowed(i) && i.CanOrder && side.WillSell(i);
         for (int n = 0; n < Tuning.ComputerOrdersPerMonth; n++)
         {
             if (side.Plan != null && (Month - side.PlanMonth > Tuning.PlanWaitMonths || !Usable(side.Plan) || !Sustainable(side, side.Plan, side.PlanCount, income)))
@@ -830,11 +824,12 @@ public partial class Campaign
                 $"{Foe(true)}'s embassy sends its families home.", $"{Foe(true)}'s warships exercise off your coast."));
     }
 
+    /// <summary>Counts the computer's ships and aircraft of each kind as the human's intelligence sees them.</summary>
     void UpdateEstimate()
     {
-        double spread = Tuning.IntelError / Math.Pow(2, Player.IntelLevel);
+        double spread = SeenSpread;
         EnemyEstimate.Clear();
-        foreach (var group in Neighbour.Afloat.GroupBy(u => u.Item.Kind))
+        foreach (var group in Computer.Afloat.GroupBy(u => u.Item.Kind))
         {
             double s = EstimateSpread(group.Key, spread);
             double guess = group.Count() * Math.Exp(Gaussian() * s);

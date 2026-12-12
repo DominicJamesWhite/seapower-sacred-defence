@@ -264,12 +264,12 @@ static class JumpDisplay
         {
             JumpStop.Warning when report.StopWarning is SiteWarning w =>
                 $"{s.Name}  {ShipyardModel.WindowText((w.From - c.WarMinute) / 60.0, (w.Until - c.WarMinute) / 60.0)}",
-            JumpStop.SiteHit => $"{s.Name}  {s.Health * 100:0}%",
+            JumpStop.SiteHit => $"{s.Name}  {c.HealthSeen(s).guess * 100:0}%",
             _ => report.StopUnit == null ? s.Name : $"{report.StopUnit.ShipName ?? report.StopUnit.Name}  {s.Name}",
         };
     }
 
-    /// <summary>The routine facts of the last jump, if any: deliveries, refits and the warning level. Money and support join
+    /// <summary>The routine facts of the last jump, if any: deliveries, refits and the warning level. Money, and support or will, join
     /// them, or a lamp, but do not light the row themselves, as they change in every jump.</summary>
     static List<(string text, string tip)> Routine()
     {
@@ -291,8 +291,8 @@ static class JumpDisplay
         if (all.Count == 0 && !stopLit && marks.Count == 0) return all;
         double money = report.TreasuryAfter - report.TreasuryBefore;
         if (Math.Abs(money) >= 0.5) all.Add(($"{(money < 0 ? "−" : "+")}${Math.Abs(money):#,0}m", "Funds"));
-        int was = (int)Math.Round(report.SupportBefore * 100), now = (int)Math.Round(report.SupportAfter * 100);
-        if (was != now) all.Add(($"{was} → {now}%", "Support"));
+        int was = (int)Math.Round(report.HomeBefore * 100), now = (int)Math.Round(report.HomeAfter * 100);
+        if (was != now) all.Add(($"{was} → {now}%", c?.PlayAttacker == true ? "Will to fight" : "Support"));
         if (c != null && c.SitesOf(c.Human).Any())
             all.Add(($"Income {report.IncomeShareAfter * 100:0}%", $"INCOME AGAINST PEACE\nSTART  {report.IncomeShareBefore * 100:0}%\nEND  {report.IncomeShareAfter * 100:0}%"));
         return all;

@@ -144,8 +144,8 @@ static class BattleMission
     {
         var centre = new GeoPosition(plan.Lat, plan.Lon);
         string place = c.Theatre.Zones[battle.Zone];
-        // Task force 1 is the human's side, defender or attacker. Only a defender waits for weapons free.
-        bool limited = !c.PlayAttacker && !c.PlayerMayAttack(battle.Zone);
+        // Task force 1 is the human's side, defender or attacker. Each side waits for weapons free in the other's waters.
+        bool limited = !c.MayAttack(c.Human, battle.Zone);
         var ours = Vessels(c, c.Human);
         var theirs = Vessels(c, c.Computer);
 

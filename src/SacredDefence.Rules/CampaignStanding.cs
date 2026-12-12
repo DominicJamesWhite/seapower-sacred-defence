@@ -132,11 +132,15 @@ public class JumpReport
     /// <summary>What ended it: the ship hit, or the enemy unit seen, if any, and where.</summary>
     public Unit StopUnit;
     public double StopX = double.NaN, StopY = double.NaN;
-    public double TreasuryBefore, TreasuryAfter, SupportBefore, SupportAfter;
+    public double TreasuryBefore, TreasuryAfter;
+    /// <summary>The human side's own standing at home as the jump began and ended, from 0 to 1: the attacker's will to
+    /// fight when the human attacks, the government's support when it defends.</summary>
+    public double HomeBefore, HomeAfter;
     /// <summary>For a stop at a site: the site, and the warning if one ended it.</summary>
     public Site StopSite;
     public SiteWarning StopWarning;
-    /// <summary>Each site's health as the jump began and ended, by id, both sides'.</summary>
+    /// <summary>Each site's health as the jump began and ended, by id, both sides', as the human sees it: the computer's
+    /// sites by its intelligence's best guess (Campaign.HealthSeen).</summary>
     public Dictionary<int, double> SiteHealthBefore = new Dictionary<int, double>(), SiteHealthAfter = new Dictionary<int, double>();
     /// <summary>The share of its sites' income the human's sites brought in as the jump began and ended.</summary>
     public double IncomeShareBefore, IncomeShareAfter;
@@ -486,6 +490,10 @@ public partial class Campaign
 
     // ---------- The jump's report ----------
 
+    /// <summary>The human side's own standing at home, from 0 to 1: Will when the human attacks, Support when it
+    /// defends.</summary>
+    public double HumanHome => PlayAttacker ? Will : Support;
+
     (Phase phase, WarningLevel warning, HashSet<int> serving, HashSet<int> refit, HashSet<int> refuelling, HashSet<int> sunk, Dictionary<int, double> damage) seenLast;
     /// <summary>Each site's health at the last step of a jump, and the warnings already noted.</summary>
     Dictionary<int, double> sitesSeen = new Dictionary<int, double>();
@@ -496,8 +504,8 @@ public partial class Campaign
         jumpMinute = 0;
         LastJump = new JumpReport
         {
-            From = Now, AskedMinutes = minutes, TreasuryBefore = Human.Treasury, SupportBefore = Support,
-            SiteHealthBefore = Sites.ToDictionary(s => s.Id, s => s.Health), IncomeShareBefore = SiteIncomeShare(Human),
+            From = Now, AskedMinutes = minutes, TreasuryBefore = Human.Treasury, HomeBefore = HumanHome,
+            SiteHealthBefore = Sites.ToDictionary(s => s.Id, s => HealthSeen(s).guess), IncomeShareBefore = SiteIncomeShare(Human),
         };
         foreach (var u in Human.Afloat.Where(Groupable)) LastJump.Before[u.Id] = StateOf(u);
         warningsSeen.Clear();
@@ -554,7 +562,7 @@ public partial class Campaign
         foreach (var s in Sites)
         {
             if (!sitesSeen.TryGetValue(s.Id, out double health)) continue;
-            if (s.Health < health - 1e-9) NoteSite(JumpEventKind.SiteHit, s).Value = s.Health;
+            if (s.Health < health - 1e-9) NoteSite(JumpEventKind.SiteHit, s).Value = HealthSeen(s).guess;
             else if (s.Owner == Human && health < 1 && s.Health >= 1) NoteSite(JumpEventKind.SiteRepaired, s);
         }
         foreach (var w in Warnings.Where(w => warningsSeen.Add(w.Id)))
@@ -583,8 +591,8 @@ public partial class Campaign
         LastJump.To = Now;
         LastJump.Minutes = minutes;
         LastJump.TreasuryAfter = Human.Treasury;
-        LastJump.SupportAfter = Support;
-        LastJump.SiteHealthAfter = Sites.ToDictionary(s => s.Id, s => s.Health);
+        LastJump.HomeAfter = HumanHome;
+        LastJump.SiteHealthAfter = Sites.ToDictionary(s => s.Id, s => HealthSeen(s).guess);
         LastJump.IncomeShareAfter = SiteIncomeShare(Human);
         foreach (var u in Human.Afloat.Where(Groupable)) LastJump.After[u.Id] = StateOf(u);
     }

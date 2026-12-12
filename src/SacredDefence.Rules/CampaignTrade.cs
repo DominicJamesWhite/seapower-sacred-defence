@@ -66,8 +66,11 @@ public partial class Campaign
     public Lane[] Lanes => TrafficData.For(Theatre.Place?.Name);
     /// <summary>The place's commercial ports with their port calls, both sides'.</summary>
     public TradePort[] TradePorts => PortData.For(Theatre.Place?.Name);
-    /// <summary>Whether a commercial port is the human's.</summary>
-    public bool IsHumanPort(TradePort p) => Theatre.Place != null && p.SideA == Theatre.Place.PlayerIsA;
+    /// <summary>Whether a commercial port is the defender's: the place's PlayerIsA names the defender's coast.</summary>
+    public bool IsDefenderPort(TradePort p) => Theatre.Place != null && p.SideA == Theatre.Place.PlayerIsA;
+    /// <summary>Whether a commercial port is the human's: the defender's when the human defends, the attacker's when it
+    /// attacks.</summary>
+    public bool IsHumanPort(TradePort p) => Theatre.Place != null && IsDefenderPort(p) != PlayAttacker;
 
     /// <summary>The share of normal merchant sailings that sail today.</summary>
     public double SailingShare => !AtWar ? 1 : (1 - ClosureShare) * (1 - Deterred) * (1 - OwnTradeLost);

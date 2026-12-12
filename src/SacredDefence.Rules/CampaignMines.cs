@@ -115,8 +115,8 @@ public partial class Campaign
         return beams.Count == 0 ? 10 : beams.Average();
     }
 
-    /// <summary>The player's minefields' areas.</summary>
-    public List<int> MineSectors => FieldsOf(Player).SelectMany(z => z.Sectors).Where(CanMine).Distinct().ToList();
+    /// <summary>A side's minefields' areas.</summary>
+    public List<int> MineSectors(Side side) => FieldsOf(side).SelectMany(z => z.Sectors).Where(CanMine).Distinct().ToList();
 
     /// <summary>
     /// Marks a minefield for a side, as a shape of corners in km. Every area it touches must be shallow enough for moored

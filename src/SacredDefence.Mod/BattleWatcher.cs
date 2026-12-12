@@ -141,6 +141,7 @@ public class BattleWatcher : MonoBehaviour
             {
                 if (held.Count > 0) ResumeFire();
                 FreeComputer();
+                LimitFire(Session.Commands.Campaign);
             }
             if (InContact()) lastContact = elapsed;
             while (elapsed - stepped >= StepSeconds)
@@ -994,8 +995,80 @@ public class BattleWatcher : MonoBehaviour
     }
 
     /// <summary>As the game saves the campaign mission, units take back the settings they had before the fighting stopped,
-    /// so the save does not keep the hold as their own. The next tick holds their fire again.</summary>
-    internal static void BeforeSave() => Instance?.ResumeFire();
+    /// or before the limit on firing tightened them, so the save does not keep either as their own. The next tick holds or
+    /// limits their fire again.</summary>
+    internal static void BeforeSave()
+    {
+        Instance?.ResumeFire();
+        Instance?.FreeLimited();
+    }
+
+    /// <summary>Units the limit on firing has set weapons tight, to set weapons free again when it no longer holds.</summary>
+    readonly HashSet<ObjectBase> limited = new HashSet<ObjectBase>();
+
+    /// <summary>
+    /// In war, a side below rung 1 may not start a fight in the enemy's waters, as in a time jump (Campaign.MayAttackAt).
+    /// The game sets fire per unit, not per target, so this is the nearest it can come:
+    /// <list type="bullet">
+    /// <item>A weapons-free unit of such a side is set weapons tight while it is in the enemy's waters, or while the nearest
+    /// enemy unit it has identified is there. The game's AI engages the nearest unit it has identified first
+    /// (ActionTask_CheckForTargets). Weapons tight still lets it fire at what attacks it.</item>
+    /// <item>It goes back to weapons free once neither holds, or its side climbs to rung 1.</item>
+    /// <item>A unit set to hold or weapons tight by its own commander is left alone.</item>
+    /// </list>
+    /// A unit ordered by hand to attack a target still fires.
+    /// </summary>
+    void LimitFire(Campaign c)
+    {
+        var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
+        if (objects == null || c == null) return;
+        foreach (var o in objects)
+        {
+            if (o == null || o.IsDestroyed || !o.isUnit() || o._geoPosition == null
+                || (o._taskforce != Globals._playerTaskforce && o._taskforce != Globals._enemyTaskforce)) continue;
+            var side = o._taskforce == Globals._playerTaskforce ? c.Human : c.Computer;
+            bool keep = c.RungOf(side) < 1 && (!MayFireAt(c, side, o) || NearestFoe(o) is ObjectBase foe && !MayFireAt(c, side, foe));
+            if (keep && o._weaponStatus == ObjectBase.WeaponStatus.Free)
+            {
+                o._weaponStatus = ObjectBase.WeaponStatus.Tight;
+                limited.Add(o);
+            }
+            else if (!keep && limited.Remove(o) && o._weaponStatus == ObjectBase.WeaponStatus.Tight)
+                o._weaponStatus = ObjectBase.WeaponStatus.Free;
+        }
+        limited.RemoveWhere(o => o == null || o.IsDestroyed);
+    }
+
+    /// <summary>Whether a side may start a fight where an object is.</summary>
+    static bool MayFireAt(Campaign c, Side side, ObjectBase o)
+    {
+        var (x, y) = c.Theatre.KmOf(o._geoPosition._latitude, o._geoPosition._longitude);
+        return c.MayAttackAt(side, x, y);
+    }
+
+    /// <summary>The nearest hostile unit an object's side has identified, or null.</summary>
+    static ObjectBase NearestFoe(ObjectBase o)
+    {
+        ObjectBase best = null;
+        double bestDistance = double.MaxValue;
+        foreach (var v in o._taskforce.PlottingTable.LocalVehicles)
+        {
+            var k = v.Key;
+            if (k == null || k.IsDestroyed || !k.isUnit() || v.Value == null || !v.Value.Identified.Value || k._geoPosition == null
+                || o._taskforce.RelationshipTo(k._taskforce) != RelationsState.Hostile) continue;
+            double d = o._geoPosition.GetDistance(k._geoPosition);
+            if (d < bestDistance) (best, bestDistance) = (k, d);
+        }
+        return best;
+    }
+
+    /// <summary>Sets every unit the limit on firing tightened back to weapons free.</summary>
+    void FreeLimited()
+    {
+        foreach (var o in limited)
+            if (o != null && !o.IsDestroyed && o._weaponStatus == ObjectBase.WeaponStatus.Tight) o._weaponStatus = ObjectBase.WeaponStatus.Free;
+        limited.Clear();
+    }
 
     /// <summary>Holds fire again at once after a save, if the fighting is stopped.</summary>
     internal static void AfterSave()

@@ -205,26 +205,32 @@ public sealed partial class ShipyardModel
 
     static string Days(double d) => double.IsInfinity(d) || double.IsNaN(d) ? "—" : d < 1 ? "<1 d" : $"{Math.Ceiling(d):0} d";
 
-    /// <summary>A site's figures for a tooltip, one to a line.</summary>
-    internal static string SiteTip(Campaign c, Site s, double health)
+    /// <summary>A health as a range, or one figure if the ends round the same.</summary>
+    static string PctRange((double low, double guess, double high) h) => Pct(h.low) == Pct(h.high) ? Pct(h.guess) : $"{Pct(h.low)}–{Pct(h.high)}";
+
+    /// <summary>A site's figures for a tooltip, one to a line. The computer's sites show the health the human's intelligence
+    /// sees, unless exact is set, as for the ledger at the end of the war.</summary>
+    internal static string SiteTip(Campaign c, Site s, double health, bool exact = false)
     {
+        (double low, double guess, double high) seen = exact ? (health, health, health) : c.HealthSeen(s, health);
         var lines = new List<string>
         {
             s.Name.ToUpperInvariant(),
             $"VALUE  {Campaign.Money(s.Value)}",
             $"INCOME  {Pct(s.Row.Income)}",
             $"WILL  {Pct(s.Row.Will)}",
-            $"HEALTH  {Pct(health)}",
+            $"HEALTH  {PctRange(seen)}",
             $"RUNG  {s.Rung}  {Campaign.RungNames[s.Rung].ToUpperInvariant()}",
         };
-        if (health < 1 && s.Health < 1) lines.Add($"TO WHOLE  {Days(c.DaysToMend(s))}");
+        if (exact ? health < 1 && s.Health < 1 : seen.guess < 1) lines.Add($"TO WHOLE  {Days(exact ? c.DaysToMend(s) : c.DaysToMendSeen(s))}");
         return string.Join("\n", lines);
     }
 
-    SiteRow SiteRowOf(Campaign c, Site s, double health, bool selectable)
+    SiteRow SiteRowOf(Campaign c, Site s, double health, bool selectable, bool exact = false)
     {
         int id = s.Id;
         bool own = s.Owner == c.Human;
+        if (!exact) health = c.HealthSeen(s, health).guess;
         return new SiteRow
         {
             Id = id,
@@ -237,7 +243,7 @@ public sealed partial class ShipyardModel
             Ring = own ? OwnBrush : EnemyBrush,
             Warned = own && c.WarningOn(s) != null ? Visibility.Visible : Visibility.Collapsed,
             Selected = selectable && id == SelectedSite,
-            Tip = SiteTip(c, s, health),
+            Tip = SiteTip(c, s, exact ? health : s.Health, exact),
             Select = selectable ? new DelegateCommand(_ => SelectSite(id)) : null,
         };
     }
@@ -258,14 +264,14 @@ public sealed partial class ShipyardModel
         {
             var sites = c.SitesOf(side).OrderByDescending(s => s.Row.Income).ToList();
             var brush = side == human ? OwnBrush : EnemyBrush;
-            double share = c.SiteIncomeShare(side);
+            double share = c.SiteIncomeShareSeen(side);
             return new IncomeBar
             {
                 Label = label,
                 Segments = sites.Where(s => s.Row.Income > 0).Select(s => new Segment
                 {
-                    Width = Math.Max(2, s.Row.Income * IncomeBarWidth), FillWidth = Math.Max(0, s.Row.Income * s.Health * IncomeBarWidth),
-                    Brush = brush, Tip = $"{s.Name.ToUpperInvariant()}\nINCOME  {Pct(s.Row.Income)}\nHEALTH  {Pct(s.Health)}",
+                    Width = Math.Max(2, s.Row.Income * IncomeBarWidth), FillWidth = Math.Max(0, s.Row.Income * c.HealthSeen(s).guess * IncomeBarWidth),
+                    Brush = brush, Tip = $"{s.Name.ToUpperInvariant()}\nINCOME  {Pct(s.Row.Income)}\nHEALTH  {PctRange(c.HealthSeen(s))}",
                 }).ToList(),
                 InlandWidth = Math.Max(0, (1 - sites.Sum(s => s.Row.Income)) * IncomeBarWidth),
                 InlandTip = $"INLAND  {Pct(Math.Max(0, 1 - sites.Sum(s => s.Row.Income)))}",
@@ -275,7 +281,7 @@ public sealed partial class ShipyardModel
         }
         IncomeBars = any ? new List<IncomeBar> { Bar(human, "YOU"), Bar(enemy, "ENEMY") } : new List<IncomeBar>();
 
-        double mine = c.SiteIncomeShare(human), theirs = c.SiteIncomeShare(enemy);
+        double mine = c.SiteIncomeShare(human), theirs = c.SiteIncomeShareSeen(enemy);
         IncomeText = Pct(mine);
         IncomeTip = $"INCOME AGAINST PEACE\nYOU  {Pct(mine)}\nENEMY  {Pct(theirs)}";
         RungText = c.AtWar ? $"{c.RungOf(human)} / {c.RungOf(enemy)}" : "—";
@@ -284,8 +290,8 @@ public sealed partial class ShipyardModel
         NationSummary = !any ? new List<Fact>() : new List<Fact>
         {
             new Fact { Label = "YOUR SITES", Value = $"{c.SitesOf(human).Count(s => s.Health >= 1)} / {c.SitesOf(human).Count()}", Tip = "WHOLE / ALL" },
-            new Fact { Label = "ENEMY SITES", Value = $"{c.SitesOf(enemy).Count(s => s.Health >= 1)} / {c.SitesOf(enemy).Count()}", Tip = "WHOLE / ALL" },
-            new Fact { Label = "VALUE LOST", Value = $"{Campaign.Money(human.SiteValueLost)} / {Campaign.Money(enemy.SiteValueLost)}", Tip = "YOU / ENEMY" },
+            new Fact { Label = "ENEMY SITES", Value = $"{c.SitesOf(enemy).Count(s => c.HealthSeen(s).guess >= 1)} / {c.SitesOf(enemy).Count()}", Tip = "WHOLE / ALL" },
+            new Fact { Label = "VALUE LOST", Value = $"{Campaign.Money(human.SiteValueLost)} / {Campaign.Money(c.SiteValueLostSeen(enemy))}", Tip = "YOU / ENEMY" },
             new Fact { Label = "WARNINGS", Value = $"{c.Warnings.Count}", Tip = $"OPEN  {c.Warnings.Count}\nPAST  {record.past}\nCAME TRUE  {record.cameTrue}" },
         };
 
@@ -315,8 +321,9 @@ public sealed partial class ShipyardModel
         var other = own ? c.Computer : c.Human;
         CardTitle = s.Name;
         CardKind = $"{KindName(s.Kind)}  -  {(own ? "YOURS" : "ENEMY")}";
-        CardHealth = Pct(s.Health);
-        CardDash = Dash(s.Health, 58, 6);
+        var seen = c.HealthSeen(s);
+        CardHealth = Pct(seen.guess);
+        CardDash = Dash(seen.guess, 58, 6);
         CardRing = own ? OwnBrush : EnemyBrush;
         int place = c.RepairQueue(s.Owner).IndexOf(s);
         CardFacts = new List<Fact>
@@ -326,8 +333,8 @@ public sealed partial class ShipyardModel
             new Fact { Label = "VALUE", Value = Campaign.Money(s.Value), Tip = $"SHARE OF NATION  {Pct(ShareOf(s))}" },
             new Fact { Label = "INCOME", Value = Pct(s.Row.Income) },
             new Fact { Label = "WILL", Value = Pct(s.Row.Will) },
-            new Fact { Label = "HEALTH", Value = s.Destroyed ? $"{Pct(s.Health)}  DESTROYED" : Pct(s.Health) },
-            new Fact { Label = "TO WHOLE", Value = s.Health >= 1 ? "—" : Days(c.DaysToMend(s)) + (own && place >= 0 ? $"  #{place + 1}" : ""),
+            new Fact { Label = "HEALTH", Value = s.Destroyed ? $"{PctRange(seen)}  DESTROYED" : PctRange(seen) },
+            new Fact { Label = "TO WHOLE", Value = seen.guess >= 1 ? "—" : Days(c.DaysToMendSeen(s)) + (own && place >= 0 ? $"  #{place + 1}" : ""),
                 Tip = $"REPAIR  {s.Row.RepairDays:0} d\nREBUILD  {s.Row.RebuildDays:0} d" },
             new Fact { Label = "AT THE SEA", Value = s.Row.Offshore ? "OFFSHORE" : s.Row.Waterline ? "WATERLINE" : $"{s.SeaKm:0} km INLAND" },
         };
@@ -462,7 +469,7 @@ public sealed partial class ShipyardModel
             Enemy = theirs.Rung == r ? Visibility.Visible : Visibility.Collapsed,
         }).ToList();
         List<SiteRow> Ended(Side side, LedgerSide l) => c.SitesOf(side).OrderByDescending(s => s.Value)
-            .Select(s => SiteRowOf(c, s, l.SiteHealth.TryGetValue(s.Id, out double h) ? h : s.Health, false)).ToList();
+            .Select(s => SiteRowOf(c, s, l.SiteHealth.TryGetValue(s.Id, out double h) ? h : s.Health, false, exact: true)).ToList();
         LedgerYourSites = Ended(c.Human, mine);
         LedgerEnemySites = Ended(c.Computer, theirs);
         var score = c.Score;

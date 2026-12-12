@@ -749,7 +749,7 @@ public class Commands
     static double Num(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>The shop in the order "buy" numbers it, from 1.</summary>
-    public List<Item> ShopList() => c.Catalogue.Where(i => c.Buyable(c.Human, i)).OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
+    public List<Item> ShopList() => c.Catalogue.OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
 
     void Shop()
     {
@@ -783,7 +783,10 @@ public class Commands
                               + (c.Human.Orders.TakeWhile(x => x != o).Count(x => x.Item.Supplier == o.Item.Supplier && (x.Item.IsSurface || x.Item.IsSubmarine)) >= Tuning.HullsBuildingPerSupplier
                                  && (o.Item.IsSurface || o.Item.IsSubmarine) ? ", waiting for a free building berth" : ""));
         if (c.Human.MinesInStock > 0)
-            Out($"      {c.Human.MinesInStock} mines in store" + (c.MineSectors.Count > 0 ? $", to be laid in {string.Join(", ", c.MineSectors.Select(a => c.Theatre.Zones[a]))} once war starts" : ", with no minefield zone to lay them in"));
+        {
+            var sectors = c.MineSectors(c.Human);
+            Out($"      {c.Human.MinesInStock} mines in store" + (sectors.Count > 0 ? $", to be laid in {string.Join(", ", sectors.Select(a => c.Theatre.Zones[a]))} once war starts" : ", with no minefield zone to lay them in"));
+        }
     }
 
     void Enemy()
@@ -811,7 +814,7 @@ public class Commands
         if (c.Phase == Phase.War) line.Append($" Enemy lost {Campaign.Money(c.Computer.ValueLost)}; you lost {Campaign.Money(c.Human.ValueLost)}.");
         if (c.Phase == Phase.Ceasefire) line.Append($" Ceasefire: {c.CeasefireDaysLeft} days left.");
         if (c.AtWar) line.Append($" Rungs: you {c.RungOf(c.Human)}, enemy {c.RungOf(c.Computer)}.");
-        if (c.Sites.Count > 0) line.Append($" Site income: you {c.SiteIncomeShare(c.Human):P0}, enemy {c.SiteIncomeShare(c.Computer):P0}.");
+        if (c.Sites.Count > 0) line.Append($" Site income: you {c.SiteIncomeShare(c.Human):P0}, enemy {c.SiteIncomeShareSeen(c.Computer):P0}.");
         Out(line.ToString()); line.Clear();
     }
 
@@ -822,13 +825,15 @@ public class Commands
         foreach (var side in new[] { c.Human, c.Computer })
         {
             var queue = c.RepairQueue(side);
-            Out($"{(side == c.Human ? "Yours" : "The enemy's")}: income share {c.SiteIncomeShare(side):P0}, rung {c.RungOf(side)}, value lost {Campaign.Money(side.SiteValueLost)}.");
+            Out($"{(side == c.Human ? "Yours" : "The enemy's")}: income share {c.SiteIncomeShareSeen(side):P0}, rung {c.RungOf(side)}, value lost {Campaign.Money(c.SiteValueLostSeen(side))}.");
             foreach (var s in c.SitesOf(side))
             {
                 int place = queue.IndexOf(s);
-                Out($"  {s.Id,3} {s.Name,-40} {s.Kind,-9} rung {s.Rung}  health {s.Health,4:P0}{(s.Destroyed ? " destroyed" : "")}"
+                var (low, guess, high) = c.HealthSeen(s);
+                string health = side == c.Human || low == high ? $"{guess,4:P0}" : $"{guess,4:P0} ({low:P0} to {high:P0})";
+                Out($"  {s.Id,3} {s.Name,-40} {s.Kind,-9} rung {s.Rung}  health {health}{(s.Destroyed ? " destroyed" : "")}"
                     + $"  value {Campaign.Money(s.Value),7}  income {s.Row.Income:P0}  will {s.Row.Will:P0}"
-                    + (place >= 0 ? $"  repair #{place + 1}, {c.DaysToMend(s):0} days" : ""));
+                    + (place >= 0 ? $"  repair #{place + 1}, {c.DaysToMendSeen(s):0} days" : ""));
             }
         }
     }

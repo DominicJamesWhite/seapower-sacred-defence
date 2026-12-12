@@ -150,7 +150,7 @@ public partial class Campaign
         foreach (var row in SiteData.For(place.Name))
         {
             var (x, y) = Theatre.KmOf(row.Lat, row.Lon);
-            // Owned by the side whose coast it is on, as IsHumanPort decides for trade ports: the place's PlayerIsA names
+            // Owned by the side whose coast it is on, as IsDefenderPort decides for trade ports: the place's PlayerIsA names
             // the defender's coast.
             var owner = row.SideA == place.PlayerIsA ? Player : Neighbour;
             var model = row.Parts;
@@ -220,7 +220,8 @@ public partial class Campaign
             if (s.Owner == Player) Support = Math.Min(1, Support + lost * s.Row.Will * Tuning.RallyPerCivilLoss);
             else Will = Math.Min(1, Will + lost * s.Row.Will * Tuning.RallyPerCivilLoss);
         }
-        Say($"{s.Name} {(s.Destroyed ? "destroyed" : "hit")}: health {s.Health:P0}.", LogKind.War, Theatre.AreaAt(s.X, s.Y));
+        // The computer's sites show the health the human's intelligence guesses.
+        Say($"{s.Name} {(s.Destroyed ? "destroyed" : "hit")}: health {HealthSeen(s).guess:P0}.", LogKind.War, Theatre.AreaAt(s.X, s.Y));
     }
 
     /// <summary>
@@ -308,16 +309,21 @@ public partial class Campaign
         return null;
     }
 
-    /// <summary>The war's first rungs: the computer attacker starts weapons free under the Strike plan, every other side at
-    /// rung 0. A design choice.</summary>
+    /// <summary>The war's first rungs. The computer attacker starts at the lowest rung that lets it fire where its plan
+    /// sends it: rung 1 under the Strike plan, whose target is the defender's port, and under a blockade or landing whose
+    /// fleet's area lies in the defender's waters; otherwise rung 0. Every other side starts at rung 0.</summary>
     void StartRungs()
     {
         playerRung = 0;
-        neighbourRung = !PlayAttacker && WarPlan == Plan.Strike ? 1 : 0;
+        neighbourRung = !PlayAttacker && PlanNeedsWeaponsFree ? 1 : 0;
         rungMatchDay = -1;
         humanSteppedDown = false;
         rungDice ??= new Random(unchecked(Seed * 69621 ^ 0x5a17e));
     }
+
+    /// <summary>Whether the attacker's plan needs it to fire in the defender's waters: always under the Strike plan, and
+    /// under a blockade or landing when the area the plan sends its fleet to lies there.</summary>
+    public bool PlanNeedsWeaponsFree => WarPlan == Plan.Strike || DefenderWaters(PlanArea);
 
     /// <summary>Draws the day the computer will match the human's higher rung. The draw uses dice of its own, so the
     /// admiral's other draws are not shifted.</summary>

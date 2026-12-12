@@ -26,12 +26,11 @@ public partial class Campaign
     /// so a role with plenty of money buys a second class rather than a swarm of the first.</summary>
     const int MostShipsOfClass = 12, MostAircraftUnitsOfClass = 4;
 
-    /// <summary>What the human may commission at the start: from any supplier that will sell to it, never mines, and
-    /// shore sites only for the defender. A supplier it is cool with may stop spare parts in war, as in the shop.</summary>
+    /// <summary>What the human may commission at the start: from any supplier that will sell to it, never mines. A supplier it is cool with may stop spare parts in war, as in the shop.</summary>
     public bool Commissionable(Item i) => CommissionListed(i) && Human.WillSell(i);
 
     /// <summary>What the commissioning page lists: everything the human could commission if its supplier would sell to it.</summary>
-    public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && i.SecondHand != "only" && Buyable(Human, i);
+    public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && i.SecondHand != "only";
 
     /// <summary>Both starting navies in a campaign from the setup screen: the computer's by doctrine, the human's left to it.</summary>
     void StartingNavies(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)
