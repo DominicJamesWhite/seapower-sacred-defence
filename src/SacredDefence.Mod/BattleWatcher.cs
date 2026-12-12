@@ -476,6 +476,72 @@ public class BattleWatcher : MonoBehaviour
         if (report) quietSteps = 0;
         Session.RunStep(report ? ("tactical step " + string.Join(" ", at)).TrimEnd() : "tactical step");
         AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+        Follow(c, plan, null);
+    }
+
+    /// <summary>Where and when each of the human's ships last asked to follow its standing orders.</summary>
+    readonly Dictionary<int, (double lat, double lon, double at)> followed = new Dictionary<int, (double lat, double lon, double at)>();
+
+    /// <summary>A force was given a new task: its waypoints are cleared and it follows the task at once.</summary>
+    internal static void FollowNow(List<int> ids)
+    {
+        var c = Session.Commands?.Campaign;
+        if (Instance?.watched == null || c == null || Plan == null) return;
+        foreach (var w in Instance.watched.Where(w => w.Placed.Side == 1 && !w.Sunk && w.Unit != null && ids.Contains(w.Placed.UnitId)))
+        {
+            ClearWaypoints(w.Unit);
+            Instance.followed.Remove(w.Placed.UnitId);
+        }
+        Instance.Follow(c, Plan, ids);
+    }
+
+    /// <summary>
+    /// The human's ships with standing orders, other than Hold, that have no waypoints left in the game follow their
+    /// sheets now, as in a time jump (Campaign.FollowLive). A ship in formation counts as out of waypoints when its leader
+    /// is. A ship that has not moved since it last asked asks again only after a game hour, so a force in port or on
+    /// station does not ask at every step. Those whose sheet sends them somewhere get waypoints for it.
+    /// </summary>
+    void Follow(Campaign c, BattlePlan plan, List<int> now)
+    {
+        if (watched == null || c.Phase == Phase.Over) return;
+        var units = c.Human.Units.ToDictionary(u => u.Id);
+        var ours = watched.Where(w => w.Placed.Side == 1 && !w.Sunk && w.Unit != null && !w.Unit.IsDestroyed && !double.IsNaN(w.Lat)
+                                      && (w.Unit is Vessel || w.Unit is Submarine) && units.ContainsKey(w.Placed.UnitId)).ToList();
+        bool NoWaypoints(Watched w)
+        {
+            var lead = w.Unit.IsFormationWingman && w.Unit.Formation != null
+                ? ours.FirstOrDefault(o => o.Unit.Formation == w.Unit.Formation && !o.Unit.IsFormationWingman) ?? w : w;
+            return lead.Unit.GetNumberOfWaypoints() == 0;
+        }
+        var idle = new List<Watched>();
+        foreach (var w in ours)
+        {
+            var u = units[w.Placed.UnitId];
+            if (u.Standing == null || u.Standing.Task == StandingTask.Hold || !NoWaypoints(w)) continue;
+            if (now == null && followed.TryGetValue(u.Id, out var last) && Math.Abs(last.lat - w.Lat) + Math.Abs(last.lon - w.Lon) < 1e-5
+                && elapsed - last.at < 3600) continue;
+            idle.Add(w);
+        }
+        if (idle.Count == 0) return;
+        foreach (var w in idle) followed[w.Placed.UnitId] = (w.Lat, w.Lon, elapsed);
+        Session.RunStep("tactical follow " + string.Join(" ", idle.Select(w =>
+        {
+            var (x, y) = plan.KmOf(w.Lat, w.Lon);
+            return FormattableString.Invariant($"{w.Placed.UnitId}:{x:0.##}:{y:0.##}");
+        })));
+        foreach (var u in Session.Commands.Retasked)
+        {
+            var w = ours.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads);
+            if (w == null) continue;
+            w.Placed.Path.Clear();
+            foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
+            if (u.OrderedKnots > 0.5) w.Placed.Knots = u.OrderedKnots;
+            ClearWaypoints(w.Unit);
+            w.Ordered = false;
+            Order(w);
+        }
+        Session.Commands.Retasked = new List<Unit>();
+        StandingMap.Refresh();
     }
 
     /// <summary>What follows a step of the campaign's clock in the tactical view: news, war, sea state, ships that leave

@@ -718,6 +718,13 @@ public class Commands
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
                         break;
+                    case "follow":
+                        // Written by the mod: the human's ships with standing orders and no waypoints left in the game,
+                        // each id:x km:y km, so their forces follow their sheets at once.
+                        Retasked = c.FollowLive(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
+                            double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
+                        break;
                     case "step":
                         var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),

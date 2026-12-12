@@ -45,7 +45,14 @@ static class StandingMenu
     internal static string NameOf(Unit u) => u.ShipName ?? u.Name;
 
     /// <summary>Gives a force an order, as a typed line.</summary>
-    internal static void Order(Force f, string order) => Send($"standing {string.Join(",", f.Ids)} {order}");
+    /// <summary>Gives a force an order, as a typed line. A new task is the human's latest order, so it takes over at once
+    /// in the tactical view: the force's waypoints there are cleared, and it follows the task (BattleWatcher.FollowNow).
+    /// A change of limits leaves its waypoints alone.</summary>
+    internal static void Order(Force f, string order)
+    {
+        Send($"standing {string.Join(",", f.Ids)} {order}");
+        if (!order.StartsWith("limits")) BattleWatcher.FollowNow(f.Ids);
+    }
 
     internal static void Send(string line)
     {

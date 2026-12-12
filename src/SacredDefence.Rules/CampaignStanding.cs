@@ -368,6 +368,8 @@ public partial class Campaign
 
     JumpEvent Note(JumpEventKind kind, IEnumerable<Unit> units, double value = double.NaN, double limit = double.NaN)
     {
+        // Sheets followed in the tactical view, with the human there, are not part of a jump's report.
+        if (followingLive || LastJump == null) return null;
         var list = units.ToList();
         var e = new JumpEvent { Kind = kind, When = Now, Minute = jumpMinute, Units = list.Select(u => u.Id).ToList(), Value = value, Limit = limit };
         if (list.Count > 0) (e.X, e.Y) = (list[0].X, list[0].Y);
@@ -409,11 +411,47 @@ public partial class Campaign
         u.PatrolZone = 0;
     }
 
+    bool followingLive;
+
+    /// <summary>
+    /// In the tactical view, the human's forces follow their sheets as soon as their own orders run out, as they do in a
+    /// jump: each ship given has no waypoints left in the game, and is where it is given. A force follows its sheet once
+    /// every ship of it in the tactical view is given. Returns the ships whose sheet sends them somewhere, to be given waypoints.
+    /// </summary>
+    public List<Unit> FollowLive(List<(int id, double x, double y)> idle)
+    {
+        var moved = new List<Unit>();
+        if (played == null) return moved;
+        var byId = played.Where(u => Human.Units.Contains(u)).ToDictionary(u => u.Id);
+        var given = new HashSet<Unit>();
+        foreach (var (id, x, y) in idle)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk) continue;
+            (u.X, u.Y) = (x, y);
+            u.Zone = u.PlacedIn = Theatre.AreaAt(x, y);
+            given.Add(u);
+        }
+        var forces = given.Where(u => u.Standing != null).Select(u => u.Standing).Distinct().ToList();
+        ownOrders.Clear();
+        followingLive = true;
+        try
+        {
+            FollowStanding(force => force.Any(given.Contains) && force.Where(played.Contains).All(given.Contains));
+        }
+        finally { followingLive = false; }
+        foreach (var u in given.Where(u => u.Standing != null && forces.Contains(u.Standing)))
+            if (PathOf(u).Count > 0) moved.Add(u);
+        return moved;
+    }
+
     /// <summary>The human's forces follow their sheets, every hour of a jump in war and every step of one in peace.</summary>
-    void FollowStanding()
+    void FollowStanding() => FollowStanding(null);
+
+    void FollowStanding(Func<List<Unit>, bool> only)
     {
         foreach (var force in Human.Afloat.Where(u => u.Standing != null && u.Standing.Task != StandingTask.Hold && Groupable(u)).GroupBy(u => u.Standing).ToList())
         {
+            if (only != null && !only(force.ToList())) continue;
             var o = force.Key;
             var ships = force.Where(u => u.Crew != Crew.None && !u.InRefit && u.ArrivesDay <= Today && u.Zone != Theatre.Passage && u.PatrolZone == 0 && u.MineTarget < 0).OrderBy(u => u.Id).ToList();
             if (ships.Count == 0) continue;
