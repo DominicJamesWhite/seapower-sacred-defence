@@ -148,6 +148,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 
 - **Setting an aircraft's fuel.** The mod writes each aircraft's fuel once it has spawned. It is not known whether the game accepts that.
 - **Weapons tight below rung 1.** The game sets fire for each unit, not each target. A weapons-free unit of a side below rung 1 is set weapons tight while it is in the enemy's waters, or while the nearest enemy unit it has identified is there, as the game's AI engages that one first. A unit can still fire into the enemy's waters at a target that is not the nearest it has identified. A unit given a target by hand still fires. A save made meanwhile stores each unit as weapons free.
+- **Borders.** The mod turns the computer's aircraft home short of closed airspace, and sends its ships out of closed waters. It is not known how often the game's AI sends them back, for example by launching a new strike that is turned home again. Courses are judged from where a unit was a second earlier, so a sharp turn near the border can carry it a little way in.
 - **Holding fire.** During a ceasefire, every unit's weapons are set to hold. The enemy's units may set their weapons free again. A game saved in a ceasefire and loaded in war should leave no enemy unit on hold.
 - **The enemy's formations.** Each group of enemy ships should sail as a formation, 2 nm apart. It is not known whether the ships keep station once the fighting starts.
 - **The enemy's strikes and searches.** It is not known whether a strike from several bases forms up as planned, or whether a patrol aircraft goes home when its fuel runs low.
@@ -176,6 +177,9 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 ## Campaign
 
 - **Island theatres have no real place.** Both keep their hand-made zones, which only the console app plays.
+- **Aircraft get no transit passage through straits.** In peace, international law lets military aircraft fly through a strait such as Hormuz, over another state's 12 nm sea. The computer's aircraft keep out of the other side's airspace there too.
+- **Flights in a time jump fly straight.** The rules move a flight in a straight line to its station and home. Only the waypoints the game's aircraft are given go round closed airspace. An aircraft flying home in the game also flies straight, and may cross closed airspace.
+- **Distances by sea ignore borders.** Estimates of time and fuel to a point, such as how long a ship can stay on station, use the shortest route by sea even where the ship's real route goes round closed waters.
 
 ## National sites
 
@@ -183,6 +187,7 @@ Nothing in the campaign mission has run in the game yet. These are the most like
 
 These figures are starting points. None has been tuned.
 
+- **Borders.** The look-ahead before a border, 60 seconds for aircraft and 5 minutes for ships, is a design choice: about the time each takes to turn. The 24-hour limit on a warship in neutral waters is the default of Hague XIII. Each neutral's own law can change it, and the mod applies it as never keeping station there.
 - **The computer's site shares.** Each attacker doctrine's 5% for anti-air sites, and 5% for shore batteries in three doctrines, has no source. The 1.5 km between sites at one spot is the gap the mod already keeps between national sites.
 - **Income and will shares** come from the research figures in tools/research/infrastructure-sites.md. Each side's sites take 0.3 to 0.7 of its income and 0.2 to 0.6 of its will. A side with little on the map still takes 0.3 of income. Chile on the Beagle Channel is below both, at 0.02 and 0.05, so that place stays a fleet war.
 - **Value** is income share plus will weight, times 2 years of the owner's starting budget. A distant power's sites at the place belong to its hosts, so they use the defender's budget.

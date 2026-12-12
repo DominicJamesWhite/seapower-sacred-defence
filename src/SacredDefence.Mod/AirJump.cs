@@ -308,7 +308,9 @@ static class AirJump
         var (imported, loops) = k != null ? Waypoints(k, f, made) : (false, false);
         if (loops) return true;
         // On the way out, it flies to its station; patrols and guards then fly round it.
-        if (!f.OnStation && !imported) Waypoint(made, plan, gx, gy, height, "Campaign task");
+        // Round any airspace closed to it: Campaign.AirPathOf.
+        if (!f.OnStation && !imported)
+            foreach (var (px, py) in c.AirPathOf(f)) Waypoint(made, plan, px, py, height, "Campaign task");
         if (f.Mission != Mission.Strike)
         {
             double box = helicopter ? HelicopterBoxKm : BoxKm;

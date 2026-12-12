@@ -669,4 +669,10 @@ public static class Tuning
     /// <summary>How far apart the computer stands shore sites placed at one spot, in km: the 1.5 km the mod already
     /// keeps between national sites that share a point (NationalSites.SpreadKm), so models do not overlap.</summary>
     public const double ComputerSiteSpacingKm = 1.5;
+    /// <summary>How far ahead the mod looks for a computer aircraft about to enter closed airspace, in seconds of flight:
+    /// a design choice, about the time a fast jet takes to turn round, so it turns back near the border.</summary>
+    public const double BorderLookAheadAirSeconds = 60;
+    /// <summary>How far ahead the mod looks for a computer ship about to enter closed waters, in seconds of sailing: a
+    /// design choice, about the time a warship takes to turn round.</summary>
+    public const double BorderLookAheadSeaSeconds = 300;
 }

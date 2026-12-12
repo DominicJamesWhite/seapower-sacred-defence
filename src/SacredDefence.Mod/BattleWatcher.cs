@@ -53,6 +53,7 @@ public class BattleWatcher : MonoBehaviour
         Traffic.Drop();
         Minefields.Drop();
         TerritoryTint.Drop();
+        BorderWatch.Drop();
         CivilLife.Drop();
         SeaTasks.Drop();
         NationalSites.Drop();
@@ -134,7 +135,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); BorderWatch.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
@@ -1007,13 +1008,14 @@ public class BattleWatcher : MonoBehaviour
     readonly HashSet<ObjectBase> limited = new HashSet<ObjectBase>();
 
     /// <summary>
-    /// In war, a side below rung 1 may not start a fight in the enemy's waters, as in a time jump (Campaign.MayAttackAt).
-    /// The game sets fire per unit, not per target, so this is the nearest it can come:
+    /// In war, a side below rung 1 may not start a fight in the enemy's waters, and no side may start one in a third
+    /// country's waters, as in a time jump (Campaign.MayAttackAt). The game sets fire per unit, not per target, so this is
+    /// the nearest it can come:
     /// <list type="bullet">
-    /// <item>A weapons-free unit of such a side is set weapons tight while it is in the enemy's waters, or while the nearest
-    /// enemy unit it has identified is there. The game's AI engages the nearest unit it has identified first
+    /// <item>A weapons-free unit is set weapons tight while it is where its side may not start a fight, or while the nearest
+    /// enemy unit it has identified is. The game's AI engages the nearest unit it has identified first
     /// (ActionTask_CheckForTargets). Weapons tight still lets it fire at what attacks it.</item>
-    /// <item>It goes back to weapons free once neither holds, or its side climbs to rung 1.</item>
+    /// <item>It goes back to weapons free once neither holds.</item>
     /// <item>A unit set to hold or weapons tight by its own commander is left alone.</item>
     /// </list>
     /// A unit ordered by hand to attack a target still fires.
@@ -1027,7 +1029,7 @@ public class BattleWatcher : MonoBehaviour
             if (o == null || o.IsDestroyed || !o.isUnit() || o._geoPosition == null
                 || (o._taskforce != Globals._playerTaskforce && o._taskforce != Globals._enemyTaskforce)) continue;
             var side = o._taskforce == Globals._playerTaskforce ? c.Human : c.Computer;
-            bool keep = c.RungOf(side) < 1 && (!MayFireAt(c, side, o) || NearestFoe(o) is ObjectBase foe && !MayFireAt(c, side, foe));
+            bool keep = !MayFireAt(c, side, o) || NearestFoe(o) is ObjectBase foe && !MayFireAt(c, side, foe);
             if (keep && o._weaponStatus == ObjectBase.WeaponStatus.Free)
             {
                 o._weaponStatus = ObjectBase.WeaponStatus.Tight;
@@ -1178,7 +1180,7 @@ public class BattleWatcher : MonoBehaviour
     }
 
     /// <summary>Takes away a unit's waypoints.</summary>
-    static void ClearWaypoints(ObjectBase unit)
+    internal static void ClearWaypoints(ObjectBase unit)
     {
         var root = unit._userRoot;
         if (root?.TaskViewModels == null) return;
@@ -1349,6 +1351,7 @@ public class BattleWatcher : MonoBehaviour
         StandingMap.Drop();
         StandingColumn.Drop();
         TerritoryTint.Drop();
+        BorderWatch.Drop();
         CivilLife.Drop();
         Plan = null;
         watched = null;

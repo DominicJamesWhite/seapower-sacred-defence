@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace SacredDefence;
 
+/// <summary>Whose a square of land or sea is: the open sea, the defender's, the attacker's, or a third country's.</summary>
+public enum Realm : byte { Open, Defender, Attacker, Neutral }
+
 /// <summary>
 /// Routes at sea on a real place, round its land. The land is Sea Power's own, from the place's mask: squares a couple of
 /// km across marked sea or land. A route is the shortest path over the sea squares, moving to any of the eight around,
@@ -239,7 +242,113 @@ public sealed class Navigation
     public bool AttackerWaters(double x, double y)
     {
         int c = Col(x), r = Row(y);
-        return Inside(c, r) && enemy[r * cols + c];
+        if (!Inside(c, r)) return false;
+        return Realms() is Realm[] k ? sea[r * cols + c] && k[r * cols + c] == Realm.Attacker : enemy[r * cols + c];
+    }
+
+    /// <summary>True if the point is in the defender's territorial sea, as the map's tint draws it; null if the place has
+    /// no mask with both sides on it.</summary>
+    public bool? DefenderWaters(double x, double y)
+    {
+        int c = Col(x), r = Row(y);
+        if (Realms() is not Realm[] k) return null;
+        return Inside(c, r) && sea[r * cols + c] && k[r * cols + c] == Realm.Defender;
+    }
+
+    Realm[] realms;
+    bool realmsBuilt;
+
+    /// <summary>
+    /// Whose each square of the place is, as the map's tint draws it: each side's land and 12 nm territorial sea, with sea
+    /// within 12 nm of both sides going to the nearer coast (Territory.Squares). Other countries' land is neutral, and so is
+    /// open sea within 12 nm of it: a side's sea already stops at the median line with a third country's coast. Distances
+    /// to other land are measured eight ways over the wider mask, so countries just past the place's box count. Null if the
+    /// place has no mask with both sides on it.
+    /// </summary>
+    Realm[] Realms()
+    {
+        if (realmsBuilt) return realms;
+        realmsBuilt = true;
+        var squares = Territory.Squares(place);
+        var mask = place.TintMask ?? place.SidesMask;
+        if (squares == null || mask == null) return null;
+        int pad = place.TintMask != null ? place.TintPad : 0;
+        int tr = mask.Length, tc = mask[0].Length;
+        var starts = new List<int>();
+        for (int r = 0; r < tr; r++)
+            for (int c = 0; c < tc && c < mask[r].Length; c++)
+                if (mask[r][c] == '#') starts.Add(r * tc + c);
+        var fromOther = Distances(tr, tc, starts);
+        realms = new Realm[rows * cols];
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+            {
+                int R = r + pad, C = c + pad;
+                if (R < 0 || C < 0 || R >= tr || C >= tc || C >= mask[R].Length) continue;
+                var w = squares[R, C];
+                realms[r * cols + c] = w is Waters.DefenderLand or Waters.DefenderSea ? Realm.Defender
+                    : w is Waters.AttackerLand or Waters.AttackerSea ? Realm.Attacker
+                    : mask[R][C] == '#' ? Realm.Neutral
+                    : sea[r * cols + c] && fromOther[R * tc + C] * step <= Tuning.TerritorialSeaKm ? Realm.Neutral
+                    : Realm.Open;
+            }
+        return realms;
+    }
+
+    /// <summary>Every square's distance in squares from the nearest of some squares, eight ways, over a grid of any size.</summary>
+    static double[] Distances(int rows, int cols, List<int> starts)
+    {
+        var cost = new double[rows * cols];
+        Array.Fill(cost, double.PositiveInfinity);
+        var open = new Heap();
+        foreach (int s in starts) { cost[s] = 0; open.Enqueue(s, 0); }
+        while (open.Count > 0)
+        {
+            var (at, d) = open.DequeueWithCost();
+            if (d > cost[at]) continue;
+            int c = at % cols, r = at / cols;
+            for (int dr = -1; dr <= 1; dr++)
+                for (int dc = -1; dc <= 1; dc++)
+                {
+                    int nc = c + dc, nr = r + dr;
+                    if ((dr == 0 && dc == 0) || nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+                    double g = d + (dr != 0 && dc != 0 ? 1.41421356 : 1);
+                    if (g >= cost[nr * cols + nc]) continue;
+                    cost[nr * cols + nc] = g;
+                    open.Enqueue(nr * cols + nc, g);
+                }
+        }
+        return cost;
+    }
+
+    /// <summary>Whose the square at a point is; Open off the map or on a place with no mask with both sides on it.</summary>
+    public Realm RealmAt(double x, double y)
+    {
+        int c = Col(x), r = Row(y);
+        return Inside(c, r) && Realms() is Realm[] k ? k[r * cols + c] : Realm.Open;
+    }
+
+    /// <summary>The middle of the square nearest a point that passes a test, by widening rings; null if none does. At sea
+    /// only, or over land and sea alike.</summary>
+    public (double x, double y)? NearestWhere(double x, double y, bool atSea, Func<double, double, bool> fits)
+    {
+        int c0 = Math.Clamp(Col(x), 0, cols - 1), r0 = Math.Clamp(Row(y), 0, rows - 1);
+        for (int d = 0; d < Math.Max(cols, rows); d++)
+        {
+            (double x, double y)? best = null;
+            double bestD = double.MaxValue;
+            for (int r = r0 - d; r <= r0 + d; r++)
+                for (int c = c0 - d; c <= c0 + d; c++)
+                {
+                    if (Math.Max(Math.Abs(r - r0), Math.Abs(c - c0)) != d || !Inside(c, r) || atSea && !sea[r * cols + c]) continue;
+                    var m = Middle(r * cols + c);
+                    if (!fits(m.x, m.y)) continue;
+                    double dd = (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y);
+                    if (dd < bestD) (best, bestD) = (m, dd);
+                }
+            if (best != null) return best;
+        }
+        return null;
     }
 
     /// <summary>True if a straight line between two points crosses only sea squares, apart from the squares at its two
@@ -297,42 +406,109 @@ public sealed class Navigation
 
     /// <summary>The points a ship sails through from one point to another, not counting the start. A straight line if it
     /// stays at sea; otherwise round the land. If no sea route exists, the straight line.</summary>
-    public List<(double x, double y)> Path(double fx, double fy, double tx, double ty)
+    /// <param name="barred">Whose waters the ship keeps out of, or Open for none. A ship that starts or ends in them
+    /// crosses as few of their squares as it can.</param>
+    public List<(double x, double y)> Path(double fx, double fy, double tx, double ty, Realm barred = Realm.Open)
     {
+        if (barred != Realm.Open && Realms() == null) barred = Realm.Open;
         // A route preview asks again on every move of the pointer, so recent answers are kept, to the nearest 10 m.
-        var key = (Math.Round(fx, 2), Math.Round(fy, 2), Math.Round(tx, 2), Math.Round(ty, 2));
+        var key = (Math.Round(fx, 2), Math.Round(fy, 2), Math.Round(tx, 2), Math.Round(ty, 2), barred, false);
         if (!known.TryGetValue(key, out var found))
         {
             if (known.Count >= 512) known.Clear();
-            found = known[key] = Find(fx, fy, tx, ty);
+            found = known[key] = Find(fx, fy, tx, ty, barred, overLand: false);
         }
         return new List<(double x, double y)>(found);
     }
 
-    readonly Dictionary<(double, double, double, double), List<(double x, double y)>> known = new();
-
-    List<(double x, double y)> Find(double fx, double fy, double tx, double ty)
+    /// <summary>The points an aircraft flies through from one point to another, not counting the start: a straight line
+    /// unless it crosses airspace it keeps out of, otherwise round it, over land and sea alike.</summary>
+    /// <param name="barred">Whose airspace, land and territorial sea, it keeps out of. A flight that starts or ends in it
+    /// crosses as few of its squares as it can.</param>
+    public List<(double x, double y)> AirPath(double fx, double fy, double tx, double ty, params Realm[] barred)
     {
         var path = new List<(double x, double y)>();
-        if (Clear(fx, fy, tx, ty)) { path.Add((tx, ty)); return path; }
-        int start = NearestSea(fx, fy), goal = NearestSea(tx, ty);
-        var cells = Search(start, goal);
+        if (barred.Length == 0 || Realms() == null) { path.Add((tx, ty)); return path; }
+        var key = (Math.Round(fx, 2), Math.Round(fy, 2), Math.Round(tx, 2), Math.Round(ty, 2), Mask(barred), true);
+        if (!known.TryGetValue(key, out var found))
+        {
+            if (known.Count >= 512) known.Clear();
+            found = known[key] = Find(fx, fy, tx, ty, Mask(barred), overLand: true);
+        }
+        return new List<(double x, double y)>(found);
+    }
+
+    /// <summary>Several realms as one key: Open stands for none, and other values for sets, by their bits.</summary>
+    static Realm Mask(Realm[] realms)
+    {
+        int bits = 0;
+        foreach (var r in realms) if (r != Realm.Open) bits |= 1 << (int)r;
+        return (Realm)(bits << 4);
+    }
+
+    /// <summary>Whether a square is in barred waters or airspace: one realm, or a set of them as Mask makes.</summary>
+    bool Barred(int cell, Realm barred)
+    {
+        if (barred == Realm.Open || realms == null) return false;
+        var k = realms[cell];
+        return (int)barred >= 16 ? k != Realm.Open && ((int)barred >> 4 & 1 << (int)k) != 0 : k == barred;
+    }
+
+    readonly Dictionary<(double, double, double, double, Realm, bool), List<(double x, double y)>> known = new();
+
+    List<(double x, double y)> Find(double fx, double fy, double tx, double ty, Realm barred, bool overLand)
+    {
+        var path = new List<(double x, double y)>();
+        if (Crossed(fx, fy, tx, ty, barred, overLand) == 0) { path.Add((tx, ty)); return path; }
+        int start = overLand ? Cell(fx, fy) : NearestSea(fx, fy), goal = overLand ? Cell(tx, ty) : NearestSea(tx, ty);
+        var cells = Search(start, goal, barred, overLand);
         if (cells == null) { path.Add((tx, ty)); return path; }
 
-        // The whole line: start, the squares' middles, end. Then keep only the turns a straight line cannot skip.
+        // The whole line: start, the squares' middles, end. Then keep only the turns a straight line cannot skip. A line
+        // may cross barred squares only where the squares' route does too, and at most twice as many, since a straight
+        // line crosses more squares than a route through their middles.
         var points = new List<(double x, double y)> { (fx, fy) };
         foreach (int i in cells) points.Add(Middle(i));
         points.Add((tx, ty));
+        var barredUpTo = new int[points.Count];
+        for (int i = 1; i < points.Count; i++)
+            barredUpTo[i] = barredUpTo[i - 1] + (Barred(Cell(points[i].x, points[i].y), barred) ? 1 : 0);
         int at = 0;
         while (at < points.Count - 1)
         {
             int next = at + 1;
             for (int j = points.Count - 1; j > at + 1; j--)
-                if (Clear(points[at].x, points[at].y, points[j].x, points[j].y)) { next = j; break; }
+            {
+                int crossed = Crossed(points[at].x, points[at].y, points[j].x, points[j].y, barred, overLand);
+                if (crossed == 0 || crossed > 0 && crossed <= 2 * (barredUpTo[j] - barredUpTo[at])) { next = j; break; }
+            }
             path.Add(points[next]);
             at = next;
         }
         return path;
+    }
+
+    int Cell(double x, double y) => Math.Clamp(Row(y), 0, rows - 1) * cols + Math.Clamp(Col(x), 0, cols - 1);
+
+    /// <summary>How many barred squares a straight line crosses, ends included; -1 if a ship's line crosses land, apart
+    /// from the squares at its two ends, where a port may stand.</summary>
+    int Crossed(double ax, double ay, double bx, double by, Realm barred, bool overLand)
+    {
+        if (!overLand && !Clear(ax, ay, bx, by)) return -1;
+        if (barred == Realm.Open || Realms() == null) return 0;
+        int count = 0;
+        double km = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        int samples = Math.Max(1, (int)Math.Ceiling(km / (step / 4)));
+        int last = -1;
+        for (int i = 0; i <= samples; i++)
+        {
+            double t = (double)i / samples;
+            int c = Col(ax + (bx - ax) * t), r = Row(ay + (by - ay) * t);
+            if (!Inside(c, r) || r * cols + c == last) continue;
+            last = r * cols + c;
+            if (Barred(last, barred)) count++;
+        }
+        return count;
     }
 
     /// <summary>The length of a route in km, start included.</summary>
@@ -402,9 +578,12 @@ public sealed class Navigation
         return cost;
     }
 
-    /// <summary>A* over the sea squares, eight ways, with straight-line distance as the estimate. Null if no route.</summary>
-    List<int> Search(int start, int goal)
+    /// <summary>A* over the sea squares, or all squares for an aircraft, eight ways, with straight-line distance as the
+    /// estimate. Entering a barred square costs more than any route of open squares across the whole map, so a route
+    /// crosses as few barred squares as it can, then is as short as it can be. Null if no route.</summary>
+    List<int> Search(int start, int goal, Realm barred = Realm.Open, bool overLand = false)
     {
+        double penalty = 2.0 * rows * cols;
         var cost = new Dictionary<int, double> { [start] = 0 };
         var from = new Dictionary<int, int>();
         var open = new Heap();
@@ -428,10 +607,10 @@ public sealed class Navigation
                     int nc = c + dc, nr = r + dr;
                     if (!Inside(nc, nr)) continue;
                     int n = nr * cols + nc;
-                    if (!sea[n]) continue;
+                    if (!overLand && !sea[n]) continue;
                     // A diagonal move passes the corner of the two squares beside it, so both must be sea.
-                    if (dr != 0 && dc != 0 && (!sea[r * cols + nc] || !sea[nr * cols + c])) continue;
-                    double g = cost[at] + (dr != 0 && dc != 0 ? 1.41421356 : 1);
+                    if (!overLand && dr != 0 && dc != 0 && (!sea[r * cols + nc] || !sea[nr * cols + c])) continue;
+                    double g = cost[at] + (dr != 0 && dc != 0 ? 1.41421356 : 1) + (Barred(n, barred) ? penalty : 0);
                     if (cost.TryGetValue(n, out var old) && old <= g) continue;
                     cost[n] = g;
                     from[n] = at;

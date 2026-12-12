@@ -710,8 +710,11 @@ public partial class Campaign
 
     /// <summary>Where a unit is going in its destination: the point it was sent to there, or the area's middle. Ships sent
     /// back to their station by the rules, to refuel or lay mines, go to the middle.</summary>
-    (double x, double y) Goal(Unit u) => u.Destination == u.Station && !double.IsNaN(u.GoX)
-        ? (u.GoX, u.GoY) : HarbourGoal(u) ?? Theatre.Middle(u.Destination);
+    (double x, double y) Goal(Unit u)
+    {
+        var goal = u.Destination == u.Station && !double.IsNaN(u.GoX) ? (u.GoX, u.GoY) : HarbourGoal(u) ?? Theatre.Middle(u.Destination);
+        return Allowed(SideOf(u), u, goal);
+    }
 
     /// <summary>
     /// The points a ship will sail through to carry out its orders, in km on the map: the middle of each area on its route,
@@ -735,7 +738,7 @@ public partial class Campaign
         {
             foreach (var (z, sx, sy) in u.Route)
             {
-                var leg = PathBetween(u.Zone, u.X, u.Y, z, sx, sy);
+                var leg = PathBetween(u.Zone, u.X, u.Y, z, sx, sy, ClosedWaters(SideOf(u)));
                 path.AddRange(leg);
                 if (leg.Count > 0)
                 {
@@ -750,11 +753,11 @@ public partial class Campaign
     }
 
     /// <summary>The points from a place in one area to a point in another, through the middles of the areas between.</summary>
-    List<(double x, double y)> PathBetween(int from, double fx, double fy, int to, double tx, double ty)
+    List<(double x, double y)> PathBetween(int from, double fx, double fy, int to, double tx, double ty, Realm barred = Realm.Open)
     {
         var path = new List<(double, double)>();
         if (double.IsNaN(tx)) (tx, ty) = (Theatre.Areas[to].X, Theatre.Areas[to].Y);
-        if (Theatre.Nav() is Navigation nav) return Math.Abs(fx - tx) + Math.Abs(fy - ty) < 0.5 ? path : nav.Path(fx, fy, tx, ty);
+        if (Theatre.Nav() is Navigation nav) return Math.Abs(fx - tx) + Math.Abs(fy - ty) < 0.5 ? path : nav.Path(fx, fy, tx, ty, barred);
         int at = from;
         for (int legs = 0; at != to && legs < 40; legs++)
         {
@@ -775,7 +778,7 @@ public partial class Campaign
         if (destination < 0 || destination >= Theatre.Areas.Count) return path;
         var (goX, goY) = destination == u.Destination ? Goal(u) : (Theatre.Areas[destination].X, Theatre.Areas[destination].Y);
         if (Theatre.Nav() is Navigation nav)
-            return Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.5 ? path : nav.Path(u.X, u.Y, goX, goY);
+            return Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.5 ? path : nav.Path(u.X, u.Y, goX, goY, ClosedWaters(SideOf(u)));
         int at = u.Zone;
         for (int legs = 0; at != destination && legs < 40; legs++)
         {
@@ -793,7 +796,7 @@ public partial class Campaign
     public List<(double x, double y)> PathToPoint(Unit u, double x, double y)
     {
         if (u.Item.IsAircraft || u.Item.IsShore || u.Crew == Crew.None || u.InRefit || !Theatre.IsSea(u.Zone)) return new List<(double, double)>();
-        return PathBetween(u.Zone, u.X, u.Y, Theatre.AreaAt(x, y), x, y);
+        return PathBetween(u.Zone, u.X, u.Y, Theatre.AreaAt(x, y), x, y, ClosedWaters(SideOf(u)));
     }
 
     /// <summary>A unit's speed on passage, in knots: its cruising speed, or the typical one if none is known.</summary>
@@ -898,7 +901,7 @@ public partial class Campaign
 
     /// <summary>Each ship's route round the land to the point it is heading for, kept until the point changes. Not saved:
     /// a save replays the campaign, which rebuilds the routes the same way.</summary>
-    readonly Dictionary<Unit, (double goX, double goY, List<(double x, double y)> points)> routes = new();
+    readonly Dictionary<Unit, (double goX, double goY, Realm barred, List<(double x, double y)> points)> routes = new();
 
     /// <summary>
     /// Sails a ship some km along its route round the land on a real place's map. Its area is the one whose middle is
@@ -907,10 +910,11 @@ public partial class Campaign
     /// </summary>
     double Sail(Side side, Unit u, Navigation nav, double goX, double goY, double km)
     {
-        if (!routes.TryGetValue(u, out var route) || !Same(route.goX, goX) || !Same(route.goY, goY)
+        var barred = ClosedWaters(side);
+        if (!routes.TryGetValue(u, out var route) || !Same(route.goX, goX) || !Same(route.goY, goY) || route.barred != barred
             || route.points.Count > 0 && !nav.Clear(u.X, u.Y, route.points[0].x, route.points[0].y))
         {
-            route = (goX, goY, nav.Path(u.X, u.Y, goX, goY));
+            route = (goX, goY, barred, nav.Path(u.X, u.Y, goX, goY, barred));
             routes[u] = route;
         }
         double sailed = 0;

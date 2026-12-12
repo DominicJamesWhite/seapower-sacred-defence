@@ -54,11 +54,12 @@ public partial class Campaign
     public bool WatersOfAt(Side owner, double x, double y) => owner == Player ? DefenderWatersAt(x, y) : AttackerWatersAt(x, y);
 
     /// <summary>Whether a side's forces may start a fight in an area today: outside the enemy's own waters, or anywhere
-    /// from rung 1. Both sides keep this limit, each by its own rung.</summary>
-    public bool MayAttack(Side side, int area) => RungOf(side) >= 1 || !WatersOf(Enemy(side), area);
+    /// from rung 1. Both sides keep this limit, each by its own rung. Never in a third country's waters.</summary>
+    public bool MayAttack(Side side, int area) =>
+        !NeutralAt(Theatre.Areas[area].X, Theatre.Areas[area].Y) && (RungOf(side) >= 1 || !WatersOf(Enemy(side), area));
 
     /// <summary>Whether a side's forces may start a fight at a point today.</summary>
-    public bool MayAttackAt(Side side, double x, double y) => RungOf(side) >= 1 || !WatersOfAt(Enemy(side), x, y);
+    public bool MayAttackAt(Side side, double x, double y) => !NeutralAt(x, y) && (RungOf(side) >= 1 || !WatersOfAt(Enemy(side), x, y));
 
     /// <summary>Lifts the limits on firing: climbs the human to rung 1.</summary>
     public string LiftLimits()

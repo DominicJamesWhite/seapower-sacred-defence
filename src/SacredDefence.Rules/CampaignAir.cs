@@ -694,7 +694,9 @@ public partial class Campaign
 
     /// <summary>Where a flight is flying out to: its station's middle, or its aim point. A strike whose aircraft all fire
     /// missiles stops at its launch point instead: on the line from the aim point to where it is, at StandOffKm.</summary>
-    (double x, double y) Goal(Flight f)
+    (double x, double y) Goal(Flight f) => AllowedInAir(f.Side, AimedGoal(f));
+
+    (double x, double y) AimedGoal(Flight f)
     {
         if (double.IsNaN(f.AimX)) return (Theatre.Areas[f.Station].X, Theatre.Areas[f.Station].Y);
         if (f.Mission != Mission.Strike) return (f.AimX, f.AimY);
