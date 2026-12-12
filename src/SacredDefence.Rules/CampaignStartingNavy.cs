@@ -133,8 +133,6 @@ public partial class Campaign
         if (!Commissioning) return "The starting navy is already commissioned.";
         var list = choices.Where(c => c.count > 0).ToList();
         if (list.Any(c => !Commissionable(c.item))) return "Something chosen is not for sale to you.";
-        foreach (var (item, count) in list)
-            if (count > item.MostAtStart) return $"Only {item.MostAtStart} of the {item.Name} were built.";
         double cost = list.Sum(c => c.item.StartPrice * c.count);
         if (cost > CommissionMoney + 1e-6) return $"That costs {Money(cost)}; you have {Money(CommissionMoney)}.";
         int port = HomePort(Human);

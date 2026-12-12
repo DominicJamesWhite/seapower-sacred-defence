@@ -199,13 +199,12 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     double Cost => counts.Sum(kv => kv.Key.StartPrice * kv.Value);
 
-    /// <summary>Adds Step of an item, or as many as the money left and the number built allow if that is fewer.</summary>
+    /// <summary>Adds Step of an item, or as many as the money left allows if that is fewer.</summary>
     void AddMore(Item i)
     {
         double left = campaign.CommissionMoney - Cost;
-        int room = i.MostAtStart - counts.GetValueOrDefault(i);
         int afford = i.StartPrice > 0 ? (int)Math.Floor((left + 1e-6) / i.StartPrice) : Step;
-        Add(i, Math.Max(1, Math.Min(Step, Math.Min(room, afford))));
+        Add(i, Math.Max(1, Math.Min(Step, afford)));
     }
 
     void Add(Item i, int n)
@@ -248,9 +247,9 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         bool sells = campaign.Commissionable(i);
         string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
             .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
-        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.StartAge >= 1 ? $"{i.StartAge:0} years old" : null, i.Crew > 0 ? $"crew {i.Crew}" : null, i.MostAtStart < int.MaxValue ? $"{i.MostAtStart} built" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
+        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.StartAge >= 1 ? $"{i.StartAge:0} years old" : null, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
         return new CommissionRow(i.Name, detail, Campaign.Money(i.StartPrice), n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable && sells && n < i.MostAtStart, n > 0, sells ? 1 : 0.5, () => AddMore(i), () => Add(i, -Step), () => OpenReference(i));
+            affordable && sells, n > 0, sells ? 1 : 0.5, () => AddMore(i), () => Add(i, -Step), () => OpenReference(i));
     }
 
     void Start()
