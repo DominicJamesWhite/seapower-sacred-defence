@@ -26,7 +26,7 @@ sealed class PlacedSite
 /// game shows damage. The rules and the game count a site's damage alike: its destroyed parts over its damage points.</item>
 /// <item><b>Side by rung:</b> a site its enemy's rung does not open stands on the neutral side, so no one's AI strikes it.
 /// Once the rung opens it, it moves to its owner's side with the game's own transfer call.</item>
-/// <item><b>Known to both sides:</b> each site is revealed to its enemy's task force for the whole mission, as the stock
+/// <item><b>Known to both sides:</b> each site is revealed to both task forces for the whole mission, as the stock
 /// missions' Action_UnitRevealToTaskforce with time -1 does.</item>
 /// <item><b>Damage back to the rules:</b> the parts the game has newly destroyed are sent by name with the sitehealth
 /// command, at each ten-minute step and before a jump, as ship damage is, with the side whose weapons hit the site since
@@ -70,7 +70,7 @@ static class NationalSites
         public double Damage;
         public bool Wrecked;
         /// <summary>The task force it is revealed to, or null.</summary>
-        public Taskforce RevealedTo;
+        public readonly HashSet<Taskforce> RevealedTo = new();
     }
 
     static readonly Dictionary<int, Held> held = new Dictionary<int, Held>();
@@ -354,40 +354,46 @@ static class NationalSites
         }
     }
 
-    /// <summary>Moves a site to the side its enemy's rung gives it, with the game's own call, and reveals it again so the
-    /// enemy's track takes its new side.</summary>
+    /// <summary>Moves a site to the side its enemy's rung gives it, with the game's own call, and reveals it again so each
+    /// side's track takes its new side.</summary>
     static void SetSide(Campaign c, Held h, Site s)
     {
         var to = TaskforceOf(SideOf(c, s));
         if (to == null || h.Unit._taskforce == to) return;
+        Unreveal(h);
         h.Unit.TransferToTaskforce(to, clearWaypoints: false, detachFromFormation: true, transferAircraft: false);
-        h.RevealedTo = null;
         Entry.Log.LogInfo($"Site {s.Name} moves to {to.Side}: {(SideOf(c, s) == 0 ? "closed" : "open")} by the rungs.");
     }
 
     /// <summary>
-    /// Reveals a site to its enemy's task force for the rest of the mission, as the stock missions' trigger action does:
+    /// Reveals a site to both sides' task forces for the rest of the mission, as the stock missions' trigger action does:
     /// one track at once, identified, and a place in the task force's list of units it keeps revealing, with no end time.
+    /// Both sides know where every site is. A site is not revealed to the side it stands on, which sees it as its own.
     /// </summary>
     static void Reveal(Campaign c, Held h, Site s)
     {
-        var to = s.Owner == c.Human ? Globals._enemyTaskforce : Globals._playerTaskforce;
-        if (to?._sensorSystemsLink == null || h.RevealedTo == to) return;
-        var host = to._taskforceUnits?.FirstOrDefault(u => u != null && !u.IsDestroyed);
-        if (host == null) return;
-        Utils.RevealContactToObject(host, h.Unit, "Comms", 3);
-        var keep = to._sensorSystemsLink._unitsToRevealOverride;
-        if (!keep.ContainsKey(h.Unit)) keep.Add(h.Unit, -1.0);
-        h.RevealedTo = to;
+        foreach (var to in new[] { Globals._playerTaskforce, Globals._enemyTaskforce })
+        {
+            if (to?._sensorSystemsLink == null || h.Unit._taskforce == to || h.RevealedTo.Contains(to)) continue;
+            var host = to._taskforceUnits?.FirstOrDefault(u => u != null && !u.IsDestroyed);
+            if (host == null) continue;
+            Utils.RevealContactToObject(host, h.Unit, "Comms", 3);
+            var keep = to._sensorSystemsLink._unitsToRevealOverride;
+            if (!keep.ContainsKey(h.Unit)) keep.Add(h.Unit, -1.0);
+            h.RevealedTo.Add(to);
+        }
     }
 
-    /// <summary>Takes a site out of the list of units its enemy keeps revealing, once it is destroyed or leaves the scene.</summary>
+    /// <summary>Takes a site out of the lists of units the task forces keep revealing, once it is destroyed or leaves the
+    /// scene.</summary>
     static void Unreveal(Held h)
     {
-        if (h.RevealedTo == null) return;
-        try { h.RevealedTo._sensorSystemsLink?._unitsToRevealOverride.Remove(h.Unit); }
-        catch (Exception e) { Entry.Log.LogWarning($"Site not taken off the reveal list: {e.Message}"); }
-        h.RevealedTo = null;
+        foreach (var tf in h.RevealedTo)
+        {
+            try { tf._sensorSystemsLink?._unitsToRevealOverride.Remove(h.Unit); }
+            catch (Exception e) { Entry.Log.LogWarning($"Site not taken off the reveal list: {e.Message}"); }
+        }
+        h.RevealedTo.Clear();
     }
 
     // ---------- With the rules ----------

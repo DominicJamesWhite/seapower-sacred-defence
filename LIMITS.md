@@ -207,7 +207,7 @@ These figures are starting points. None has been tuned.
 - **The game cannot mend a land unit.** A part the rules have mended keeps its burning system in the tactical view until the rules rebuild the site from destroyed.
 - **Damage shown stops at 98%** while the rules count the site standing, as the game destroys a land unit above 99%.
 - **Who fired on a site** is taken from the game's blast. Damage the game reports with no side known climbs no one.
-- **The player's own closed sites** stand on the neutral side, so they show on the map only when the player's sensors see them.
+- **The player's own closed sites stand on the neutral side.** They are revealed to the player all mission, but show in the neutral colour until the enemy's rung opens them.
 - **In a time jump, a strike on a site stops the jump** as an air contact before it hits.
 - **The game's own AI may strike a site without warning.** In the tactical view the mod's enemy air staff strikes a site only for 18 hours after a raid on it sets out, so that a warning can come first. The game's own task force AI may still send aircraft at any open site it sees.
 - **A ceasefire's warnings count in no record,** whether or not a raid stood behind them.
