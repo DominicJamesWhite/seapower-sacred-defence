@@ -199,6 +199,15 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     double Cost => counts.Sum(kv => kv.Key.StartPrice * kv.Value);
 
+    /// <summary>Adds Step of an item, or as many as the money left and the number built allow if that is fewer.</summary>
+    void AddMore(Item i)
+    {
+        double left = campaign.CommissionMoney - Cost;
+        int room = i.MostAtStart - counts.GetValueOrDefault(i);
+        int afford = i.StartPrice > 0 ? (int)Math.Floor((left + 1e-6) / i.StartPrice) : Step;
+        Add(i, Math.Max(1, Math.Min(Step, Math.Min(room, afford))));
+    }
+
     void Add(Item i, int n)
     {
         counts[i] = Math.Max(0, counts.GetValueOrDefault(i) + n);
@@ -206,8 +215,8 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         Refresh();
     }
 
-    /// <summary>A ship or shore site is added one at a time, aircraft a unit of the air arm's size at a time.</summary>
-    static int Step(Item i) => i.IsAircraft ? Campaign.OrderSize(i) : 1;
+    /// <summary>Items are added or removed one at a time, or 5 at a time while Shift is held.</summary>
+    static int Step => UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftShift) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightShift) ? 5 : 1;
 
     void Refresh()
     {
@@ -217,10 +226,10 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         double left = c.CommissionMoney - Cost;
         Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
             .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice)
-                .Select(i => Row(i, Step(i) * i.StartPrice <= left + 1e-6)).ToList()))
+                .Select(i => Row(i, i.StartPrice <= left + 1e-6)).ToList()))
             .ToList();
         // In the order of the list of items for sale, so a row stays in its place as the number chosen changes.
-        Chosen = counts.OrderBy(kv => Names.KindOrder(kv.Key.Kind)).ThenByDescending(kv => kv.Key.StartPrice).ThenBy(kv => kv.Key.Name, StringComparer.Ordinal).Select(kv => Row(kv.Key, Step(kv.Key) * kv.Key.StartPrice <= left + 1e-6)).ToList();
+        Chosen = counts.OrderBy(kv => Names.KindOrder(kv.Key.Kind)).ThenByDescending(kv => kv.Key.StartPrice).ThenBy(kv => kv.Key.Name, StringComparer.Ordinal).Select(kv => Row(kv.Key, kv.Key.StartPrice <= left + 1e-6)).ToList();
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
         Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";
@@ -240,9 +249,8 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
             .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
         string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.StartAge >= 1 ? $"{i.StartAge:0} years old" : null, i.Crew > 0 ? $"crew {i.Crew}" : null, i.MostAtStart < int.MaxValue ? $"{i.MostAtStart} built" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
-        string each = i.IsAircraft ? $"{Campaign.Money(i.StartPrice * Step(i))} for {Step(i)}" : Campaign.Money(i.StartPrice);
-        return new CommissionRow(i.Name, detail, each, n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable && sells && n + Step(i) <= i.MostAtStart, n > 0, sells ? 1 : 0.5, () => Add(i, Step(i)), () => Add(i, -Step(i)), () => OpenReference(i));
+        return new CommissionRow(i.Name, detail, Campaign.Money(i.StartPrice), n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
+            affordable && sells && n < i.MostAtStart, n > 0, sells ? 1 : 0.5, () => AddMore(i), () => Add(i, -Step), () => OpenReference(i));
     }
 
     void Start()

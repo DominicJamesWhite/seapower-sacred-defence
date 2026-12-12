@@ -183,6 +183,24 @@ How it works:
 
 This gives the two sides different problems. The small nation's airbases sit next to the strait, so its aircraft are strong there. The hegemon fights far from home, so it needs carriers, or bases borrowed from allies.
 
+## Military sites ashore
+
+On a real map, each side starts with its own military sites. They cannot be bought, sold or moved. Each one holds part of something the rules already count, so a hit on it costs the side that thing.
+
+| Site | Where | What it holds | When it is out of action |
+|---|---|---|---|
+| Air base | Each real 1985 air base on the map | The aircraft based there | No aircraft fly from it. Aircraft on the ground there when it goes out of action are lost. |
+| Ammunition depot | At the naval base | The war stock of weapons | Nothing rearms from the stock. Each hit also destroys a share of the stock. |
+| Dry dock | At the naval base, one for each dock the side has | Heavy repair for one ship | It repairs no ship. |
+
+- **Where the sites come from.** Air bases and naval bases come from 1985 sources, listed in tools/research/military-bases.md. Civil airports and commercial ports are never used for the military. Where sources find fewer than 2 air bases, or no naval base on the map, tools/places.py places them on the side's own land.
+- **Strength.** A site's strength comes from the damage points of its model in the game, on the same scale as warheads. An air base takes about 6 heavy hits, a depot 1 and a dry dock 8.
+- **Out of action and repair.** A site is out of action while its damage is half its strength or more. It is never destroyed for good. Each day it is mended: an air base in 2 days, a depot or dry dock in 4 weeks.
+- **Aircraft basing.** Each aircraft stands at one air base and flies from it. Aircraft whose base is out of action move to a working one.
+- **Known to both sides.** Every site is a known target from the start, because fixed bases were mapped in peacetime.
+- **Worth.** A site's worth as a target is its price. An air base's worth also counts the aircraft on the ground there.
+- **No real place, no sites.** On a map with no real place, aircraft fly from the home port, and the home port has no depot or docks to hit.
+
 ## Money and building
 
 Every item has:

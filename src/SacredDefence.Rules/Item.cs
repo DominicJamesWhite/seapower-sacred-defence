@@ -64,6 +64,8 @@ public class Item
     public int Troops;
     /// <summary>The ship's beam in metres, from the game's file. It is the width of water in which the ship hits a contact mine.</summary>
     public double BeamM;
+    /// <summary>For a land unit, the game's damage points: the warhead power that destroys it. 0 for others.</summary>
+    public double DamagePoints;
     /// <summary>People it needs: its crew, and for an aircraft its ground crew too.</summary>
     public int Crew;
     /// <summary>Yearly cost to run with a full crew at a rich country's pay, in millions of today's dollars, and how much of
@@ -95,7 +97,8 @@ public class Item
     /// <summary>Surface ships, including boats and sweepers.</summary>
     public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "carrier" or "landing" or "supply";
     public bool IsCarrier => Kind == "carrier";
-    public bool IsAirbase => Kind == "airbase";
+    /// <summary>Somewhere aircraft fly from: a bought airbase, or one of the nation's own air bases.</summary>
+    public bool IsAirbase => Kind is "airbase" or "airfield";
     public bool IsSupply => Kind == "supply";
     public bool IsLanding => Kind == "landing";
     /// <summary>Surface ships that fight: not sweepers or landing ships.</summary>
@@ -103,8 +106,13 @@ public class Item
     public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
     public bool IsSamSite => Kind == "samsite";
     public bool IsRadarSite => Kind == "radar";
-    /// <summary>Things that stand on the coast: shore batteries, anti-air sites, radars and airbases.</summary>
-    public bool IsShore => IsBattery || IsSamSite || IsRadarSite || IsAirbase;
+    public bool IsDepot => Kind == "depot";
+    public bool IsDocks => Kind == "docks";
+    /// <summary>The nation's own military sites, which it starts with and cannot buy: air bases, the ammunition depot and
+    /// dry docks.</summary>
+    public bool IsFixedSite => Kind is "airfield" or "depot" or "docks";
+    /// <summary>Things that stand on land: shore batteries, anti-air sites, radars, airbases and the fixed sites.</summary>
+    public bool IsShore => IsBattery || IsSamSite || IsRadarSite || IsAirbase || IsFixedSite;
     /// <summary>Whether it can be ordered: it needs a sourced or marked build time.</summary>
     public bool CanOrder => BuildMonths > 0 && InProduction;
 

@@ -238,7 +238,8 @@ public static class Tuning
 
     /// <summary>Hits a hull takes before sinking: a base plus one per this many tonnes.</summary>
     public const double HitPointsBase = 0.5, TonnesPerHitPoint = 3000;
-    /// <summary>A shore battery's hit points.</summary>
+    /// <summary>Hit points of a shore site whose model gives no damage points. Others take theirs from the model: see
+    /// Unit.HitPoints.</summary>
     public const double BatteryHitPoints = 1.0;
     /// <summary>Damage from one hit is the game's warhead power divided by this.</summary>
     public const double WarheadPerHitPoint = 50;
@@ -376,6 +377,20 @@ public static class Tuning
 
     public static double SiteSetUpHours(Item i) => SiteHours.TryGetValue(i.Key, out var h) ? h.up : 1;
     public static double SiteTakeDownHours(Item i) => SiteHours.TryGetValue(i.Key, out var h) ? h.down : 1;
+
+    /// <summary>A fixed site works while its damage is under this share of its hit points. A plain starting value.</summary>
+    public const double SiteWorksBelow = 0.5;
+
+    /// <summary>Days a fixed site takes to be repaired from destroyed to whole, by kind. Plain starting values inside the
+    /// ranges in tools/research/infrastructure-stakes.md: a runway is mended in 4 to 48 hours when lightly hit and days
+    /// when wrecked; an export terminal, the nearest kind to a depot or dock, in 3 to 5 weeks.</summary>
+    public static double SiteRepairDays(Item i) => i.Kind switch
+    {
+        "airfield" => 2,
+        "depot" => 28,
+        "docks" => 28,
+        _ => 0,
+    };
 
     // ---------- War ----------
 

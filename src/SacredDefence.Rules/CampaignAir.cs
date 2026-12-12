@@ -129,14 +129,15 @@ public partial class Campaign
     string airStop;
 
     /// <summary>Enemy shore sites either side has seen lately: both sides' finds, since a battle only shoots at the enemy's.</summary>
-    IEnumerable<Unit> ShoreFound => ContactsOf(Player).Concat(ContactsOf(Neighbour)).Select(c => c.Unit).Where(u => u.Item.IsShore);
+    IEnumerable<Unit> ShoreFound => ContactsOf(Player).Concat(ContactsOf(Neighbour)).Select(c => c.Unit).Where(u => u.Item.IsShore)
+        .Concat(FixedSites(Player)).Concat(FixedSites(Neighbour));
 
     Side Enemy(Side side) => side == Player ? Neighbour : Player;
     public int HomePort(Side side) => side == Player ? Theatre.DefenderPort : Theatre.AttackerPort;
 
     /// <summary>A side's aircraft fit to fly today: not in reserve, and arrived in the region.</summary>
     IEnumerable<Unit> Ready(Side side) => side.Afloat.Where(u => u.Item.IsAircraft && u.Crew != Crew.Reserve && u.Crew != Crew.None && u.AvailableToday && u.ArrivesDay <= Today
-                                                       && !(Rough && u.Item.Kind == "helicopter"));
+                                                       && !(Rough && u.Item.Kind == "helicopter") && CanTakeOff(side, u));
 
     /// <summary>Aircraft that attack ships: strike aircraft, and helicopters armed against ships.</summary>
     static bool Striker(Unit u) => u.Item.Kind == "strike" || (u.Item.Kind == "helicopter" && u.Item.LoadOf(WeaponClass.AntiShip) > 0);
@@ -170,6 +171,8 @@ public partial class Campaign
 
     void AirStep()
     {
+        StandAircraft(Player);
+        StandAircraft(Neighbour);
         KnowAirBases();
         // The air staffs plan every half hour.
         if (AirMinute % 30 == 0)
@@ -236,9 +239,12 @@ public partial class Campaign
         return new HashSet<Unit>(fighters.Take(strikes ? (int)Math.Round(fighters.Count * Tuning.EscortShare) : 0));
     }
 
-    /// <summary>The value of what a side has lately seen of the enemy in an area: ships last seen there, and shore sites.</summary>
+    /// <summary>The value of what a side has lately seen of the enemy in an area: ships last seen there, and shore sites.
+    /// The enemy's fixed sites are always known, and count while they are in action, with the aircraft on the ground at an air base.</summary>
     double Worth(Side side, int zone) =>
-        ContactsOf(side).Where(c => c.Zone == zone && (c.Unit.Item.IsSurface || c.Unit.Item.IsShore)).Sum(c => c.Unit.Item.Price);
+        ContactsOf(side).Where(c => c.Zone == zone && (c.Unit.Item.IsSurface || c.Unit.Item.IsShore) && !c.Unit.Item.IsFixedSite).Sum(c => c.Unit.Item.Price)
+        + FixedSites(Enemy(side)).Where(u => u.Zone == zone && u.SiteWorks).Sum(u => u.Item.Price
+            + Enemy(side).Afloat.Where(p => p.Item.IsAircraft && p.AtSite == u.Id && p.Flight == null && p.CarrierId == 0).Sum(p => p.Item.Price));
 
     /// <summary>The area most worth striking that some striker reaches and no strike is already flying to, or -1.</summary>
     int BestTarget(Side side, List<Unit> strikers)
@@ -294,7 +300,7 @@ public partial class Campaign
     (int area, Unit carrier) NearestBase(Side side, Unit u, int zone)
     {
         var carrier = u.CarrierId > 0 ? side.Afloat.FirstOrDefault(c => c.Id == u.CarrierId && Theatre.IsSea(c.Zone)) : null;
-        int best = AirBases(side, u).OrderBy(b => Theatre.DistanceKm(b, zone)).First();
+        int best = AirBases(side, u).OrderBy(b => Theatre.DistanceKm(b, zone)).DefaultIfEmpty(HomePort(side)).First();
         return (best, carrier != null && carrier.Zone == best ? carrier : null);
     }
 
@@ -410,9 +416,9 @@ public partial class Campaign
             var carrier = f.Side.Afloat.FirstOrDefault(c => c.Id == f.CarrierId && Theatre.IsSea(c.Zone));
             if (carrier != null) return (carrier.X, carrier.Y);
             f.CarrierId = 0;
-            f.Base = HomePort(f.Side);
+            f.Base = LandingBase(f);
         }
-        else if (!AirBases(f.Side, f.Planes[0]).Contains(f.Base)) f.Base = HomePort(f.Side);
+        else if (!AirBases(f.Side, f.Planes[0]).Contains(f.Base)) f.Base = LandingBase(f);
         return (Theatre.Areas[f.Base].X, Theatre.Areas[f.Base].Y);
     }
 
@@ -685,7 +691,8 @@ public partial class Campaign
         var side = f.Side;
         var enemy = Enemy(side);
         int best = f.Target;
-        var targetSet = new HashSet<Unit>(ContactsOf(side).Select(c => c.Unit).Where(u => u.Item.IsShore));
+        // Shore sites the side has seen, and the enemy's fixed sites, which both sides know.
+        var targetSet = new HashSet<Unit>(ContactsOf(side).Select(c => c.Unit).Where(u => u.Item.IsShore).Concat(FixedSites(enemy)));
         // With an aim point, a missile finds targets within its seeker's range of it, a bomb within the aircraft's own sight.
         // Without one, anything in the target area.
         bool aimed = !double.IsNaN(f.AimX);
@@ -826,6 +833,7 @@ public partial class Campaign
 
     void Record(BattleReport report)
     {
+        SitesHit(report);
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report), LogKind.Battle, report.Zone);

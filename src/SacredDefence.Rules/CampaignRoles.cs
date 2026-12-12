@@ -38,6 +38,14 @@ public partial class Campaign
     /// <summary>The defender's invented name, or "the defender" on a map with no real place.</summary>
     public string DefenderName => Theatre.Place?.PlayerNation ?? "the defender";
 
+    /// <summary>The attacker's invented flag, as PlaceCells writes flags: the distant power's or the facing nation's. Null
+    /// on a map with no real place.</summary>
+    public string AttackerFlag => DistantBloc != null ? PlaceData.Powers.First(p => p.Bloc == DistantBloc).Flag
+        : Theatre.Place == null ? null : Theatre.Place.PlayerIsA ? Theatre.Place.BFlag : Theatre.Place.AFlag;
+
+    /// <summary>The defender's invented flag, or null on a map with no real place.</summary>
+    public string DefenderFlag => Theatre.Place == null ? null : Theatre.Place.PlayerIsA ? Theatre.Place.AFlag : Theatre.Place.BFlag;
+
     /// <summary>The name of the side the computer plays, inside a message. Start is true at the start of a sentence.</summary>
     public string Foe(bool start) => PlayAttacker ? (start && Theatre.Place == null ? "The defender" : DefenderName) : AttackerName(start);
 

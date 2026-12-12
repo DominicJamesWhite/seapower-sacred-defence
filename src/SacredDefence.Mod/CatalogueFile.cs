@@ -40,6 +40,7 @@ static class CatalogueFile
                 CruiseRangeKm = (double)e["cruise_range_km"],
                 Overfly = (bool)e["overfly"],
                 MineLoad = Int(e, "mines"),
+                DamagePoints = Num(e, "damage_points"),
                 BeamM = Num(e, "beam_m"),
                 Crew = Int(e, "crew"),
                 RunningCost = Num(e, "running"),

@@ -226,12 +226,13 @@ public partial class Campaign
         StartCrews(Neighbour);
         StartStocks(Player);
         StartStocks(Neighbour);
+        StartFixedSites();
         // Every unit has its place from the first day, so the first tactical mission finds both fleets in port.
         foreach (var u in Player.Afloat.Concat(Neighbour.Afloat)) Place(u);
         ChooseBaseOwner();
         UpdateEstimate();
         NewOffers();
-        if (!Commissioning) Say($"Your navy: {Human.Afloat.Count()} ships, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
+        if (!Commissioning) Say($"Your navy: {Human.Afloat.Count(u => !u.Item.IsFixedSite)} ships, worth {Money(Human.FleetValue)}. Budget {Money(Human.BudgetPerYear)} a year.");
     }
 
     static readonly Dictionary<string, double> PlayerDefaultKinds = new Dictionary<string, double>
@@ -311,7 +312,7 @@ public partial class Campaign
 
     /// <summary>Whether a side may buy a kind of item at all: shore sites and mines only go on the defender's coast and in
     /// its waters, so the attacker buys neither.</summary>
-    public bool Buyable(Side side, Item item) => side == Player || !item.IsShore;
+    public bool Buyable(Side side, Item item) => !item.IsFixedSite && (side == Player || !item.IsShore);
 
     /// <summary>Sends a unit to a zone. Shore sites stay on the defender's coast. Aircraft fly from their airbase.</summary>
     public string Station(Unit unit, int zone) => Station(unit, zone, double.NaN, double.NaN);
@@ -321,6 +322,7 @@ public partial class Campaign
     {
         if (zone < 0 || zone >= Theatre.Zones.Length || !Theatre.IsSea(zone)) return "No such zone.";
         if (unit.Item.IsAircraft) return "Aircraft fly from your airbase. They patrol, strike and defend from there.";
+        if (unit.Item.IsFixedSite) return $"{unit.Name} cannot move.";
         if (unit.Item.IsShore && PlacesSites && Human.Units.Contains(unit)) return "Shore sites are placed on the map.";
         if (unit.Item.IsShore && !Theatre.IsDefenderCoast(zone)) return "Shore sites can only stand on your coast or islands.";
         if (unit.InRefit) return $"{unit.Name} is in refit in its yard.";
@@ -657,6 +659,7 @@ public partial class Campaign
         if (e == null) return;
         PendingBattles.Remove(e);
         var report = Battle.Fight(e.Zone, e.Units, Player, Neighbour, e.PlayerFound, e.EnemyFound, rng, ShoreFound, WeatherFactor, Rough, PlayerMayAttackAt(e.X, e.Y));
+        SitesHit(report);
         if (report.MissilesFired + report.TorpedoesFired == 0 && report.Sunk.Count == 0) return;
         Battles.Add(report);
         Say(Describe(report), LogKind.Battle, report.Zone);
@@ -738,6 +741,7 @@ public partial class Campaign
     void Rearm(Side side, Unit u)
     {
         if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return;
+        if (!StockReachable(side)) return;
         foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
         {
             int missing = u.Item.LoadOf(c) - u.RoundsOf(c);
@@ -754,6 +758,7 @@ public partial class Campaign
     bool CanTakeRounds(Side side, Unit u)
     {
         if (side == Player && Player.SparesCut.Contains(u.Item.Supplier)) return false;
+        if (!StockReachable(side)) return false;
         return Enum.GetValues(typeof(WeaponClass)).Cast<WeaponClass>()
             .Any(c => u.Item.LoadOf(c) > u.RoundsOf(c) && side.Stock.GetValueOrDefault(c) + 1e-9 >= u.Item.RoundPriceOf(c));
     }

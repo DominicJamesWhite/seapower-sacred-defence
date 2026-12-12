@@ -113,6 +113,7 @@ public partial class Campaign
     /// <summary>Changes a unit's crew level, if people are free for a larger crew.</summary>
     public string SetCrew(Side side, Unit unit, Crew crew)
     {
+        if (unit.Item.IsFixedSite) return $"{unit.Name} is staffed by the nation, not the navy.";
         if (!unit.Item.IsAircraft && !unit.Item.IsShore && !InPort(side, unit)) return $"{unit.Name} must be in harbour to change its crew.";
         double needed = unit.Item.Crew * (CrewShare(crew) - CrewShare(unit.Crew));
         if (needed > Spare(side)) return $"{unit.Name} needs {needed:N0} more people. You have {Math.Max(0, Spare(side)):N0} free.";

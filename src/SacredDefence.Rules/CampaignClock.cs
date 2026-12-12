@@ -132,7 +132,17 @@ public partial class Campaign
         foreach (var (id, damage, left) in states)
         {
             if (!byId.TryGetValue(id, out var u) || u.Sunk) continue;
-            u.Damage = Math.Clamp(damage, 0, 1) * u.HitPoints;
+            double before = u.Damage;
+            if (u.Item.IsFixedSite)
+            {
+                // The game places a site whole, whatever its damage: only what it does there is added.
+                double hit = Math.Clamp(damage, 0, 1) * u.HitPoints;
+                u.Damage = Math.Min(u.HitPoints, u.Damage + Math.Max(0, hit - u.SceneHit));
+                u.SceneHit = Math.Max(u.SceneHit, hit);
+                // The game destroys aircraft on a wrecked airfield itself, and reports them lost.
+                SiteDamaged(u, before, null);
+            }
+            else u.Damage = Math.Clamp(damage, 0, 1) * u.HitPoints;
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
                 if (u.Item.LoadOf(cls) > 0) u.Rounds[cls] = (int)Math.Round(BaseRoundsOf(u, cls) * Math.Clamp(left, 0, 1));
         }
@@ -149,6 +159,14 @@ public partial class Campaign
         {
             if (!units.TryGetValue(id, out var u) || u.Sunk) continue;
             var side = Player.Units.Contains(u) ? Player : Neighbour;
+            // A fixed site is wrecked, not lost: it is mended later.
+            if (u.Item.IsFixedSite)
+            {
+                double before = u.Damage;
+                u.Damage = u.HitPoints;
+                SiteDamaged(u, before, null);
+                continue;
+            }
             u.Sunk = true;
             side.ValueLost += u.BookValue;
             played?.Remove(u);

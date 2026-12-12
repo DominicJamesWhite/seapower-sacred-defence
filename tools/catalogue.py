@@ -621,6 +621,7 @@ def main():
             "carrier_capable": item.get("carrier_capable") == "yes",
             "air_wing": int(item["air_wing"]) if item.get("air_wing") else 0,
             "beam_m": float(sections.get("General", {}).get("Beam", "0").split("//")[0] or 0),
+            "damage_points": float(sections.get("General", {}).get("DamagePoints", "0").split("//")[0] or 0) if folder == "land_units" else 0.0,
             "top_knots": 0.0 if aircraft or folder == "land_units" else float(sections.get("Physics", {}).get("MaxForwardVelocity", "0").split("//")[0] or 0),
             "cruise_knots": aircraft_cruise_knots(sections)[0] if aircraft else float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
         })
@@ -656,7 +657,7 @@ def main():
         c["in_production"] = not r or r["open_1985"] == "yes"
         if r and r["confidence"] == "guess":
             c["guessed"] = sorted(set(c["guessed"]) | {"age"})
-        if not r and c["kind"] not in ("battery", "samsite", "radar", "airbase", "minefield"):
+        if not r and c["kind"] not in ("battery", "samsite", "radar", "airbase", "airfield", "depot", "docks", "minefield"):
             problems.append(f"{c['key']}: no age")
     add_fuel(catalogue)
     OUT.write_text(json.dumps(catalogue, indent=1), encoding="utf-8", newline="\n")

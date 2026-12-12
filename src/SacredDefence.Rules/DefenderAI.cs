@@ -58,7 +58,7 @@ public class DefenderAI
     {
         var side = c.Player;
         // Ships due for refit go home to harbour, where it starts.
-        foreach (var u in side.Afloat.Where(u => !u.Item.IsAircraft))
+        foreach (var u in side.Afloat.Where(u => !u.Item.IsAircraft && !u.Item.IsFixedSite))
             c.Station(u, c.RefitDue(u) ? c.Theatre.DefenderPort : u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : c.Theatre.DefenderWaters);
         var field = side.PatrolZones.FirstOrDefault(z => z.Type == ZoneType.Minefield);
         var area = Enumerable.Range(0, c.Theatre.Areas.Count).Where(c.CanMine).OrderBy(a => c.Theatre.Steps(a, c.Theatre.Objective)).DefaultIfEmpty(-1).First();

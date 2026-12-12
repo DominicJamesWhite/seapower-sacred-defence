@@ -56,6 +56,8 @@ public class BattleReport
     public Side Other(Side side) => side == A ? B : A;
 
     public double LostBy(Side side) => Sunk.Where(u => side.Units.Contains(u)).Sum(u => u.BookValue);
+    /// <summary>Fixed sites hit in the battle, with the damage each had before its first hit.</summary>
+    public Dictionary<Unit, double> SitesBefore = new Dictionary<Unit, double>();
 }
 
 /// <summary>
@@ -211,6 +213,13 @@ public static class Battle
     public static void Hit(Unit unit, double warhead, BattleReport report)
     {
         if (unit == null || unit.Sunk) return;
+        // A fixed site is never destroyed for good: it is wrecked, and mended later.
+        if (unit.Item.IsFixedSite)
+        {
+            report.SitesBefore.TryAdd(unit, unit.Damage);
+            unit.Damage = Math.Min(unit.HitPoints, unit.Damage + warhead / Tuning.WarheadPerHitPoint);
+            return;
+        }
         unit.Damage += warhead / Tuning.WarheadPerHitPoint;
         if (unit.Damage < unit.HitPoints) return;
         unit.Sunk = true;

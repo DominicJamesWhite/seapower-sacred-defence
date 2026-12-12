@@ -108,7 +108,8 @@ public partial class Campaign
                                     && u.RoundsOf(WeaponClass.AntiShip) > 0)
             .OrderByDescending(OwnKnots).ThenBy(u => u.Id).ToList();
 
-        var seen = ContactsOf(Neighbour).Where(c => (c.Unit.Item.IsSurface || c.Unit.Item.IsShore) && Theatre.IsSea(c.Zone)).ToList();
+        // Fixed sites stand inland of the shore, out of reach of most ships' missiles, so raids by sea do not seek them.
+        var seen = ContactsOf(Neighbour).Where(c => (c.Unit.Item.IsSurface || c.Unit.Item.IsShore) && !c.Unit.Item.IsFixedSite && Theatre.IsSea(c.Zone)).ToList();
         bool known = seen.Any(c => c.Unit.Item.IsSurface);
         if (!known && WarMinute >= probeFrom && !Operations.Any(o => o.Kind == OperationKind.Probe))
         {

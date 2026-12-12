@@ -34,8 +34,8 @@ static class EnemyAirStaff
     /// <summary>Laps of its box a search flies, and half the box's side in km, as AirJump has for a patrol.</summary>
     const int Laps = 8;
     const double BoxKm = 15;
-    /// <summary>The worth of an airfield, which the campaign does not price, in $ million. A modelling choice: about that of a
-    /// frigate, so a carrier or destroyer comes first.</summary>
+    /// <summary>The worth of an airfield that is not a campaign unit, such as a friendly foreign base, in $ million. A
+    /// modelling choice: about that of a frigate. The campaign's own air bases are worth their price.</summary>
     const double AirfieldWorth = 100;
 
     /// <summary>The loadouts the game strikes with, by the kind of strike, in its own names.</summary>

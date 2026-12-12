@@ -303,16 +303,26 @@ static class BattleMission
         if (foreignOpen) baseZones.Add(foreign);
         var landBased = grounded.Where(a => a.CarrierId == 0 || !carriers.ContainsKey(a.CarrierId)).ToList();
         List<Unit> At(int zone) => landBased.Where(a => (baseZones.Contains(a.Zone) ? a.Zone : homeZone) == zone).ToList();
-        foreach (var u in c.Fighters(side).Where(u => u.Item.IsShore).OrderBy(u => u.Id))
+        // A side with air bases of its own keeps each aircraft at its own base. A base out of action is left out of the
+        // scene, and so are the aircraft standing at it.
+        bool own = c.FixedSites(side).Any(u => u.Item.Kind == "airfield");
+        foreach (var u in c.Fighters(side).Where(u => u.Item.IsShore && (!u.Item.IsFixedSite || u.SiteWorks)).OrderBy(u => u.Id))
         {
             var s = Open(ini, counts, tf, "LandUnit", u.Item.Key, u.Readiness);
+            u.SceneHit = 0;
+            if (u.SiteName != null) airfieldNames.Add((s, u.SiteName));
             // A site the player placed stands where they put it; others where the map puts them.
             var at = u.SitePlaced ? Geo(plan, u.X, u.Y) : Geography.ShoreSpot(c, u) ?? Geo(plan, u.X, u.Y);
             ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},low"));
             ini.AppendLine("Heading=0");
             ini.AppendLine("RadarsActive=True");
             if (u.Item.IsAirbase) militaryFields.Add(at);
-            if (u.Item.IsAirbase && !bases.ContainsKey(u.Zone))
+            if (u.Item.IsAirbase && own)
+            {
+                bases.TryAdd(u.Zone, s);
+                AirGroup(ini, tf, landBased.Where(a => a.AtSite == u.Id && !(foreignOpen && a.Zone == foreign)).ToList(), plan, tf == 1);
+            }
+            else if (u.Item.IsAirbase && !bases.ContainsKey(u.Zone))
             {
                 bases[u.Zone] = s;
                 AirGroup(ini, tf, At(u.Zone), plan, tf == 1);
@@ -322,7 +332,7 @@ static class BattleMission
 
         var fields = new List<(int zone, string name, double lat, double lon)>();
         var site = c.Theatre.Place == null ? null : (side == c.Player ? c.Theatre.Place.DefenderAirfields : c.Theatre.Place.AttackerAirfields).FirstOrDefault();
-        if (!bases.ContainsKey(homeZone))
+        if (!own && !bases.ContainsKey(homeZone))
         {
             var (lat, lon) = site != null ? (site.Lat, site.Lon) : plan.LatLonOf(c.Theatre.Areas[homeZone].X, c.Theatre.Areas[homeZone].Y);
             fields.Add((homeZone, site?.Name, lat, lon));

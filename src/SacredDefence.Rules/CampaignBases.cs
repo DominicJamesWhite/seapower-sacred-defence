@@ -213,8 +213,8 @@ public partial class Campaign
             if (u.CarrierId > 0 && known.carriers.TryGetValue(u.CarrierId, out int at)) yield return at;
             yield break;
         }
-        yield return HomePort(side);
-        foreach (var b in side.Afloat.Where(b => b.Item.IsAirbase)) yield return b.Zone;
+        if (!HasOwnAirBases(side)) yield return HomePort(side);
+        foreach (var b in side.Afloat.Where(AirSiteWorks)) yield return b.Zone;
         if (side == Player && BaseRights) yield return Theatre.ForeignBase;
         if (u.CarrierId > 0)
         {
@@ -231,13 +231,19 @@ public partial class Campaign
         airBases = new Dictionary<Side, (List<int>, Dictionary<int, int>)>();
         foreach (var side in new[] { Player, Neighbour })
         {
-            var fixedBases = new List<int> { HomePort(side) };
-            fixedBases.AddRange(side.Afloat.Where(b => b.Item.IsAirbase).Select(b => b.Zone));
+            var fixedBases = HasOwnAirBases(side) ? new List<int>() : new List<int> { HomePort(side) };
+            fixedBases.AddRange(side.Afloat.Where(AirSiteWorks).Select(b => b.Zone).Distinct());
             if (side == Player && BaseRights) fixedBases.Add(Theatre.ForeignBase);
             var carriers = side.Afloat.Where(c => c.Item.IsCarrier && Theatre.IsSea(c.Zone)).ToDictionary(c => c.Id, c => c.Zone);
             airBases[side] = (fixedBases, carriers);
         }
     }
+
+    /// <summary>Where a flight lands when its base is gone: the side's nearest base in action, or its home port if none
+    /// is.</summary>
+    int LandingBase(Flight f) =>
+        AirBases(f.Side, f.Planes[0]).OrderBy(b => Theatre.DistanceKm(b, f.Zone))
+            .DefaultIfEmpty(HomePort(f.Side)).First();
 
     bool Reaches(Side side, Unit u, int zone)
     {

@@ -161,7 +161,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         string facing = playerIsA ? place.BNation : place.ANation;
         Opponents = new List<OpponentRow>
         {
-            new OpponentRow(facing, "Neighbour", playerIsA ? place.BFlag : place.AFlag, new List<string> { $"{facing} fights from its own ports and airfields." },
+            new OpponentRow(facing, "Neighbour", playerIsA ? place.BFlag : place.AFlag, new List<string> { $"{facing} fights from its own ports and air bases." },
                 opponent == Opponent.Neighbour, () => Choose(() => opponent = Opponent.Neighbour)),
         };
         if (powers.Count > 0)
@@ -289,13 +289,21 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         return maps[key] = new TextureSource(texture);
     }
 
-    static readonly Dictionary<string, ImageSource> flags = new Dictionary<string, ImageSource>();
+    static readonly Dictionary<string, TextureSource> flags = new Dictionary<string, TextureSource>();
+    static readonly Dictionary<string, Texture2D> flagTextures = new Dictionary<string, Texture2D>();
 
     /// <summary>A flag from its bands: "h" or "v" for their direction, then each band's colour, as tools/nations.py
     /// writes them.</summary>
-    internal static ImageSource FlagOf(string spec)
+    internal static TextureSource FlagOf(string spec)
     {
         if (flags.TryGetValue(spec, out var made)) return made;
+        return flags[spec] = new TextureSource(FlagTextureOf(spec));
+    }
+
+    /// <summary>A flag's picture, for a ship's mast.</summary>
+    internal static Texture2D FlagTextureOf(string spec)
+    {
+        if (flagTextures.TryGetValue(spec, out var made)) return made;
         var parts = spec.Split(' ');
         bool across = parts[0] == "h";
         var bands = parts.Skip(1).Select(p => ColorUtility.TryParseHtmlString(p, out var c) ? (Color32)c : new Color32(128, 128, 128, 255)).ToArray();
@@ -317,7 +325,7 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         };
         texture.SetPixels32(pixels);
         texture.Apply(false, false);
-        return flags[spec] = new TextureSource(texture);
+        return flagTextures[spec] = texture;
     }
 }
 
@@ -354,7 +362,7 @@ public sealed class SetupFact
     internal SetupFact(string label, string value) { Label = label; Value = value; }
 }
 
-/// <summary>A nation on one of the region's coasts: its flag and name, and its ports and airfields. The one chosen is yours.</summary>
+/// <summary>A nation on one of the region's coasts: its flag and name, and its ports and air bases. The one chosen is yours.</summary>
 public sealed class NationCard
 {
     public string Name { get; }
@@ -370,7 +378,7 @@ public sealed class NationCard
         Name = name;
         Flag = SetupScreen.FlagOf(flag);
         Ports = "Ports: " + string.Join(", ", ports.Select(p => p.Name));
-        Airfields = "Airfields: " + string.Join(", ", airfields.Select(a => a.Name));
+        Airfields = "Air bases: " + string.Join(", ", airfields.Select(a => a.Name));
         State = selected ? "You" : other;
         Selected = selected;
         Command = new DelegateCommand(_ => choose());

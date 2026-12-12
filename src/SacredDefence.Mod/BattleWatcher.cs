@@ -133,7 +133,7 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); NationFlags.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
@@ -417,6 +417,9 @@ public class BattleWatcher : MonoBehaviour
             if (w.Unit.IsDestroyed) w.Sunk = true;
             var c = w.Unit.Compartments;
             if (c != null) w.Damage = Math.Max(w.Damage, 1.0 - Math.Min(c.IntegrityPercentage, 100f - c.FloodingPercentage) / 100.0);
+            // A land unit has no compartments: its damage is the share of its damage points its destroyed systems held.
+            else if (w.Unit is LandUnit land && land._totalDamagePoints > 0.1f && !w.Sunk)
+                w.Damage = Math.Max(w.Damage, Math.Min(1.0, land._landUnitOverallDamage / land._totalDamagePoints));
             w.Rounds = Rounds(w.Unit);
             if (!w.Sunk && w.Unit._geoPosition != null) (w.Lat, w.Lon) = (w.Unit._geoPosition._latitude, w.Unit._geoPosition._longitude);
             if (!w.Sunk)
@@ -1117,6 +1120,11 @@ public class BattleWatcher : MonoBehaviour
     /// <summary>Whether the two sides are in contact now.</summary>
     static bool InContact()
     {
+        // Both sides know where each other's fixed sites are, so a track on one is no contact. A weapon or strike in flight
+        // at one is, on the first test below.
+        var catalogue = Session.Commands?.Campaign?.Catalogue;
+        var fixedSites = new HashSet<ObjectBase>(Instance?.watched == null || catalogue == null ? Enumerable.Empty<ObjectBase>()
+            : Instance.watched.Where(w => w.Unit != null && catalogue.Any(i => i.Key == w.Placed.Type && i.IsFixedSite)).Select(w => w.Unit));
         foreach (var (side, enemy) in new[] { (Globals._playerTaskforce, Globals._enemyTaskforce), (Globals._enemyTaskforce, Globals._playerTaskforce) })
         {
             if (side == null) continue;
@@ -1126,7 +1134,7 @@ public class BattleWatcher : MonoBehaviour
             foreach (var v in tracks)
             {
                 var o = v?.Object;
-                if (o == null || o.IsDestroyed || o._taskforce != enemy || o is Aircraft || o is Helicopter) continue;
+                if (o == null || o.IsDestroyed || o._taskforce != enemy || o is Aircraft || o is Helicopter || fixedSites.Contains(o)) continue;
                 if (v.HasLiveTrack) return true;
             }
         }

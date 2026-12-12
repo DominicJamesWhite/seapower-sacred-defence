@@ -45,6 +45,8 @@
 #   Airbase 200: the people who run the base itself; each aircraft's own ground crew is counted with the aircraft.
 # mines: contact mines the ship carries on one trip, from tools/research/mines.md. A submarine carries them in place of its torpedoes.
 #   Where the source gives a range, the middle. The T-43 figure is for the Model 1908/39 moored mine. Empty means none listed or none found.
+# Fixed sites: airfield, depot and docks are a nation's own military air bases, ammunition depot and dry docks. They are
+#   not for sale. The campaign places them from tools/places.py: see tools/research/military-bases.md.
 # unit_size: aircraft in the air arm's basic unit, from tools/research/unit-sizes.md. The enemy orders in units of this size.
 #   Empty means no size was found.
 # Prices come only from tools/costs.csv. A unit with no row there has no price yet and needs research.
@@ -167,6 +169,9 @@ fr_sam_roland_launcher,Roland fire unit,samsite,France,10,guess,,,,,,3,source,,,
 usa_radar_tps-43,TPS-43 radar,radar,USA,6,guess,,,,,,20,guess,,,,,,,,,
 wp_cross_slot,Cross Slot radar,radar,USSR,,,,,,,,20,guess,,,,,,,,,
 nato_small_airbase,Airbase,airbase,Local,36,guess,,,,,,200,guess,,,,,,,,,
+airfield_small_1,Air base,airfield,Local,,,,,,,,,,,,,,,,,,
+tgt_ammo_depot_small,Ammunition depot,depot,Local,,,,,,,,,,,,,,,,,,
+nv_pt_boats_docks,Dry dock,docks,Local,,,,,,,,,,,,,,,,,,
 usn_lst_newport,Newport tank landing ship,landing,USA,40,order,,,,431,,218,source,15,guess,,,,,14,source,
 usn_lka_charleston,Charleston cargo ship,landing,USA,42,order,,,,226,,334,source,15,guess,,,,,16,source,
 usn_lpd_austin,Austin dock landing ship,landing,USA,41,order,,,,900,,501,source,15,guess,,,,,20,source,

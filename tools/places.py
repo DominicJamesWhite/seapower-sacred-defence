@@ -13,13 +13,15 @@ game folder if it is not the default. Reading the tiles needs the lz4 package.
 Each place says:
 - name, and the box it covers: south, west, north, east, in degrees;
 - cell_km: the distance between the middles of neighbouring hexagons;
-- a and b: the two facing coasts, each with its ports and airfields. The campaign decides which is the player's;
+- a and b: the two facing coasts, each with its ports. Its air bases and naval base come from tools/bases.py. The campaign
+  decides which is the player's;
 - divide: a line between the two coasts that tells them apart. A place may give each side rough land outlines
   instead. Either only needs to tell one side's coast from the other's: the sea is cut out by the depths;
 - lanes: shipping lanes, each a list of points. The cells they pass through carry trade;
 - disputed: land either side may claim, as named points. The cells next to it are where a landing would go.
 """
 import math
+import re
 import os
 import struct
 from pathlib import Path
@@ -43,14 +45,12 @@ PLACES = [
             "real": "Iran",
             "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (27.6, 58.7), (27.6, 54.3)]],
             "ports": {"Bandar Lengeh": (26.5633, 54.8913)},
-            "airfields": {"Bandar Lengeh airfield": (26.532, 54.825)},
         },
         # The southern coast: the Musandam peninsula and the coast either side of it, Abu Musa included.
         "b": {
             "real": "Oman and the UAE",
             "land": [[(26.05, 54.3), (26.45, 55.9), (26.47, 56.48), (24.85, 58.7), (24.0, 58.7), (24.0, 54.3)]],
             "ports": {"Khor Fakkan": (25.345, 56.36)},
-            "airfields": {"Fujairah airfield": (25.11, 56.32)},
         },
         # The shipping lane from the Gulf, through the strait, out to the Gulf of Oman.
         "lanes": [[(26.1, 54.5), (26.3, 55.6), (26.55, 56.25), (26.45, 56.6), (25.9, 57.0), (25.2, 57.7), (24.6, 58.5)]],
@@ -60,6 +60,7 @@ PLACES = [
 
 from regions import REGIONS  # noqa: E402
 from nations import NATIONS  # noqa: E402
+from bases import MIN_AIR_BASES  # noqa: E402
 
 # The great power each bloc's distant power stands for, by its real country in nations.py.
 POWERS = {"West": "United States", "East": "Soviet Union", "China": "China"}
@@ -599,13 +600,83 @@ def mark_waters(mask, land_side):
     return ["".join(r) for r in rows]
 
 
+# Where places.py places a military site that sources do not give. Design choices.
+PLACED_NAVAL_FROM_KM = 8  # a placed naval base from the side's first port
+PLACED_INLAND_KM = 5  # a placed air base from the coast
+PLACED_SPACING_KM = 30  # a placed air base from any other air base
+CIVIL_SPACING_KM = 10  # a placed air base from any civil airport
+PLACED_HEIGHT_M = 300  # the highest ground a placed air base stands on
+# The depot and dry docks stand on the side's own land within SPOT_REACH_KM of its naval base, SPOT_GAP_KM apart: the
+# docks on the shore, the depot back from it. SPOTS is the depot and the most docks a side can have
+# (Scenario.NeighbourDocks). Design choices.
+SPOT_REACH_KM = 3
+SPOT_GAP_KM = 0.3
+SPOTS = 7
+
+
+def military(place, side):
+    """A side's data with its military sites from tools/bases.py: its air bases as its airfields, and its
+    naval base as its first port. A port within 3 km of the naval base is the same harbour and gives way to it."""
+    from bases import BASES
+    data = dict(place[side])
+    own = BASES[place["name"]][side]
+    data["airfields"] = dict(own["air"])
+    data["naval"] = own["naval"]
+    data["placed"] = []
+    if own["naval"]:
+        name, p = own["naval"]
+        kx, ky = km_per_degree(p[0])
+        rest = {n: q for n, q in data["ports"].items() if math.hypot((q[0] - p[0]) * ky, (q[1] - p[1]) * kx) >= 3}
+        data["ports"] = {name: p, **rest}
+    return data
+
+
+def civil_airports(place_name):
+    """The civil airports of a place, from tools/life.csv."""
+    import csv
+    path = REPO / "tools" / "life.csv"
+    lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
+    return [(float(r["lat"]), float(r["lon"])) for r in csv.DictReader(lines)
+            if r["place"] == place_name and r["kind"] == "airport"]
+
+
+def base_spots(naval, own):
+    """Points for the depot and the dry docks at a naval base, from the game's own heights: the depot first, on land
+    with no sea within about 1 km, then the docks, on land at the shore. Each is the nearest such point to the naval
+    base, at least SPOT_GAP_KM from the others. own tells whether a point is the side's land."""
+    lat0, lon0 = naval
+    kx, ky = km_per_degree(lat0)
+    n = round(SPOT_REACH_KM / SPOT_GAP_KM)
+    step = 0.9  # about the game's height spacing, in km
+    land = lambda p: game_height(*p) > 0 and own(p)
+    shore = lambda p: any(game_height(p[0] + a * step / ky, p[1] + b * step / kx) < 0
+                          for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)
+    points = [(lat0 + i * SPOT_GAP_KM / ky, lon0 + j * SPOT_GAP_KM / kx) for i in range(-n, n + 1) for j in range(-n, n + 1)
+              if math.hypot(i, j) * SPOT_GAP_KM <= SPOT_REACH_KM]
+    points.sort(key=lambda p: math.hypot((p[0] - lat0) * ky, (p[1] - lon0) * kx))
+    on_land = [p for p in points if land(p)]
+    at_shore = [p for p in on_land if shore(p)]
+    inland = [p for p in on_land if p not in at_shore]
+    chosen = []
+    def take(pool, count):
+        for p in pool:
+            if len(chosen) >= count:
+                return
+            if all(math.hypot((p[0] - q[0]) * ky, (p[1] - q[1]) * kx) >= SPOT_GAP_KM - 1e-6 for q in chosen):
+                chosen.append(p)
+    take(inland or on_land, 1)
+    take(at_shore or on_land, SPOTS)
+    take(on_land, SPOTS)
+    return chosen
+
+
 def build(place):
     south, west, north, east = place["box"]
     if "cell_km" not in place:
         # About 18 cells across the box's longest side, from 20 to 50 km apart. A modelling choice.
         kx0, ky0 = km_per_degree((south + north) / 2)
         place["cell_km"] = max(20, min(50, round(max((east - west) * kx0, (north - south) * ky0) / 18)))
-    sides = {k: place[k] for k in ("a", "b")}
+    sides = {k: military(place, k) for k in ("a", "b")}
     divide = None
     if place.get("divide"):
         port = next(iter(place["a"]["ports"].values()))
@@ -724,11 +795,58 @@ def build(place):
                     hit.append(i)
         return hit
 
+    sea_mask = lambda k: not (0 <= k[0] < rows and 0 <= k[1] < cols) or mask[k[0]][k[1]] in ".abx"
+    middle_of = lambda k: (south + (k[0] + 0.5) * MASK_KM / ky, west + (k[1] + 0.5) * MASK_KM / kx)
+    km_apart = lambda p, q: math.hypot((p[0] - q[0]) * ky, (p[1] - q[1]) * kx)
+    own_land = lambda s: [k for k, v in land_side.items() if v == s and not sea_mask(k)]
+    # A naval base where the side has none in the box: the coast square nearest its first port, at least
+    # PLACED_NAVAL_FROM_KM away, so it stands apart from the commercial berths.
+    for side, data in sides.items():
+        if data["naval"]:
+            continue
+        port = next(iter(data["ports"].values()))
+        coast = [k for k in own_land(side)
+                 if any(sea_mask((k[0] + a, k[1] + b)) for a in (-1, 0, 1) for b in (-1, 0, 1))
+                 and km_apart(middle_of(k), port) >= PLACED_NAVAL_FROM_KM]
+        if coast:
+            p = middle_of(min(coast, key=lambda k: km_apart(middle_of(k), port)))
+            data["ports"] = {"Naval base": p, **data["ports"]}
+            data["placed"].append(("naval base", "Naval base", p))
+    # More air bases where the side has fewer than MIN_AIR_BASES: on its own land, PLACED_INLAND_KM inland, from 0 to
+    # PLACED_HEIGHT_M high, PLACED_SPACING_KM from any other air base and CIVIL_SPACING_KM from any civil airport,
+    # nearest its naval base. Where no square meets that, as on a small island, the inland and spacing rules ease.
+    civil = civil_airports(place["name"])
+    for side, data in sides.items():
+        naval = next(iter(data["ports"].values()))
+        for inland_km, spacing_km in ((PLACED_INLAND_KM, PLACED_SPACING_KM), (2, PLACED_SPACING_KM), (2, 15), (0, 10)):
+            reach = math.ceil(inland_km / MASK_KM)
+            while len(data["airfields"]) < MIN_AIR_BASES:
+                taken = [p for s in sides.values() for p in s["airfields"].values()]
+                fits = [k for k in own_land(side)
+                        if 0 <= wide_heights[(k[0] + pad, k[1] + pad)] <= PLACED_HEIGHT_M
+                        and not any(sea_mask((k[0] + a, k[1] + b)) for a in range(-reach, reach + 1) for b in range(-reach, reach + 1)
+                                    if math.hypot(a, b) * MASK_KM <= inland_km)
+                        and all(km_apart(middle_of(k), p) >= spacing_km for p in taken)
+                        and all(km_apart(middle_of(k), p) >= CIVIL_SPACING_KM for p in civil)]
+                if not fits:
+                    break
+                p = middle_of(min(fits, key=lambda k: km_apart(middle_of(k), naval)))
+                # Named after the nearest town: a port, or the naval base without its kind.
+                towns = {re.sub(r" (naval base|naval station|dockyard)$", "", n): q for n, q in data["ports"].items() if n != "Naval base"}
+                town = min(towns, key=lambda n: km_apart(towns[n], p))
+                name = town + " air base"
+                if name in data["airfields"]:
+                    name += f" {sum(n.startswith(name) for n in data['airfields']) + 1}"
+                data["airfields"][name] = p
+                data["placed"].append(("air base", name, p))
+
     sites = {}
     for side, data in sides.items():
         sites[side] = {
             "ports": [(name, p, nearest(p)) for name, p in data["ports"].items()],
             "airfields": [(name, p, nearest(p)) for name, p in data["airfields"].items()],
+            "spots": [(f"Spot {k + 1}", p, nearest(p)) for k, p in enumerate(base_spots(next(iter(data["ports"].values())), lambda p, s=side: side_at(p) == s))],
+            "placed": data["placed"],
         }
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
@@ -796,6 +914,8 @@ def write(built):
                 prop = side.upper() + ("Ports" if kind == "ports" else "Airfields")
                 items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["sides"][side][kind])
                 lines.append(f"            {prop} = new[] {{ {items} }},")
+            items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["sides"][side]["spots"])
+            lines.append(f"            {side.upper()}BaseSpots = new PlaceSite[] {{ {items} }},")
         lines.append(f"            Lanes = new[] {{ {', '.join(map(str, b['lanes']))} }},")
         items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["disputed"])
         lines.append(f"            Disputed = new PlaceSite[] {{ {items} }},")
@@ -845,5 +965,10 @@ if __name__ == "__main__":
     for b in built:
         print(f"{b['name']}: {len(b['cells'])} sea cells, {len(b['lanes'])} on lanes, "
               f"{sum(c['a_coast'] for c in b['cells'])} on side a's coast, {sum(c['b_coast'] for c in b['cells'])} on side b's.")
+        for side in ("a", "b"):
+            s = b["sides"][side]
+            print(f"  {side}: {len(s['airfields'])} air bases, {len(s['spots'])} depot and dock spots, naval base {s['ports'][0][0]}")
+            for kind, name, (lat, lon) in s["placed"]:
+                print(f"    placed {kind} {name} at {lat:.4f}, {lon:.4f}")
     write(built)
     print("Wrote", OUT)

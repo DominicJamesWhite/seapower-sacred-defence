@@ -25,7 +25,7 @@ public partial class Campaign
     {
         if (u == null || !Human.Units.Contains(u) || !u.Item.IsShore || u.Sunk || u.Retired) return "Only your own shore sites can be placed.";
         if (!PlacesSites) return "Shore sites can only be placed on a real map, as the defender.";
-        if (u.Item.IsAirbase && !u.Unplaced) return $"{u.Name} is an airbase. It cannot move.";
+        if (u.Item.IsFixedSite || u.Item.IsAirbase && !u.Unplaced) return $"{u.Name} cannot move.";
         if (!Theatre.Nav().IsDefenderLand(x, y)) return "Shore sites can only stand on your own land.";
         bool moving = !u.Unplaced;
         double hours = Tuning.SiteSetUpHours(u.Item) + (moving ? Tuning.SiteTakeDownHours(u.Item) : 0);

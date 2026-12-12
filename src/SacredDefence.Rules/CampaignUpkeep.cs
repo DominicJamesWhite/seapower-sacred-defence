@@ -131,12 +131,14 @@ public partial class Campaign
     }
 
     /// <summary>Mends damage. Light damage is mended in port in days. Heavy damage needs a dock: the side's docks go to its
-    /// most valuable ships first. Anywhere is true in a ceasefire, when ships rotate home.</summary>
+    /// most valuable ships first, as many as its docks in action. Anywhere is true in a ceasefire, when ships rotate home.
+    /// Fixed sites are mended too.</summary>
     void Repair(Side side, bool anywhere)
     {
+        MendSites(side);
         var inPort = side.Afloat.Where(u => !u.Item.IsShore && !u.Item.IsAircraft && u.Damage > 0
                                             && (anywhere || InPort(side, u))).ToList();
-        int docks = side == Player ? Scenario.PlayerDocks : Scenario.NeighbourDocks;
+        int docks = DocksWorking(side);
         if (side == Neighbour && Distant) inPort = SendDamagedHome(inPort);
         // Docks are at home. A foreign base mends only light damage.
         var heavy = inPort.Where(u => u.Damage > u.HitPoints * Tuning.LightDamageShare).OrderByDescending(u => u.Item.Price).ToList();

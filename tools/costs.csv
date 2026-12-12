@@ -255,9 +255,12 @@ usa_mim-23_launcher,30,USD,1979,high,One Hawk battery of six launchers costs abo
 raf_rapier_launcher,19.9,CHF,1980,medium,"Swiss credit 1192m CHF for 60 fire units / 60; includes missiles, training and support, so a ceiling (Nationalrat 20 Sep 1984)"
 fr_sam_roland_launcher,6.6,USD,1982,low,US Roland FY1982 plan $500.3m for 1230 missiles and 51 fire units less missiles costed at the FY1983 rate (HASC 96-57 1980)
 nato_small_airbase,475,USD,1980,medium,"a complete main airbase: two new Negev airbases Ovda and Ramon, $1.04bn budget less $90m saving / 2 (JTA 11 Jun 1980)"
+airfield_small_1,475,USD,1980,medium,"a nation's own military air base, as nato_small_airbase: Ovda and Ramon (JTA 11 Jun 1980)"
 usa_radar_tps-43,2.8,USD,1980,medium,"Saudi Arabia's first contract, $11.1m for four TPS-43 with support and training (Forecast International TPS-70(V) report Sep 1996)"
 
 # GUESSES: no source found for these. Each says what it is scaled from. Replace when a source turns up.
+tgt_ammo_depot_small,20,USD,1980,guess,"buildings and earthworks of a naval ammunition depot, without the stock it holds; no source found"
+nv_pt_boats_docks,50,USD,1980,guess,"one dry dock for frigates and smaller; no source found"
 wp_ptg_komar,0.71,USD,1966,high,"list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"
 plan_ss_romeo,5.4,SUR,1959,guess,"Foxtrot estimate of 7.7m roubles scaled by displacement, 1730 t to 2475 t; Chinese yards were likely cheaper; no source found"
 wp_msc_T43,1.444,USD,1966,high,"list price (CIA export price catalogue ER H 70-3 (Feb 1970), CIA-RDP79S01091A000200030011-5)"

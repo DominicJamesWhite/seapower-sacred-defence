@@ -56,6 +56,13 @@ public class Unit
     public bool Unplaced;
     /// <summary>For a shore site: it stands where the player put it, at X and Y, not at a spot the map picks.</summary>
     public bool SitePlaced;
+    /// <summary>For a fixed site: its real name, such as an air base's.</summary>
+    public string SiteName;
+    /// <summary>For an aircraft based on land: the Id of the air base it stands at, or 0 for none.</summary>
+    public int AtSite;
+    /// <summary>For a fixed site in the tactical view: the damage the game has done to it there so far, in hit points.
+    /// Each report adds only what is new, so a site already damaged when the scene opened keeps that damage.</summary>
+    public double SceneHit;
     /// <summary>For a shore site: the campaign minute, as Campaign.NowMinutes counts, until which it is packing up, moving or
     /// setting up. Out of action until then.</summary>
     public double SettingUpUntil;
@@ -134,11 +141,14 @@ public class Unit
     /// <summary>A ship's or submarine's own name, or null for aircraft and shore sites, which go by number.</summary>
     public string ShipName;
 
-    public string Name => ShipName != null ? $"{ShipName} ({Item.Name})" : $"{Item.Name} {Id}";
+    public string Name => ShipName != null ? $"{ShipName} ({Item.Name})" : SiteName != null ? $"{SiteName} ({Item.Name})" : $"{Item.Name} {Id}";
 
     public double HitPoints => Item.IsAircraft ? 1
-        : Item.IsShore ? Tuning.BatteryHitPoints
+        : Item.IsShore ? (Item.DamagePoints > 0 ? Item.DamagePoints / Tuning.WarheadPerHitPoint : Tuning.BatteryHitPoints)
         : Tuning.HitPointsBase + Item.Displacement / Tuning.TonnesPerHitPoint;
+
+    /// <summary>For a fixed site: whether it works, its damage being under Tuning.SiteWorksBelow of its hit points.</summary>
+    public bool SiteWorks => Damage < HitPoints * Tuning.SiteWorksBelow;
 
     /// <summary>Share of its strength left, from 1 when undamaged to 0 when sunk.</summary>
     public double Strength => Sunk ? 0 : Math.Max(0, 1 - Damage / HitPoints);
@@ -178,7 +188,7 @@ public class Unit
     };
 
     /// <summary>Yearly running cost at its crew level. A laid-up unit costs what one in reserve does.</summary>
-    public double RunningCostPerYear => Item.RunningCostAt(PayLevel) * Crew switch
+    public double RunningCostPerYear => Item.IsFixedSite ? 0 : Item.RunningCostAt(PayLevel) * Crew switch
     {
         Crew.Full => 1.0,
         Crew.Reduced => Tuning.ReducedCrewShare,

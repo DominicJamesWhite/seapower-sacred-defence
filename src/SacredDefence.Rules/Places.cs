@@ -112,6 +112,10 @@ public class PlaceCells
     public PlaceSite[] APorts, AAirfields, BPorts, BAirfields;
     /// <summary>The same by role, once a campaign has chosen which coast is the player's. See For.</summary>
     public PlaceSite[] AttackerPorts, AttackerAirfields, DefenderPorts, DefenderAirfields;
+    /// <summary>Spots on land beside each coast's naval base, nearest first, for its ammunition depot and dry docks, as
+    /// tools/places.py writes them.</summary>
+    public PlaceSite[] ABaseSpots = System.Array.Empty<PlaceSite>(), BBaseSpots = System.Array.Empty<PlaceSite>();
+    public PlaceSite[] AttackerBaseSpots, DefenderBaseSpots;
     /// <summary>Whether side A is the player's coast, once For has chosen.</summary>
     public bool PlayerIsA;
     /// <summary>Cells on shipping lanes.</summary>
@@ -156,6 +160,7 @@ public class PlaceCells
         (p.DefenderPorts, p.DefenderAirfields, p.AttackerPorts, p.AttackerAirfields) =
             playerIsA ? (APorts, AAirfields, BPorts, BAirfields) : (BPorts, BAirfields, APorts, AAirfields);
         (p.DefenderHarbour, p.AttackerHarbour) = playerIsA ? (AHarbour, BHarbour) : (BHarbour, AHarbour);
+        (p.DefenderBaseSpots, p.AttackerBaseSpots) = playerIsA ? (ABaseSpots, BBaseSpots) : (BBaseSpots, ABaseSpots);
         p.SidesMask = Mask;
         char mine = playerIsA ? 'A' : 'B', theirWaters = playerIsA ? 'b' : 'a';
         p.Mask = new string[Mask.Length];

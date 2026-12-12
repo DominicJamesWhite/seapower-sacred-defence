@@ -729,12 +729,13 @@ public sealed class ShipyardModel : Observable
             Name = u.ShipName ?? u.Name,
             Rename = u.ShipName == null ? null : new DelegateCommand(_ => AskName(u)),
             ClassLine = $"{Names.ShortClass(u.Item)} class - {Names.KindName(u.Item.Kind)}",
-            State = u.InRefit ? "IN REFIT" : u.Unplaced ? "UNPLACED" : away ? "SETTING UP" : u.Crew == Crew.None ? "NO CREW" : $"READY {u.Readiness:P0}",
-            StateTip = u.InRefit ? $"In refit for {Months(u.RefitUntilDay - c.Today)}."
+            State = u.Item.IsFixedSite && !u.SiteWorks ? "OUT OF ACTION" : u.InRefit ? "IN REFIT" : u.Unplaced ? "UNPLACED" : away ? "SETTING UP" : u.Crew == Crew.None ? "NO CREW" : $"READY {u.Readiness:P0}",
+            StateTip = u.Item.IsFixedSite && !u.SiteWorks ? $"Damage {1 - u.Strength:P0}. Works again below {Tuning.SiteWorksBelow:P0}."
+                : u.InRefit ? $"In refit for {Months(u.RefitUntilDay - c.Today)}."
                 : u.Unplaced ? "Out of action until it is placed on your land."
                 : away ? $"Out of action for {left:0.#} more hours while it sets up."
                 : $"Readiness {u.Readiness:P0}, moving towards {u.TargetReadiness:P0}.",
-            Opacity = u.InRefit || u.Crew == Crew.None || away ? 0.6 : 1,
+            Opacity = u.InRefit || u.Crew == Crew.None || away || u.Item.IsFixedSite && !u.SiteWorks ? 0.6 : 1,
             Condition = $"Damage {1 - u.Strength:P0}. {u.AgeYears:0} years old.",
             ConditionTip = $"Running cost {Campaign.Money(u.RunningCostPerYear)} a year.",
             Reference = new DelegateCommand(_ => Art.OpenReference(u.Item.Key)),
@@ -781,7 +782,7 @@ public sealed class ShipyardModel : Observable
                 Command = new DelegateCommand(_ => { Shipyard.Hide(); Minefields.Mark(id); }),
             }).ToList();
         }
-        if (u.Item.IsShore && c.PlacesSites && (u.Unplaced || !u.Item.IsAirbase))
+        if (u.Item.IsShore && !u.Item.IsFixedSite && c.PlacesSites && (u.Unplaced || !u.Item.IsAirbase))
         {
             double hours = Tuning.SiteSetUpHours(u.Item) + (u.Unplaced ? 0 : Tuning.SiteTakeDownHours(u.Item));
             card.SiteVisibility = Visibility.Visible;
