@@ -2,6 +2,10 @@
 
 Each place has two figures: one from 1975 to 1990 and one from 2015 to 2026. Each figure says what it counts and where it comes from. "Not found" means a proper search found no sourced count.
 
+## Lanes left without a figure
+
+The Gulf of Tonkin, Shatt al-Arab, Northern Limit Line and Beagle Channel lanes have no row in tools/sailings.csv. Their only counts were calls at Hai Phong, Umm Qasr, Khorramshahr and Abadan, Incheon and Ushuaia. All but Abadan are in tools/ports.csv, so their ships already sail to them there. A lane row as well would count each ship twice. Abadan's 16 calls a year are left out.
+
 ## How to read the recent figures
 
 Most recent figures come from IMF PortWatch. PortWatch counts ships by their AIS signals (the radio position reports ships send). It counts only five types of trading ship: container ships, dry bulk carriers, general cargo ships, ro-ro ships and tankers. It leaves out ferries, cruise ships, fishing boats and warships. Its chokepoint figures are transits per day in both directions. Its port figures are port calls by those same five ship types.
@@ -20,13 +24,21 @@ The 2023 averages below come from the PortWatch daily data for 1 January to 31 D
 
 ## Strait of Sicily
 
-- **1980s:** Not found.
-- **Recent:** Not found. No source gives a count of ships through the Sicily Channel. Italian statistics give only port calls.
+- **1980s:** Not found. Searched Journal of Navigation surveys, Italian sources ("Canale di Sicilia" with "navi all'anno" and "ogni giorno"), REMPEC and IMO material.
+- **Recent:** 257.6 ships a day in 2015. This is the number of ships seen moving each day in a box from 35N to 37N and 13.3E to 15.5E, which covers Malta and the south coast of Sicily. The authors report about 85,000 daily counts from 5 February to 31 December 2015 (330 days). Each ship with a unique MMSI (its radio identity number) moving faster than 4.9 knots counts once a day. The figure covers all AIS ship types, so it includes Malta–Sicily ferries, fishing boats, yachts and ships calling at Malta. Treat it as an upper bound for merchant through traffic. Source: Saliba et al., Journal of Marine Science and Engineering 9(7) 762, 2021. The same research group says about 90% of east–west Mediterranean traffic uses the channel north of Gozo. A 2014 REMPEC (MEDESS-4MS) AIS route model covers the area but gives maps only, no counts. IMF PortWatch does not cover this strait.
+
+URLs:
+- https://www.mdpi.com/2077-1312/9/7/762/htm
+- https://www.um.edu.mt/newspoint/news/2021/07/covid-shipping-volumes-malta
+- https://www.rempec.org/en/knowledge-centre/online-catalogue/ais-technical-report-april-2014-medess-4ms
 
 ## Strait of Otranto
 
-- **1980s:** Not found.
-- **Recent:** Not found.
+- **1980s:** Not found. Searched Italian, Croatian and English sources, ADRIREP (the Adriatic ship reporting system) and EUSAIR material.
+- **Recent:** 55 ships a day, the midpoint of an estimate of 50 to 60 a day in 2013. The figure covers ships on the main route along the Adriatic, which runs from the Otranto strait to the north Adriatic ports. The authors start from about 22,000 arrivals a year at the main north Adriatic ports in international trade (Rijeka, Koper, Trieste, Venice, Monfalcone, Ravenna and Ancona). They assume 30–40% of these are voyages between Adriatic ports. They count the rest both ways. They say the result matches visual counts and a 2009 survey. The Croatian Ministry's VTS (vessel traffic service) counts about half as many ships crossing 42N, the northern end of the lane. The figure leaves out ferries to Albania and Greece and traffic to south Adriatic ports such as Bari, Brindisi, Durrës and Bar. Source: Pomorski fakultet u Rijeci (Rijeka maritime faculty) for the Croatian Ministry of Maritime Affairs, "South Adriatic" study v3.1, 2014, section 5.2.2.
+
+URLs:
+- https://mmpi.gov.hr/UserDocsImages/arhiva/MMPI%20-%20South%20Adriatic%20v.3.1%2022-12_14.pdf
 
 ## Aegean Sea
 
@@ -74,8 +86,14 @@ No count exists for the Aegean as a whole. The Turkish Straits carry the through
 
 ## Palk Strait
 
-- **1980s:** Not found.
-- **Recent:** Not found. The strait is too shallow for large ships, which sail around Sri Lanka instead.
+- **1980s:** Not found. Searched Indian port statistics and Tuticorin port history for vessel calls in 1980–1990.
+- **Recent:** 7.9 ship movements a day in 2019-20. Tuticorin (V.O. Chidambaranar) port had 1,447 ship calls in financial year 2019-20, up from 1,370 in 2018-19. Every call means one arrival and one departure through the Gulf of Mannar. That gives 2,894 movements in 366 days. Ships to the west of India leave round Cape Comorin and do not use the lane to Colombo. How much of the 7.9 to put on the lane is a design choice. No count of ships passing through the Gulf of Mannar was found. Through traffic round Sri Lanka passes south of Dondra Head, outside the lane. Source: V.O. Chidambaranar Port annual results 2019-20, reported by Maritime Gateway and ETV Bharat, April 2020.
+
+URLs:
+- https://www.maritimegateway.com/v-o-chidambaranar-port-handled-36-08-million-tonnes-cargo-8-04-lakh-teus-financial-year-2019-2020/
+- https://etvbharat.com/english/state/tamil-nadu/major-port-in-south-tn-posts-best-operating-ratio-among-ports-for-the-fiscal/na20200406173231638
+
+The Tuticorin figure has no row in tools/sailings.csv: Thoothukudi is in tools/ports.csv, so its ships already sail there.
 
 ## Gulf of Tonkin
 
@@ -98,8 +116,20 @@ No count exists for the Aegean as a whole. The Turkish Straits carry the through
 
 ## Florida Straits
 
-- **1980s:** Not found.
-- **Recent:** Not found. NOAA publishes AIS transit grids for US waters, but no total for the straits. PortWatch does not cover the Florida Straits. The nearby Yucatan Channel had 44.8 trading ships a day in 2023.
+- **1980s:** Not found. Searched Cold War sea lane sources (CIA reading room, US Naval Institute Proceedings, DTIC) and USCG material. None gave a count.
+- **Recent:** 26.2 ships a day in 2019, both directions. NOAA publishes a yearly grid of AIS transit counts, where each 100 m cell records every vessel track that crosses it. Summing the cells along a north–south line at 80.9W, between Marathon in the Keys and Cuba, gives totals for the year:
+  - 10,951 for the whole line.
+  - 9,573 between 23.3N and 24.6N. This band leaves out the inshore Hawk Channel band, which carries local boats. 9,573 over 365 days is the 26.2 in the CSV.
+  - The two lanes appear as peaks at 23.9–24.0N (eastbound in the Gulf Stream) and 24.4–24.5N (westbound near the reef).
+  - The grid has no split by ship type, so the figure includes cruise ships, tugs and some fishing and pleasure craft.
+  - The same line in 2023 gives 13,290.
+  
+  The method is a derivation from the raster file, not a published figure. Source: NOAA Office for Coastal Management, AIS Vessel Transit Counts 2019. For comparison, IMF PortWatch counts 42.7 trading ships a day through the Yucatan Channel in 2019. Many of those ships sail to Panama and the Caribbean, not through the Florida Straits.
+
+URLs:
+- https://www.fisheries.noaa.gov/inport/item/60419
+- https://ocmgeodatastor1.blob.core.windows.net/marinecadastre/ais/aistransit/ais-transit-count-2019.tif
+- https://portwatch.imf.org/
 
 ## Panama Canal
 
@@ -120,8 +150,18 @@ No count exists for the Aegean as a whole. The Turkish Straits carry the through
 
 ## Falkland Islands
 
+Lane 0 (Strait of Magellan eastern approach):
+- **1980s:** 3.0 ships a day in 1983. The source gives 1,088 ships through the Strait of Magellan in 1983, against 321 in 1972. Source: Michael A. Morris, The Strait of Magellan (Martinus Nijhoff, 1989), as quoted in a review in Revista de Marina 1990, no. 6. The review does not say which ship types are counted.
+- **Recent:** 3.6 ships a day in 2019. This counts trading ships (container, dry bulk, general cargo, ro-ro and tanker) crossing IMF PortWatch's Magellan Strait gate at the First Narrows, both directions. The figure for 2022 is 4.0. A wider count from Chilean pilotage records gives 1,867 transits in 2022 (5.1 a day). That count includes fishing boats, cruise ships and navy ships (Inchcape Shipping Services, Magellan Strait webinar, December 2023). Most strait traffic runs between the east and west coasts of South America (59% of transits), so it follows the Argentine coast north. Some ships head east to the Atlantic or south to Antarctica instead.
+
+Lane 1 (Stanley to the Strait of Magellan):
 - **1980s:** Not found.
-- **Recent:** 98 expedition ship calls at Stanley in the 2022–23 season, and 201 cruise ship calls at places outside Stanley. Cruise and expedition ships only. Source: Falkland Islands Tourist Board, reported in *MercoPress*, 23 June 2023. No count of cargo ship calls was found.
+- **Recent:** Not found. Searched Falkland Islands Maritime Authority harbour booklets, UNCTAD port call data (the Falklands are not listed) and Punta Arenas sources. Stanley sees about 108 cruise calls a season (2018/19), but no merchant count or split by route was found.
+
+URLs:
+- https://web.archive.org/web/20240527140413/https://revistamarina.cl/revistas/1990/6/ccn.pdf
+- https://portwatch.imf.org/
+- https://iss-shipping.com/wp-content/uploads/2023/12/Magellan-Strait-Overview-Webinar-14-Dec-2023.pdf
 
 ## Gulf of Finland
 
@@ -147,13 +187,29 @@ No count exists for the Aegean as a whole. The Turkish Straits carry the through
 
 ## La Pérouse Strait
 
-- **1980s:** Not found.
-- **Recent:** Not found. PortWatch does not cover the strait. A 2011 AIS study of the Soya Strait exists but uses data from 2008 onwards. Port calls in 2023 at the two ports on the strait were 149 at Wakkanai and 756 at Korsakov.
+- **1980s:** Not found. Searched English, Japanese and Russian sources for Soviet merchant transits. A 1986 report cites Western military sources giving about 300 Soviet Pacific Fleet passages a year, but those are warships, not merchant ships.
+- **Recent:** 12.1 ships a day in 2009, both directions. An AIS station on the strait counted 277 ships crossing in June 2009 and 462 in July 2009, which gives 739 over 61 days. The count covers AIS-equipped ships of all types. Ocean-going ships over 300 GT and Japanese domestic ships over 500 GT must carry AIS. No newer count was found. IMF PortWatch does not cover this strait. Source: Sawano, Hamada and Arola, "Analysis of vessel traffic and safety assessment of the Soya Strait", WIT Transactions on the Built Environment 117, 2011.
+
+URLs:
+- https://www.witpress.com/elibrary/wit-transactions-on-the-built-environment/117/22440
+- http://www.witpress.com/Secure/elibrary/papers/SAFE11/SAFE11032FU1.pdf
 
 ## Spratly Islands
 
-- **1980s:** Not found.
-- **Recent:** Not found. No source gives a count of ships passing the Spratly Islands.
+Lane 0 (main route west of the Spratlys):
+- **1980s:** Nearest is 98.7 ships a day in 1993. The study counts 36,027 transits in 1993 (17,444 one way and 18,583 the other), or "99 interregional transits daily by the Spratlys". It builds voyages from 2.2 million port calls. It counts merchant ships over 1,000 DWT on voyages between regions. It excludes ferries, passenger liners, fishing boats, warships and empty delivery voyages. It does not split the west route from the smaller route near Palawan, but says most ships pass to the west. Source: John H. Noer with David Gregory, Chokepoints: Maritime Economic Concerns in Southeast Asia, NDU Press / CNA, 1996, appendix A, table 18.
+- **Recent:** Not found. Searched AIS studies of the South China Sea, Shanghai Maritime University reports (links now dead), CSIS and Kpler. A rough cross-check, not a sourced count: PortWatch counts 170 trading ships a day through Malacca in 2019. In 1993 Noer found 87% as many interregional ships passing the Spratlys as through Malacca. Applying that ratio gives about 148 a day. PortWatch counts all transits, not just voyages between regions, so this overstates.
+
+Lane 1 (Palawan Passage / Balabac route):
+- **1980s:** Not found separately. The 1993 total above includes this route.
+- **Recent:** 12.3 ships a day in 2019. This counts trading ships crossing IMF PortWatch's Balabac Strait gate, both directions. The figure is 11.8 for 2022 and 9.3 for 2025. The Balabac Strait is the south-west entry to the Palawan Passage, so its count stands in for the lane. Ships entering the Palawan Passage from the open South China Sea are not counted. Using Balabac as the stand-in is a design choice.
+
+URLs:
+- https://web.archive.org/web/20240705182003/https://apps.dtic.mil/sti/pdfs/ADA319445.pdf
+- https://portwatch.imf.org/
+- https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0
+
+Lane 0 takes the 1993 total less the Palawan route's 12.3 a day, which has its own lane.
 
 ## Sources
 

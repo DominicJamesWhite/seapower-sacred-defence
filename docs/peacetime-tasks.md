@@ -37,7 +37,7 @@ The rules are in src/SacredDefence.Rules/CampaignPeaceTasks.cs, and the game's s
 
 ### Rescue
 
-- A fishing boat or merchant ship already on the map sinks, by the game's own call, and its crew take to the game's life rafts.
+- About 3 times a year, a fishing boat or merchant ship already on the map sinks, by the game's own call, and its crew take to the game's life rafts.
 - A ship that reaches a raft slowly picks it up, by the game's own rule.
 - The call lasts until the coast guard arrives, or until people in water that cold would die, whichever is sooner.
 - Picking anyone up earns support. A missed call costs nothing.

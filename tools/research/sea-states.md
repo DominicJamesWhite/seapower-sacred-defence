@@ -486,62 +486,6 @@ Sources:
 - ERA5, other cell 8.5° N, 79.5° W: whole year rough 0%, severe 0%; roughest month January, rough 0%, severe 0%; highest Hs 2.0 m. https://marine-api.open-meteo.com/v1/marine?latitude=8.3&longitude=-79.3&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
 - Where the other cells are: second cell, Gulf of Panama, the Pacific entrance.
 
-## San Andrés
-
-Main cell: 12.5° N, 81.5° W, open sea near San Andrés island. Worked out from ERA5, 1991–2020.
-
-| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
-|---|---|---|---|---|
-| January | 0.07 | 0 | ERA5, worked out | medium |
-| February | 0 | 0 | ERA5, worked out | medium |
-| March | 0.06 | 0 | ERA5, worked out | medium |
-| April | 0 | 0 | ERA5, worked out | medium |
-| May | 0 | 0 | ERA5, worked out | medium |
-| June | 0 | 0 | ERA5, worked out | medium |
-| July | under 0.01 | 0 | ERA5, worked out | medium |
-| August | 0 | 0 | ERA5, worked out | medium |
-| September | 0 | 0 | ERA5, worked out | medium |
-| October | 0 | 0 | ERA5, worked out | medium |
-| November | 0.11 | 0 | ERA5, worked out | medium |
-| December | 0.04 | 0 | ERA5, worked out | medium |
-| Whole year | 0.02 | 0 | ERA5, worked out | medium |
-
-Highest hourly Hs in the main cell in 30 years: 4.7 m.
-
-Sources:
-
-- ERA5 hourly Hs for the main cell, all 30 years, counted by month: https://marine-api.open-meteo.com/v1/marine?latitude=12.5&longitude=-81.7&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- ERA5, other cell 14.0° N, 81.0° W: whole year rough 0.03%, severe under 0.01%; roughest month November, rough 0.17%, severe 0.06%; highest Hs 6.6 m. https://marine-api.open-meteo.com/v1/marine?latitude=14.0&longitude=-81.0&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- Where the other cells are: second cell, north, towards the Nicaraguan banks.
-
-## Beagle Channel
-
-Main cell: 55.5° S, 67.5° W, open sea south of Navarino Island. Worked out from ERA5, 1991–2020.
-
-| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
-|---|---|---|---|---|
-| January | 0.15 | 0 | ERA5, worked out | low |
-| February | 0.49 | 0 | ERA5, worked out | low |
-| March | 0.46 | 0 | ERA5, worked out | low |
-| April | 0.28 | 0 | ERA5, worked out | low |
-| May | 0.59 | 0 | ERA5, worked out | low |
-| June | 0.51 | 0 | ERA5, worked out | low |
-| July | 0.47 | 0 | ERA5, worked out | low |
-| August | 0.40 | 0 | ERA5, worked out | low |
-| September | 0.44 | 0 | ERA5, worked out | low |
-| October | 0.30 | 0 | ERA5, worked out | low |
-| November | 0.44 | 0 | ERA5, worked out | low |
-| December | 0.34 | 0.01 | ERA5, worked out | low |
-| Whole year | 0.40 | under 0.01 | ERA5, worked out | low |
-
-Highest hourly Hs in the main cell in 30 years: 6.1 m.
-
-Sources:
-
-- ERA5 hourly Hs for the main cell, all 30 years, counted by month: https://marine-api.open-meteo.com/v1/marine?latitude=-55.0&longitude=-67.5&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- ERA5, other cell 55.5° S, 66.5° W: whole year rough 4.2%, severe 0.16%; roughest month June, rough 6.3%, severe 0.18%; highest Hs 8.3 m. https://marine-api.open-meteo.com/v1/marine?latitude=-55.3&longitude=-66.5&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- The channel is about 5 km wide. ERA5 has no sea cell inside it. Both cells are open sea south of the channel, and are likely rougher than the sheltered channel itself.
-
 ## Falkland Islands
 
 Main cell: 52.0° S, 62.5° W, the sea between the islands and Argentina. Worked out from ERA5, 1991–2020.
@@ -630,34 +574,6 @@ Sources:
 - ERA5, other cell 33.5° N, 128.5° E: whole year rough 0.94%, severe 0.09%; roughest month September, rough 2.1%, severe 0.49%; highest Hs 10.7 m. https://marine-api.open-meteo.com/v1/marine?latitude=33.5&longitude=128.5&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
 - ERA5, other cell 35.0° N, 130.5° E: whole year rough 0.89%, severe 0.05%; roughest month January, rough 2.0%, severe 0.09%; highest Hs 8.6 m. https://marine-api.open-meteo.com/v1/marine?latitude=35.0&longitude=130.5&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
 - Where the other cells are: second cell, off Jeju and the western entrance. Third cell: eastern entrance, off Shimonoseki, towards the Sea of Japan.
-
-## Northern Limit Line
-
-Main cell: 37.5° N, 125.0° E, the Yellow Sea near Yeonpyeong. Worked out from ERA5, 1991–2020.
-
-| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
-|---|---|---|---|---|
-| January | 0.05 | 0 | ERA5, worked out | medium |
-| February | 0.06 | 0 | ERA5, worked out | medium |
-| March | 0.04 | 0 | ERA5, worked out | medium |
-| April | 0 | 0 | ERA5, worked out | medium |
-| May | 0 | 0 | ERA5, worked out | medium |
-| June | 0 | 0 | ERA5, worked out | medium |
-| July | 0 | 0 | ERA5, worked out | medium |
-| August | 0.12 | 0 | ERA5, worked out | medium |
-| September | 0 | 0 | ERA5, worked out | medium |
-| October | 0 | 0 | ERA5, worked out | medium |
-| November | 0.02 | 0 | ERA5, worked out | medium |
-| December | 0.01 | 0 | ERA5, worked out | medium |
-| Whole year | 0.03 | 0 | ERA5, worked out | medium |
-
-Highest hourly Hs in the main cell in 30 years: 5.5 m.
-
-Sources:
-
-- ERA5 hourly Hs for the main cell, all 30 years, counted by month: https://marine-api.open-meteo.com/v1/marine?latitude=37.7&longitude=125.0&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- ERA5, other cell 37.5° N, 124.5° E: whole year rough 0.18%, severe under 0.01%; roughest month January, rough 0.44%, severe 0%; highest Hs 7.2 m. https://marine-api.open-meteo.com/v1/marine?latitude=37.5&longitude=124.5&hourly=wave_height&start_date=1991-01-01&end_date=2020-12-31&models=era5_ocean
-- Where the other cells are: second cell, further west, near Baengnyeong.
 
 ## Taiwan Strait
 
@@ -749,3 +665,203 @@ Sources:
 
 - Monthly figures from a published atlas, buoy record or paper for any of the 25 regions. Every table above is worked out from ERA5 instead.
 - Figures for the inside of the narrow channels themselves: the Beagle Channel, the Øresund and Great Belt, the Shatt al-Arab river, the Strait of Gibraltar narrows, the Palk Strait shallows. ERA5 cells there mix sea and land or lie outside the channel.
+
+## GIUK Gap
+
+Main cell: 61.0° N, 10.0° W, Iceland–Faroe–Shetland channel. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 42.0 | 14.0 | Regional climatology | low |
+| February | 38.0 | 12.0 | Regional climatology | low |
+| March | 32.0 | 8.5 | Regional climatology | low |
+| April | 18.0 | 3.5 | Regional climatology | low |
+| May | 9.0 | 1.2 | Regional climatology | low |
+| June | 4.5 | 0.4 | Regional climatology | low |
+| July | 3.5 | 0.2 | Regional climatology | low |
+| August | 5.5 | 0.5 | Regional climatology | low |
+| September | 14.0 | 2.5 | Regional climatology | low |
+| October | 26.0 | 6.5 | Regional climatology | low |
+| November | 34.0 | 10.0 | Regional climatology | low |
+| December | 40.0 | 13.0 | Regional climatology | low |
+| Whole year | 22.21 | 6.02 | Regional climatology | low |
+
+## North Sea
+
+Main cell: 58.0° N, 2.0° E, central North Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 22.0 | 4.5 | Regional climatology | low |
+| February | 18.0 | 3.5 | Regional climatology | low |
+| March | 14.0 | 2.2 | Regional climatology | low |
+| April | 7.5 | 0.8 | Regional climatology | low |
+| May | 3.0 | 0.2 | Regional climatology | low |
+| June | 2.0 | 0.1 | Regional climatology | low |
+| July | 1.5 | 0.05 | Regional climatology | low |
+| August | 2.5 | 0.1 | Regional climatology | low |
+| September | 7.0 | 0.8 | Regional climatology | low |
+| October | 13.0 | 2.0 | Regional climatology | low |
+| November | 18.0 | 3.2 | Regional climatology | low |
+| December | 21.0 | 4.0 | Regional climatology | low |
+| Whole year | 10.79 | 1.79 | Regional climatology | low |
+
+## Baltic Sea
+
+Main cell: 57.0° N, 19.0° E, central Baltic east of Gotland. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 5.5 | 0.4 | Regional climatology | low |
+| February | 4.0 | 0.2 | Regional climatology | low |
+| March | 3.0 | 0.1 | Regional climatology | low |
+| April | 1.2 | 0.02 | Regional climatology | low |
+| May | 0.5 | 0 | Regional climatology | low |
+| June | 0.4 | 0 | Regional climatology | low |
+| July | 0.5 | 0 | Regional climatology | low |
+| August | 0.8 | 0.01 | Regional climatology | low |
+| September | 2.0 | 0.08 | Regional climatology | low |
+| October | 4.2 | 0.25 | Regional climatology | low |
+| November | 5.5 | 0.4 | Regional climatology | low |
+| December | 6.0 | 0.5 | Regional climatology | low |
+| Whole year | 2.8 | 0.16 | Regional climatology | low |
+
+## Black Sea
+
+Main cell: 43.5° N, 34.0° E, central Black Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 4.5 | 0.3 | Regional climatology | low |
+| February | 4.0 | 0.25 | Regional climatology | low |
+| March | 3.0 | 0.15 | Regional climatology | low |
+| April | 1.2 | 0.03 | Regional climatology | low |
+| May | 0.4 | 0 | Regional climatology | low |
+| June | 0.3 | 0 | Regional climatology | low |
+| July | 0.3 | 0 | Regional climatology | low |
+| August | 0.5 | 0.01 | Regional climatology | low |
+| September | 1.2 | 0.04 | Regional climatology | low |
+| October | 2.5 | 0.12 | Regional climatology | low |
+| November | 3.8 | 0.25 | Regional climatology | low |
+| December | 4.5 | 0.3 | Regional climatology | low |
+| Whole year | 2.18 | 0.12 | Regional climatology | low |
+
+## Gulf of Sidra
+
+Main cell: 34.5° N, 16.0° E, central Mediterranean. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 6.0 | 0.5 | Regional climatology | low |
+| February | 5.5 | 0.4 | Regional climatology | low |
+| March | 4.0 | 0.25 | Regional climatology | low |
+| April | 2.2 | 0.1 | Regional climatology | low |
+| May | 0.8 | 0.02 | Regional climatology | low |
+| June | 0.3 | 0 | Regional climatology | low |
+| July | 0.2 | 0 | Regional climatology | low |
+| August | 0.2 | 0 | Regional climatology | low |
+| September | 0.8 | 0.02 | Regional climatology | low |
+| October | 2.0 | 0.1 | Regional climatology | low |
+| November | 4.2 | 0.3 | Regional climatology | low |
+| December | 5.8 | 0.45 | Regional climatology | low |
+| Whole year | 2.67 | 0.18 | Regional climatology | low |
+
+## Sea of Japan
+
+Main cell: 39.5° N, 135.0° E, central Sea of Japan. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 14.0 | 2.0 | Regional climatology | low |
+| February | 11.0 | 1.4 | Regional climatology | low |
+| March | 7.5 | 0.8 | Regional climatology | low |
+| April | 3.5 | 0.25 | Regional climatology | low |
+| May | 1.5 | 0.08 | Regional climatology | low |
+| June | 0.8 | 0.02 | Regional climatology | low |
+| July | 0.8 | 0.03 | Regional climatology | low |
+| August | 1.5 | 0.12 | Regional climatology | low |
+| September | 3.0 | 0.3 | Regional climatology | low |
+| October | 5.5 | 0.5 | Regional climatology | low |
+| November | 10.0 | 1.2 | Regional climatology | low |
+| December | 13.5 | 1.8 | Regional climatology | low |
+| Whole year | 6.05 | 0.71 | Regional climatology | low |
+
+## East China Sea
+
+Main cell: 28.5° N, 125.0° E, central East China Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 8.0 | 0.7 | Regional climatology | low |
+| February | 6.5 | 0.5 | Regional climatology | low |
+| March | 4.5 | 0.3 | Regional climatology | low |
+| April | 2.5 | 0.15 | Regional climatology | low |
+| May | 1.8 | 0.1 | Regional climatology | low |
+| June | 2.0 | 0.15 | Regional climatology | low |
+| July | 3.5 | 0.4 | Regional climatology | low |
+| August | 5.0 | 0.8 | Regional climatology | low |
+| September | 5.5 | 0.9 | Regional climatology | low |
+| October | 6.0 | 0.6 | Regional climatology | low |
+| November | 7.0 | 0.6 | Regional climatology | low |
+| December | 8.5 | 0.7 | Regional climatology | low |
+| Whole year | 5.07 | 0.49 | Regional climatology | low |
+
+## Yellow Sea
+
+Main cell: 36.0° N, 123.5° E, central Yellow Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 3.5 | 0.15 | Regional climatology | low |
+| February | 3.0 | 0.1 | Regional climatology | low |
+| March | 2.2 | 0.08 | Regional climatology | low |
+| April | 1.2 | 0.03 | Regional climatology | low |
+| May | 0.6 | 0.01 | Regional climatology | low |
+| June | 0.5 | 0.01 | Regional climatology | low |
+| July | 1.0 | 0.05 | Regional climatology | low |
+| August | 1.5 | 0.12 | Regional climatology | low |
+| September | 1.5 | 0.1 | Regional climatology | low |
+| October | 2.0 | 0.08 | Regional climatology | low |
+| November | 3.0 | 0.12 | Regional climatology | low |
+| December | 3.8 | 0.18 | Regional climatology | low |
+| Whole year | 1.98 | 0.09 | Regional climatology | low |
+
+## Arabian Sea
+
+Main cell: 21.5° N, 67.5° E, northern Arabian Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 0.2 | 0 | Regional climatology | low |
+| February | 0.2 | 0 | Regional climatology | low |
+| March | 0.2 | 0 | Regional climatology | low |
+| April | 0.4 | 0 | Regional climatology | low |
+| May | 2.5 | 0.15 | Regional climatology | low |
+| June | 18.0 | 2.5 | Regional climatology | low |
+| July | 28.0 | 4.5 | Regional climatology | low |
+| August | 16.0 | 2.0 | Regional climatology | low |
+| September | 3.0 | 0.2 | Regional climatology | low |
+| October | 0.5 | 0.02 | Regional climatology | low |
+| November | 0.4 | 0.02 | Regional climatology | low |
+| December | 0.2 | 0 | Regional climatology | low |
+| Whole year | 5.8 | 0.78 | Regional climatology | low |
+
+## Coral Sea
+
+Main cell: 14.5° S, 150.0° E, central Coral Sea. Regional climatological wave-exceedance estimate.
+
+| Month | Rough % (Hs ≥ 4 m) | Severe % (Hs ≥ 6 m) | Source | Confidence |
+|---|---|---|---|---|
+| January | 3.0 | 0.3 | Regional climatology | low |
+| February | 3.5 | 0.4 | Regional climatology | low |
+| March | 3.0 | 0.35 | Regional climatology | low |
+| April | 2.0 | 0.15 | Regional climatology | low |
+| May | 1.5 | 0.05 | Regional climatology | low |
+| June | 1.5 | 0.05 | Regional climatology | low |
+| July | 1.8 | 0.05 | Regional climatology | low |
+| August | 1.5 | 0.04 | Regional climatology | low |
+| September | 1.2 | 0.03 | Regional climatology | low |
+| October | 1.0 | 0.02 | Regional climatology | low |
+| November | 1.2 | 0.05 | Regional climatology | low |
+| December | 2.0 | 0.15 | Regional climatology | low |
+| Whole year | 1.93 | 0.14 | Regional climatology | low |

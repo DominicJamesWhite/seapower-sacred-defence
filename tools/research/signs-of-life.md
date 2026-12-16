@@ -26,6 +26,9 @@ How to read the figures:
   - Iran, inside the strait: Qeshm International (26.755, 55.902). 517,097 passengers and 5,521 movements in 2017.
   - Oman coast: Khasab (26.171, 56.241). Traffic not found.
   - UAE coast: Ras Al Khaimah International (25.614, 55.939); Fujairah International (25.112, 56.324). Traffic not found.
+  - United Arab Emirates: Dubai International (25.253, 55.364), 95,200,000 passengers and 454,300 movements in 2025. Al Maktoum International (24.888, 55.160), more than 1.1 million passengers and nearly 50,000 movements in 2024 [https://media.dubaiairports.ae/dubai-world-central-dwc/]. Zayed International, Abu Dhabi (24.433, 54.651), 29,474,493 passengers and 249,747 movements in 2024. Sharjah International (25.329, 55.516), 17,101,725 passengers and 132,786 movements in 2024. Ras Al Khaimah International (25.613, 55.939), 661,765 passengers and 7,440 movements in 2024 [https://economymiddleeast.com/news/ras-al-khaimah-international-airport-sees-661765-passengers-in-2024-28-percent-surge-in-traffic]. Fujairah International (25.112, 56.324), 61,120 passengers and 1,450 movements in 2024 [https://gulfnews.com/business/aviation/dubai-airports-accounts-for-two-thirds-of-uae-flight-movements-1.500259633]. Al Ain International (24.262, 55.609), 51,067 passengers in 2023 [https://www.wam.ae/en/article/b3z4ycx-abu-dhabi-airports-recorded-224-million-travellers].
+  - Oman: Khasab (26.171, 56.241). Traffic not found. Sohar (24.386, 56.626). Traffic not found; only part-year figures are published, such as 66,531 passengers on 610 flights by the end of November 2024.
+  - Iran: Abu Musa (25.876, 55.033), 37,357 passengers and 376 movements in 2017. Bandar Lengeh (26.532, 54.825). Traffic not found. Jask (25.654, 57.799). Traffic not found. Sirri Island (25.909, 54.539). Traffic not found.
 - **Overflights:**
   - Airway Amber 59, a 20-mile-wide lane from Bandar Abbas to Dubai, crossed the strait in 1988. Iran Air 655 was flying it [7].
   - Daily count of flights crossing the strait: not found. For scale: about 2,838 flights a day used UAE airspace in 2025 [8].
@@ -41,6 +44,8 @@ How to read the figures:
 - **Airports:**
   - Gibraltar (UK): Gibraltar International (36.151, -5.35). 437,172 passengers in 2025; 3,868 movements in 2022.
   - Morocco: Tangier Ibn Battouta (35.727, -5.917). 1,432,175 passengers in 2022. Tétouan Sania Ramel (35.594, -5.32). 253,552 passengers and 2,147 movements in 2023.
+  - Spain: Málaga (36.675, -4.499), 22,444,373 passengers and 161,684 movements in 2023. Jerez (36.745, -6.060), 884,539 passengers and 50,515 movements in 2025. Ceuta Heliport (35.893, -5.306), 71,654 passengers and 6,846 movements in 2019. Algeciras Heliport (36.129, -5.441), 2,938 passengers and 682 movements in 2013.
+  - Morocco: Al Hoceima Cherif Al Idrissi (35.177, -3.839), 101,126 passengers in 2023 [https://telquel.ma/instant-t/2024/03/21/amelioration-de-pres-de-50-du-trafic-de-passagers-a-al-hoceima_1862798/].
 - **Overflights:** Not found.
 - **Whales:** A 2001–2004 summer ship survey made 616 sightings of 7 cetacean species. Sperm whales and pilot whales kept to the deep central strait. Killer whales kept to the south-west, near the bluefin tuna fishery [13]. From 2016 to 2025, 347 sightings of 692 fin whales were logged, most moving west in June–August [14].
 
@@ -57,6 +62,8 @@ How to read the figures:
   - Italian islands in the strait: Pantelleria (36.814, 11.966), 169,015 passengers in 2021. Lampedusa (35.498, 12.618), 349,449 passengers and 7,699 movements in 2024.
   - Tunisia: Tunis–Carthage (36.851, 10.227), 7,249,701 passengers in 2024. Enfidha–Hammamet (36.076, 10.439), 1,290,699 passengers in 2024.
   - Malta, a neutral third country inside the area: Malta International (35.858, 14.477). 8,957,451 passengers and 58,773 movements in 2024, about 161 movements a day (yearly figure ÷ 365).
+  - Italy: Palermo Falcone–Borsellino (38.182, 13.099), 9,220,905 passengers and 64,841 movements in 2025. Catania–Fontanarossa (37.467, 15.064), 12,346,530 passengers and 82,530 movements in 2024. Comiso (36.992, 14.607), 260,438 passengers and 3,255 movements in 2024.
+  - Tunisia: Monastir Habib Bourguiba (35.758, 10.755), 1,634,374 passengers in 2024.
 - **Overflights:** The Malta flight information region (FIR, the airspace one control centre manages) covers the strait. It handled about 148,000 flights in 2024 [16]. In 2021 it handled 39,960 overflights, 15,923 arrivals and 15,972 departures [16]. The busiest day for overflights was 28 July 2024, with 315 [16].
 - **Whales:** Fin whales gather near Lampedusa in late February and early March to feed. Tagged whales then crossed the strait north to the Ligurian Sea [17]. A 2004 boat survey saw 20 fin whale groups around the island [17].
 
@@ -70,6 +77,8 @@ How to read the figures:
   - Italy: Brindisi (40.657, 17.947). 3,385,610 passengers and 25,212 movements in 2024.
   - Albania: Tirana International (41.415, 19.721). 11,640,044 passengers and 69,896 movements in 2025. Vlorë International (40.607, 19.428). Traffic not found.
   - Greece, at the south end: Corfu International (39.602, 19.912). 4,343,748 passengers and 31,474 movements in 2024.
+  - Italy: Bari Karol Wojtyła (41.139, 16.761), 7,977,881 passengers and 56,700 movements in 2025.
+  - Albania: Vlorë International (40.606, 19.426). Traffic not found; commercial service was due to start in 2026.
 - **Overflights:** Not found.
 - **Whales:** Not found for the strait itself. Cuvier's beaked whales and sperm whales live in the deep Hellenic Trench to the south-east [21].
 
@@ -85,6 +94,8 @@ How to read the figures:
   - Greece: Athens International (37.936, 23.944), 33,993,746 passengers and 283,589 movements in 2025. Thessaloniki (40.52, 22.971), 7,982,798 passengers and 61,141 movements in 2025.
   - Greek islands near Turkey: Rhodes (36.405, 28.086), 6,921,748 passengers and 46,714 movements in 2024. Mytilene (39.057, 26.598), 497,499 passengers and 6,412 movements in 2023. Chios (38.343, 26.141), 229,749 passengers and 5,492 movements in 2018.
   - Turkey: İzmir Adnan Menderes (38.289, 27.155). 12,665,660 passengers and 84,848 movements in 2025.
+  - Greece: Skiathos (39.178, 23.504), 600,786 passengers and 5,149 movements in 2024. Skyros (38.968, 24.487), 25,870 passengers and 710 movements in 2023 [HCAA]. Lemnos (39.917, 25.236), 138,651 passengers and 2,982 movements in 2023 [HCAA]. Samos (37.690, 26.912), 474,238 passengers and 6,039 movements in 2023 [HCAA]. Ikaria (37.683, 26.347), 65,768 passengers and 1,608 movements in 2023 [HCAA]. Leros (37.185, 26.800), 27,043 passengers and 1,280 movements in 2023 [HCAA]. Kalymnos (36.963, 26.941), 14,407 passengers and 1,047 movements in 2023 [HCAA]. Kos (36.793, 27.092), 3,069,569 passengers and 22,877 movements in 2024. Astypalaia (36.580, 26.376), 26,584 passengers and 1,336 movements in 2023 [HCAA]. Karpathos (35.421, 27.147), 268,146 passengers and 3,645 movements in 2023 [HCAA]. Kasos (35.421, 26.910), 3,047 passengers and 493 movements in 2023 [HCAA]. Kastellorizo (36.142, 29.576), 7,103 passengers and 480 movements in 2023 [HCAA]. Mykonos (37.435, 25.348), 1,654,255 passengers and 18,390 movements in 2023 [HCAA]. Naxos (37.081, 25.368), 154,751 passengers and 4,112 movements in 2023 [HCAA]. Paros (37.021, 25.113), 323,716 passengers and 6,781 movements in 2023 [HCAA]. Syros (37.423, 24.951), 15,039 passengers and 2,504 movements in 2023 [HCAA]. Milos (36.697, 24.477), 95,750 passengers and 2,638 movements in 2023 [HCAA]. Santorini (36.401, 25.478), 2,877,122 passengers and 23,676 movements in 2024. Heraklion Nikos Kazantzakis (35.340, 25.180), 10,033,151 passengers and 66,996 movements in 2025. Chania (35.532, 24.150), 3,952,126 passengers and 26,502 movements in 2024. Sitia (35.216, 26.101), 48,855 passengers and 1,176 movements in 2023 [HCAA]. Kythira (36.274, 23.017), 35,889 passengers and 702 movements in 2023 [HCAA].
+  - Turkey: Milas–Bodrum (37.251, 27.664), 4,357,902 passengers and 42,352 movements in 2025. Dalaman (36.715, 28.793), 5,577,142 passengers and 50,139 movements in 2025. Çanakkale (40.138, 26.427), 192,434 passengers and 6,680 movements in 2025. Balıkesir Koca Seyit (39.554, 27.014), 286,257 passengers and 31,076 movements in 2025. Denizli Çardak (37.786, 29.701), 459,061 passengers and 7,048 movements in 2025. Bursa Yenişehir (40.255, 29.563), 246,543 passengers and 28,220 movements in 2025.
 - **Overflights:** Not found.
 - **Whales:** Sperm whales and Cuvier's beaked whales live all year in the Hellenic Trench, south of the Aegean, found by 2021–22 summer and winter surveys. The Cuvier's beaked whale population there is estimated at 478 (range 361–704) [21]. Fin whales: not found.
 
@@ -98,6 +109,20 @@ How to read the figures:
 - **Airports:**
   - France: Calais–Dunkerque (50.961, 1.951). 3,572 passengers in 2022.
   - England: Lydd (London Ashford) (50.956, 0.939). 285 passengers in 2017.
+  - United Kingdom: London Heathrow (51.478, -0.461), 84,462,273 passengers and 479,996 movements in 2025, of which 477,917 air transport [https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/].
+  - United Kingdom: London Gatwick (51.147, -0.190), 42,769,164 passengers and 263,113 movements in 2025, of which 259,391 air transport [same CAA URL].
+  - United Kingdom: London City (51.505, 0.055), 3,737,888 passengers and 50,992 movements in 2025, of which 50,098 air transport [same CAA URL].
+  - United Kingdom: London Southend (51.570, 0.693), 719,513 passengers and 30,728 movements in 2025, of which 5,551 air transport [same CAA URL].
+  - United Kingdom: Southampton (50.950, -1.357), 885,186 passengers and 20,092 movements in 2025, of which 15,960 air transport [same CAA URL].
+  - United Kingdom: Bournemouth (50.780, -1.843), 1,380,450 passengers and 24,861 movements in 2025, of which 10,337 air transport [same CAA URL].
+  - Jersey: Jersey (49.208, -2.195), 1,453,595 passengers and 30,324 movements in 2025, of which 16,387 air transport [same CAA URL].
+  - Guernsey (Bailiwick): Alderney (49.707, -2.214), 47,387 passengers and 7,258 movements in 2025, of which 4,029 air transport [same CAA URL].
+  - France: Paris Charles de Gaulle (49.010, 2.548), 72,029,407 passengers, 473,798 commercial and 5,777 non-commercial movements in 2025 [https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf].
+  - France: Paris Orly (48.723, 2.379), 34,928,909 passengers, 216,101 commercial and 2,766 non-commercial movements in 2025 [same UAF URL].
+  - France: Paris Beauvais (49.454, 2.113), 6,677,608 passengers, 39,637 commercial and 5,573 non-commercial movements in 2025 [same UAF URL].
+  - France: Caen–Carpiquet (49.173, -0.450), 307,860 passengers, 4,184 commercial and 18,173 non-commercial movements in 2025 [same UAF URL].
+  - France: Deauville–Normandie (49.365, 0.154), 72,602 passengers, 1,774 commercial and 3,312 non-commercial movements in 2025 [same UAF URL]. Seasonal scheduled flights only.
+  - Left out, no scheduled passenger flights:
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -111,6 +136,15 @@ How to read the figures:
 - **Airports:**
   - Denmark: Copenhagen (55.618, 12.656). 32,433,694 passengers in 2025.
   - Sweden: Malmö (55.53, 13.371). 1,975,479 passengers and 18,676 movements in 2019; just over 905,000 passengers in 2024.
+  - Denmark: Aalborg (57.093, 9.849), 1,483,000 passengers and 19,000 movements in 2025, both rounded to 1,000 by the source. Of these, 13,000 movements were scheduled flights [https://www.statbank.dk/FLYV3].
+  - Denmark: Aarhus (56.304, 10.619), 525,000 passengers and 26,000 movements in 2025, both rounded to 1,000. Of these, 5,000 movements were scheduled flights [https://www.statbank.dk/FLYV3].
+  - Denmark: Roskilde (55.586, 12.131), 21,000 passengers and 59,000 movements in 2025, both rounded to 1,000. Fewer than 500 movements were scheduled flights; Copenhagen Air Taxi flies to Anholt and Læsø [https://www.statbank.dk/FLYV3].
+  - Denmark: Læsø (57.277, 11.000). Traffic not found.
+  - Denmark: Anholt (56.699, 11.556). Traffic not found.
+  - Sweden: Gothenburg Landvetter (57.660, 12.291), 5,439,872 passengers and 49,956 movements in 2025 [https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/luftfart/flygtrafikstatistik-2025.pdf].
+  - Sweden: Ängelholm–Helsingborg (56.291, 12.855), 168,501 passengers and 6,218 movements in 2025 [same Transportstyrelsen URL].
+  - Sweden: Halmstad (56.691, 12.820), 71,649 passengers and 6,347 movements in 2025 [same Transportstyrelsen URL].
+  - Left out:
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -126,6 +160,9 @@ How to read the figures:
   - Djibouti, a neutral third country at the strait: Djibouti–Ambouli (11.547, 43.159). 426,854 passengers in 2019.
   - Yemen: Aden International (12.83, 45.029). Traffic not found.
   - Eritrea: Assab International (13.072, 42.645). Traffic not found.
+  - Ethiopia: Semera (11.788, 40.992). Traffic not found. Ethiopian Airlines flies to Addis Ababa.
+  - Yemen: Mokha International (13.297, 43.232). Traffic not found. Yemenia began flights to Jeddah in late 2025. Houthi threats turned back a flight on 1 February 2026.
+  - Left out:
 - **Overflights:**
   - ICAO paper by Yemen: the Red Sea route N303 from Aden to Jeddah is 720 nautical miles. The eastern fallback route G652 is 1,072 nautical miles [29].
   - The EU aviation safety agency (EASA) advises against flying in Yemen's Sana'a FIR [28].
@@ -144,6 +181,11 @@ How to read the figures:
   - Egypt, Gulf of Suez mouth: Hurghada International (27.178, 33.799). 11,425,529 passengers in 2025.
   - Jordan, head of the Gulf of Aqaba: King Hussein International, Aqaba (29.612, 35.018). 309,000 passengers in 2023.
   - Israel: Ramon, Eilat (29.727, 34.998). 79,650 passengers in 2023.
+  - Saudi Arabia: Tabuk Prince Sultan bin Abdulaziz (28.366, 36.619), 2.4 million passengers and 18,800 movements in 2024 (Wikipedia, rounded).
+  - Saudi Arabia: Neom Bay (27.929, 35.296), 5,311 passengers in 2019 (Wikidata). This was the first year of scheduled flights, so later traffic is likely higher.
+  - Saudi Arabia: Al Wajh (26.199, 36.476), 60,108 passengers in 2019 (Wikidata).
+  - Egypt: Taba International (29.588, 34.778), 7,580 passengers in 2018 (Wikidata). This is the latest full year in Wikidata. Wikipedia lists Egyptair, LOT and Smartwings, which look seasonal or charter.
+  - Left out:
 - **Overflights:** Not found.
 - **Whales:** Bryde's whale is recorded in the Red Sea. The first record is a skeleton from Sinai in 1893 [27]. Sightings in the Gulf of Suez or at Tiran: not found.
 
@@ -158,6 +200,10 @@ How to read the figures:
   - Iraq: Basra International (30.549, 47.662). 984,985 passengers in 2019; 535,082 passengers and 6,871 aircraft operations in 2022.
   - Iran: Abadan (30.371, 48.228). 898,889 passengers in 2019; 6,425 movements in 2017.
   - Kuwait: Kuwait International (29.227, 47.98). 15,616,800 passengers and 210,010 movements in 2023, about 575 movements a day (yearly figure ÷ 365).
+  - Iran: Mahshahr (30.556, 49.152). Traffic not found. Karun Airlines, Pars Air and Qeshm Air fly to Tehran and Isfahan.
+  - Iran: Kharg (29.259, 50.323). Traffic not found. Karun Airlines and Qeshm Air fly to Shiraz and Isfahan.
+  - Iran: Aghajari (30.744, 49.677). Traffic not found. Pars Air flies to Isfahan.
+  - Left out:
 - **Overflights:** Not found for the area.
 - **Whales:** Not found.
 
@@ -172,6 +218,12 @@ How to read the figures:
 - **Airports:**
   - Sri Lanka: Jaffna International (9.792, 80.07). Traffic not found for a normal year.
   - India: Madurai (9.834, 78.089), 1,388,062 passengers and 13,105 movements from April 2025 to March 2026. Thoothukudi (Tuticorin) (8.724, 78.026), 290,398 passengers and 4,366 movements from April 2025 to March 2026.
+  - Sri Lanka: Bandaranaike International (7.181, 79.884), 8,804,019 passengers and 55,848 movements in 2024.
+  - Sri Lanka: Ratmalana (6.822, 79.886), 2,336,897 passengers and 236,387 movements in 2016. The infobox figures look high for this airport and may include flight-school traffic.
+  - Sri Lanka: Jaffna International (9.792, 80.070), 53,443 passengers and 1,138 movements in 2025. Both counts cover international flights only. [https://www.dailymirror.lk/news/Jaffna-International-Airport-records-historic-year-in-2025/239-332124]
+  - Sri Lanka: Sigiriya (7.956, 80.728). Traffic not found.
+  - Sri Lanka: China Bay, Trincomalee (8.540, 81.182). Traffic not found.
+  - Outside the box or no scheduled flights:
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -187,6 +239,14 @@ How to read the figures:
 - **Airports:**
   - Vietnam: Cat Bi, Haiphong (20.819, 106.725). 2,737,700 passengers and 14,374 movements in 2018 (Wikidata gives 2,373,700 passengers for the same year).
   - China: Haikou Meilan (19.935, 110.459), 26,851,102 passengers in 2025. Beihai Fucheng (21.539, 109.294), 2,955,931 passengers and 20,536 movements in 2025. Zhanjiang Wuchuan (21.48, 110.588), 3,122,262 passengers and 29,068 movements in 2025.
+  - Vietnam: Noi Bai International (21.214, 105.803), 29,304,631 passengers in 2019.
+  - Vietnam: Vinh International (18.737, 105.671), 1,800,000 passengers in 2018 (Wikidata).
+  - Vietnam: Dong Hoi (17.515, 106.591), 718,203 passengers and 5,078 movements in 2022. [https://vi.wikipedia.org/wiki/Sân_bay_Đồng_Hới]
+  - Vietnam: Van Don International (21.118, 107.414), 260,434 passengers in 2019.
+  - China: Sanya Phoenix International (18.303, 109.412), 22,685,734 passengers and 139,873 movements in 2025.
+  - China: Qionghai Bo'ao International (19.141, 110.459), 848,808 passengers and 13,281 movements in 2025.
+  - Outside the box:
+  - Closed: the old Zhanjiang Airport, replaced by Zhanjiang Wuchuan in 2022.
 - **Overflights:** Not found.
 - **Whales:** Bryde's whales live near Weizhou Island, off Beihai. Over 70 have been identified by their fins, 2025–2026 [37]. Between 26 and 58 are seen each year [37].
 
@@ -201,6 +261,16 @@ How to read the figures:
   - Malaysia: Kuala Lumpur International (2.746, 101.71), 63,121,653 passengers and 408,154 movements in 2025. Penang International (5.297, 100.277), 8,269,978 passengers and 64,507 movements in 2025.
   - Indonesia: Kualanamu, Medan (3.642, 98.878). 7,000,127 passengers and 53,224 movements in 2024.
   - Singapore, at the south end: Changi (1.359, 103.989). 69,980,000 passengers and 374,000 movements in 2025.
+  - Malaysia: Sultan Abdul Aziz Shah, Subang (3.131, 101.548), 1,376,030 passengers and 33,725 movements in 2023. [https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Malaysia]
+  - Malaysia: Malacca (2.263, 102.252), 23,489 passengers and 41,891 movements in 2023.
+  - Malaysia: Senai International (1.641, 103.670), 3,360,906 passengers and 58,758 movements in 2024.
+  - Singapore: Seletar (1.417, 103.868). Traffic not found.
+  - Indonesia: Hang Nadim International, Batam (1.121, 104.119), 4,173,425 passengers and 30,288 movements in 2024.
+  - Indonesia: Sultan Syarif Kasim II International, Pekanbaru (0.459, 101.444), 2,740,043 passengers and 22,751 movements in 2024.
+  - Indonesia: Raja Haji Fisabilillah, Tanjung Pinang (0.922, 104.532), 263,680 passengers and 4,048 movements in 2024.
+  - Indonesia: Raja Haji Abdullah, Karimun (1.052, 103.393). Traffic not found.
+  - Indonesia: Tuanku Tambusai, Pasir Pengaraian (0.845, 100.370). Traffic not found.
+  - No scheduled flights: Pinang Kampai, Dumai (1.609, 101.434), which has charter flights only.
 - **Overflights:** The Singapore FIR, which covers the south end of the strait, handles about 676,000 aircraft movements a year [40]. Count for the strait itself: not found.
 - **Whales:** Not found.
 
@@ -215,6 +285,10 @@ How to read the figures:
   - Philippines: Zamboanga International (6.922, 122.06), 1,079,347 passengers and 6,833 movements in 2023. Sanga-Sanga, Tawi-Tawi (5.047, 119.743), 106,711 passengers and 868 movements in 2022.
   - Malaysia: Tawau (4.313, 118.122), 572,365 passengers and 7,022 movements in 2020. Sandakan (5.901, 118.059), 362,692 passengers and 6,034 movements in 2020.
   - Indonesia: Sam Ratulangi, Manado (1.549, 124.926). 1,761,765 passengers and 17,260 movements in 2024.
+  - Malaysia: Lahad Datu (5.033, 118.321), 140,583 passengers and 4,718 movements in 2019. The figures come from the traffic table in the article.
+  - Philippines: Jolo (6.054, 121.011), 29,170 passengers (Wikidata) and 774 movements in 2019. [https://www.caap.gov.ph/wp-content/uploads/2026/03/AirpasscarANNUAL-2019-1.xls]
+  - Indonesia: Nunukan (4.137, 117.667), 8,532 passengers and 1,225 movements in 2024.
+  - Outside the box:
 - **Overflights:** Not found.
 - **Whales:** Surveys in the eastern Sulu Sea list Bryde's whale and sperm whale [42]. Fin whales and a sperm whale were seen west of the Balabac Strait in 1999, which may be a route between the South China Sea and the Sulu Sea [70].
 
@@ -228,6 +302,10 @@ How to read the figures:
   - United States: Key West International (24.556, -81.759), 1,477,226 passengers in 2025. Miami International (25.793, -80.291), 55,314,661 passengers and 502,771 aircraft operations in 2025.
   - Cuba: José Martí, Havana (22.989, -82.409), 9,649,624 passengers in 2022 (Wikidata gives 5,713,859 for 2017). Juan Gualberto Gómez, Varadero (23.034, -81.435), 2,515,308 passengers in 2018.
   - The Bahamas, a neutral third country at the east edge: South Bimini (25.7, -79.265). Traffic not found.
+  - United States: Fort Lauderdale–Hollywood (26.072, -80.153), 32,208,419 passengers and 302,532 movements in 2025.
+  - United States: Naples, Florida (26.152, -81.776), 113,137 movements in 2022. The FAA count covers the fiscal year October 2021 to September 2022.
+  - Bahamas: no airports inside the box. South Bimini is at -79.265, and Andros and Grand Bahama are further east.
+  - Outside the box or no scheduled flights:
 - **Overflights:** Not found.
 - **Whales:** A 1991 ship survey made 6 sperm whale sightings, the only large whales seen. Sightings were concentrated over steep sea floor, including the Straits of Florida [44].
 
@@ -240,6 +318,15 @@ How to read the figures:
 - **Airports:**
   - Pacific side: Tocumen International (9.071, -79.384), 19,250,384 passengers and 152,813 movements in 2024, about 419 movements a day (yearly figure ÷ 365). Panamá Pacífico (8.915, -79.599), 259,491 passengers in 2018. Albrook "Marcos A. Gelabert" (8.973, -79.556), 230,000 passengers in 2016.
   - Caribbean side: Enrique Adolfo Jiménez, Colón (9.357, -79.868). Traffic not found.
+  - Colombia: Rafael Núñez, Cartagena (10.443, -75.513), 7,434,770 passengers in 2024. [https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Colombia]
+  - Colombia: Los Garzones, Montería (8.824, -75.826), 1,442,940 passengers in 2024. [https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Colombia]
+  - Colombia: Antonio Roldán Betancourt, Carepa (7.813, -76.717), 205,052 passengers in 2023.
+  - Colombia: Las Brujas, Corozal (9.333, -75.285), 26,419 passengers in 2023.
+  - Colombia: Golfo de Morrosquillo, Tolú (9.510, -75.586), 370 aircraft movements in 2009. [https://es.wikipedia.org/wiki/Aeropuerto_Golfo_de_Morrosquillo]
+  - Colombia: Alcides Fernández, Acandí (8.500, -77.274). Traffic not found.
+  - Colombia: Capurganá (8.631, -77.351). Traffic not found.
+  - Panama: Scarlett Martínez, Río Hato (8.376, -80.128). Traffic not found.
+  - Panama: Raúl Arias Espinoza, Contadora (8.629, -79.034). Traffic not found.
 - **Overflights:** Not found.
 - **Whales:** Humpback whales winter in the Gulf of Panama. More than 300 are identified at the Las Perlas Islands each year. 13 whales died in the gulf from 2009 to 2012, many likely from ship strikes. Since 2014 a shipping lane scheme and a 10-knot limit (August–November) keep ships away from them [47].
 
@@ -252,6 +339,8 @@ How to read the figures:
 - **Airports:**
   - Colombia: Gustavo Rojas Pinilla, San Andrés (12.584, -81.711), 3,001,923 passengers in 2022; 14,993 aircraft operations in 2018. El Embrujo, Providencia (13.357, -81.358), 53,636 passengers in 2022.
   - Nicaragua: Corn Island (12.173, -83.059), 62,200 passengers in 2015. Bluefields (11.991, -83.774), 63,200 passengers in 2015.
+  - Nicaragua: Puerto Cabezas (14.038, -83.387). Traffic not found.
+  - Nicaragua: Waspam (14.740, -83.969). Traffic not found. Scheduled service is not confirmed.
 - **Overflights:** Not found.
 - **Whales:** Not found.
 
@@ -279,6 +368,9 @@ How to read the figures:
   - Falklands: Mount Pleasant (-51.823, -58.447) (military, with civil flights); Port Stanley (-51.686, -57.778). Traffic not found.
   - Argentina: Río Gallegos (-51.609, -69.312), 236,792 passengers and 3,395 movements in 2010. Río Grande (-53.778, -67.75), 150,849 passengers in 2019.
   - Chile: Punta Arenas (-53.002, -70.854). 1,323,156 passengers in 2019.
+  - Falkland Islands: Mount Pleasant (-51.823, -58.447). Traffic not found.
+  - Falkland Islands: Port Stanley (-51.686, -57.778). Traffic not found. FIGAS (the government air service) flies on demand, not to a fixed timetable.
+  - Chile: Pampa Guanaco (-54.050, -68.808). Traffic not found. Aerovías DAP flies twice a week in the high season.
 - **Overflights:** Not found.
 - **Whales:** About 716 sei whales (range 448–1,144) use the inner waters off West Falkland in summer and autumn [54]. The area is the world's first Key Biodiversity Area for sei whales [54].
 
@@ -294,6 +386,7 @@ How to read the figures:
   - Finland: Helsinki-Vantaa (60.317, 24.963). 16,980,287 passengers and 152,837 movements in 2025.
   - Estonia: Tallinn (59.416, 24.799). 3,491,799 passengers in 2024.
   - Russia: Pulkovo, St Petersburg (59.8, 30.262). 20,700,000 passengers in 2025; 144,867 movements in 2022.
+  - Estonia: Kärdla (58.991, 22.831), 11,909 passengers in 2025.
 - **Overflights:** The Helsinki FIR covers the Finnish half of the gulf. It handled 240,597 flights in 2025, of which about 55,600 were overflights, about 152 a day (yearly figure ÷ 365) [58].
 - **Whales:** Not found.
 
@@ -306,6 +399,13 @@ How to read the figures:
 - **Airports:**
   - South Korea: Gimhae, Busan (35.181, 128.938). 15,752,458 passengers and 94,870 movements in 2024.
   - Japan: Fukuoka (33.584, 130.452), 26,765,836 passengers and 186,000 movements in 2024. Tsushima (34.285, 129.331), 249,925 passengers in 2024; 6,075 movements in 2015. Iki (33.749, 129.786), 33,809 passengers in 2024.
+  - South Korea: Ulsan (35.593, 129.352), 786,739 passengers and 6,612 movements in 2019.
+  - South Korea: Sacheon (35.089, 128.070), 219,289 passengers and 1,937 movements in 2019.
+  - Japan: Kitakyushu (33.846, 131.035), 1,317,504 passengers and 17,461 movements in 2015. Wikidata gives 1,207,098 passengers in 2024.
+  - Japan: Saga (33.150, 130.302), 630,478 passengers and 10,060 movements in 2015. Wikidata gives 597,610 passengers in 2024.
+  - Japan: Nagasaki (32.917, 129.914), 3,065,040 passengers and 16,112 movements in 2024.
+  - Ojika (33.191, 129.090): no scheduled passenger flights (0 passengers in 2015).
+  - Kamigoto (33.014, 129.192): scheduled flights suspended.
 - **Overflights:** Not found.
 - **Whales:** Common minke whale is the most common whale in Korean bycatch. Bryde's whales were recorded in the Korea Strait in 2011–2012 [59].
 
@@ -332,6 +432,23 @@ How to read the figures:
 - **Airports:**
   - Taiwan: Taoyuan International (25.076, 121.224), 47,795,969 passengers and 262,217 movements in 2025. Kinmen (24.428, 118.359). Magong, Penghu (23.567, 119.63). Island traffic for a normal year not found.
   - China: Xiamen Gaoqi (24.544, 118.128), 29,193,712 passengers and 198,582 movements in 2025. Fuzhou Changle (25.935, 119.663), 16,117,180 passengers and 112,326 movements in 2025.
+  - Taiwan: Taipei Songshan (25.069, 121.552), 5,624,611 passengers and 52,022 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Kaohsiung International (22.577, 120.350), 6,971,162 passengers and 59,057 movements in 2025.
+  - Taiwan: Taichung International (24.265, 120.621), 2,758,195 passengers and 27,235 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Tainan (22.950, 120.206), 272,777 passengers and 4,361 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Chiayi (23.463, 120.391), 82,409 passengers and 1,366 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Hualien (24.023, 121.618), 82,461 passengers and 2,331 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Taitung (22.755, 121.102), 257,611 passengers and 41,545 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Lüdao, Green Island (22.674, 121.466), 22,015 passengers and 2,232 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Penghu, at Magong (23.567, 119.630), 2,401,323 passengers and 35,946 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Qimei (23.213, 119.418), 22,115 passengers and 1,947 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Wang-an (23.367, 119.502), 1,766 passengers and 170 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Kinmen (24.428, 118.359), 2,149,727 passengers and 27,882 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Matsu Nangan (26.157, 119.956), 342,493 passengers and 5,790 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - Taiwan: Matsu Beigan (26.224, 120.002), 76,649 passengers and 1,688 movements in 2025 [https://www.caa.gov.tw/article.aspx?a=1736&lang=1].
+  - China: Quanzhou Jinjiang International (24.799, 118.589), 8,852,384 passengers and 62,771 movements in 2025.
+  - Taiwan: Pingtung, Hsinchu and Hengchun: no civil traffic in 2025, according to the CAA table.
+  - China: Xiamen Xiang'an International (24.554, 118.353): inside the box, but still under construction.
 - **Overflights:**
   - Route M503 runs north–south through the strait, on the Chinese side of the median line. Taiwan's Civil Aeronautics Administration counted about 60–70 flights a day on its southbound lane, 2018 [64].
   - The Taipei FIR handled about 1.75 million flights in 2018 [65].
@@ -343,6 +460,18 @@ How to read the figures:
 - **Airports:**
   - Japan: Wakkanai (45.404, 141.802). 183,403 passengers in 2024; 1,342 movements in 2022.
   - Russia: Yuzhno-Sakhalinsk (46.887, 142.724). 1,460,000 passengers in 2025.
+  - Japan: New Chitose (42.775, 141.692), 23,968,186 passengers in 2024. Wikipedia gives no movement figure.
+  - Japan: Okadama, Sapporo (43.117, 141.381), 175,846 passengers and 15,397 movements in 2015. Wikidata gives 553,482 passengers in 2024.
+  - Japan: Asahikawa (43.671, 142.447), 1,148,825 passengers and 8,045 movements in 2015. Wikidata gives 1,125,378 passengers in 2024.
+  - Japan: Tokachi-Obihiro (42.733, 143.217), 605,703 passengers and 13,273 movements in 2015. Wikidata gives 647,180 passengers in 2024.
+  - Japan: Kushiro (43.041, 144.193), 685,379 passengers and 10,043 movements in 2015. Wikidata gives 743,506 passengers in 2024.
+  - Japan: Memanbetsu (43.881, 144.164), 757,103 passengers and 10,221 movements in 2015. Wikidata gives 775,634 passengers in 2024.
+  - Japan: Monbetsu (44.304, 143.404), 71,802 passengers and 783 movements in 2015. Wikidata gives 71,114 passengers in 2024.
+  - Japan: Nemuro Nakashibetsu (43.578, 144.960), 197,245 passengers and 3,134 movements in 2015. Wikidata gives 216,304 passengers in 2024.
+  - Japan: Rishiri (45.242, 141.188), 61,333 passengers and 1,026 movements in 2024.
+  - Russia: Iturup (45.256, 147.956), 24,443 passengers in 2017 (Wikidata).
+  - Russia: Yuzhno-Kurilsk Mendeleyevo, Kunashir (43.961, 145.684), 24,348 passengers in 2017 (Wikidata).
+  - Japan: Rebun (45.455, 141.039): inside the box, but unused.
 - **Overflights:** Not found.
 - **Whales:** Western gray whales feeding off Sakhalin probably migrate through the strait [67]. Fewer than 20 gray whale sightings or strandings were recorded in Japan from 1990 to 2015 [67]. Count for the strait: not found.
 
@@ -358,6 +487,7 @@ How to read the figures:
   - Malaysia: Layang-Layang (Swallow Reef) (7.372, 113.842). Traffic not found.
   - Brunei, a neutral third country at the edge: Brunei International (4.945, 114.934). Traffic not found.
   - Vietnam: Cam Ranh (11.998, 109.219). 9,747,172 passengers in 2019.
+  - Philippines: Rancudo Airfield, Thitu Island (11.052, 114.283): inside the box, but has no scheduled civil flights.
 - **Overflights:** Not found.
 - **Whales:** Fin whales and a sperm whale were seen west of the Balabac Strait, at the south-east edge of the area, in 1999 [70]. Sightings in the Spratlys: not found.
 

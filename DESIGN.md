@@ -183,8 +183,8 @@ How it works:
 - **Flights.** Aircraft fly as flights from their base, at their cruising speed from the game. A flight goes out, does its work and comes home. On the ground its aircraft rearm and are made ready again in 4 hours. Patrols and fighters on guard stay over their zone for as long as their fuel allows after the way out and back. A fighter on guard far from its base stays only minutes.
 - **The air staff** sends the enemy's aircraft out every half hour, and those of the player's that the player has handed to it. The player's other aircraft fly only for their patrol zones or a strike ordered now.
 - **Patrol aircraft** are sent to waters no other patrol covers, nearest the objective first. One with no weapons against submarines keeps station as far back towards home as its radar allows. Their radar finds ships easily. Shore batteries hide among the coast's clutter, so each patrol has only a small chance of finding one. Patrol aircraft and helicopters with anti-submarine weapons fly over the area and hunt submarines within 15 km of their track plus their sonobuoys' reach, about 25 km for a P-3C. They only look: an enemy patrol that finds one of the player's submarines in a time jump stops the jump, and the game fights it.
-- **An air strike** goes to the most valuable zone where its side has lately seen enemy ships or shore sites. Half the fighters ready as it sets out go with it as escorts. Flights from several bases or carriers fly at speeds that bring them to the target together, and attack as one. A strike of missile carriers stops at its launch point, its shortest missile range from the target; one with bombs flies over the target. In a time jump the strike stops the jump before it arrives, and the game fights the attack. In the console app a strike that reaches its target turns for home.
-- **Air staffs never strike national sites on their own.** The computer strikes sites only in its planned raids. The player's aircraft strike one only when ordered to with `raid`.
+- **An air strike** goes to the most valuable zone where its side has lately seen enemy ships or shore sites. The computer sends the number of aircraft the target's defences call for, and waits until enough are ready. Half the fighters ready as it sets out go with it as escorts. Flights from several bases or carriers fly at speeds that bring them to the target together, and attack as one. A strike of missile carriers stops at its launch point, its shortest missile range from the target; one with bombs flies over the target. In a time jump the strike stops the jump before it arrives, and the game fights the attack. In the console app a strike that reaches its target turns for home.
+- **Air staffs never strike national sites on their own.** The computer strikes sites only in its planned raids. The player's aircraft strike one only when ordered to with `raid`. In a watched campaign the computer plans raids for both sides.
 - **Fighters** not sent as escorts guard their side's most valuable ships, or the objective, within 100 km of where they wait. A patrol that nears them in a time jump stops the jump, and the game fights it.
 - **Every aircraft lost costs its price**, and every missile fired costs money to replace.
 
@@ -226,7 +226,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 ### People
 
-- **Crews.** Every ship, aircraft and shore site needs a crew of its real size, such as 17 for a Komar or 353 for a Spruance. Aircraft also need ground crew. The nation has a pool of trained people. A new unit with no one to crew it waits in port, laid up. A reduced crew or reserve frees people for other ships.
+- **Crews.** Every ship, aircraft and shore site needs a crew of its real size, such as 17 for a Komar or 353 for a Spruance. Aircraft also need ground crew. The nation has a pool of trained people, set by its budget: about $197,000 a year for each person a rich navy keeps, scaled by pay, with 60% of them at sea. A starting navy, the player's included, must fit its crews in that pool. A new unit with no one to crew it waits in port, laid up. A reduced crew or reserve frees people for other ships.
 - **Training.** The nation trains a fixed number of people each year. The player cannot change it in peace. A navy that buys hulls faster than that runs out of crews, so cheap hulls in large numbers are no longer free.
 - **War call-ups.** In war the player can recall reservists once. They report within two weeks. The player can also call up conscripts for the rest of the war. Conscripts arrive after nine weeks of basic training, and lower the readiness of every crew while they make up part of it. The attacker does both when it starts the war.
 - **Losses.** Most of a sunk ship's crew survive and return to the pool.
@@ -236,7 +236,7 @@ Money is only one limit. Real navies were held back as much by people, docks, fu
 
 - **Running costs.** Each type has its own yearly cost. Royal Navy and US Navy figures give it for 12 ships, and US cost per flying hour for 9 aircraft. Other items are guessed from their crew size, at the median cost per crew member of the sourced ships, because people drive running costs. A Komar costs about $2.7m a year to run against a $7m price.
 - **Refits.** Every ship spends about a year in refit every four years, in its home port, as US ships did. After a refit its crew must work up again. In peace the player can put a refit off. The ship stays available, but its readiness falls the longer the refit is overdue. No refit starts in war.
-- **Age.** Maintenance costs more each year a ship gets older, as US overhaul costs rose about 6% a year faster than inflation. Ships are planned to serve 30 years, small craft 23 and aircraft 15. A unit serves on until its owner retires it. Each year past its planned life it costs 5% more to run, and the readiness its crew can reach falls by 5%. The computer retires an old unit when a new one of its kind arrives to replace it.
+- **Age.** Maintenance costs more each year a ship gets older, as US overhaul costs rose about 6% a year faster than inflation. Ships are planned to serve 30 years, small craft 23, fighters and helicopters 15, and bombers and patrol aircraft 30. A unit serves on until its owner retires it. Its running cost grows 2% a year from half its planned life, as US aircraft costs grew 1% to 4% a year with age. Each year past its planned life, the readiness its crew can reach falls by 5%. The computer retires an old unit when a new one of its kind arrives to replace it.
 - **Deficit.** A side whose treasury falls below zero cuts crews until its income covers its running costs, its payments and the deficit spread over 2 years. Full crews are reduced first, then reduced crews go to reserve. Units past their life go first. The player is told which crews were cut.
 - **Reserve.** A ship in reserve keeps 15% of its crew and costs 15% of its running cost. It takes about ten months to work back up to full readiness.
 - **Docks and repair.** Light damage is mended in port in about six days, as HMS Plymouth's was in 1982. Heavy damage needs a dry dock and takes over a year, as USS Stark's did. The player has 3 docks able to take a frigate, as Argentina had. The most valuable ships go first, and the rest wait.
@@ -296,17 +296,45 @@ You cannot fix a bad doctrine by controlling every ship during the battle.
 
 An enemy is not a full copy of the player's economy. Each generated enemy has:
 
-1. **A budget and a doctrine,** for example carrier-led, submarine-heavy or coastal defence. The doctrine sets what it buys.
-2. **A purchase plan that reacts to yours.** If you buy submarines, it buys more anti-submarine ships within a year or two. It plans one purchase at a time: the role of its doctrine furthest below its share, and one of the dearest classes for that role it could run, crew and have built within 3 years. It saves until the payments fit its income, then orders. Its fleet and orders may cost at most 70% of its income to run.
-3. **A fleet that keeps together.** In war its main force gathers before it sails and moves in escorted groups. Carriers and supply ships stay behind it. Submarines spread out. Small raids and probes sail beside it. How often they do depends on the admiral's nature.
+1. **A budget and a doctrine.** The doctrine is the war the navy planned for, such as bastion defence, sea control or a missile-boat war against a neighbour. It sets what the navy buys. You can choose it at setup, or leave it to chance.
+2. **A purchase plan that reacts to yours.** If you buy submarines, it buys more anti-submarine forces; if you buy anti-ship missiles, more air cover; if you lay or can lay mines on its route, enough minesweepers to clear its lane in 15 days once it holds the sea, as at Wonsan in 1950. Each need moves a tenth of the way to what it sees each month. It plans one purchase at a time: what adds most to its fleet for the money, running cost and crews it takes, among classes it could have built within 3 years. It saves until the payments fit its income, then orders. Its fleet and orders may cost at most 70% of its income to run.
+3. **A war plan from its doctrine.** The attacker looks for the enemy, wears it down, advances when the odds are good, and holds what it takes. Its doctrine sets how much it holds back, what it risks, and how it uses carriers, boats, submarines and aircraft. The defender's doctrine sets where it waits and at what odds it sails. The design is in docs/war-staff.md.
 4. **An attack decision based on cost.** Each month it compares the cost of attacking with what it would gain.
 5. **Tension events** that move the war date earlier or later.
 
-Every attacker doctrine spends 5% on anti-air sites. Doctrines built round small ships also spend 5% on shore missile batteries: the missile-boat, submarine and balanced navies. The computer places each new site when it arrives, on either side:
+Both starting navies come from hand-made fleets, in tools/fleets.csv. Each doctrine has a fleet at each starting value, from $1.5bn to $12bn, built from Western classes and from Eastern ones. A fleet applies its doctrine's theory, not the force a real navy could afford: a larger budget buys more of that theory, in the order the doctrine sets. A Bastion defence navy buys submarines and missile bombers first, and a surface strike group only at $9bn. A fleet costs no more than its starting value and fits the crews a navy of that size has. Money it leaves unspent goes into the treasury.
+
+- The computer follows the doctrine chosen at setup, or one drawn at random. It takes that doctrine's fleet from the bloc whose suppliers it gets on with best.
+- The player may start from any fleet their suppliers sell, change it, or start from scratch.
+
+The computer's later orders come from one planner. Its doctrine lists roles in order of priority, such as a submarine barrier, convoy escort, missile boats or shore batteries. Each role is sized from the doctrine's planned war: its planned opponent and real geography, such as the width of a strait or the length of a coast. The planner builds the planned opponent's navy by that opponent's own doctrine and suppliers, with the planning navy's budget times the real ratio between the two navies, such as 7.7 for the Soviet Pacific Fleet against Japan's in 1980. Roles the doctrine does not list still count for a little, in a general order, so a rich navy broadens its fleet. The planned war is not the war on this map. A navy built for anti-submarine war may meet an air force, as Britain did in 1982. Beside its roles, every navy buys what its own forces need:
+
+- escorts for its carriers, and for each group of about 6 warships or missile boats, protection from its own ships' missiles and one fighter station overhead;
+- an air wing for each carrier, by the deck's sourced mix;
+- scouts for missiles that reach past the ship's own radar, and supply ships for groups far from home.
+
+No role or need is ever met or unmet: each is valued on a smooth curve. Each unit fills the one role where it adds most. A class counts by what it does in that role, at the readiness its age allows, and only as often as it lives to fire against a defended group. So torpedo boats and bombers that must fly over the target count for little against modern defences, and missile boats and stand-off bombers count in full. Each campaign also draws a small taste for each class. The computer does not build its starting navy as a counter to yours: it is fixed before you commission yours.
+
+The computer places each new site when it arrives, on either side:
 
 - **An anti-air site** goes beside the computer's national site with the most value per anti-air site already covering it. It goes only where land lies within its missile's reach of that site.
-- **A shore missile battery,** or an anti-air site with no site to guard, goes on the side's own land nearest the objective.
-- **Sites at one spot** stand 1.5 km apart, round it.
+- **Shore launchers and coastal guns** stand in batteries of 4 at one firing position. Each new battery goes on the stretch of coast that covers the most valuable water not yet covered, with a clear line of fire over the sea. The approaches to the naval base count most, then other ports and the war's objective, then shipping lanes. Soviet coastal missiles defended "the approaches which led to major harbors and naval bases" (tools/research/coastal-defence.md).
+- **An anti-air site with no site to guard** goes on the side's own land nearest the objective.
+- **A radar** goes on the coast, 50 km from the side's other radars where there is room, starting nearest the objective.
+- **An airbase** goes inland, nearest the objective.
+
+The computer's surface ships serve in task groups, on either side it plays. Each group is one of the formations its doctrine buys by, such as a carrier battle group or a Soviet surface strike group, filled with the ships that do each job best. A ship stays with its group, and new ships replace losses. Orders go to whole groups. At sea each group sails as one formation, and groups sent to one area stand about 18 km apart. A group is one formation in port too, where each ship keeps its own berth. Its ships leave harbour one by one, and follow their leader once they are in open water. Submarines work alone.
+
+Aircraft serve in squadrons, on both sides. Each squadron has the name and markings of one of the game's own, such as VF-14 'Top Hatters', and lives at one air base:
+
+- **Fighters** go forward, towards the objective.
+- **Strike aircraft** go further back, where they still reach it.
+- **Bombers, and patrol, radar and jamming aircraft,** go to the rear.
+- **Helicopters** go near the naval base.
+
+Up to 3 squadrons of one type share a base. The fuller a base is, the less likely another squadron is to go there. Aircraft go home after each flight, and stand elsewhere only while their base is out of action. FLEET lists each air base's squadrons.
+
+No two things ashore overlap. Each takes up the ground its game model covers. The player cannot place a site on top of another either.
 
 ## Intelligence
 
@@ -326,7 +354,7 @@ Some leaks are deliberate lies. You can plant your own, such as parading fake mi
 
 Each supplier has:
 
-- **A catalogue** with its own prices and delivery times. No supplier sells nuclear-powered ships: none was exported between 1960 and 1985.
+- **A catalogue** with its own prices and delivery times. No supplier sells nuclear-powered ships during the campaign: none was exported between 1960 and 1985. A starting navy may have them, as it stands for decades of buying.
 - **Relationships with other suppliers.** Buying from one cools relations with its rivals, by degrees, not all or nothing.
 - **Conditions,** such as limits on where you may use its weapons, or a request for a naval base.
 - **Control of spare parts.** A supplier who disapproves of a side's war can stop sending parts and missiles, to either side. Its units then lose 0.4% of their readiness target each day, and their readiness falls with it.
@@ -384,10 +412,14 @@ A time jump stops when a warning comes in, when one of the player's sites is hit
 
 - **Control of the sea is the power to destroy.** A side controls an area of sea while it can destroy what enters it. Ships and shore missiles count wherever they can hit the area from: within their anti-ship missiles' range, or 6 hours' sailing for a ship or submarine. So do strike aircraft that can reach it, and mines. Sailing into an area does not take control of it. Removing the enemy's means to strike there does.
 - The other side's defences cut each threat down. Its fighters stop strike aircraft, less those the striker's escorts keep busy. Its ships' and sites' anti-air missiles shoot at bombers that fly overhead, and at missiles.
-- Each day, for each area, the model works out the damage each side could do to a ship that entered it, after the other side's defences. An area is controlled by one side only when the other's threat there is close to nothing. Otherwise it is contested.
+- Each day, for each area, the model works out the damage each side could do to a ship that entered it, after the other side's defences. Defences wear an attack down by degrees, so some of a large attack gets through. An area is controlled by one side only when the other could do little harm there: less than half a hit point a day, or 5% of that side's ships in the area if that is more. Otherwise it is contested. So a strong fleet can hold water that a lone ship cannot.
 - The attacker has a war aim, and a plan its navy follows to reach it. Every plan needs control of some area of sea for some time.
-- Outside pressure builds each day with the share of normal merchant sailings that do not sail, until a ceasefire is forced. Attacks on merchant ships and closing the lanes both keep sailings away.
-- A side can declare the lanes closed only on a map with shipping lanes. The closure keeps 95% of sailings away only while that side controls at least one lane area. When it controls none, ships sail again.
+- **Every merchant ship trades with someone.** Its route decides: ships bound for or leaving a defender port are the defender's trade, those of an attacker port the attacker's, and ships on a lane through the place are through traffic. Each side's own trade is a civilian side of its own in the tactical view, friendly to its navy and never under its orders. The player's own trade shows in the game's colour for friendly units the player does not command, so it is not mistaken for the player's warships. Half the ships of each side's trade fly its flag, and the rest foreign flags.
+- **Two declarations, on a map with shipping lanes.** A blockade stops ships bound for the enemy's ports, of every flag. An exclusion zone stops through traffic too, so only the declaring side's own trade sails. Either keeps 95% of what it covers away, but only while the declaring side controls at least one lane area alone. When it controls none, ships sail again. A declaration holds for the rest of the war.
+- **Ships still sailing are fair targets.** Under a blockade the enemy's trade is hostile to the declaring navy, and under an exclusion zone so is through traffic that sails in anyway, as intruders. Once identified, they show as hostile, and the game's AI engages them on weapons free. Through ships already under way when an exclusion zone is declared finish their passage, as a declaration gives notice.
+- **A hit costs by whose ship it was.** Each hit keeps more of that kind of trade away; a hit on through traffic keeps every kind away, as insurers rate the whole area. Suppliers blame the shooter, a quarter as much for enemy trade under its own declaration and half for an intruder in its exclusion zone. They also blame a side each day for the sailings its declaration keeps away.
+- **Trade is income, and income is will.** Half of each side's income comes with its trade, and falls with the share of its trade that does not sail. The defender's support and the attacker's will wear with that income lost, as with damaged sites. A distant power's income comes from home.
+- Outside pressure builds each day with the trade that does not sail, until a ceasefire is forced: through traffic in full, the two sides' own trade at half. A blockade so builds pressure slowly, and an exclusion zone fast.
 - An attacker that controls any area the defender's trade passes through halves the defender's trade income, whatever its plan.
 - In a ceasefire both sides repair and rearm, and the war resumes when it ends. The second forced ceasefire ends the war: the defender wins unless the attacker has met its aim by then.
 - The attacker wins by meeting its aim. The defender wins by making the attacker give up first, or by holding out until the second forced ceasefire.
@@ -422,7 +454,7 @@ Mines are limited by what limited them in real wars, not by a cap on numbers.
 - **Lanes.** The attacker sweeps a lane about 1 km wide and keeps to it. Only the mines in the lane matter to its warships, so a bigger field costs it more sweeping time rather than making every crossing fatal. One sweeper clears about 4.5 mines a day.
 - **Chance of a hit.** A ship hits a mine if one lies within its beam of its path. Wide ships are at more risk than narrow boats. What counts is the field's extent across the ship's track: a field 25 km long and 1 km wide is far deadlier to a ship sailing along it than across it.
 - **Fear does more than mines.** Merchant ships on a lane that crosses a field hit its mines. While a field is secret, they keep sailing. Once it is known, from a hit, from sweeping, or because its side declared it, most owners keep their ships away: a 2% risk per crossing keeps away about two thirds, a 5% risk nine in ten. At Haiphong in 1972, 36 mines kept all 27 merchant ships in port.
-- **Mines do not choose.** Trade kept away cuts the player's income and brings outside pressure for a ceasefire. Suppliers blame the side that laid a field for each merchant ship it hits, and every day for the trade its declared fields keep away.
+- **Mines do not choose.** Trade kept away cuts each side's income and brings outside pressure for a ceasefire. Suppliers blame the side that laid a field for each merchant ship it hits, and every day for the trade its declared fields keep away.
 - **Fleets avoid known fields.** A computer fleet stops short of a known enemy field where a ship's chance of a hit is above 5%. Its sweepers, if it has any, clear a lane before it goes on.
 
 Sources are in tools/research/mines.md.

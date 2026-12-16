@@ -12,7 +12,7 @@ NEW CAMPAIGN opens a setup screen before the campaign mission loads. It follows 
 4. **Opponent**, or **You play** for an attacker. One of two kinds, whose tooltip gives a distant power's home and passage:
    - **a neighbour**: the nation on the facing coast;
    - **a distant power**: a great power with no territory in the region. It fights from bases that allied host nations lend it, and from carriers and ships that sail in from outside the map.
-5. **Difficulty.** Ranks like Survivors' insignia. The five ranks give the larger side 2, 3, 4, 6 or 8 times the smaller side's budget and starting fleet. A higher rank is harder: a defender faces the larger multiple, and an attacker gets the smaller one, so a Lieutenant attacks with 8 times the defender's budget. The middle rank, 4 times, is the default. These multiples are a design choice.
+5. **Starting fleets.** The player chooses their own starting fleet and the opponent's, each $1.5bn, $3bn, $4.5bn, $6bn, $9bn or $12bn. Any pair is allowed: a stomp, an escape from a much larger navy, or an even fight. Each side's yearly budget is $400m for each $1.5bn of fleet. A $1.5bn navy pays a small country's wages; larger ones pay full wages. The default is $1.5bn against $6bn.
 6. **Starting tension.** For a defender only, from DEFCON 6 to DEFCON 1. An attacker starts the war when they choose, so they do not see this choice. DEFCON 6 is the default. All the figures are design choices:
 
    | DEFCON | When war starts |
