@@ -1,85 +1,143 @@
 # Sacred Defence
 
-Sacred Defence is a naval strategy campaign for Sea Power. You run a small nation's navy for years before a war you cannot avoid. You decide what to buy, how to crew it and where to station it. Then the war tests whether you spent well. [DESIGN.md](DESIGN.md) describes the game.
+**A Cold War naval strategy campaign mod for *Sea Power: Naval Combat in the Missile Age*.**
 
-This repository holds the campaign rules, a console app for testing them, and the Sea Power mod.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0%20%7C%20netstandard2.1-512BD4.svg)](https://dotnet.microsoft.com/)
 
-## Parts
+You run a nation's navy for years before a war you cannot avoid. You decide what to buy, how to crew it, what munitions to stockpile, and where to station it. Then the war plays out in *Sea Power* with what you built—testing whether you spent well, not only whether you fight well.
 
-- `src/SacredDefence.Rules`: the campaign rules. It has no game code, so the console app and the mod can both use it.
-- `src/SacredDefence.Mod`: the Sea Power mod. It builds the rules into its own DLL.
-- `src/SacredDefence.Cli`: the console app. It runs scripted strategies, or lets you play by hand.
-- `tools/catalogue.py`: builds `model/catalogue.json`, the list of what a navy can buy. It reads prices from `tools/costs.csv`, build times from `tools/items.csv`, and weapons and sizes from the game's files.
-- `tools/research`: the sources behind prices and build times.
+> *In 1982, an Exocet missile costing about $200,000 sank HMS Sheffield, a destroyer that cost £23m in 1975. That is the kind of trade Sacred Defence is about.*
 
-## Run it
+---
 
-You need the .NET 8 SDK.
+## Highlights
 
-1. Compare the scripted strategies over 500 campaigns each:
+- **25 real-world theatres** — Chokepoints, trade routes, archipelagos, and flashpoints built with game-drawn depths, shipping lanes, civilian traffic, and airways.
+- **Play either side** — Defend as a smaller coastal nation against a hostile neighbour, attack as a larger neighbour or distant power, or let the computer play both sides in spectator mode.
+- **Researched 1960–1985 equipment** — Ships, submarines, aircraft, shore sites, and weapons use researched real-world prices and build times across West, East, and non-aligned suppliers, including depreciating second-hand hulls.
+- **One continuous Sea Power mission** — The entire campaign runs directly in Sea Power's Tactical View. Native waypoints, formations, patrols, weapons, time compression, and saves all work as usual, alongside custom time-jump buttons (24h, week, month) and four campaign management windows.
+- **Doctrine-driven AI & War Staff** — Computer navies build whole formations to fit their doctrine and planned war, then fight using a phased war plan, XO ship orders, Air Staff, and tactical controls for aircraft, helicopters, submarines, emissions, and magazines.
 
-   ```
-   dotnet run --project src/SacredDefence.Cli -c Release -- sweep 500
-   ```
+---
 
-2. Play a campaign by hand. Give a number to replay the same campaign:
+## Playing in Sea Power
 
-   ```
-   dotnet run --project src/SacredDefence.Cli -c Release -- play 42
-   ```
+### Requirements
 
-3. After editing the starting fleets in `tools/fleets.csv`, write them into the rules and check each one's cost and crew:
+- *Sea Power: Naval Combat in the Missile Age*
+- [Anchor Chain](https://github.com/SeaPower-Modding) or Keel (required for code mods)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (to build from source)
 
-   ```
-   python tools/fleets.py
-   dotnet run --project src/SacredDefence.Cli -c Release -- fleets
-   ```
+### Build & Install
 
-## Play it in Sea Power
+1. Build and deploy the mod into your Sea Power installation:
 
-The mod needs Sea Power with Anchor Chain or Keel, as other code mods do.
-
-1. Build and copy the mod into the game:
-
-   ```
+   ```bash
    dotnet build src/SacredDefence.Mod -c Release
    ```
 
-   This copies `SacredDefence.dll`, `catalogue.json` and `_info.ini` to `Sea Power_Data\StreamingAssets\SacredDefence`. Pass `-p:SeaPowerDir=...` if the game is not in `D:\SteamLibrary\steamapps\common\Sea Power`.
-2. Turn on Sacred Defence in the game's Mods menu, then restart the game.
-3. Press NEW CAMPAIGN under SACRED DEFENCE, on the right of the main menu. CONTINUE loads the campaign saved last.
-4. On the setup screen, choose:
-   - a region: one of 25 real seas, grouped as chokepoints, trade routes, archipelagos and flashpoints;
-   - a role: defend as the smaller nation, or attack as the larger neighbour or a distant power;
-   - your nation: one of the two invented nations on its coasts, or for a distant power its host;
-   - your starting fleet and the opponent's, each $1.5bn, $3bn, $4.5bn, $6bn, $9bn or $12bn, in any pair, with a yearly budget of $400m for each $1.5bn;
-   - an alignment: West, East or non-aligned, which sets which suppliers sell to you;
-   - "Computer plays both sides", to watch the computer play the defender against the attacker. The defender's ships sail only on XO orders and its aircraft fly only for the Air Staff, so the campaign shows how well those work. Choose the defender's starting navy as usual, then press START and unpause. The campaign jumps a month at a time in peace. In war it lets the game fight while the sides are in contact and jumps a day once contact has been broken for 30 minutes. Pause the game to stop it.
+   This copies `SacredDefence.dll`, `catalogue.json`, and `_info.ini` to `Sea Power_Data\StreamingAssets\SacredDefence`.
 
-   Press NEXT.
-5. Commission your starting navy. Start from a doctrine's fleet in the "Your navy" list and change it, or start from scratch. Press START. The campaign opens as one Sea Power mission, with both navies at their ports and airfields.
-6. Play it with the game's own controls. Waypoints, formations, patrols, weapons and the time panel all work as in any mission. Time runs at the game's own speeds. The buttons under the speed buttons jump 24 hours, a week or a month.
-7. Use the four buttons at the top of the screen, under the compass. Each opens a window:
-   - SHIPYARD has two tabs. BUILDER buys ships, submarines, aircraft and shore sites, and lists what is on order. SECOND-HAND buys hulls that suppliers offer each January. A ship loses 8.4% of its value each year, so an older hull is cheaper. The USSR and China also give a discount, and are paid monthly over 10 years. A used hull arrives due for a refit.
-   - STORES orders war stock of missiles and torpedoes, and mines.
-   - FLEET renames your ships, sets each unit's crew, puts off or allows its refit, and gives a minelayer its field.
-   - GOVERNMENT sets the budget and intelligence spending, and holds the war measures.
-8. Let time run. Each 30 days the campaign keeps its accounts, and new ships appear at the home port. A defender's war starts when the opponent decides. An attacker starts it with DECLARE WAR on the GOVERNMENT page. The two sides then turn hostile.
-9. Save with the game's own save. Each save keeps a copy of the campaign beside it, and loading the save puts the campaign back as it was.
+   If your game is not installed in `D:\SteamLibrary\steamapps\common\Sea Power`, pass its path:
 
-The campaign is saved after every order in `campaign.txt`, in the game's data folder under `SacredDefence`.
+   ```bash
+   dotnet build src/SacredDefence.Mod -c Release -p:SeaPowerDir="C:\Path\To\Sea Power"
+   ```
 
-## Rebuild the catalogue
+2. Enable **Sacred Defence** in Sea Power's **Mods** menu, then restart the game.
 
-Run this after changing `tools/costs.csv` or `tools/items.csv`. It needs Python 3 and Sea Power installed:
+### Starting a Campaign
 
+1. On the main menu, press **NEW CAMPAIGN** under **SACRED DEFENCE** (or **CONTINUE** to resume the last saved campaign).
+2. On the **Setup** screen, configure:
+   - **Region:** one of 25 real-world seas grouped into chokepoints, trade routes, archipelagos, and flashpoints.
+   - **Role:** defend as the smaller nation, or attack as the larger neighbour or a distant power.
+   - **Nation:** one of the two invented nations on the region's coasts, or the host nation for a distant power.
+   - **Starting fleets:** choose both your starting fleet and your opponent's (`$1.5bn`, `$3bn`, `$4.5bn`, `$6bn`, `$9bn`, or `$12bn` in any pair), with an annual budget of `$400m` per `$1.5bn`.
+   - **Alignment:** West, East, or non-aligned—determining which foreign suppliers will sell to you.
+   - **Computer plays both sides (optional):** watch the AI defender (running only on XO orders and Air Staff) fight the AI attacker. In peace it jumps a month at a time; in war it runs live during contact and jumps a day once contact is broken for 30 minutes. Pause to stop.
+3. On the **Commission** screen, build your starting navy from scratch or start from a doctrine preset and customize it, then press **START**.
+
+### In-Game Controls & Windows
+
+The campaign runs in the Tactical View with all standard Sea Power controls, plus time-jump buttons (24 hours, 1 week, 1 month) under the speed controls and four campaign windows under the compass:
+
+| Window | Purpose |
+| :--- | :--- |
+| **SHIPYARD** | **BUILDER** orders new ships, submarines, aircraft, and shore sites (and tracks orders in progress). **SECOND-HAND** offers used hulls each January—hulls depreciate 8.4% per year and arrive due for refit; Soviet and Chinese offers include a discount paid monthly over 10 years. |
+| **STORES** | Order war stocks of missiles, torpedoes, and naval mines. |
+| **FLEET** | Rename ships, assign crews, defer or allow refits, and assign minefields to minelayers. |
+| **GOVERNMENT** | Set budgets and intelligence spending, enact war measures, and (as an attacker) declare war. |
+
+Accounts settle and completed ships arrive at your home port every 30 days. Defenders enter war when the opponent decides to strike; attackers start the war via **DECLARE WAR** on the **GOVERNMENT** page.
+
+Use Sea Power's normal save system—each save stores a matching copy of the campaign state alongside it. The active campaign is also saved after every order to `campaign.txt` under the game's `SacredDefence` data folder.
+
+---
+
+## Console App (CLI)
+
+The campaign rules have no Unity or Sea Power dependencies and can be run directly in a terminal with the .NET 8 SDK:
+
+```bash
+# Compare scripted strategies across 500 campaigns each
+dotnet run --project src/SacredDefence.Cli -c Release -- sweep 500
+
+# Play a campaign interactively (pass a seed number to replay the same campaign)
+dotnet run --project src/SacredDefence.Cli -c Release -- play 42
+
+# Check starting fleet costs and crew requirements after editing tools/fleets.csv
+python tools/fleets.py
+dotnet run --project src/SacredDefence.Cli -c Release -- fleets
 ```
+
+---
+
+## Repository Structure
+
+| Path | Description |
+| :--- | :--- |
+| `src/SacredDefence.Rules` | Core campaign rules, fleet planner, war staff, navigation, and generated world/theatre data (`netstandard2.1`, zero game dependencies). |
+| `src/SacredDefence.Mod` | The Sea Power mod (Harmony patches, NoesisGUI XAML views, tactical controls, map overlays, and spectator mode). Compiles `SacredDefence.Rules` into a single DLL. |
+| `src/SacredDefence.Cli` | Console runner for strategy sweeps, fleet checks, and text-mode play. |
+| `model/catalogue.json` | Generated catalogue of purchasable ships, submarines, aircraft, weapons, and shore sites. |
+| `tools/` | CSV data tables and Python generators for the catalogue, starting fleets, ports, passages, airways, traffic, and terrain depths. |
+| `tools/research/` | Sourced historical research behind equipment prices, build times, budgets, force mixes, and doctrine assumptions. |
+| `docs/` | Architecture and design notes for the tactical campaign, fleet planners, war staff, setup screen, and peacetime tasks. |
+
+---
+
+## Rebuilding Data & Catalogue
+
+After editing `tools/costs.csv` or `tools/items.csv`, regenerate `model/catalogue.json` (requires Python 3 and a local Sea Power installation):
+
+```bash
 python tools/catalogue.py
 ```
 
-If the game is not in `D:\SteamLibrary\steamapps\common\Sea Power`, set `SEAPOWER_DIR` to its folder.
+Set `SEAPOWER_DIR` if Sea Power is not installed in `D:\SteamLibrary\steamapps\common\Sea Power`.
 
-## Figures
+### Note on Figures
 
-- Prices and build times are researched, with sources. A figure marked `guess` has no source and should be replaced when one is found.
-- Everything in `src/SacredDefence.Rules/Tuning.cs` is a modelling assumption, set so the campaign plays well. None of it is a researched fact.
+- **Researched data:** Prices and build times in `tools/` are researched from historical sources documented in `tools/research/`. Entries marked `guess` lack a source and are intended to be replaced as sources are found.
+- **Game balance:** Everything in [`src/SacredDefence.Rules/Tuning.cs`](src/SacredDefence.Rules/Tuning.cs) is a modelling assumption tuned for gameplay, not a researched historical fact.
+
+---
+
+## Documentation
+
+- [DESIGN.md](DESIGN.md) — Core game design, aims, theatres, and rules
+- [LIMITS.md](LIMITS.md) — Known engine and mod limits
+- [docs/tactical-war.md](docs/tactical-war.md) — Running the campaign in the Tactical View
+- [docs/war-staff.md](docs/war-staff.md) — How the computer plans and fights a war
+- [docs/formation-planner.md](docs/formation-planner.md) — Formation-based fleet building
+- [docs/computer-navies.md](docs/computer-navies.md) — Computer navy construction design
+- [docs/setup-screen.md](docs/setup-screen.md) — New campaign setup flow
+- [docs/peacetime-tasks.md](docs/peacetime-tasks.md) — Peacetime navy tasks
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
