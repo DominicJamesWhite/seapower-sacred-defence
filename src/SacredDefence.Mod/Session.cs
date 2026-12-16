@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -114,16 +115,16 @@ static class Session
     static IEnumerable<string> Header(int seed) => new[]
     {
         $"seed {seed}", $"theatre {scenario.Theatre}", $"side {(scenario.PlayerIsA ? "a" : "b")}",
-        $"rank {scenario.Difficulty}", $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
-        $"role {(scenario.PlayAttacker ? "attacker" : "defender")}", $"fleet {(scenario.OwnFleet ? "own" : "random")}",
+        FormattableString.Invariant($"fleets {scenario.PlayerStartFleet} {scenario.NeighbourStartFleet}"), $"align {scenario.Alignment}", $"opponent {scenario.Opponent}",
+        $"role {(scenario.PlayAttacker ? "attacker" : "defender")}",
         $"tension {scenario.Defcon}", $"weather {(scenario.SeaData ? "seas" : scenario.PeaceWeather ? "daily" : "war")}",
-    };
+    }.Concat(scenario.SpareMinelayers ? new[] { "minelayers few" } : Array.Empty<string>()).Concat(scenario.SpacedSites ? new[] { "sites spaced" } : Array.Empty<string>()).Concat(scenario.Squadrons ? new[] { "squadrons on" } : Array.Empty<string>()).Concat(scenario.TaskGroups ? new[] { "taskgroups on" } : Array.Empty<string>()).Concat(scenario.Spectate ? new[] { "watch on" } : Array.Empty<string>());
 
     /// <summary>The choices in a save's header, and how many lines the header takes. Saves from before the setup screen
-    /// have only a theatre line, and their player is on side B at the middle rank.</summary>
+    /// have only a theatre line: their player is on side B, with a $1.5bn fleet against $6bn.</summary>
     static Scenario ReadHeader(string[] saved, out int length)
     {
-        var s = new Scenario { PeaceWeather = false, SeaData = false }.WithDefcon(0);
+        var s = new Scenario { PeaceWeather = false, SeaData = false, SpareMinelayers = false, SpacedSites = false, Squadrons = false, TaskGroups = false }.WithDefcon(0);
         length = 1;
         for (; length < saved.Length; length++)
         {
@@ -131,15 +132,25 @@ static class Session
             if (parts.Length < 2) break;
             if (parts[0] == "theatre") s.Theatre = parts[1];
             else if (parts[0] == "side") s.PlayerIsA = parts[1] == "a";
-            else if (parts[0] == "rank") s.WithDifficulty(int.Parse(parts[1]));
+            else if (parts[0] == "rank") s.WithSavedRank(int.Parse(parts[1]));
+            else if (parts[0] == "fleets")
+            {
+                var v = parts[1].Split(' ');
+                s.WithStartingFleets(double.Parse(v[0], CultureInfo.InvariantCulture), double.Parse(v[1], CultureInfo.InvariantCulture));
+            }
             else if (parts[0] == "align") s.Alignment = (Alignment)Enum.Parse(typeof(Alignment), parts[1]);
             else if (parts[0] == "opponent") s.Opponent = (Opponent)Enum.Parse(typeof(Opponent), parts[1]);
             else if (parts[0] == "role") s.PlayAttacker = parts[1] == "attacker";
-            else if (parts[0] == "fleet") s.OwnFleet = parts[1] == "own";
             // Saves with no tension line, or the earlier defcon line, keep the timing they were played with.
             else if (parts[0] == "tension") s.WithDefcon(int.Parse(parts[1]));
             else if (parts[0] == "defcon") { }
             else if (parts[0] == "weather") (s.PeaceWeather, s.SeaData) = (parts[1] != "war", parts[1] == "seas");
+            // The computer plays both sides: see Scenario.Spectate.
+            else if (parts[0] == "minelayers") s.SpareMinelayers = parts[1] == "few";
+            else if (parts[0] == "sites") s.SpacedSites = parts[1] == "spaced";
+            else if (parts[0] == "squadrons") s.Squadrons = parts[1] == "on";
+            else if (parts[0] == "taskgroups") s.TaskGroups = parts[1] == "on";
+            else if (parts[0] == "watch") s.Spectate = parts[1] == "on";
             else break;
         }
         return s;

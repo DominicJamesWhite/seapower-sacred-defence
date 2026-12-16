@@ -13,7 +13,7 @@ namespace SacredDefence.Mod;
 
 /// <summary>
 /// The new campaign's setup screen, shown in the game's menu in place of the main menu as the Survivors screen is: the
-/// region, then the chosen region's map, then your role, your nation, the rank and the alignment. NEXT makes the campaign and opens the
+/// region, then the chosen region's map, then your role, your nation, both starting fleets and the alignment. NEXT makes the campaign and opens the
 /// second page, CommissionScreen, where the player commissions their starting navy before it loads. The choices are kept while the game runs.
 /// </summary>
 public sealed class SetupScreen : Observable, IMenuSystemPage
@@ -31,8 +31,23 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     public string NationHeading { get; private set; }
     public string OpponentHeading { get; private set; }
     public List<OpponentRow> Opponents { get; private set; }
-    public List<RankTab> Ranks { get; private set; }
+    /// <summary>The starting fleets the player may choose for themselves, and for the opponent.</summary>
+    public List<FleetTab> YourFleets { get; private set; }
+    public List<FleetTab> OpponentFleets { get; private set; }
     public List<AlignmentRow> Alignments { get; private set; }
+    /// <summary>The opponent's doctrines for the dropdown: Random first, then every doctrine, with the navy it is based on.
+    /// Doctrines with weak sources say so.</summary>
+    public List<string> Doctrines { get; private set; }
+    /// <summary>The dropdown's choice: 0 for Random.</summary>
+    public int DoctrineIndex
+    {
+        get => doctrine == null ? 0 : Math.Max(0, DoctrineNames().IndexOf(doctrine) + 1);
+        set => doctrine = value <= 0 ? null : DoctrineNames().ElementAtOrDefault(value - 1);
+    }
+    /// <summary>Whether classes that were never built, such as the Orel carrier, are in the campaign.</summary>
+    public bool WhatIf { get => whatIf; set => whatIf = value; }
+    /// <summary>Whether the computer plays both sides, for the player to watch. The player's side is then the defender.</summary>
+    public bool Watch { get => watch; set => watch = value; }
     public List<DefconTab> Tensions { get; private set; }
     /// <summary>Only a defender chooses the starting tension: an attacker starts the war when they choose.</summary>
     public Visibility TensionVisibility => attack ? Visibility.Collapsed : Visibility.Visible;
@@ -47,10 +62,14 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     /// <summary>Whether the defender's coast is side A, whichever role the player takes.</summary>
     static bool playerIsA;
     static bool attack;
-    static int rank = 2;
+    static bool whatIf, watch;
+    /// <summary>The player's starting fleet and the opponent's, in millions.</summary>
+    static double yourFleet = 1500, opponentFleet = 6000;
     static int defcon = 6;
     static Alignment alignment = Alignment.NonAligned;
     static Opponent opponent = Opponent.Neighbour;
+    /// <summary>The opponent's doctrine by name, or null for one drawn.</summary>
+    static string doctrine;
     static readonly Dictionary<string, ImageSource> maps = new Dictionary<string, ImageSource>();
 
     object fallback;
@@ -60,9 +79,6 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
     {
         ("chokepoint", "Chokepoints"), ("trade", "Trade routes"), ("archipelago", "Archipelagos"), ("flashpoint", "Flashpoints"),
     };
-
-    /// <summary>The ranks' names. Rank 2, the middle, is the default.</summary>
-    static readonly string[] RankNames = { "Lieutenant", "Lieutenant Commander", "Commander", "Captain", "Rear Admiral" };
 
     SetupScreen()
     {
@@ -91,8 +107,10 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
             starting = true;
             Changed(nameof(StartText));
             ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
-            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attack, OwnFleet = true }
-                .WithRank(rank).WithDefcon(defcon));
+            // Watched, the computer plays the defender for the player, whichever role is chosen.
+            bool attacks = attack && !watch;
+            Session.New(new Scenario { Theatre = Place.Name, PlayerIsA = playerIsA, Alignment = alignment, Opponent = opponent, PlayAttacker = attacks, Doctrine = doctrine, WhatIf = whatIf, Spectate = watch }
+                .WithStartingFleets(attacks ? opponentFleet : yourFleet, attacks ? yourFleet : opponentFleet).WithDefcon(defcon));
             // The second page, where the player commissions their starting navy, then loads the campaign.
             starting = false;
             Changed(nameof(StartText));
@@ -173,23 +191,8 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
                     $"{named[i].Name}: from {h.Name}, {h.Nm:N0} nm, {Campaign.PassageDaysFor(h.Nm)} days")).ToList(),
                 opponent == Opponent.DistantPower, () => Choose(() => opponent = Opponent.DistantPower)));
         }
-        var basis = new Scenario();
-        Ranks = Enumerable.Range(0, Scenario.OpponentMultiples.Length).Select(r =>
-        {
-            int chosen = r;
-            var s = new Scenario { PlayAttacker = attack }.WithRank(r);
-            return new RankTab(RankNames[r], r + 1, attack
-                ? new List<string>
-                {
-                    $"Your budget {Bn(s.NeighbourBudget)} a year, against the defender's {Bn(basis.PlayerBudget)}",
-                    $"Your starting fleet {Bn(s.NeighbourStartFleet)}, against the defender's {Bn(basis.PlayerStartFleet)}",
-                }
-                : new List<string>
-                {
-                    $"Opponent's budget {Bn(s.NeighbourBudget)} a year, against your {Bn(basis.PlayerBudget)}",
-                    $"Opponent's starting fleet {Bn(s.NeighbourStartFleet)}, against your {Bn(basis.PlayerStartFleet)}",
-                }, r == rank, () => Choose(() => rank = chosen));
-        }).ToList();
+        YourFleets = StartingFleet.Values.Select(v => new FleetTab(v, v == yourFleet, () => Choose(() => yourFleet = v))).ToList();
+        OpponentFleets = StartingFleet.Values.Select(v => new FleetTab(v, v == opponentFleet, () => Choose(() => opponentFleet = v))).ToList();
         Alignments = new[] { Alignment.NonAligned, Alignment.West, Alignment.East }
             .Select(a => new AlignmentRow(a, a == alignment, () => Choose(() => alignment = a))).ToList();
         Tensions = Enumerable.Range(1, Scenario.DefconTimings.Length - 1).Reverse().Select(level =>
@@ -205,11 +208,15 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
                 };
             return new DefconTab(level, DefconNames[level - 1], effects, level == defcon, () => Choose(() => defcon = level));
         }).ToList();
+        Doctrines = new[] { "Random" }.Concat(NavyDoctrine.All.Select(d => $"{d.Name} ({d.Basis}{(d.Weak ? ", weak sources" : "")})")).ToList();
         Message = "";
-        foreach (var name in new[] { nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
-                     nameof(Roles), nameof(Nations), nameof(NationHeading), nameof(OpponentHeading), nameof(Opponents), nameof(Ranks), nameof(Alignments), nameof(Tensions), nameof(TensionVisibility), nameof(Message) })
+        foreach (var name in new[] { nameof(Doctrines), nameof(DoctrineIndex), nameof(Regions), nameof(RegionName), nameof(RegionKind), nameof(Map), nameof(Facts),
+                     nameof(Roles), nameof(Nations), nameof(NationHeading), nameof(OpponentHeading), nameof(Opponents), nameof(YourFleets), nameof(OpponentFleets), nameof(Alignments), nameof(Tensions), nameof(TensionVisibility), nameof(Message) })
             Changed(name);
     }
+
+    /// <summary>The names of the doctrines the computer may follow, on either side.</summary>
+    static List<string> DoctrineNames() => NavyDoctrine.All.Select(d => d.Name).ToList();
 
     /// <summary>What each starting tension means, by its number less one.</summary>
     static readonly string[] DefconNames =
@@ -227,8 +234,8 @@ public sealed class SetupScreen : Observable, IMenuSystemPage
         ? (months == 12 ? "1 year" : $"{months / 12} years")
         : (months == 1 ? "1 month" : $"{months} months");
 
-    static string Bn(double millions) => millions >= 950
-        ? string.Format(CultureInfo.InvariantCulture, "${0:0.0}bn", millions / 1000)
+    internal static string Bn(double millions) => millions >= 950
+        ? string.Format(CultureInfo.InvariantCulture, "${0:0.#}bn", millions / 1000)
         : string.Format(CultureInfo.InvariantCulture, "${0:0}m", millions);
 
     // The map's colours: the game's dark sea, its own land in the theatre's light grey, the opponent's in a dull red.
@@ -408,22 +415,25 @@ public sealed class OpponentRow
     }
 }
 
-/// <summary>A rank to play at, shown as a shoulder board with one stripe more for each rank, and what it gives the opponent.</summary>
-public sealed class RankTab
+/// <summary>A starting fleet to choose, in millions, with the yearly budget and crews that come with it.</summary>
+public sealed class FleetTab
 {
     public string Name { get; }
-    public Geometry Stripes { get; }
     public List<string> Effects { get; }
     public bool Selected { get; }
     public ICommand Command { get; }
 
-    internal RankTab(string name, int stripes, List<string> effects, bool selected, Action choose)
+    internal FleetTab(double fleet, bool selected, Action choose)
     {
-        Name = name;
-        // Gold bars across the board, from its square end, 5 wide with 3 between.
-        var bars = Enumerable.Range(0, stripes).Select(i => FormattableString.Invariant($"M{10 + i * 8},4 L{15 + i * 8},4 L{15 + i * 8},22 L{10 + i * 8},22 Z"));
-        Stripes = Geometry.Parse(string.Join(" ", bars));
-        Effects = effects;
+        double budget = fleet * Scenario.BudgetPerFleetValue, pay = Tuning.PayLevelFor(fleet);
+        Name = SetupScreen.Bn(fleet);
+        Effects = new List<string>
+        {
+            $"Starting fleet {SetupScreen.Bn(fleet)}",
+            $"Budget {SetupScreen.Bn(budget)} a year",
+            FormattableString.Invariant($"About {budget / (Tuning.SpendPerPerson * pay) * Tuning.SeaGoingShare:N0} sea-going crew"),
+            pay < 1 ? "A small country's wages" : "A rich country's wages",
+        };
         Selected = selected;
         Command = new DelegateCommand(_ => choose());
     }

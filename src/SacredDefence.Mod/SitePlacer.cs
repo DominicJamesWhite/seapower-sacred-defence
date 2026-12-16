@@ -10,7 +10,7 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// The map tool that puts one of the player's shore sites on the map, as the game's own map tools work:
 /// <list type="bullet">
-/// <item>The cursor shows a dot over the player's own land, where a site may stand, and the game's unavailable cursor elsewhere.</item>
+/// <item>The cursor shows a dot over the player's own land, where the site has room to stand, and the game's unavailable cursor elsewhere.</item>
 /// <item>A left click on the player's land places the site there, or moves it, and ends the tool.</item>
 /// <item>A right or middle click, or Escape, ends the tool without placing.</item>
 /// </list>
@@ -37,12 +37,17 @@ sealed class SitePlacer : InteractionState
 
     public override HitTestResultBehavior MouseAction(object v, RoutedEventArgs args, GeoPosition at, MapBase map, ref bool handled)
     {
-        bool land = OnOwnLand(at);
+        var c = Session.Commands?.Campaign;
+        var unit = c?.Human.Units.FirstOrDefault(u => u.Id == unitId);
+        if (unit == null || c.Theatre.Nav() == null) return base.MouseAction(v, args, at, map, ref handled);
+        var (x, y) = c.Theatre.KmOf(at._latitude, at._longitude);
+        var why = c.WhyNotStand(unit, x, y);
         if (args is MouseButtonEventArgs click)
         {
             if (click.LeftButton == MouseButtonState.Pressed)
             {
-                if (land)
+                if (why != null) Shipyard.Say(why);
+                else
                 {
                     var said = Session.Answer(FormattableString.Invariant($"site {unitId} {at._latitude:0.#####}:{at._longitude:0.#####}"));
                     Shipyard.Say(said.LastOrDefault() ?? "");
@@ -58,7 +63,7 @@ sealed class SitePlacer : InteractionState
                 return HitTestResultBehavior.Stop;
             }
         }
-        else CursorName = land ? "dot" : "unavailable";
+        else CursorName = why == null ? "dot" : "unavailable";
         return base.MouseAction(v, args, at, map, ref handled);
     }
 
@@ -70,14 +75,5 @@ sealed class SitePlacer : InteractionState
             return true;
         }
         return base.KeyAction(args);
-    }
-
-    /// <summary>Whether a point is on the player's own land, where the rules let a shore site stand.</summary>
-    static bool OnOwnLand(GeoPosition at)
-    {
-        var c = Session.Commands?.Campaign;
-        if (c?.Theatre.Nav() == null) return false;
-        var (x, y) = c.Theatre.KmOf(at._latitude, at._longitude);
-        return c.OnHumanLand(x, y);
     }
 }

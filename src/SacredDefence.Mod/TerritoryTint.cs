@@ -70,30 +70,40 @@ sealed class TerritoryTint : MapRenderable
             foreach (var sources in addedTo) sources.Remove(shown);
         addedTo.Clear();
         shown = null;
-        if (feature != null) MapDisplayState.Tactical.Features.All.Remove(feature);
+        Unfeature(feature);
         feature = null;
     }
 
-    /// <summary>Adds the entry to the game's Map Features menu. The game makes its features itself, so the entry is made
-    /// through the same constructor, and given its label in place of one from the game's language files.</summary>
-    static void AddFeature()
+    static void AddFeature() => feature = Feature(FeatureName, FeatureLabel, "Territory");
+
+    /// <summary>Adds an entry to the game's Map Features menu, or finds it if it is there, and returns it, or null if it
+    /// cannot. The game makes its features itself, so the entry is made through the same constructor, and given its label
+    /// in place of one from the game's language files.</summary>
+    internal static MapFeature Feature(string name, string label, string logAs)
     {
         try
         {
             var state = MapDisplayState.Tactical;
-            feature = state.Features.All.FirstOrDefault(f => f.Name == FeatureName);
-            if (feature != null) return;
-            feature = (MapFeature)Activator.CreateInstance(typeof(MapFeature), BindingFlags.Instance | BindingFlags.NonPublic, null,
-                new object[] { state, FeatureName, true }, null);
+            var found = state.Features.All.FirstOrDefault(f => f.Name == name);
+            if (found != null) return found;
+            found = (MapFeature)Activator.CreateInstance(typeof(MapFeature), BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new object[] { state, name, true }, null);
             typeof(MapFeature).GetField("<DisplayName>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(feature, FeatureLabel);
-            state.Features.All.Add(feature);
+                ?.SetValue(found, label);
+            state.Features.All.Add(found);
+            return found;
         }
         catch (Exception e)
         {
-            Entry.Log.LogWarning($"Territory: could not add the map feature, so the tint cannot be turned off: {e.Message}");
-            feature = null;
+            Entry.Log.LogWarning($"{logAs}: could not add the map feature, so it cannot be turned off: {e.Message}");
+            return null;
         }
+    }
+
+    /// <summary>Takes an entry out of the game's Map Features menu.</summary>
+    internal static void Unfeature(MapFeature f)
+    {
+        if (f != null) MapDisplayState.Tactical.Features.All.Remove(f);
     }
 
     protected override void Render(MapRenderContext ctx)

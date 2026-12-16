@@ -20,23 +20,56 @@ namespace SacredDefence.Mod;
 /// </summary>
 static class SceneJump
 {
-    /// <summary>The shortest jump after which fires are out and leaks stopped. A design choice: an hour is longer than a
-    /// fire burns unchecked in the game before it spreads or is put out.</summary>
-    const int FiresOutMinutes = 60;
+    /// <summary>The jump duration after which all fires are out and leaks stopped, aligned with CampaignClock's
+    /// 180-minute DC resolution window. Shorter jumps apply localized DC damage and proportionally reduce flooding and
+    /// burning compartments.</summary>
+    const int FiresOutMinutes = 180;
 
-    internal static void Run(int minutes)
+    internal static void Run(Campaign c, int minutes, Dictionary<ObjectBase, double> dcDamageDeltas = null)
     {
         if (minutes <= 0) return;
-        if (minutes >= FiresOutMinutes) DamageControl();
+        DamageControl(minutes, dcDamageDeltas);
+        AdvanceReloads(minutes * 60.0);
         Weapons(minutes * 60.0);
-        try { Traffic.Jump(minutes / 60.0); }
+        try
+        {
+            if (c != null) Traffic.SyncForJump(c);
+            Traffic.Jump(c, minutes / 60.0);
+        }
         catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not move the merchant ships on: {e}"); }
-        try { CivilLife.Jump(minutes / 60.0); }
+        try
+        {
+            if (c != null && BattleWatcher.Plan != null) CivilLife.SyncForJump(c, BattleWatcher.Plan);
+            CivilLife.Jump(minutes / 60.0);
+        }
         catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not move the boats and airliners on: {e}"); }
+        Physics.SyncTransforms();
     }
 
-    static void DamageControl()
+    /// <summary>Advances in-progress launcher reload timers by the jumped seconds so magazines/launchers do not stay
+    /// frozen while GameTime.missionElapsedTime does not advance.</summary>
+    static void AdvanceReloads(double seconds)
     {
+        if (seconds <= 0) return;
+        int advanced = 0;
+        foreach (var o in Singleton<ObjectsManager>.Instance._listOfAllUnits.ToList())
+        {
+            var launchers = o == null || o.IsDestroyed ? null : o._obp?._launcherWeapons;
+            if (launchers == null) continue;
+            foreach (var l in launchers)
+            {
+                if (l == null || !l._isReloading || l._remainingReloadTime <= 0f) continue;
+                l._remainingReloadTime = (float)Math.Max(0.0, l._remainingReloadTime - seconds);
+                advanced++;
+            }
+        }
+        if (advanced > 0) Entry.Log.LogInfo($"Time jump: advanced {advanced} launcher reload timer(s).");
+    }
+
+    static void DamageControl(int minutes, Dictionary<ObjectBase, double> dcDamageDeltas)
+    {
+        bool full = minutes >= FiresOutMinutes;
+        double progress = Math.Clamp(minutes / (double)FiresOutMinutes, 0.0, 1.0);
         int ships = 0;
         foreach (var o in Singleton<ObjectsManager>.Instance._listOfAllUnits.ToList())
         {
@@ -44,15 +77,97 @@ static class SceneJump
             if (c == null || c._isSinking) continue;
             try
             {
-                c.ResetFire();
-                foreach (var side in new[] { c._portCompartments, c._starboardCompartments })
-                    if (side != null)
-                        foreach (var room in side) room._floodingRate = 0;
-                ships++;
+                double deltaShare = 0;
+                bool hadDelta = dcDamageDeltas != null && dcDamageDeltas.TryGetValue(o, out deltaShare) && deltaShare > 0.001 && c._maxTotalIntegrity > 1f;
+                if (hadDelta) ApplyLocalizedDcDamage(c, deltaShare);
+                if (full)
+                {
+                    c.ResetFire();
+                    foreach (var side in new[] { c._portCompartments, c._starboardCompartments })
+                        if (side != null)
+                            foreach (var room in side) room._floodingRate = 0;
+                    ships++;
+                }
+                else
+                {
+                    bool touched = hadDelta;
+                    if (c._currentFires != null)
+                    {
+                        var burning = new List<int>();
+                        for (int i = 0; i < c._currentFires.Length; i++)
+                            if (c._currentFires[i] != DamageValues.FireType.No) burning.Add(i);
+                        int clear = Math.Min(burning.Count, (int)Math.Floor(burning.Count * progress));
+                        for (int i = 0; i < clear; i++) c._currentFires[burning[i]] = DamageValues.FireType.No;
+                        if (clear > 0) touched = true;
+                    }
+                    float keep = (float)(1.0 - progress);
+                    foreach (var side in new[] { c._portCompartments, c._starboardCompartments })
+                        if (side != null)
+                            foreach (var room in side)
+                                if (room != null && room._floodingRate > 0.001f)
+                                {
+                                    room._floodingRate *= keep;
+                                    touched = true;
+                                }
+                    if (touched) ships++;
+                }
             }
-            catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not put out the fires of {o.name}: {e.Message}"); }
+            catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not resolve damage control on {o.name}: {e.Message}"); }
         }
-        Entry.Log.LogInfo($"Time jump: fires out and leaks stopped on {ships} units.");
+        Entry.Log.LogInfo(full
+            ? $"Time jump: fires out and leaks stopped on {ships} units."
+            : $"Time jump: partial damage control ({progress:P0}) applied on {ships} units.");
+    }
+
+    /// <summary>Applies surviving in-jump DC integrity loss to burning/flooding compartments and their immediate neighbors,
+    /// clamped above a safe survival floor so Sea Power's hull state matches rules DcDamageFloor without sinking a survivor.</summary>
+    static void ApplyLocalizedDcDamage(Compartments c, double deltaShare)
+    {
+        var port = c._portCompartments;
+        var stbd = c._starboardCompartments;
+        int n = Math.Max(port?.Length ?? 0, stbd?.Length ?? 0);
+        if (n == 0) return;
+        var affected = new HashSet<int>();
+        for (int i = 0; i < n; i++)
+        {
+            bool fire = c._currentFires != null && i < c._currentFires.Length && c._currentFires[i] != DamageValues.FireType.No;
+            bool floodP = port != null && i < port.Length && port[i] != null && port[i]._floodingRate > 0.001f && port[i].CurrentFloodingType != DamageValues.FloodingType.No;
+            bool floodS = stbd != null && i < stbd.Length && stbd[i] != null && stbd[i]._floodingRate > 0.001f && stbd[i].CurrentFloodingType != DamageValues.FloodingType.No;
+            if (fire || floodP || floodS) affected.Add(i);
+        }
+        if (affected.Count == 0) return;
+        var targets = new List<FloodingCompartment>();
+        void AddIndex(int idx)
+        {
+            if (idx < 0 || idx >= n) return;
+            if (port != null && idx < port.Length && port[idx] != null) targets.Add(port[idx]);
+            if (stbd != null && idx < stbd.Length && stbd[idx] != null) targets.Add(stbd[idx]);
+        }
+        foreach (int idx in affected) AddIndex(idx);
+        foreach (int idx in affected.ToList())
+        {
+            if (!affected.Contains(idx - 1)) AddIndex(idx - 1);
+            if (!affected.Contains(idx + 1)) AddIndex(idx + 1);
+        }
+        float currentTotal = 0;
+        foreach (var arr in new[] { port, stbd })
+            if (arr != null)
+                foreach (var r in arr) if (r != null) currentTotal += r._currentIntegrity;
+        float floor = 0.15f * c._maxTotalIntegrity;
+        float toTake = Math.Min((float)(deltaShare * c._maxTotalIntegrity), Math.Max(0f, currentTotal - floor));
+        if (toTake <= 0.1f) return;
+        float remaining = toTake;
+        foreach (var r in targets.Distinct())
+        {
+            if (remaining <= 0.1f) break;
+            float roomFloor = 0.05f * r._maxIntegrity;
+            float avail = Math.Max(0f, r._currentIntegrity - roomFloor);
+            if (avail <= 0.1f) continue;
+            float cut = Math.Min(avail, remaining);
+            r._currentIntegrity -= cut;
+            r._lowestIntegrity = Math.Min(r._lowestIntegrity, r._currentIntegrity);
+            remaining -= cut;
+        }
     }
 
     static void Weapons(double seconds)
@@ -65,12 +180,12 @@ static class SceneJump
             if (w == null || w.IsDestroyed || mines.Contains(w)) continue;
             if (w is Bomb b && b._ap?._type == Ammunition.Type.Sonobuoy)
             {
-                // One still falling would have landed and lived the rest of the time.
-                if (b.Deployed.Value)
-                {
-                    b.RemainingLife.Value = (float)Math.Max(0, b.RemainingLife.Value - seconds);
-                    buoys++;
-                }
+                // Age both deployed and still-falling sonobuoys; destroy mid-air ones whose life runs out.
+                b.RemainingLife.Value = (float)Math.Max(0, b.RemainingLife.Value - seconds);
+                if (!b.Deployed.Value && b.RemainingLife.Value <= 0f)
+                    try { b.destroyObject(keepInFlightEffectAlive: false, score: false); }
+                    catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not expire falling buoy {w.name}: {e.Message}"); }
+                buoys++;
                 continue;
             }
             if (w._flightStage == WeaponBase.FlightStage.None) continue;
@@ -82,6 +197,35 @@ static class SceneJump
             catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not end the flight of {w.name}: {e.Message}"); }
         }
         Entry.Log.LogInfo($"Time jump: {buoys} sonobuoys aged, {gone} weapons in flight ended.");
+    }
+
+    static readonly System.Reflection.MethodInfo deleteVehicleMethod =
+        HarmonyLib.AccessTools.Method(typeof(PlottingTable), "DeleteVehicleForObject", new[] { typeof(ObjectBase) });
+
+    /// <summary>Prunes obsolete PlottingTable tracks for mobile enemy vessels/submarines after a jump (when displaced >5 nm
+    /// or aged past 60m for surface / 20m for submarines), leaving fixed shore sites and national sites intact.</summary>
+    internal static void PruneStaleTracks(double jumpedMinutes)
+    {
+        if (jumpedMinutes <= 0 || deleteVehicleMethod == null) return;
+        int pruned = 0;
+        const double UnitsPerNm = 27.559496;
+        foreach (var (viewer, foe) in new[] { (Globals._playerTaskforce, Globals._enemyTaskforce), (Globals._enemyTaskforce, Globals._playerTaskforce) })
+        {
+            var table = viewer?.PlottingTable;
+            if (table?.LocalVehicles == null) continue;
+            foreach (var kv in table.LocalVehicles.ToList())
+            {
+                var (o, v) = (kv.Key, kv.Value);
+                if (o == null || o._taskforce != foe || !(o is Vessel || o is Submarine)) continue;
+                bool expired = o is Submarine ? jumpedMinutes >= 20.0 : jumpedMinutes >= 60.0;
+                bool displaced = !expired && v != null && v.PositionEstimate.HasValue && o._geoPosition != null
+                    && o._geoPosition.GetDistance(v.PositionEstimate.Value.Item1) / UnitsPerNm > 5.0;
+                if (!expired && !displaced) continue;
+                try { deleteVehicleMethod.Invoke(table, new object[] { o }); pruned++; }
+                catch (Exception e) { Entry.Log.LogWarning($"Time jump: could not prune track for {o.name}: {e.Message}"); }
+            }
+        }
+        if (pruned > 0) Entry.Log.LogInfo($"Time jump: pruned {pruned} stale PlottingTable track(s).");
     }
 }
 
@@ -277,7 +421,6 @@ static class CivilJump
             float heading = (float)at.HeadingRangeMeters(next._waypointGeoPos.value).heading;
             o.transform.rotation = Quaternion.Euler(0, Utils.TrueHeadingToUnityYaw(heading, at), 0);
         }
-        Physics.SyncTransforms();
         o._geoPosition = at;
     }
 }

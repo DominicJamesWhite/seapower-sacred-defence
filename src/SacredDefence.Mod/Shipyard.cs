@@ -137,6 +137,13 @@ static class Shipyard
     /// <summary>Whether a window is open, by its header.</summary>
     internal static bool IsOpen(string header) => panels.Any(p => p.Header == header && p.Button?.IsChecked == true);
 
+    /// <summary>Opens a campaign panel by its header (e.g. "STORES").</summary>
+    internal static void OpenPanel(string header)
+    {
+        var p = panels.FirstOrDefault(x => x.Header == header);
+        if (p?.Button != null && p.Button.IsChecked != true) p.Button.IsChecked = true;
+    }
+
     /// <summary>Opens NATION at a site's card.</summary>
     internal static void ShowSite(int id)
     {
@@ -485,6 +492,7 @@ public sealed partial class ShipyardModel : Observable
     public string CaseText { get; private set; } = "";
     public string CaseTip { get; private set; } = "";
     public List<Fact> Balance { get; private set; } = new List<Fact>();
+    public List<Fact> WeatherFacts { get; private set; } = new List<Fact>();
     public List<Fact> WarFacts { get; private set; } = new List<Fact>();
     public List<SignRow> SignRows { get; private set; } = new List<SignRow>();
     public string SignsEmpty { get; private set; } = "";
@@ -580,7 +588,7 @@ public sealed partial class ShipyardModel : Observable
                      nameof(DefenderVisibility), nameof(SupportLabel), nameof(MeasuresHeading),
                      nameof(OutlookVisibility), nameof(CaseVisibility), nameof(WarFactsVisibility), nameof(WarningText), nameof(WarningTip),
                      nameof(WarningSteps), nameof(CaseLeft), nameof(CaseWidth), nameof(CaseGuess), nameof(CaseLine), nameof(CaseText),
-                     nameof(CaseTip), nameof(Balance), nameof(WarFacts), nameof(SignRows), nameof(SignsEmpty),
+                     nameof(CaseTip), nameof(Balance), nameof(WeatherFacts), nameof(WarFacts), nameof(SignRows), nameof(SignsEmpty),
                      nameof(DeterrenceGauges), nameof(DeterrenceVisibility), nameof(Rungs), nameof(LadderVisibility) })
             Changed(name);
     }
@@ -669,7 +677,7 @@ public sealed partial class ShipyardModel : Observable
                     new Fact { Label = "NEW PRICE", Value = Campaign.Money(t.Item.Price) },
                     new Fact { Label = "DELIVERY", Value = $"{t.DeliveryMonths} months", Tip = t.DeliveryMonths > Tuning.UsedHandoverMonths ? "Includes the crew's training with the seller." : null },
                     new Fact { Label = "OFFER OPEN", Value = $"{t.MonthsLeft} months" },
-                    new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(t.Item.RunningCostAt(c.Human.PayLevel))} a year" },
+                    new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(t.Item.RunningCostAt(c.Human.PayLevel, t.AgeYears))} a year" },
                     new Fact { Label = "CREW", Value = t.Item.Crew > 0 ? $"{t.Item.Crew:N0}" : "-" },
                 };
                 ActText = "BUY";
@@ -688,7 +696,7 @@ public sealed partial class ShipyardModel : Observable
                 new Fact { Label = "BUILD TIME", Value = selected.CanOrder ? $"{selected.BuildMonths} months" : "No longer built" },
                 new Fact { Label = "PAYMENTS", Value = $"{Campaign.Money(Campaign.FirstPayment(selected) * (selected.IsAircraft ? quantity : 1))} a month",
                            Tip = "Paid on ordering and then each month the yard works on it, until the price is paid." },
-                new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCostAt(c.Human.PayLevel))} a year" },
+                new Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(selected.RunningCostAt(c.Human.PayLevel, 0))} a year" },
                 new Fact { Label = "CREW", Value = selected.Crew > 0 ? $"{selected.Crew:N0}" : "-" },
                 new Fact { Label = "SUPPLIER", Value = selected.Supplier },
             };
@@ -747,6 +755,33 @@ public sealed partial class ShipyardModel : Observable
             Tip = $"{Tuning.MinesPerField} moored mines cost {Campaign.Money(mines.Price)} and arrive in {mines.BuildMonths} months.\nMinelayers carry them from their home port to the field they are given.",
             Order = new DelegateCommand(_ => Say($"buy {number} 1")),
         });
+        // DFM (ship fuel) and JP-5 (aviation fuel) reserves in the exact same Stores Editor bar format (HOI4 flow style).
+        var (dfmNet, jp5Net, inflow) = c.FuelFlow(c.Human);
+        static string Net(double d) => d >= 0 ? $"+{d * 100:0.#}%/d" : $"{d * 100:0.#}%/d";
+        Stores.Add(new Store
+        {
+            Name = "DFM SHIP FUEL",
+            Share = c.Human.DfmReserve,
+            BarText = $"{c.Human.DfmReserve:P0} reserve ({Net(dfmNet)})",
+            InStore = $"{c.Human.DfmReserve:P0}",
+            OnOrder = $"+{inflow * 100:0.#}%/d inflow",
+            Reload = "35% throttle",
+            OrderText = "FROM SITES",
+            Tip = "Pier-side marine diesel (DFM) reserve, fed daily by intact refineries, fuel depots and oil terminals.\nBelow 35%: port refuelling and oiler cargo loading slow down. Keep ships in port to conserve.",
+            Order = new DelegateCommand(_ => Show("DFM ship fuel is replenished daily by your intact refineries, fuel depots and terminals.")),
+        });
+        Stores.Add(new Store
+        {
+            Name = "JP-5 AIR FUEL",
+            Share = c.Human.Jp5Reserve,
+            BarText = $"{c.Human.Jp5Reserve:P0} reserve ({Net(jp5Net)})",
+            InStore = $"{c.Human.Jp5Reserve:P0}",
+            OnOrder = $"+{inflow * 100:0.#}%/d inflow",
+            Reload = "35% throttle",
+            OrderText = "FROM SITES",
+            Tip = "Pier-side aviation fuel (JP-5) reserve, fed daily by intact refineries, fuel depots and oil terminals.\nBelow 35%: daily air sortie availability is throttled. Ground squadrons to conserve.",
+            Order = new DelegateCommand(_ => Show("JP-5 aviation fuel is replenished daily by your intact refineries, fuel depots and terminals.")),
+        });
     }
 
     void RefreshFleet(Campaign c)
@@ -756,7 +791,9 @@ public sealed partial class ShipyardModel : Observable
         FleetSubmarines = units.Where(u => u.Item.IsSubmarine).Select(u => Card(c, u)).ToList();
         FleetShore = units.Where(u => u.Item.IsShore).Select(u => Card(c, u)).ToList();
         FleetShoreVisibility = FleetShore.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        FleetSummary = $"{FleetShips.Count} ships, {FleetSubmarines.Count} submarines" + (FleetShore.Count > 0 ? $", {FleetShore.Count} shore sites" : "");
+        var (docks, docked, queued) = c.DryDockStatus(c.Human);
+        string dockText = docks > 0 ? $" · Dry docks: {docked.Count}/{docks} in use" + (queued.Count > 0 ? $", {queued.Count} queued" : "") : "";
+        FleetSummary = $"{FleetShips.Count} ships, {FleetSubmarines.Count} submarines" + (FleetShore.Count > 0 ? $", {FleetShore.Count} shore sites" : "") + dockText;
     }
 
     /// <summary>Asks for a ship's new name in the game's own box, the one its Rename formation command opens.</summary>
@@ -786,6 +823,14 @@ public sealed partial class ShipyardModel : Observable
         WindowHostCommands.OpenWindowCommand.Execute(box, MainGameView.Instance);
     }
 
+    /// <summary>The squadrons that live at an air base, one to a line, with how many aircraft each has.</summary>
+    static string Based(Campaign c, Unit b)
+    {
+        var lines = c.Human.Squadrons.Where(s => s.HomeSite == b.Id).OrderBy(s => s.Item.Kind).ThenBy(s => s.Id)
+            .Select(s => $"{s.Name}: {Campaign.PlanesOf(c.Human, s).Count()} {s.Item.Name}").ToList();
+        return $"Damage {1 - b.Strength:P0}." + (lines.Count == 0 ? " No squadrons based here." : "\n" + string.Join("\n", lines));
+    }
+
     UnitCard Card(Campaign c, Unit u)
     {
         int id = u.Id;
@@ -805,8 +850,8 @@ public sealed partial class ShipyardModel : Observable
                 : away ? $"Out of action for {left:0.#} more hours while it sets up."
                 : $"Readiness {u.Readiness:P0}, moving towards {u.TargetReadiness:P0}.",
             Opacity = u.InRefit || u.Crew == Crew.None || away || u.Item.IsFixedSite && !u.SiteWorks ? 0.6 : 1,
-            Condition = $"Damage {1 - u.Strength:P0}. {u.AgeYears:0} years old.",
-            ConditionTip = $"Running cost {Campaign.Money(u.RunningCostPerYear)} a year.",
+            Condition = u.Item.IsAirbase && c.Scenario.Squadrons ? Based(c, u) : $"Damage {1 - u.Strength:P0}. {u.AgeYears:0} years old." + DockTag(c, u) + (u.LowChaff ? $" · LOW CHAFF ({u.ChaffLeft:P0})" : "") + SubsystemText(u),
+            ConditionTip = $"Running cost {Campaign.Money(u.RunningCostPerYear)} a year." + SupplyTip(u) + (u.LowChaff ? $"\nChaff countermeasures low ({u.ChaffLeft:P0} left) — refills automatically in port or from a supply ship." : "") + SubsystemTip(u),
             Reference = new DelegateCommand(_ => Art.OpenReference(u.Item.Key)),
         };
         if (u.Item.Crew > 0)
@@ -841,7 +886,7 @@ public sealed partial class ShipyardModel : Observable
             card.MineChoices = Campaign.FieldsOf(c.Human).Select(f => new Choice
             {
                 Text = f.Name.ToUpper(),
-                Tip = $"{f.Mines:0} mines laid. {u.Item.MineLoad} go aboard each trip.",
+                Tip = $"{f.Mines:0} mines laid ({f.LaneMines:0.#} in lane). {u.Item.MineLoad} go aboard each trip." + (f.Declared ? "\nDeclared." : ""),
                 Mark = u.PatrolZone == f.Id ? Visibility.Visible : Visibility.Collapsed,
                 Command = new DelegateCommand(_ => Say($"assign {id} {f.Id}")),
             }).Append(new Choice
@@ -850,8 +895,18 @@ public sealed partial class ShipyardModel : Observable
                 Tip = "Draw the field on the map, as with the map's polygon tool. Close the shape on its first corner.\nThe field must lie in water shallow enough for moored mines.",
                 Command = new DelegateCommand(_ => { Shipyard.Hide(); Minefields.Mark(id); }),
             }).ToList();
+            var assigned = Campaign.FieldsOf(c.Human).FirstOrDefault(f => f.Id == u.PatrolZone);
+            if (assigned != null && !assigned.Declared && assigned.Mines > 0)
+            {
+                card.MineChoices.Add(new Choice
+                {
+                    Text = "DECLARE",
+                    Tip = $"Declare {assigned.Name} publicly so merchant shipping shuns it (raises outside pressure and supplier blame).",
+                    Command = new DelegateCommand(_ => Say($"declarefield {assigned.Id}")),
+                });
+            }
         }
-        if (u.Item.IsShore && !u.Item.IsFixedSite && c.PlacesSites && (u.Unplaced || !u.Item.IsAirbase))
+        if (u.Item.IsShore && !u.Item.IsFixedSite && c.PlacesSites && (u.Unplaced || !u.Item.IsAirbase && !u.Item.Emplaced))
         {
             double hours = Tuning.SiteSetUpHours(u.Item) + (u.Unplaced ? 0 : Tuning.SiteTakeDownHours(u.Item));
             card.SiteVisibility = Visibility.Visible;
@@ -870,6 +925,48 @@ public sealed partial class ShipyardModel : Observable
         return card;
     }
 
+
+    static string DockTag(Campaign c, Unit u)
+    {
+        if (u.Damage <= 0 && u.SubsystemMask == 0) return "";
+        var (docks, docked, queued) = c.DryDockStatus(c.Human);
+        if (docked.Contains(u.Id)) return " · DRY DOCKED";
+        if (queued.Contains(u.Id)) return $" · DOCK QUEUE ({docks} working)";
+        return "";
+    }
+
+    static string SupplyTip(Unit u)
+    {
+        if (!u.Item.IsSupply) return "";
+        bool eastern = u.Item.Supplier is "USSR" or "China";
+        return eastern
+            ? "\nUNREP limit: SS 4 (astern refuelling; 55% rate in SS 4). Munitions transfer: SS 4."
+            : "\nUNREP limit: SS 5 (alongside CONREP). Munitions transfer: SS 4.";
+    }
+
+    static string SubsystemTip(Unit u)
+    {
+        if (u.SubsystemMask == 0) return "";
+        var lines = new List<string>();
+        if (u.PropulsionDamaged) lines.Add("Propulsion damaged: -50% speed (requires dry dock).");
+        if (u.SensorsDamaged) lines.Add("Sensors damaged: -50% radar reach (pier-side repair).");
+        if (u.WeaponsDamaged) lines.Add("Weapons damaged: launchers degraded (pier-side repair).");
+        if (u.FlightDeckDamaged) lines.Add("Flight deck inoperable: fixed-wing aircraft grounded (pier-side repair).");
+        if (u.UnderwaterHullHit) lines.Add("Underwater hull breach: requires dry dock.");
+        return "\n" + string.Join("\n", lines);
+    }
+
+    static string SubsystemText(Unit u)
+    {
+        if (u.SubsystemMask == 0) return "";
+        var tags = new List<string>();
+        if (u.PropulsionDamaged) tags.Add("PROPULSION");
+        if (u.SensorsDamaged) tags.Add("SENSORS");
+        if (u.WeaponsDamaged) tags.Add("WEAPONS");
+        if (u.FlightDeckDamaged) tags.Add("DECK");
+        if (u.UnderwaterHullHit) tags.Add("HULL BREACH");
+        return " · " + string.Join(", ", tags);
+    }
 
     /// <summary>The build-up to war in GOVERNMENT: the warning level, the case for war, the balance of forces, the war's
     /// course and the signs seen. All but your own fleet and the war's open facts are estimates, with your intelligence's
@@ -928,10 +1025,26 @@ public sealed partial class ShipyardModel : Observable
             Balance.Add(new Fact { Label = "Their navy ready (estimate)", Value = ready.high < 1 ? "READY" : Range(ready.low, ready.high, Months), Tip = "When their navy will be ready to attack, as your intelligence estimates it. They do not attack before." });
         }
 
+        // METOC / weather and daylight.
+        var (rise, set) = c.DaylightAt(c.Now);
+        static string Hm(int m) => $"{m / 60:00}:{m % 60:00}";
+        WeatherFacts = new List<Fact>
+        {
+            new Fact { Label = "Conditions", Value = c.WeatherSummary(), Tip = "Current sea state, wind and sky/visibility across the theatre." },
+            new Fact { Label = "Daylight (twilight)", Value = rise == 0 && set == 1440 ? "24h light" : rise == set ? "24h dark" : $"{Hm(rise)} – {Hm(set)}", Tip = "Local civil twilight window for this theatre's latitude and season." },
+            new Fact { Label = "METOC outlook", Value = c.WeatherOutlook(), Tip = "Deterministic 24–48h forecast (~80% accurate beyond 12h)." },
+        };
+
         // The war's course.
         WarFacts = new List<Fact>();
         if (c.AtWar)
         {
+            WarFacts.Add(new Fact
+            {
+                Label = "Naval fuel (DFM / JP-5)",
+                Value = $"{c.Human.DfmReserve:P0} / {c.Human.Jp5Reserve:P0}",
+                Tip = "Pier-side ship fuel (DFM) and aviation fuel (JP-5) reserves, replenished daily by intact refineries, fuel depots and terminals.\nBelow 35%: JP-5 throttles air sorties and DFM slows port refuelling. Keep ships in port or squadrons idle to conserve.",
+            });
             if (c.Phase == Phase.Ceasefire)
                 WarFacts.Add(new Fact { Label = "Ceasefire", Value = $"{c.CeasefireDaysLeft} d left", Tip = $"Both sides repair and rearm. The war resumes when it ends.\nCeasefire {Tuning.CeasefiresToEndWar} ends the war. The attacker loses unless it has met its aim." });
             else
@@ -942,7 +1055,7 @@ public sealed partial class ShipyardModel : Observable
                     Label = "Ceasefire pressure", Value = perDay > 0 ? $"{Pct(c.Pressure)}  +{perDay * 100:0.0}%/d" : Pct(c.Pressure),
                     Tip = $"Outside powers press for a ceasefire. At 100% one starts, for {Tuning.CeasefireDays} days.\n"
                           + $"Ceasefire {Tuning.CeasefiresToEndWar} ends the war. The attacker loses unless it has met its aim.\n"
-                          + $"It grows with the share of merchant sailings that do not sail ({Pct(1 - c.SailingShare)} now)"
+                          + $"It grows with the share of merchant sailings that do not sail ({Pct(c.TradeNotSailing)} now, the two sides' own trade weighed at {Pct(Tuning.BelligerentTradePressure)})"
                           + (c.WeaponsFree ? ", and with weapons free." : ". Weapons free adds to it."),
                 });
             }
@@ -1036,14 +1149,38 @@ public sealed partial class ShipyardModel : Observable
                 Command = new DelegateCommand(_ => Say("conscripts")),
             },
         };
-        if (c.AtWar && c.Lanes.Length > 0)
+        if (c.AtWar && c.HasLanes)
+        {
+            var own = c.ClosureBy(c.Human);
+            string theirs = c.ClosureBy(c.Computer) switch
+            {
+                Closure.Blockade => "\n\nThe enemy has declared a blockade of your ports.",
+                Closure.Exclusion => "\n\nThe enemy has declared an exclusion zone over the lanes.",
+                _ => "",
+            };
             WarMeasures.Add(new Choice
             {
-                Text = "CLOSE LANES", Mark = Shown(c.LanesClosedBy == c.Human), Enabled = c.LanesClosedBy == null,
-                Tip = c.LanesClosedBy == c.Computer ? "The enemy has closed the shipping lanes."
-                    : $"Declare the shipping lanes closed. {Tuning.ClosureStops:P0} of merchant ships stay away while your forces control a lane area.\nOutside pressure for a ceasefire grows fast, and suppliers cool.",
-                Command = new DelegateCommand(_ => Say("closelanes")),
+                Text = "BLOCKADE", Mark = Shown(own >= Closure.Blockade), Enabled = own < Closure.Blockade,
+                Tip = $"Blockade the enemy's ports. {Tuning.ClosureStops:P0} of ships bound for them stay away while your forces control a lane area alone."
+                      + "\nShips still bound for them are hostile to your forces. Through traffic and your own trade sail on.\nSuppliers cool a little." + theirs,
+                Command = new DelegateCommand(_ => Say("blockade")),
             });
+            WarMeasures.Add(new Choice
+            {
+                Text = "EXCLUSION ZONE", Mark = Shown(own >= Closure.Exclusion), Enabled = own < Closure.Exclusion,
+                Tip = $"Close the shipping lanes to all but your own trade. {Tuning.ClosureStops:P0} of the enemy's trade and of through traffic stay away while your forces control a lane area alone."
+                      + "\nShips that sail in anyway are hostile to your forces.\nOutside pressure for a ceasefire grows fast, and suppliers cool." + theirs,
+                Command = new DelegateCommand(_ => Say("exclusion")),
+            });
+        }
+        if (c.AtWar)
+            foreach (var f in Campaign.FieldsOf(c.Human).Where(f => !f.Declared && f.Mines > 0))
+                WarMeasures.Add(new Choice
+                {
+                    Text = $"DECLARE {f.Name.ToUpper()}",
+                    Tip = $"Declare {f.Name} ({f.Mines:0} mines, {f.LaneMines:0.#} in lane) publicly so merchant shipping shuns it.\nRaises outside pressure and supplier blame, available even if its minelayer is lost or reassigned.",
+                    Command = new DelegateCommand(_ => Say($"declarefield {f.Id}")),
+                });
         RefreshOutlook(c);
         RefreshLadder(c);
         Debts = c.Human.Debts.Where(d => d.PaymentsLeft > 0).Select(d => new Fact

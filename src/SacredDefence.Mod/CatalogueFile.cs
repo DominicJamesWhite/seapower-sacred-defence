@@ -16,8 +16,6 @@ static class CatalogueFile
         {
             // Unpriced items are left out. Items with no build time stay, for starting forces, but cannot be ordered.
             if (e["price"].Type == JTokenType.Null) continue;
-            // Items no buyer can have, such as nuclear-powered vessels, are left out too.
-            if (e["for_sale"] != null && e["for_sale"].Type == JTokenType.Boolean && !(bool)e["for_sale"]) continue;
             var item = new Item
             {
                 Key = (string)e["key"],
@@ -97,7 +95,28 @@ static class CatalogueFile
             };
             item.Stick = Int(e, "stick");
             item.Nuclear = Bool(e, "nuclear");
-            item.ForSale = true;
+            item.MastRadarKm = Num(e, "mast_radar_km");
+            if (e["battery"] is JObject bat)
+                item.Battery = new BatteryFigures { Capacity = Num(bat, "capacity"), DischargeRate = Num(bat, "discharge_rate"), RechargeRate = Num(bat, "recharge_rate"),
+                                                    SubmergedKnots = Num(bat, "submerged_knots"), SnorkelKnots = Num(bat, "snorkel_knots"), SnorkelDb = Num(bat, "snorkel_db") };
+            item.ForSale = !(e["for_sale"] != null && e["for_sale"].Type == JTokenType.Boolean && !(bool)e["for_sale"]);
+            item.LoiterKnots = Num(e, "loiter_knots");
+            item.FootprintM = Num(e, "footprint_m");
+            item.AirCapacity = (int)Num(e, "air_capacity");
+            if ((string)e["plain_squadron"] is { Length: > 0 } plain) item.PlainSquadron = plain;
+            if (e["squadrons"] is JArray squadrons) item.Squadrons = squadrons.Select(q => ((string)q[0], (string)q[1])).ToList();
+            item.Deck = (string)e["deck"] ?? "";
+            if (e["operates"] is JArray operates) item.Operates = operates.Select(a => (string)a).ToList();
+            if (e["guidance"] is JArray guidance) item.Guidance = guidance.Select(a => (string)a).ToList();
+            item.Count = Math.Max(1, (int)Num(e, "count"));
+            var scores = e["scores"] as JObject;
+            item.Scores = new GameScores
+            {
+                Points = Int(scores, "points"), AntiAir = Num(scores, "aa"), AntiSurface = Num(scores, "asuw"),
+                AntiSub = Num(scores, "asw"), Scout = Num(scores, "scout"), ElectronicWarfare = Num(scores, "ew"),
+                Land = Num(scores, "land"), Hosting = Num(scores, "hosting"),
+            };
+            item.EscortCover = Num(e, "escort_cover");
             if (e["fuel_points"] is JArray points)
                 foreach (var point in points) item.FuelPoints.Add(((double)point[0], (double)point[1]));
             items.Add(item);

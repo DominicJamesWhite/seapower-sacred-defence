@@ -171,6 +171,7 @@ static class BattleMission
             ini.AppendLine($"Name=Sacred Defence - {c.Theatre.Name}");
             ini.AppendLine($"Description=The campaign, with both sides' whole forces in the theatre.");
             ini.AppendLine($"Taskforce1StartMessage=<size=40>Sacred Defence</size>|{c.Theatre.Name}, {c.When.ToLowerInvariant()}.|Good luck");
+            TradeSides.WriteNames(ini);
         }
         else
         {
@@ -184,7 +185,6 @@ static class BattleMission
         // The game reads a unit's own name from the language section.
         foreach (var (section, name) in unitNames) ini.AppendLine($"{section}NameOverride={name}");
         ini.AppendLine();
-        Harbours(c, ini);
         ini.AppendLine("[General]");
         ini.AppendLine("Type=Scenario");
         ini.AppendLine();
@@ -197,9 +197,11 @@ static class BattleMission
         ini.AppendLine($"Date={date.Year},{date.Month},{date.Day}");
         ini.AppendLine($"Time={zulu / 60},{zulu % 60}");
         ini.AppendLine("ConvertTimeToLocal=False");
-        ini.AppendLine($"SeaState={Math.Max(1, c.SeaState)}");
-        ini.AppendLine(c.SeaState >= 7 ? "Clouds=Overcast\r\nWeather=Rain" : c.SeaState >= 6 ? "Clouds=Overcast" : "Clouds=Scattered");
-        ini.AppendLine("WindDirection=SW");
+        ini.AppendLine($"SeaState={Math.Max(1, c.Weather.SeaState)}");
+        ini.AppendLine($"Clouds={c.Weather.Sky}");
+        if (c.Weather.Obscuration == WeatherObscuration.Rain) ini.AppendLine("Weather=Rain");
+        else if (c.Weather.Obscuration == WeatherObscuration.LowVis) ini.AppendLine("Weather=Fog");
+        ini.AppendLine($"WindDirection={c.Weather.Wind}");
         ini.AppendLine(Invariant($"MapCenterLatitude={centre._latitude:F4}"));
         ini.AppendLine(Invariant($"MapCenterLongitude={centre._longitude:F4}"));
         WritePlayArea(ini, centre, plan.HalfEdgeNm);
@@ -222,11 +224,13 @@ static class BattleMission
         ini.AppendLine("Side1=Taskforce1");
         ini.AppendLine("Side2=Taskforce2");
         ini.AppendLine("Side3=Neutral|Civilian");
+        if (campaign) TradeSides.WriteSides(ini);
         ini.AppendLine();
         ini.AppendLine("[Relations]");
         ini.AppendLine(campaign && !c.AtWar ? "Taskforce1,Taskforce2=Neutral" : "Taskforce1,Taskforce2=Hostile");
         ini.AppendLine("Taskforce1,Neutral=Neutral");
         ini.AppendLine("Taskforce2,Neutral=Neutral");
+        if (campaign) TradeSides.WriteRelations(c, ini);
         ini.Append(sections);
         return ini.ToString();
     }
@@ -249,6 +253,7 @@ static class BattleMission
         var grounded = c.Grounded(side).ToList();
         // Each base's section name, by its area, and each carrier's, by its id. Aircraft whose base has no section fly from home.
         var bases = new Dictionary<int, string>();
+        var sites = new Dictionary<int, string>();
         var carriers = new Dictionary<int, string>();
 
         // Ships at one spot, such as a port, each take a clear sea square near it: Theatre.Berths. A campaign group's ships
@@ -264,7 +269,7 @@ static class BattleMission
             for (int i = 0; i < list.Count; i++)
             {
                 var u = list[i];
-                bool grouped = u.Group > 0 && u.Item.IsSurface;
+                bool grouped = u.Group > 0 && u.Item.IsSurface && !(c.Scenario.TaskGroups && c.FriendlyPort(side, u.Zone));
                 bool leads = !grouped || !groups.ContainsKey(u.Group);
                 var route = leads ? c.PathOf(u) : new List<(double x, double y)>();
                 var (bx, by) = berths[i];
@@ -272,11 +277,14 @@ static class BattleMission
                 float heading = (float)((Math.Atan2(ex - bx, ey - by) * 180 / Math.PI + 360) % 360);
                 if (route.Count > 0) heading = (float)((Math.Atan2(route[0].x - bx, route[0].y - by) * 180 / Math.PI + 360) % 360);
                 var s = Open(ini, counts, tf, u.Item.IsSubmarine ? "Submarine" : "Vessel", u.Item.Key, u.Readiness);
-                ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},{(u.Item.IsSubmarine ? "shallow" : "0")}"));
+                string subDepth = u.Item.IsSubmarine ? (c.Theatre.Areas[u.Zone].DepthM >= 150 ? "deep" : "shallow") : "0";
+                ini.AppendLine(Invariant($"GeoPosition={at._latitude:F6},{at._longitude:F6},{subDepth}"));
                 ini.AppendLine(Invariant($"Heading={heading:F0}"));
                 // Ships on their way are given their route and speed once the mission has loaded. Those at their station wait.
                 ini.AppendLine(route.Count > 0 ? "Telegraph=2" : "Telegraph=0");
-                ini.AppendLine("RadarsActive=True");
+                // Ships start silent, radars and active sonar off, so a side gives itself away only when it chooses to.
+                ini.AppendLine("RadarsActive=False");
+                ini.AppendLine("ActiveSonarsEnabled=False");
                 if (u.Item.IsCarrier)
                 {
                     carriers[u.Id] = s;
@@ -323,7 +331,8 @@ static class BattleMission
             if (u.Item.IsAirbase && own)
             {
                 bases.TryAdd(u.Zone, s);
-                AirGroup(ini, tf, landBased.Where(a => a.AtSite == u.Id && !(foreignOpen && a.Zone == foreign)).ToList(), plan, tf == 1);
+                sites[u.Id] = s;
+                AirGroup(ini, tf, landBased.Where(a => a.AtSite == u.Id && !(foreignOpen && a.Zone == foreign)).ToList(), plan, tf == 1, u.Item.AirCapacity);
             }
             else if (u.Item.IsAirbase && !bases.ContainsKey(u.Zone))
             {
@@ -331,6 +340,13 @@ static class BattleMission
                 AirGroup(ini, tf, At(u.Zone), plan, tf == 1);
             }
             plan.Units.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf });
+            Battery(ini, counts, tf, u, at, plan);
+        }
+        if (own)
+        {
+            int unbased = landBased.Count(a => !(foreignOpen && a.Zone == foreign)
+                                              && !c.Fighters(side).Any(b => b.Id == a.AtSite && b.Item.IsAirbase && (!b.Item.IsFixedSite || b.SiteWorks)));
+            if (unbased > 0) Entry.Log.LogWarning($"{unbased} of side {tf}'s aircraft on the ground have no air base in action and are left out of the mission.");
         }
 
         var fields = new List<(int zone, string name, double lat, double lon)>();
@@ -359,15 +375,16 @@ static class BattleMission
         foreach (var f in c.Flights.Where(f => f.Side == side))
         {
             var (hx, hy) = c.Heading(f);
-            string homeBase = f.CarrierId > 0 && carriers.TryGetValue(f.CarrierId, out var cs) ? cs : bases.TryGetValue(f.Base, out var bs) ? bs : bases.GetValueOrDefault(homeZone);
+            string homeBase = f.CarrierId > 0 && carriers.TryGetValue(f.CarrierId, out var cs) ? cs
+                : f.Planes.Count > 0 && sites.TryGetValue(f.Planes[0].AtSite, out var site1) ? site1 : bases.TryGetValue(f.Base, out var bs) ? bs : bases.GetValueOrDefault(homeZone);
             var members = new List<string>();
             float heading = (float)((Math.Atan2(hx - f.X, hy - f.Y) * 180 / Math.PI + 360) % 360);
             foreach (var u in f.Planes.Where(u => !u.Sunk))
             {
-                bool helicopter = u.Item.Kind == "helicopter";
-                int feet = Altitude(u.Item.Kind);
+                bool helicopter = u.Item.IsRotary;
+                int feet = Altitude(u.Item);
                 var s = Open(ini, counts, tf, helicopter ? "Helicopter" : "Aircraft", u.Item.Key, u.Readiness);
-                ini.AppendLine("SquadronReference=Squadron1");
+                ini.AppendLine($"SquadronReference={SquadronKey(u)}");
                 ini.AppendLine(Invariant($"RelativePositionInNM={(f.X - plan.X) / KmPerNm:F2},{feet},{(f.Y - plan.Y) / KmPerNm:F2}"));
                 ini.AppendLine(Invariant($"Heading={heading:F0}"));
                 ini.AppendLine("Telegraph=2");
@@ -389,9 +406,6 @@ static class BattleMission
     /// <summary>Airliners each civil airfield holds at the start, of each type. A design choice: arrivals and departures
     /// run at the same rate, so the stock stays about this size.</summary>
     const int AirlinersPerType = 2;
-    /// <summary>A civil airport this near a side's airfield shares it in life. The mission puts the civil airfield
-    /// CivilFieldOffsetKm away instead, inland, so the two do not overlap. Design choices.</summary>
-    const double SharedFieldKm = 5, CivilFieldOffsetKm = 6;
 
     /// <summary>
     /// A neutral airfield at each civil airport on the map that airliners fly to, named after it, holding airliners. The
@@ -404,7 +418,7 @@ static class BattleMission
         if (jets.Count == 0) return;
         foreach (var (l, field) in CivilLife.Airports(c, plan))
         {
-            var at = CivilLife.CivilFieldAt(c, plan, field, militaryFields, SharedFieldKm, CivilFieldOffsetKm);
+            var at = CivilLife.CivilFieldAt(c, plan, field, militaryFields);
             string key = "NeutralLandUnit";
             counts[key] = counts.TryGetValue(key, out var n) ? n + 1 : 1;
             ini.AppendLine();
@@ -455,6 +469,7 @@ static class BattleMission
     }
 
     /// <summary>Cruising height by kind of aircraft, in feet. A modelling choice.</summary>
+    internal static int Altitude(Item i) => i.IsRotary ? 500 : Altitude(i.Kind);
     internal static int Altitude(string kind) => kind switch
     {
         "fighter" => 25000,
@@ -464,16 +479,58 @@ static class BattleMission
         _ => 18000,
     };
 
+    /// <summary>The game's name for an aircraft's squadron, which sets its markings.</summary>
+    internal static string SquadronKey(Unit a) => a.Squadron?.GameKey ?? a.Item.PlainSquadron;
+
     /// <summary>The aircraft a base or carrier holds, by type. The player's bases launch only when the player orders it.</summary>
-    static void AirGroup(StringBuilder ini, int tf, List<Unit> aircraft, BattlePlan plan, bool playerControls = false)
+    static void AirGroup(StringBuilder ini, int tf, List<Unit> aircraft, BattlePlan plan, bool playerControls = false, int capacity = 0)
     {
+        // The game drops aircraft past what the airfield holds. Those are kept out of the mission's count, or they would be
+        // taken for losses. They join once there is room: BattleWatcher.LandDeliveries.
+        if (capacity > 0 && aircraft.Count > capacity)
+        {
+            Entry.Log.LogWarning($"{aircraft.Count - capacity} of {aircraft.Count} aircraft at one of side {tf}'s air bases have no room there and wait outside the mission.");
+            aircraft = aircraft.OrderBy(a => a.Id).Take(capacity).ToList();
+        }
         ini.AppendLine("CustomAirGroup=True");
         if (playerControls) ini.AppendLine("FlightDeckAIDisabled=True");
         ini.AppendLine("FlightDeck_AutocalculateAmmo=True");
         foreach (var type in aircraft.GroupBy(a => a.Item.Key))
         {
-            ini.AppendLine($"{type.Key}=Squadron1,{type.Count()},{Skill(type.Average(a => a.Readiness))}");
+            // Each squadron in its own markings, as the game's own missions list them.
+            ini.AppendLine($"{type.Key}=" + string.Join("|", type.GroupBy(SquadronKey).Select(s => $"{s.Key},{s.Count()},{Skill(s.Average(a => a.Readiness))}")));
             foreach (var a in type) plan.Aircraft.Add(new Placed { UnitId = a.Id, Type = a.Item.Key, Side = tf });
+        }
+    }
+
+    /// <summary>Spacing of a battery's pieces, in nautical miles. The game links a launcher to a guidance radar in its
+    /// own task force within its ExternalGuidingSystemSearchRadius, 0.5 nm for every such launcher.</summary>
+    const float BatteryNm = (float)(Tuning.BatteryRingKm / KmPerNm);
+
+    /// <summary>
+    /// The rest of a battery around its first launcher, which is at <paramref name="at"/>, each with its spot:
+    /// <list type="bullet">
+    /// <item>its other launchers, on a ring around the first;</item>
+    /// <item>the radar units its launchers need to guide their missiles, beside the first.</item>
+    /// </list>
+    /// </summary>
+    internal static List<(string type, GeoPosition at)> BatteryPieces(Item item, GeoPosition at)
+    {
+        var pieces = Enumerable.Repeat(item.Key, item.Count - 1).Concat(item.Guidance).ToList();
+        return pieces.Select((type, i) => (type, Offset(at, BatteryNm, 360f * i / pieces.Count))).ToList();
+    }
+
+    /// <summary>Writes the rest of a battery to the mission: BatteryPieces. Every piece is placed under the battery's unit,
+    /// so the battle reports them together.</summary>
+    static void Battery(StringBuilder ini, Dictionary<string, int> counts, int tf, Unit u, GeoPosition at, BattlePlan plan)
+    {
+        foreach (var (type, spot) in BatteryPieces(u.Item, at))
+        {
+            Open(ini, counts, tf, "LandUnit", type, u.Readiness);
+            ini.AppendLine(Invariant($"GeoPosition={spot._latitude:F6},{spot._longitude:F6},low"));
+            ini.AppendLine("Heading=0");
+            ini.AppendLine("RadarsActive=True");
+            plan.Units.Add(new Placed { UnitId = u.Id, Type = type, Side = tf });
         }
     }
 
@@ -505,63 +562,6 @@ static class BattleMission
         var to = from.GeoOffsetByDistanceOnHeading(nm, bearing);
         to._height = 0.0;
         return to;
-    }
-
-    /// <summary>
-    /// Each side's home harbour on the map, in the human's colour or the computer's, as a mission's map symbols.
-    /// <list type="bullet">
-    /// <item>A square for each berth slot the side uses, Tuning.HarbourSlotNm across. The first is labelled.</item>
-    /// <item>A circle for the anchorage, where ships rearm.</item>
-    /// </list>
-    /// Writes the labels into [Language_en], which must be the section open, then the symbols' own sections at the end.
-    /// </summary>
-    static void Harbours(Campaign c, StringBuilder ini)
-    {
-        var symbols = new StringBuilder();
-        var names = new List<string>();
-        foreach (var side in new[] { c.Human, c.Computer })
-        {
-            int port = c.HomePort(side);
-            if (c.Theatre.HarbourOf(port) is not Theatre.Harbour h) continue;
-            bool defender = port == c.Theatre.DefenderPort;
-            var sites = defender ? c.Theatre.Place.DefenderPorts : c.Theatre.Place.AttackerPorts;
-            string portName = sites.Length > 0 ? sites[0].Name : c.Theatre.Zones[port];
-            string colour = side == c.Human ? "Blue" : "Red", tag = side == c.Human ? "Own" : "Enemy";
-            void Symbol(string key, string kind, (double x, double y) at, string label, string size)
-            {
-                var (lat, lon) = c.Theatre.LatLonOf(at.x, at.y);
-                names.Add(key);
-                if (label != null) ini.AppendLine($"{key}Label_en={label}");
-                symbols.AppendLine($"[{key}]");
-                symbols.AppendLine($"Kind={kind}");
-                if (label != null) symbols.AppendLine($"LabelKey={key}Label");
-                symbols.AppendLine($"Color={colour}");
-                symbols.AppendLine(Invariant($"GeoPoint={lat:F6},{lon:F6}"));
-                symbols.AppendLine(size);
-                symbols.AppendLine($"BorderColor={colour}");
-                symbols.AppendLine("BorderWidth=1");
-                symbols.AppendLine("FillOpacity=0.16");
-                symbols.AppendLine("BorderOpacity=0.5");
-                symbols.AppendLine("FillStyle=Fill");
-                symbols.AppendLine("Font=SansSerif");
-                symbols.AppendLine("FontSize=14");
-                symbols.AppendLine("SizeMode=Absolute");
-                symbols.AppendLine("VisibleIn=BriefingMap,Mission");
-                symbols.AppendLine("LockPosition=True");
-            }
-            var berths = h.Berths.Take(c.BerthCount(side, h)).ToList();
-            for (int i = 0; i < berths.Count; i++)
-                Symbol($"SD_{tag}Berth{i + 1}", "Rectangle", berths[i], i == 0 ? $"{portName} berths" : null,
-                    Invariant($"WidthNm={Tuning.HarbourSlotNm:G}\r\nHeightNm={Tuning.HarbourSlotNm:G}\r\nBearing=0"));
-            Symbol($"SD_{tag}Anchorage", "Circle", h.Anchorage, $"{portName} anchorage", Invariant($"RadiusNm={Tuning.AnchorageRadiusNm:G}"));
-        }
-        if (names.Count == 0) return;
-        ini.AppendLine();
-        ini.AppendLine("[MapSymbols]");
-        ini.AppendLine($"NumberOfSymbols={names.Count}");
-        for (int i = 0; i < names.Count; i++) ini.AppendLine($"Symbol{i + 1}={names[i]}");
-        ini.Append(symbols);
-        ini.AppendLine();
     }
 
     /// <summary>The map's projection and edge, as the mission editor writes them: the game's own fit from a control point due north of the centre.</summary>

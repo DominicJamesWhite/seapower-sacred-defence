@@ -212,6 +212,12 @@
                         <ItemsControl ItemsSource="{Binding Balance}" ItemTemplate="{StaticResource FactRow}" />
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource Box}">
+                    <StackPanel>
+                        <TextBlock Text="METOC / WEATHER" Style="{StaticResource BoxTitle}" />
+                        <ItemsControl ItemsSource="{Binding WeatherFacts}" ItemTemplate="{StaticResource FactRow}" />
+                    </StackPanel>
+                </Border>
                 <Border Style="{StaticResource Box}" Visibility="{Binding WarFactsVisibility}">
                     <StackPanel>
                         <TextBlock Text="THE WAR" Style="{StaticResource BoxTitle}" />

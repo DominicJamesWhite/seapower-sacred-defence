@@ -20,7 +20,7 @@ sealed class PlacedSite
 /// Each side's national sites in the tactical view: terminals, ports, refineries, plants, cities and links. See
 /// docs/stakes-and-loops.md.
 /// <list type="bullet">
-/// <item><b>Placed:</b> as the site's game model where the rules put it. Two sites at one point stand SpreadKm apart. Once
+/// <item><b>Placed:</b> as the site's game model where the rules put it, clear of everything else ashore. Once
 /// the game's terrain is loaded, a site on the wrong ground moves to the nearest right ground: see Settle.</item>
 /// <item><b>Damage shown:</b> each part of the model the rules count as lost has its system broken, so it burns as the
 /// game shows damage. The rules and the game count a site's damage alike: its destroyed parts over its damage points.</item>
@@ -35,9 +35,6 @@ sealed class PlacedSite
 /// </summary>
 static class NationalSites
 {
-    /// <summary>Two sites closer than SameSpotKm stand SpreadKm apart. A design choice: some sites share a town's point,
-    /// such as Assab's port and refinery.</summary>
-    const double SameSpotKm = 0.5, SpreadKm = 1.5;
     /// <summary>A unit of a site's model this near its point is taken as the site, as a save loads.</summary>
     const double MatchKm = 5;
     /// <summary>Seconds after the scene is seen before a site not found is made anew, and the terrain stops being waited for.</summary>
@@ -48,8 +45,6 @@ static class NationalSites
     /// <summary>The game counts a land unit as near the shore, where shore-only weapons such as the Styx can hit it, at most
     /// 2.267855 units of height above the sea (LandUnit.isNearShore). A waterline site stands no higher than ShoreTop.</summary>
     const float ShoreTop = 2.0f;
-    /// <summary>How far Settle looks for the right ground, in nm, in steps of SettleStepNm.</summary>
-    const float SettleNm = 3f, SettleStepNm = 0.05f;
     /// <summary>The game's destroyed share of a land unit's damage points.</summary>
     const double WreckedAbove = 0.99;
 
@@ -83,6 +78,7 @@ static class NationalSites
         held.Clear();
         units.Clear();
         made.Clear();
+        SiteGround.Drop();
     }
 
     /// <summary>Whether a scene unit is one of the national sites.</summary>
@@ -120,50 +116,18 @@ static class NationalSites
 
     // ---------- Where each stands ----------
 
-    /// <summary>
-    /// Where each of the campaign's sites stands in the mission. A site at the point of one placed before it moves
-    /// SpreadKm away, again until clear: a waterline or offshore site along the coast, any other inland, away from the
-    /// nearest sea the rules' map shows.
-    /// </summary>
+    /// <summary>Where each of the campaign's sites stands in the mission: Campaign.StandNationalSites keeps them clear of
+    /// each other and of everything else ashore.</summary>
     internal static List<PlacedSite> Place(Campaign c, BattlePlan plan)
     {
         var list = new List<PlacedSite>();
-        var taken = new List<(double x, double y)>();
-        var nav = c.Theatre.Nav();
-        foreach (var s in c.Sites.OrderBy(s => s.Id))
+        foreach (var s in c.Sites.Where(s => !string.IsNullOrEmpty(s.Row.Model)).OrderBy(s => s.Id))
         {
-            if (string.IsNullOrEmpty(s.Row.Model)) continue;
-            double x = s.X, y = s.Y;
-            bool shore = s.Row.Waterline || s.Row.Offshore;
-            if (taken.Any(t => Km(t, (x, y)) < SameSpotKm))
-            {
-                double sea = SeaBearing(nav, x, y);
-                double b = shore ? sea + Math.PI / 2 : sea + Math.PI;
-                for (int k = 1; k <= 10 && taken.Any(t => Km(t, (x, y)) < SameSpotKm); k++)
-                    (x, y) = (s.X + k * SpreadKm * Math.Sin(b), s.Y + k * SpreadKm * Math.Cos(b));
-            }
-            taken.Add((x, y));
-            var (lat, lon) = plan.LatLonOf(x, y);
+            var (lat, lon) = plan.LatLonOf(s.StandX, s.StandY);
             list.Add(new PlacedSite { SiteId = s.Id, Type = s.Row.Model, Lat = lat, Lon = lon, Waterline = s.Row.Waterline, Offshore = s.Row.Offshore });
         }
         return list;
     }
-
-    /// <summary>The bearing from a point to the nearest sea on the rules' map, in radians from north: the first sea square
-    /// met on rings 2 km apart, out to 20 km. North if there is none.</summary>
-    static double SeaBearing(Navigation nav, double x, double y)
-    {
-        if (nav == null) return 0;
-        for (double r = 2; r <= 20; r += 2)
-            for (int k = 0; k < 16; k++)
-            {
-                double b = 2 * Math.PI * k / 16;
-                if (nav.IsSea(x + r * Math.Sin(b), y + r * Math.Cos(b))) return b;
-            }
-        return 0;
-    }
-
-    static double Km((double x, double y) a, (double x, double y) b) => Math.Sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 
     // ---------- Each second ----------
 
@@ -185,7 +149,7 @@ static class NationalSites
             {
                 Look(h);
                 if (h.Wrecked) { Unreveal(h); continue; }
-                if (!h.Settled) h.Settled = Settle(h, sinceSeen > WaitSeconds);
+                if (!h.Settled) h.Settled = Settle(c, h, sinceSeen > WaitSeconds);
                 if (!h.Based) Show(c, h);
                 SetSide(c, h, s);
                 Reveal(c, h, s);
@@ -270,39 +234,25 @@ static class NationalSites
     /// <summary>
     /// Moves a site to the right ground once the game's terrain is loaded at it, as Refloat does for ships. A site on land
     /// needs ground above the sea. A waterline site also needs it no higher than ShoreTop, so shore-only weapons can hit it.
-    /// It moves to the nearest such point within SettleNm. An oil rig stands in the sea, as the game floats it. Any other
+    /// It moves to the nearest such point within SiteGround.SettleNm that is clear of everything else ashore. An oil rig stands in the sea, as the game floats it. Any other
     /// model offshore, such as a terminal, would stand on the sea bed, so it goes to the nearest shore, as a waterline site,
     /// or with none near, stands on the water. True once done, or once the terrain has been waited for long enough.
     /// </summary>
-    static bool Settle(Held h, bool waited)
+    static bool Settle(Campaign c, Held h, bool waited)
     {
         if (h.Unit.LandUnitParams?._landUnitSubType == LandUnitParameters.LandUnitSubType.OilRig) return true;
         var at = h.Unit._geoPosition;
         bool shore = h.Placed.Waterline || h.Placed.Offshore;
         bool Fits(float g) => g > 0f && (!shore || g <= ShoreTop);
         float here = TerrainUtils.GetHeightAt(at);
-        if (here <= -9999f) return waited;
+        if (here <= SiteGround.Unknown) return waited;
         if (Fits(here)) return true;
-        for (float nm = SettleStepNm; nm <= SettleNm; nm += SettleStepNm)
+        if (SiteGround.ForSite(c, h.Placed.SiteId, at, Fits) is GeoPosition p)
         {
-            int steps = Math.Max(8, (int)Math.Ceiling(2 * Math.PI * nm / SettleStepNm));
-            for (int k = 0; k < steps; k++)
-            {
-                var p = at.GeoOffsetByDistanceOnHeading(nm, 360f * k / steps);
-                float g = TerrainUtils.GetHeightAt(p);
-                if (g <= -9999f || !Fits(g)) continue;
-                p._height = g;
-                var to = Utils.longLatToLocalV3(p, Globals._currentCenterTile);
-                to.y = g;
-                h.Unit.transform.position = to;
-                Physics.SyncTransforms();
-                h.Unit._geoPosition = p;
-                // The game stands it on the ground at its new point on its next frame.
-                h.Unit._correctAltitudeOnSpawn = true;
-                (h.Placed.Lat, h.Placed.Lon) = (p._latitude, p._longitude);
-                Entry.Log.LogInfo(FormattableString.Invariant($"Site {h.Unit.name} moved {nm:0.##} nm to ground {g:0.##} high: {here:0.##} high at its point is not {(shore ? "shore" : "land")}."));
-                return true;
-            }
+            SiteGround.PutAt(h.Unit, p);
+            (h.Placed.Lat, h.Placed.Lon) = (p._latitude, p._longitude);
+            Entry.Log.LogInfo(FormattableString.Invariant($"Site {h.Unit.name} moved {at.HeadingRangeMeters(p).range:0} m: {here:0.##} high at its point is not {(shore ? "shore" : "land")}."));
+            return true;
         }
         if (h.Placed.Offshore && here <= 0f)
         {
@@ -312,10 +262,10 @@ static class NationalSites
             h.Unit.transform.position = to;
             Physics.SyncTransforms();
             h.Unit._altitudeCorrection = ObjectBase.AltitudeCorrection.None;
-            Entry.Log.LogInfo($"Site {h.Unit.name} stands on the sea, with no shore within {SettleNm} nm.");
+            Entry.Log.LogInfo($"Site {h.Unit.name} stands on the sea, with no shore within {SiteGround.SettleNm} nm.");
             return true;
         }
-        Entry.Log.LogWarning(FormattableString.Invariant($"Site {h.Unit.name} stands {here:0.##} high, with no {(shore ? "shore" : "land")} within {SettleNm} nm."));
+        Entry.Log.LogWarning(FormattableString.Invariant($"Site {h.Unit.name} stands {here:0.##} high, with no {(shore ? "shore" : "land")} within {SiteGround.SettleNm} nm."));
         return true;
     }
 

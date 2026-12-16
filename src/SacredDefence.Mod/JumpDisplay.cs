@@ -246,6 +246,7 @@ static class JumpDisplay
         JumpStop.Hit => report.StopUnit == null ? "" : report.StopUnit.ShipName ?? report.StopUnit.Name,
         JumpStop.Contact => Nearest() is (int ship, _, _) ? ForceName(ship) : "",
         JumpStop.Warning or JumpStop.SiteHit or JumpStop.InReach => report.StopSite?.Name ?? "",
+        JumpStop.AirContact or JumpStop.SeaTask => report.StopLabel ?? "",
         _ => "",
     });
 

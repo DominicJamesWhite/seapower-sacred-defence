@@ -22,6 +22,8 @@ static class Minefields
 {
     /// <summary>The drawing of each field shown, by side and field number.</summary>
     static readonly Dictionary<(bool human, int id), PolygonDrawing> drawn = new();
+    /// <summary>Separate green Q-route corridor overlay across a swept enemy field (keeps the field itself red).</summary>
+    static readonly Dictionary<int, PolygonDrawing> qRoutes = new();
 
     /// <summary>The polygon tool handed to the player, and the minelayer that will lay the field it makes.</summary>
     static PolygonInteractionState marking;
@@ -92,19 +94,46 @@ static class Minefields
             layer.Graphics.Remove(drawn[key]);
             drawn.Remove(key);
         }
+        foreach (var id in qRoutes.Keys.Where(id => !shown.Any(s => !s.key.Item1 && s.f.Id == id && s.f.LaneMines <= 1.0 && s.f.Mines > 0)).ToList())
+        {
+            layer.Graphics.Remove(qRoutes[id]);
+            qRoutes.Remove(id);
+        }
         foreach (var (key, f) in shown)
         {
-            if (drawn.TryGetValue(key, out var d) && layer.Graphics.Contains(d)) continue;
-            var corners = f.Corners.Select(p => plan.LatLonOf(p.x, p.y)).Select(p => new GeoPosition(p.lat, p.lon)).ToList();
-            // A save keeps the map's drawings, so a field drawn before is found again rather than drawn twice.
-            d = layer.Graphics.OfType<PolygonDrawing>().FirstOrDefault(g => Same(g.Locations, corners));
-            if (d == null)
+            if (!drawn.TryGetValue(key, out var d) || !layer.Graphics.Contains(d))
             {
-                d = new PolygonDrawing { Locations = corners };
-                layer.Graphics.Add(d);
+                var corners = f.Corners.Select(p => plan.LatLonOf(p.x, p.y)).Select(p => new GeoPosition(p.lat, p.lon)).ToList();
+                // A save keeps the map's drawings, so a field drawn before is found again rather than drawn twice.
+                d = layer.Graphics.OfType<PolygonDrawing>().FirstOrDefault(g => Same(g.Locations, corners));
+                if (d == null)
+                {
+                    d = new PolygonDrawing { Locations = corners };
+                    layer.Graphics.Add(d);
+                }
+                d.ColorPreset = key.Item1 ? DrawingColorPreset.Blue : DrawingColorPreset.Red;
+                drawn[key] = d;
             }
-            d.ColorPreset = key.Item1 ? DrawingColorPreset.Blue : DrawingColorPreset.Red;
-            drawn[key] = d;
+            // Keep enemy minefields red and draw a distinct green Q-route strip through the centre once swept.
+            if (!key.Item1 && f.LaneMines <= 1.0 && f.Mines > 0 && !qRoutes.ContainsKey(f.Id))
+            {
+                double cx = f.Corners.Average(p => p.x), cy = f.Corners.Average(p => p.y);
+                double dx = f.Corners.Max(p => p.x) - f.Corners.Min(p => p.x);
+                double dy = f.Corners.Max(p => p.y) - f.Corners.Min(p => p.y);
+                double halfLen = Math.Max(1.0, Math.Max(dx, dy) * 0.45);
+                double halfW = 0.45; // ~0.9 km swept Q-route width
+                bool horiz = dx >= dy;
+                var strip = horiz
+                    ? new[] { (cx - halfLen, cy - halfW), (cx + halfLen, cy - halfW), (cx + halfLen, cy + halfW), (cx - halfLen, cy + halfW) }
+                    : new[] { (cx - halfW, cy - halfLen), (cx + halfW, cy - halfLen), (cx + halfW, cy + halfLen), (cx - halfW, cy + halfLen) };
+                var qd = new PolygonDrawing
+                {
+                    Locations = strip.Select(p => plan.LatLonOf(p.Item1, p.Item2)).Select(p => new GeoPosition(p.lat, p.lon)).ToList(),
+                    ColorPreset = DrawingColorPreset.Green,
+                };
+                layer.Graphics.Add(qd);
+                qRoutes[f.Id] = qd;
+            }
         }
     }
 
@@ -135,6 +164,7 @@ static class Minefields
     internal static void Drop()
     {
         drawn.Clear();
+        qRoutes.Clear();
         marking = null;
         markingFor = -1;
     }

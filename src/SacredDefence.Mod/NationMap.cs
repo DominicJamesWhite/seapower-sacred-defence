@@ -13,10 +13,12 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Both sides' national sites on the map:
 /// <list type="bullet">
-/// <item>Always: a small health ring on each site, blue for the player's and red for the enemy's. A warned site's ring has
-/// an amber edge, and a bar under it for the warning's window. A click opens the site's card in NATION.</item>
-/// <item>While NATION is open: the map dims under the sites, and each ring grows and shows its name and its value as a
-/// share of its nation. The chosen site of the player's shows its air cover: a ring for each anti-air site and ship that
+/// <item>Always: on each site, in the style of MapMarks, a thin outline round the game's own marker, blue for the player's
+/// and red for the enemy's, and beside it a line picture of its kind and up to three damage bars. The outline is dashed
+/// when its health is an estimate, and slashed through when the site is out of action. A warned site's outline is
+/// doubled, with a bar beside it for the warning's window.</item>
+/// <item>While NATION is open: the map dims under the sites, and each mark grows and shows its name and its value as a
+/// share of its nation. A click opens the site's card. The chosen site of the player's shows its air cover: a ring for each anti-air site and ship that
 /// would fire for it, and a dashed line from each fighter base that reaches it.</item>
 /// <item>While SHIPYARD is open: a dashed line from the home port to each enemy site the unit under the pointer, or else
 /// the one chosen, would reach.</item>
@@ -172,10 +174,11 @@ static class NationMap
             var w = own ? c.WarningOn(s) : null;
             bool big = nation || reach.Contains(s);
             var pin = Pin(c, s, w, big, nation, s.Id == Shipyard.Model.SelectedSite && nation);
-            pin.HorizontalAlignment = HorizontalAlignment.Center;
+            pin.HorizontalAlignment = HorizontalAlignment.Left;
             pin.VerticalAlignment = VerticalAlignment.Top;
-            // The ring's middle stands on the site: the pin hangs from half the ring's height above it.
-            pin.Margin = new Thickness(0, -(big ? 13 : 8), 0, 0);
+            // The outline's middle stands on the site.
+            float half = big ? 15 : 11;
+            pin.Margin = new Thickness(-half, -half, 0, 0);
             MapControl.MapPanel.SetPosition(pin, At(s.X, s.Y));
             panel.Children.Add(pin);
         }
@@ -200,32 +203,50 @@ static class NationMap
     static FrameworkElement Pin(Campaign c, Site s, SiteWarning w, bool big, bool label, bool chosen)
     {
         bool own = s.Owner == c.Human;
-        float size = big ? 26 : 16, thick = big ? 4 : 3;
-        var ring = Ring(c.HealthSeen(s).guess, own ? ShipyardModel.OwnColour : ShipyardModel.EnemyColour, size, thick);
-        if (w != null || chosen)
-            ring.Children.Insert(0, new Ellipse
-            {
-                Width = size + 8, Height = size + 8, Margin = new Thickness(-4),
-                Stroke = new SolidColorBrush(w != null ? ShipyardModel.Amber : White), StrokeThickness = 2,
-            });
-        var stack = new StackPanel { Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) };
-        ring.HorizontalAlignment = HorizontalAlignment.Center;
-        stack.Children.Add(ring);
+        var colour = own ? MapMarks.Own : MapMarks.Enemy;
+        var (low, guess, high) = c.HealthSeen(s);
+        float size = big ? 30 : 22;
+        // The outline round the game's own marker for the site: dashed when its health is an estimate, doubled for a
+        // warning, white when chosen, and slashed through when the site is out of action.
+        var mark = new Grid { Width = size, Height = size };
         if (w != null)
         {
-            // The window, from now to BarHours ahead: the track, and the window in amber.
+            var outer = MapMarks.Outline(size / 2 + 4, colour, false, 1.2);
+            outer.Margin = new Thickness(-4);
+            mark.Children.Add(outer);
+        }
+        mark.Children.Add(MapMarks.Outline(size / 2, chosen ? MapMarks.Chosen : colour, high - low > 0.005, chosen ? 2 : 1.4));
+        if (s.Destroyed) mark.Children.Add(MapMarks.Slash(size, colour));
+        var side = new StackPanel { Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        var top = new StackPanel { Orientation = Orientation.Horizontal };
+        top.Children.Add(MapMarks.Picture(MapMarks.PictureOf(s.Kind), colour, big ? 14 : 12));
+        if (!s.Destroyed && MapMarks.Damage(guess, colour) is FrameworkElement bars)
+        {
+            bars.Margin = new Thickness(4, 0, 0, 0);
+            bars.VerticalAlignment = VerticalAlignment.Center;
+            top.Children.Add(bars);
+        }
+        side.Children.Add(top);
+        if (w != null)
+        {
+            // The window, from now to BarHours ahead: the track, and the window in the side's colour.
             double from = Math.Clamp((w.From - c.WarMinute) / 60.0 / BarHours, 0, 1), until = Math.Clamp((w.Until - c.WarMinute) / 60.0 / BarHours, 0, 1);
-            var bar = new Canvas { Width = (float)BarWidth, Height = 5, Margin = new Thickness(0, 3, 0, 0), Background = new SolidColorBrush(Track), HorizontalAlignment = HorizontalAlignment.Center };
-            var window = new Rectangle { Width = (float)Math.Max(2, (until - from) * BarWidth), Height = 5, Fill = new SolidColorBrush(ShipyardModel.Amber) };
+            var bar = new Canvas { Width = (float)BarWidth, Height = 4, Margin = new Thickness(0, 3, 0, 0), Background = new SolidColorBrush(Track), HorizontalAlignment = HorizontalAlignment.Left };
+            var window = new Rectangle { Width = (float)Math.Max(2, (until - from) * BarWidth), Height = 4, Fill = new SolidColorBrush(colour) };
             Canvas.SetLeft(window, (float)(from * BarWidth));
             bar.Children.Add(window);
-            stack.Children.Add(bar);
+            side.Children.Add(bar);
         }
         if (label)
         {
-            var text = JumpDisplay.Text($"{s.Name}  {ShipyardModel.ShareOf(s) * 100:0}%", White, 11, true);
-            stack.Children.Add(new Border { Background = new SolidColorBrush(LabelBack), Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(0, 2, 0, 0), Child = text, HorizontalAlignment = HorizontalAlignment.Center });
+            var text = MapMarks.Label(s.Name, $"{ShipyardModel.ShareOf(s) * 100:0}% of the nation");
+            text.Margin = new Thickness(0, 2, 0, 0);
+            text.HorizontalAlignment = HorizontalAlignment.Left;
+            side.Children.Add(text);
         }
+        var stack = new StackPanel { Orientation = Orientation.Horizontal, Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) };
+        stack.Children.Add(mark);
+        stack.Children.Add(side);
         // With NATION closed, the pin only shows: clicks pass through to the game's own marker for the site below it. With
         // NATION open the map is in site mode, and a click on the pin opens the site's card.
         stack.IsHitTestVisible = label;

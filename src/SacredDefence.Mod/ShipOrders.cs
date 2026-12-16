@@ -19,6 +19,8 @@ sealed class ShipOrders
     SpeedRequest speed;
     /// <summary>The fixed waypoints, in km on the theatre's map, in order.</summary>
     public readonly List<(double x, double y)> Points = new List<(double, double)>();
+    /// <summary>Whether the ship had any waypoints (fixed, relative, or patrol-zone) before the jump.</summary>
+    public bool HasWaypoints => waypoints.Count > 0;
     /// <summary>The speed ordered, in knots.</summary>
     public double Knots;
     /// <summary>Ordered to stop, or to a speed too slow to count.</summary>
@@ -52,7 +54,10 @@ sealed class ShipOrders
     {
         try
         {
-            if (Stopped) o.ImportWaypoints(waypoints);
+            if (Stopped || Points.Count == 0)
+            {
+                if (waypoints.Count > 0) o.ImportWaypoints(waypoints);
+            }
             else
             {
                 // The rules' way on, with each waypoint not yet reached where its leg ends.
@@ -80,7 +85,21 @@ sealed class ShipOrders
                 // Any waypoints after the last fixed one, as one relative to a unit.
                 if (stops.Count > 0 && fixedAt.Count > 0) o.ImportWaypoints(waypoints.Skip(fixedAt[^1] + 1).ToList());
             }
-            if (speed.Kind != SpeedKind.None) o.SetSpeedCommand(in speed);
+            if (speed.Kind != SpeedKind.None)
+            {
+                // Cap restored speed if propulsion is damaged.
+                if ((u.SubsystemMask & 1) != 0 && Knots > 0.5)
+                {
+                    double cap = Math.Max(6.0, (u.Item.TopKnots > 0 ? u.Item.TopKnots : 20.0) * 0.45);
+                    if (Knots > cap)
+                    {
+                        var capped = new ConstantSpeed((float)cap, o);
+                        o.SetSpeedCommand(in capped);
+                        return;
+                    }
+                }
+                o.SetSpeedCommand(in speed);
+            }
         }
         catch (Exception e) { Entry.Log.LogWarning($"Could not give {o.name} its orders back: {e.Message}"); }
     }

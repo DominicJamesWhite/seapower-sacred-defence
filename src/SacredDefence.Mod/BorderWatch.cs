@@ -67,8 +67,12 @@ static class BorderWatch
                     var to = nav.NearestWhere(x, y, atSea: true, (qx, qy) => !Closed(qx, qy));
                     if (to == null) continue;
                     BattleWatcher.ClearWaypoints(o);
-                    var (lat, lon) = plan.LatLonOf(to.Value.x, to.Value.y);
-                    o.setWaypointTask(new GeoPosition(lat, lon), "Campaign border");
+                    var route = nav.Path(x, y, to.Value.x, to.Value.y, closedWaters);
+                    for (int i = 0; i < route.Count; i++)
+                    {
+                        var (lat, lon) = plan.LatLonOf(route[i].x, route[i].y);
+                        o.setWaypointTask(new GeoPosition(lat, lon), i + 1 == route.Count ? "Campaign border" : $"Campaign border {i + 1}");
+                    }
                     Entry.Log.LogInfo($"Borders: {o.name} turned away from closed waters.");
                 }
             }

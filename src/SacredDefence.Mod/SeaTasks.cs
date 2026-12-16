@@ -83,7 +83,7 @@ static class SeaTasks
         var attackers = new HashSet<int>(c.Neighbour.Units.Select(u => u.Id));
         var live = BattleWatcher.LiveUnits().Where(l => l.unit._geoPosition != null).ToList();
         double now = GameTime.missionElapsedTime;
-        bool night = c.MinuteOfDay < 6 * 60 || c.MinuteOfDay >= 18 * 60;
+        bool night = c.IsDarkOrPoorVis;
         foreach (var (id, _, unit) in live.Where(l => attackers.Contains(l.id) && Warship(c, l.id)))
         {
             var (x, y) = plan.KmOf(unit._geoPosition._latitude, unit._geoPosition._longitude);

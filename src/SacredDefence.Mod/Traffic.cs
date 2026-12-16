@@ -11,10 +11,14 @@ namespace SacredDefence.Mod;
 /// <summary>
 /// Merchant ships on the place's shipping lanes, run by the game's own civilian routes.
 /// <list type="bullet">
-/// <item>Each lane gets a route each way, or one for a one-way lane. The game spawns a merchant ship of a random civil type
-/// at the start every so often, sails it along the lane and removes it at the end.</item>
-/// <item>The spawn interval follows the lane's real sailings (tools/sailings.csv), one ship for every
-/// Tuning.MerchantSailingsPerShip, times the share that sails today (Campaign.SailingShare).</item>
+/// <item>Each lane gets a route each way, or one for a one-way lane. The game spawns a merchant ship at the start every so
+/// often, sails it along the lane and removes it at the end. Tankers and other trading ships each have their own route,
+/// in the share a source gives for the lane or port (tools/research/tankers.md), or the place's own where none does.</item>
+/// <item>The spawn interval follows the lane's real sailings (tools/sailings.csv) and the ports' calls (tools/ports.csv),
+/// times the share of its kind of trade that sails today (Campaign.SailingShareOf). Each ship on the map is one real ship, until the map would
+/// have more than Tuning.MerchantShipsAtSeaMost at sea at once; then each stands for as many as keeps it to that.</item>
+/// <item>Each lane and port keeps its real share of the map's ships. A map with fewer than
+/// Tuning.MerchantShipsAtSeaLeast at sea shows all of them more often, to that many.</item>
 /// <item>The game's loader reads only aircraft and helicopter routes from a mission file, so the mod adds these routes in
 /// code each time the mission loads. Ships left from a save finish their way and are removed at the end.</item>
 /// <item>A fresh mission starts with ships spread along each lane, so the lanes are not empty for the first day.</item>
@@ -31,6 +35,10 @@ static class Traffic
         /// <summary>For a route to or from a commercial port: the port, and the share of its calls the route carries.</summary>
         public TradePort Port;
         public double PortShare;
+        /// <summary>The share of the lane's or port's ships this route carries: its tankers or the rest.</summary>
+        public double Share = 1;
+        /// <summary>Whose trade the route's ships are: through traffic on a lane, a side's own to and from its ports.</summary>
+        public Trade Trade;
     }
 
     /// <summary>How far off a commercial port a ship's route ends, towards the open sea. A design choice: the port's
@@ -45,8 +53,15 @@ static class Traffic
     const double Knots = 10;
 
     static readonly List<Route> routes = new List<Route>();
+    /// <summary>Real ships each ship on the map stands for: 1, more on a map so busy it would pass
+    /// Tuning.MerchantShipsAtSeaMost at sea at once, or less on one so quiet it would have fewer than
+    /// Tuning.MerchantShipsAtSeaLeast.</summary>
+    static double perShip = 1;
     static bool built;
-    static double rateShare = -1;
+    /// <summary>The sailing shares the rates were last set for, as text.</summary>
+    static string rateShares;
+    /// <summary>Whether lane ships last spawned as intruders.</summary>
+    static bool intruding;
     static float nextSweep;
     /// <summary>The campaign date the rates were last set for: a lane busier in part of the year follows the date.</summary>
     static DateTime ratesOn, now;
@@ -54,8 +69,10 @@ static class Traffic
     public static void Drop()
     {
         routes.Clear();
+        perShip = 1;
         built = false;
-        rateShare = -1;
+        rateShares = null;
+        intruding = false;
         ratesOn = default;
         MerchantHits.Clear();
     }
@@ -71,12 +88,21 @@ static class Traffic
             built = true;
             Build(c);
         }
-        double share = c.SailingShare;
         now = c.Now;
-        if (Math.Abs(share - rateShare) > 0.005 || now.Date != ratesOn)
+        string shares = Shares(c);
+        if (shares != rateShares || now.Date != ratesOn)
         {
-            foreach (var r in routes) SetRate(r, share);
-            (rateShare, ratesOn) = (share, now.Date);
+            foreach (var r in routes) SetRate(r, c.SailingShareOf(r.Trade));
+            (rateShares, ratesOn) = (shares, now.Date);
+        }
+        // Through ships that set out after an exclusion zone is declared are intruders. Those already under way keep their
+        // side and finish their passage, as a declared zone gives notice: Britain announced the Falklands Maritime
+        // Exclusion Zone on 7 April 1982 to take effect on 12 April.
+        if (TradeSides.Excluding(c) != intruding)
+        {
+            intruding = !intruding;
+            foreach (var r in routes.Where(r => r.Trade == Trade.Through))
+                r.Game._spawnedUnitTaskforce = TradeSides.For(c, intruding ? Trade.Intruder : Trade.Through);
         }
         if (Time.realtimeSinceStartup >= nextSweep)
         {
@@ -86,12 +112,18 @@ static class Traffic
         }
     }
 
+    /// <summary>Each kind of trade's sailing share, as text, to tell when one changes.</summary>
+    static string Shares(Campaign c) =>
+        FormattableString.Invariant($"{c.SailingShareOf(Trade.Through):0.000}|{c.SailingShareOf(Trade.Defender):0.000}|{c.SailingShareOf(Trade.Attacker):0.000}");
+
+    /// <summary>The merchant ships on the map: those on any civilian side, the trade sides as well as the neutral one.</summary>
     static IEnumerable<ObjectBase> Merchants() =>
         Singleton<ObjectsManager>.Instance._listOfAllObjects.Where(o => o is Vessel && o != null && !o.IsDestroyed
-            && o._taskforce == Globals._neutralTaskforce && o._obp?._objectIniName?.StartsWith("civ_ms_") == true);
+            && o._taskforce?.IsCivilian == true && o._obp?._objectIniName?.StartsWith("civ_ms_") == true);
 
     static void Build(Campaign c)
     {
+        now = c.Now;
         var lanes = c.Lanes;
         if (lanes.Length == 0 && c.TradePorts.Length == 0) return;
         var types = Singleton<UnitMetadataProvider>.Instance.UnitData.Keys
@@ -104,49 +136,88 @@ static class Traffic
         // A save brings its merchant ships with it, under way. Only a fresh mission needs the lanes filled.
         bool fresh = !Merchants().Any(o => o.GetNumberOfWaypoints() > 0);
         var list = Singleton<MissionManager>.Instance._civilianRoutes;
+        Kinds(c, types);
         foreach (var lane in lanes)
             foreach (bool forward in lane.OneWay ? new[] { true } : new[] { true, false })
             {
                 var pts = (forward ? lane.Points : lane.Points.Reverse()).Select(p => new GeoPosition(p.lat, p.lon)).ToList();
-                var game = new CivilianRoute
-                {
-                    _index = list.Count + 1,
-                    _name = $"Merchant traffic, lane {lane.Index + 1}",
-                    _spawnedUnitTaskforce = Globals._neutralTaskforce,
-                    _unitsType = ObjectBase.ObjectType.Vessel,
-                    _allowedUnits = types.ToList(),
-                    _allowedUnitsData = string.Join(",", types),
-                    _allowedNations = new List<string> { "All" },
-                    _allowedNationsData = "All",
-                    _allowedLoadouts = new List<string> { "all" },
-                    _allowedLoadoutsData = "all",
-                    _repeatable = true,
-                    _radarsActive = true,
-                    _startTime = GameTime.missionElapsedTime,
-                };
-                // The game saves each route under its own section name; the loader reads CivilianRoute1 onwards.
-                game._section = $"CivilianRoute{game._index}";
-                var r = new Route { Game = game, Lane = lane, Points = pts, Nm = LengthNm(pts) };
-                SetPath(game, pts[0], pts.Skip(1).ToList());
-                double hours = r.Nm / Knots;
-                game._initialMaxUnits = game._maxUnits = (int)Math.Ceiling(hours * PerDirection(lane, 1) / 24 * 2) + 2;
-                SetRate(r, c.SailingShare);
-                list.Add(game);
-                routes.Add(r);
-                if (fresh) Fill(r, c.SailingShare);
+                AddRoutes(list, $"Merchant traffic, lane {lane.Index + 1}", pts, lane.TankerShare, TradeSides.For(c, Trade.Through), r => (r.Lane, r.Trade) = (lane, Trade.Through));
             }
-        Ports(c, types, list, fresh);
-        rateShare = c.SailingShare;
-        Entry.Log.LogInfo($"Merchant traffic: {routes.Count} routes on {lanes.Length} lanes and {c.TradePorts.Length} ports, {types.Count} ship types"
+        Ports(c, types, list);
+        Scale();
+        foreach (var r in routes)
+        {
+            r.Game._initialMaxUnits = r.Game._maxUnits = (int)Math.Ceiling(r.Nm / Knots * PerDay(r, 1) / 24 * 2) + 2;
+            SetRate(r, c.SailingShareOf(r.Trade));
+        }
+        if (fresh) Fill(c);
+        rateShares = Shares(c);
+        Entry.Log.LogInfo($"Merchant traffic: {routes.Count} routes on {lanes.Length} lanes and {c.TradePorts.Length} ports, {types.Count} ship types, "
+                          + $"{routes.Sum(RealAtSea):0.0} real ships at sea, each map ship for {perShip:0.0}"
                           + (fresh ? $", {Merchants().Count()} ships placed." : ", ships from the save kept."));
+    }
+
+    /// <summary>The game's tankers, and its other trading ships. Liners and ferries are left out: the counts are of
+    /// trading ships.</summary>
+    static readonly string[] TankerTypes = { "civ_ms_ritina", "civ_ms_sealift_pacific" }, NotTrading = { "civ_ms_ivan_franko", "civ_ms_roro_ferry" };
+    static List<string> tankers = new(), cargo = new();
+    /// <summary>The tanker share for a lane or port no source gives: the place's own, from those it does give, weighted
+    /// by their ships; NaN if none.</summary>
+    static double placeTankers = double.NaN;
+
+    static void Kinds(Campaign c, List<string> types)
+    {
+        tankers = types.Where(t => TankerTypes.Contains(t)).ToList();
+        cargo = types.Where(t => !TankerTypes.Contains(t) && !NotTrading.Contains(t)).ToList();
+        var known = c.Lanes.Where(l => !double.IsNaN(l.TankerShare)).Select(l => (l.PerDay, l.TankerShare))
+            .Concat(c.TradePorts.Where(p => !double.IsNaN(p.TankerShare)).Select(p => (p.PerDay, p.TankerShare))).ToList();
+        double total = known.Sum(k => k.PerDay);
+        placeTankers = total > 0 ? known.Sum(k => k.PerDay * k.TankerShare) / total : double.NaN;
+    }
+
+    /// <summary>Adds a route along the points for each kind of ship it carries, tankers and the rest, each with its share.
+    /// With no share known at all, one route carries every type.</summary>
+    static void AddRoutes(List<CivilianRoute> list, string name, List<GeoPosition> pts, double tankerShare, Taskforce side, Action<Route> set)
+    {
+        double share = double.IsNaN(tankerShare) ? placeTankers : tankerShare;
+        var kinds = double.IsNaN(share) || tankers.Count == 0 || cargo.Count == 0
+            ? new[] { (name, tankers.Concat(cargo).ToList(), 1.0) }
+            : new[] { (name, cargo, 1 - share), (name + ", tankers", tankers, share) };
+        foreach (var (label, types, part) in kinds)
+        {
+            if (part <= 0) continue;
+            var game = new CivilianRoute
+            {
+                _index = list.Count + 1,
+                _name = label,
+                _spawnedUnitTaskforce = side,
+                _unitsType = ObjectBase.ObjectType.Vessel,
+                _allowedUnits = types.ToList(),
+                _allowedUnitsData = string.Join(",", types),
+                _allowedNations = new List<string> { "All" },
+                _allowedNationsData = "All",
+                _allowedLoadouts = new List<string> { "all" },
+                _allowedLoadoutsData = "all",
+                _repeatable = true,
+                _radarsActive = true,
+                _startTime = GameTime.missionElapsedTime,
+            };
+            // The game saves each route under its own section name; the loader reads CivilianRoute1 onwards.
+            game._section = $"CivilianRoute{game._index}";
+            var r = new Route { Game = game, Points = pts, Nm = LengthNm(pts), Share = part };
+            set(r);
+            SetPath(game, pts[0], pts.Skip(1).ToList());
+            list.Add(game);
+            routes.Add(r);
+        }
     }
 
     /// <summary>
     /// Ships to and from each side's commercial ports, at the port's sourced calls. Each call is a passage in and a passage
-    /// out. Ships come in from each end of each lane, an equal share from each, a design choice, and go back out the same
-    /// way. A route follows the place's sea areas from the lane's end to the port, and ends OffPortKm off it.
+    /// out. Ships come in from each lane end that opens onto sea beyond the map, an equal share from each, a design choice,
+    /// and go back out the same way. A lane end at a port is not one. A route follows the place's sea areas from the lane's end to the port, and ends OffPortKm off it.
     /// </summary>
-    static void Ports(Campaign c, List<string> types, List<CivilianRoute> list, bool fresh)
+    static void Ports(Campaign c, List<string> types, List<CivilianRoute> list)
     {
         var t = c.Theatre;
         GeoPosition Geo((double lat, double lon) p) => new GeoPosition(p.lat, p.lon);
@@ -154,10 +225,10 @@ static class Traffic
         double Km(int a, double x, double y) => Math.Sqrt((t.Areas[a].X - x) * (t.Areas[a].X - x) + (t.Areas[a].Y - y) * (t.Areas[a].Y - y));
         var sea = Enumerable.Range(0, t.Areas.Count).Where(t.IsSea).ToList();
         if (sea.Count < 2) return;
-        var ends = c.Lanes.SelectMany(l => new[] { l.Points[0], l.Points[l.Points.Length - 1] }).Distinct().ToList();
+        var ends = c.SeaEntries.ToList();
         if (ends.Count == 0)
         {
-            // A place with no lanes: ships come in from the map's edge, from the sea area farthest from the middle in each
+            // A place with no lane end open to the sea beyond (Palk Strait): ships come in from the map's edge, from the sea area farthest from the middle in each
             // quarter of the compass. A design choice.
             double cx = sea.Average(a => t.Areas[a].X), cy = sea.Average(a => t.Areas[a].Y);
             ends = sea.GroupBy(a => (int)((Math.Atan2(t.Areas[a].X - cx, t.Areas[a].Y - cy) * 180 / Math.PI + 360) % 360 / 90))
@@ -195,30 +266,8 @@ static class Traffic
                 foreach (bool coming in new[] { true, false })
                 {
                     var pts = coming ? inbound : Enumerable.Reverse(inbound).ToList();
-                    var game = new CivilianRoute
-                    {
-                        _index = list.Count + 1,
-                        _name = $"Merchant traffic, {(coming ? "to" : "from")} {port.Name}",
-                        _spawnedUnitTaskforce = Globals._neutralTaskforce,
-                        _unitsType = ObjectBase.ObjectType.Vessel,
-                        _allowedUnits = types.ToList(),
-                        _allowedUnitsData = string.Join(",", types),
-                        _allowedNations = new List<string> { "All" },
-                        _allowedNationsData = "All",
-                        _allowedLoadouts = new List<string> { "all" },
-                        _allowedLoadoutsData = "all",
-                        _repeatable = true,
-                        _radarsActive = true,
-                        _startTime = GameTime.missionElapsedTime,
-                    };
-                    game._section = $"CivilianRoute{game._index}";
-                    var r = new Route { Game = game, Points = pts, Nm = LengthNm(pts), Port = port, PortShare = 1.0 / ends.Count };
-                    SetPath(game, pts[0], pts.Skip(1).ToList());
-                    game._initialMaxUnits = game._maxUnits = (int)Math.Ceiling(r.Nm / Knots * PerDay(r, 1) / 24 * 2) + 2;
-                    SetRate(r, c.SailingShare);
-                    list.Add(game);
-                    routes.Add(r);
-                    if (fresh) Fill(r, c.SailingShare);
+                    AddRoutes(list, $"Merchant traffic, {(coming ? "to" : "from")} {port.Name}", pts, port.TankerShare, TradeSides.For(c, c.TradeOf(port)),
+                        r => (r.Port, r.PortShare, r.Trade) = (port, 1.0 / ends.Count, c.TradeOf(port)));
                 }
             }
         }
@@ -283,14 +332,25 @@ static class Traffic
         return bound;
     }
 
-    /// <summary>Ships on the map a day each way along a lane, for the share that sails.</summary>
-    static double PerDirection(Lane lane, double share) =>
-        lane.PerDay * share / Tuning.MerchantSailingsPerShip / (lane.OneWay ? 1 : 2);
+    /// <summary>Real ships a route carries a day, in a normal day of trade.</summary>
+    static double RealPerDay(Route r) => r.Share *
+        (r.Port != null ? r.Port.PerDay / 2 * r.PortShare
+                        : r.Lane.PerDay / (r.Lane.OneWay ? 1 : 2) * Timing.LaneFactor(r.Lane, now));
 
-    /// <summary>Ships a route sets out a day, for the share that sails.</summary>
-    static double PerDay(Route r, double share) =>
-        r.Port != null ? r.Port.PerDay / 2 * r.PortShare * share / Tuning.MerchantSailingsPerShip
-                       : PerDirection(r.Lane, share) * Timing.LaneFactor(r.Lane, now);
+    /// <summary>Real ships under way on a route at once, in a normal day of trade.</summary>
+    static double RealAtSea(Route r) => r.Nm / Knots / 24 * RealPerDay(r);
+
+    /// <summary>Ships a route sets out a day on the map, for the share that sails.</summary>
+    static double PerDay(Route r, double share) => RealPerDay(r) / perShip * share;
+
+    /// <summary>Sets how many real ships each map ship stands for: enough to keep the map to
+    /// Tuning.MerchantShipsAtSeaMost at sea, and few enough to give it Tuning.MerchantShipsAtSeaLeast.</summary>
+    static void Scale()
+    {
+        double real = routes.Sum(RealAtSea);
+        perShip = Math.Max(1, real / Tuning.MerchantShipsAtSeaMost);
+        if (real > 0 && real < Tuning.MerchantShipsAtSeaLeast) perShip = real / Tuning.MerchantShipsAtSeaLeast;
+    }
 
     static void SetRate(Route r, double share)
     {
@@ -312,21 +372,33 @@ static class Traffic
         if (rest.Count > 0) game._spawnHeading.y = (float)start.HeadingRangeMeters(rest[0]).heading;
     }
 
-    /// <summary>Spreads the ships that would be under way along a lane at random points on it, each with the rest of the lane.</summary>
-    static void Fill(Route r, double share)
+    /// <summary>Puts the ships that would be under way on the map at random points on its routes, each with the rest of
+    /// its route: each on a route chosen by its share of the ships at sea. The whole number expected, and one more by
+    /// chance for the part left over; at least one while trade sails.</summary>
+    static void Fill(Campaign c)
     {
-        int n = (int)Math.Round(r.Nm / Knots * PerDay(r, share) / 24);
-        var (start, rest) = (r.Game._spawnGeoPosition, r.Game._waypoints);
-        try
+        var list = routes.Where(r => !r.Game._disabled).ToList();
+        var atSea = list.Select(r => r.Nm / Knots * PerDay(r, c.SailingShareOf(r.Trade)) / 24).ToList();
+        double total = atSea.Sum();
+        if (total <= 0) return;
+        int n = (int)Math.Floor(total);
+        if (UnityEngine.Random.value < total - n) n++;
+        n = Math.Max(1, n);
+        for (int i = 0; i < n; i++)
         {
-            for (int i = 0; i < n; i++)
+            double pick = UnityEngine.Random.value * total;
+            int k = 0;
+            while (k < list.Count - 1 && pick > atSea[k]) pick -= atSea[k++];
+            var r = list[k];
+            var (start, rest) = (r.Game._spawnGeoPosition, r.Game._waypoints);
+            try
             {
                 var (at, after) = PointAlong(r.Points, UnityEngine.Random.value);
                 SetPath(r.Game, at, after);
                 r.Game.SpawnUnit();
             }
+            finally { SetPath(r.Game, start, rest); }
         }
-        finally { SetPath(r.Game, start, rest); }
     }
 
     /// <summary>The point a share of the way along a line of points, by distance, and the points after it.</summary>
@@ -362,7 +434,26 @@ static class Traffic
     /// Knots, and leaves if that takes it past the end of its lane. Then the ships that would have set out on each lane
     /// during the jump are put where they would be: see CivilJump.
     /// </summary>
-    internal static void Jump(double hours)
+    /// <summary>Updates traffic rates and exclusion-zone taskforces to post-jump campaign state before Jump spawns arrivals.</summary>
+    internal static void SyncForJump(Campaign c)
+    {
+        if (!built || c == null) return;
+        now = c.Now;
+        string shares = Shares(c);
+        if (shares != rateShares || now.Date != ratesOn)
+        {
+            foreach (var r in routes) SetRate(r, c.SailingShareOf(r.Trade));
+            (rateShares, ratesOn) = (shares, now.Date);
+        }
+        if (TradeSides.Excluding(c) != intruding)
+        {
+            intruding = !intruding;
+            foreach (var r in routes.Where(r => r.Trade == Trade.Through))
+                r.Game._spawnedUnitTaskforce = TradeSides.For(c, intruding ? Trade.Intruder : Trade.Through);
+        }
+    }
+
+    internal static void Jump(Campaign c, double hours)
     {
         int moved = 0, gone = 0, added = 0;
         foreach (var o in Merchants().ToList())
@@ -374,7 +465,11 @@ static class Traffic
         foreach (var r in routes)
         {
             var route = r;
-            added += CivilJump.Arrivals(r.Game, knots => new CivilJump.Model { Points = route.Points, Nm = route.Nm, Knots = knots }, Knots, hours);
+            bool checkExcl = c != null && r.Trade == Trade.Through && TradeSides.Excluding(c) && !double.IsNaN(c.ExclusionDeclaredMinute);
+            // Only spawn Intruder arrivals for the portion of the jump after the exclusion zone took effect.
+            double effectiveHours = checkExcl ? Math.Max(0, Math.Min(hours, (c.NowMinutes - c.ExclusionDeclaredMinute) / 60.0)) : hours;
+            if (effectiveHours <= 0) continue;
+            added += CivilJump.Arrivals(r.Game, knots => new CivilJump.Model { Points = route.Points, Nm = route.Nm, Knots = knots }, Knots, effectiveHours);
         }
         Entry.Log.LogInfo($"Time jump: {moved} merchant ships moved on, {gone} reached the end of their lane, {added} set out.");
     }
@@ -390,33 +485,37 @@ static class Traffic
                 o.destroyObject(keepInFlightEffectAlive: false, score: false, TacView.TCEvent.LeftArea);
     }
 
-    /// <summary>Civilian ships and aircraft each side's forces have hit, each counted once, and how many of them the campaign
-    /// has been told of.</summary>
+    /// <summary>Civilian ships and aircraft each side's forces have hit, each counted once with whose trade it was, and how
+    /// many of each the campaign has been told of.</summary>
     internal static readonly MerchantTally MerchantHits = new MerchantTally();
 
     internal sealed class MerchantTally
     {
-        public readonly HashSet<ObjectBase> Human = new HashSet<ObjectBase>(), Computer = new HashSet<ObjectBase>();
-        public int HumanReported, ComputerReported;
+        public readonly Dictionary<ObjectBase, (bool human, Trade trade)> Hit = new();
+        public readonly Dictionary<(bool human, Trade trade), int> Reported = new();
 
         public void Clear()
         {
-            Human.Clear();
-            Computer.Clear();
-            HumanReported = ComputerReported = 0;
+            Hit.Clear();
+            Reported.Clear();
         }
     }
 
-    /// <summary>Tells the campaign of civilians hit since the last step.</summary>
+    /// <summary>Tells the campaign of civilians hit since the last step, by the side that hit them and their trade.</summary>
     public static void Report()
     {
         var t = MerchantHits;
-        if (t.Human.Count > t.HumanReported) Session.RunStep($"tactical merchanthit human {t.Human.Count - t.HumanReported}");
-        if (t.Computer.Count > t.ComputerReported) Session.RunStep($"tactical merchanthit computer {t.Computer.Count - t.ComputerReported}");
-        (t.HumanReported, t.ComputerReported) = (t.Human.Count, t.Computer.Count);
+        foreach (var g in t.Hit.Values.GroupBy(v => v).ToList())
+        {
+            int told = t.Reported.TryGetValue(g.Key, out int n) ? n : 0, count = g.Count();
+            if (count <= told) continue;
+            Session.RunStep($"tactical merchanthit {(g.Key.human ? "human" : "computer")} {g.Key.trade.ToString().ToLowerInvariant()} {count - told}");
+            t.Reported[g.Key] = count;
+        }
     }
 
-    /// <summary>A blast that reaches a civilian ship or aircraft counts it against the side whose unit fired.</summary>
+    /// <summary>A blast that reaches a civilian ship or aircraft counts it against the side whose unit fired, with whose
+    /// trade it was by its side.</summary>
     [HarmonyPatch(typeof(Blastzone), "OnHitUnit")]
     static class CivilianHit
     {
@@ -426,12 +525,14 @@ static class Traffic
         {
             try
             {
-                if (BattleWatcher.Plan?.Campaign != true || hitObject == null || hitObject.IsDestroyed
-                    || hitObject._taskforce != Globals._neutralTaskforce || Globals._neutralTaskforce == null) return;
+                var c = Session.Commands?.Campaign;
+                if (BattleWatcher.Plan?.Campaign != true || c == null || hitObject == null || hitObject.IsDestroyed
+                    || hitObject._taskforce?.IsCivilian != true || hitObject is LandUnit || MerchantHits.Hit.ContainsKey(hitObject)) return;
                 if (!(hitObject is Vessel) && !hitObject.IsAirUnit) return;
                 var from = Platform(__instance)?._taskforce;
-                if (from == Globals._playerTaskforce) MerchantHits.Human.Add(hitObject);
-                else if (from == Globals._enemyTaskforce) MerchantHits.Computer.Add(hitObject);
+                var trade = TradeSides.TradeOf(c, hitObject._taskforce);
+                if (from == Globals._playerTaskforce) MerchantHits.Hit[hitObject] = (true, trade);
+                else if (from == Globals._enemyTaskforce) MerchantHits.Hit[hitObject] = (false, trade);
             }
             catch (Exception e)
             {

@@ -28,7 +28,7 @@ namespace SacredDefence.Mod;
 static class JumpReplay
 {
     /// <summary>Seconds the playback of a whole jump lasts, by its hours, and seconds it rests on its end. Design choices.</summary>
-    static double SecondsFor(int hours) => hours <= 24 ? 3 : hours <= 168 ? 5 : 8;
+    static double SecondsFor(int hours) => hours <= 6 ? 1.8 : hours <= 24 ? 3 : hours <= 168 ? 5 : 8;
     const double RestSeconds = 0.6, CutShortRestSeconds = 1.4, ShortestSeconds = 0.8;
     /// <summary>The longest one frame counts for, so a slow frame does not skip the playback on.</summary>
     const double LongestFrame = 0.05;

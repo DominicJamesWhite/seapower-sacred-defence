@@ -45,14 +45,23 @@ public class BattleWatcher : MonoBehaviour
         w.missing.Clear();
         w.airLost.Clear();
         EnemyAirStaff.Drop();
+        AirControl.Drop();
+        Spectator.Drop();
+        Emissions.Drop();
+        Formations.Drop();
+        HeloControl.Drop();
+        SubControl.Drop();
+        Reactions.Drop();
         Shipyard.Drop();
         JumpButtons.Drop();
         JumpDisplay.Drop();
+        LkpOverlay.Drop();
         StandingMap.Drop();
         StandingColumn.Drop();
         Traffic.Drop();
         Minefields.Drop();
         TerritoryTint.Drop();
+        MapAreas.Drop();
         BorderWatch.Drop();
         CivilLife.Drop();
         SeaTasks.Drop();
@@ -64,8 +73,12 @@ public class BattleWatcher : MonoBehaviour
         public Placed Placed;
         public ObjectBase Unit;
         public int StartRounds;
+        /// <summary>Rounds against ships, aircraft and submarines, in WeaponClass's order: at the start, and now.</summary>
+        public int[] StartByClass = new int[3], ByClass = new int[3];
         public bool Sunk;
         public double Damage;
+        /// <summary>The game has worked out its integrity. Until then, as while a mission waits paused, it reads as 1%.</summary>
+        public bool Assessed;
         public int Rounds;
         public double Lat = double.NaN, Lon = double.NaN;
         /// <summary>The last waypoint it has left, if any.</summary>
@@ -75,10 +88,46 @@ public class BattleWatcher : MonoBehaviour
         public bool Reported;
         /// <summary>The damage and share of rounds left last reported to the campaign. Below zero: none yet.</summary>
         public double ReportedDamage = -1, ReportedLeft = -1;
+        public string ReportedClasses;
+        public double ReportedChaff = 1;
+        public int ReportedSubs;
+        /// <summary>The game second it last fired a missile, torpedo or rocket.</summary>
+        public double FiredAt = double.NegativeInfinity;
         public double Left => StartRounds > 0 ? (double)Rounds / StartRounds : 1;
     }
 
     List<Watched> watched;
+
+    /// <summary>The scene's pieces of each campaign unit, first placed first. A ship is one piece. A battery is its
+    /// launchers, all of the first piece's type, and the radar units that guide them.</summary>
+    List<List<Watched>> Pieces() => watched.GroupBy(w => w.Placed.UnitId).Select(g => g.ToList()).ToList();
+
+    static IEnumerable<Watched> Launchers(List<Watched> g) => g.Where(w => w.Placed.Type == g[0].Placed.Type);
+
+    /// <summary>Whether a unit is out of the war: every launcher lost, or every radar that guides them.</summary>
+    static bool Gone(List<Watched> g)
+    {
+        var radars = g.Where(w => w.Placed.Type != g[0].Placed.Type).ToList();
+        return Launchers(g).All(w => w.Sunk) || radars.Count > 0 && radars.All(w => w.Sunk);
+    }
+
+    /// <summary>A unit's damage: the mean of its pieces', a lost piece counting as wholly damaged.</summary>
+    static double DamageOf(List<Watched> g) => g.Average(w => w.Sunk ? 1.0 : w.Damage);
+
+    /// <summary>A unit's share left of its rounds against ships, aircraft and submarines, as the campaign reads them. A kind it
+    /// never had counts as full.</summary>
+    static string ClassesOf(List<Watched> g) => string.Join(":", Enumerable.Range(0, 3).Select(k =>
+    {
+        int start = Launchers(g).Sum(w => w.StartByClass[k]);
+        return FormattableString.Invariant($"{(start > 0 ? Math.Min(1, (double)Launchers(g).Sum(w => w.Sunk ? 0 : w.ByClass[k]) / start) : 1):0.###}");
+    }));
+
+    /// <summary>A unit's share of rounds left: its launchers' rounds together.</summary>
+    static double LeftOf(List<Watched> g)
+    {
+        int start = Launchers(g).Sum(w => w.StartRounds);
+        return start > 0 ? (double)Launchers(g).Sum(w => w.Rounds) / start : 1;
+    }
     /// <summary>By side and aircraft type: how many are left, and every aircraft seen in the air.</summary>
     readonly Dictionary<(int, string), int> aircraftLeft = new Dictionary<(int, string), int>();
     readonly Dictionary<(int, string), HashSet<ObjectBase>> flown = new Dictionary<(int, string), HashSet<ObjectBase>>();
@@ -135,20 +184,29 @@ public class BattleWatcher : MonoBehaviour
             CountAircraft();
             elapsed = GameTime.missionElapsedTime;
             if (double.IsNaN(stepped)) stepped = Math.Floor(elapsed / StepSeconds) * StepSeconds;
-            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { Traffic.Tick(Session.Commands.Campaign); NationFlags.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); BorderWatch.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
+            if (Plan.Campaign) { Shipyard.Tick(); JumpButtons.Tick(); JumpDisplay.Tick(); StandingMap.Tick(); StandingColumn.Refresh(); if (Session.Commands.Campaign != null) { LkpOverlay.Tick(Session.Commands.Campaign); Traffic.Tick(Session.Commands.Campaign); NationFlags.Tick(Session.Commands.Campaign); Minefields.Tick(Session.Commands.Campaign, Plan); TerritoryTint.Tick(Session.Commands.Campaign); MapAreas.Tick(Session.Commands.Campaign); TradeSides.Tick(Session.Commands.Campaign); BorderWatch.Tick(Session.Commands.Campaign, Plan); CivilLife.Tick(Session.Commands.Campaign, Plan); SeaTasks.Tick(Session.Commands.Campaign, Plan); NationalSites.Tick(Session.Commands.Campaign, Plan, Time.realtimeSinceStartup - missionSeenAt); } }
             // Checked every second, so units that appear later, such as aircraft just launched, hold their fire too.
             if (Session.Commands.Campaign.Phase != Phase.War) HoldFire();
             else
             {
+                Hostile();
                 if (held.Count > 0) ResumeFire();
                 FreeComputer();
                 LimitFire(Session.Commands.Campaign);
             }
             if (InContact()) lastContact = elapsed;
+            if (Plan.Campaign) Spectator.Tick(this, Session.Commands.Campaign);
             while (elapsed - stepped >= StepSeconds)
             {
                 stepped += StepSeconds;
                 StepCampaign();
+            }
+            if (Plan.Campaign)
+            {
+                React(Session.Commands.Campaign);
+                FormUpSoon(Session.Commands.Campaign);
+                Emissions.Tick(Session.Commands.Campaign);
+                SubControl.Tick(Session.Commands.Campaign);
             }
             Session.SaveIfDirty();
             return;
@@ -201,6 +259,8 @@ public class BattleWatcher : MonoBehaviour
             claimed.Add(unit);
             w.Unit = unit;
             w.StartRounds = w.Rounds = Rounds(unit);
+            w.StartByClass = Magazines.Count(unit);
+            w.ByClass = Magazines.Count(unit);
             Order(w);
         }
     }
@@ -250,6 +310,9 @@ public class BattleWatcher : MonoBehaviour
             }
             floated.Add(w);
         }
+        if (Plan.Campaign)
+            foreach (var site in watched.Where(w => !w.Sunk).GroupBy(w => w.Placed.UnitId).Where(g => g.All(w => w.Unit is LandUnit)))
+                SiteGround.Settle(c, site.Key, site.Select(w => (LandUnit)w.Unit).ToList());
     }
 
     /// <summary>
@@ -277,28 +340,7 @@ public class BattleWatcher : MonoBehaviour
         }
         if (bad.Count == 0) return true;
         Session.RunQuietly("tactical shallow " + string.Join(" ", bad.Select(p => FormattableString.Invariant($"{p.lat:F6}:{p.lon:F6}"))));
-        MoveBerthSymbols(c);
         return true;
-    }
-
-    /// <summary>Puts the berth squares already on the maps, drawn from the mission file, on the berths the rules now use.</summary>
-    static void MoveBerthSymbols(Campaign c)
-    {
-        var view = Globals._mainGameViewModel;
-        foreach (var side in new[] { c.Human, c.Computer })
-        {
-            if (c.Theatre.HarbourOf(c.HomePort(side)) is not Theatre.Harbour h) continue;
-            string tag = side == c.Human ? "Own" : "Enemy";
-            var berths = h.Berths.Take(c.BerthCount(side, h)).ToList();
-            foreach (var map in new[] { view?.Map, view?.SecondMap }.Where(m => m != null))
-                foreach (var item in map.DisplayMap.ForegroundElements.OfType<MissionEditorMapSymbolItem>())
-                    for (int i = 0; i < berths.Count; i++)
-                        if (item.SectionName == $"SD_{tag}Berth{i + 1}")
-                        {
-                            var (lat, lon) = c.Theatre.LatLonOf(berths[i].x, berths[i].y);
-                            item.GeoPoint = FormattableString.Invariant($"{lat:F6},{lon:F6}");
-                        }
-        }
     }
 
     /// <summary>The first berth of a ship's home port, of those its side uses, that no other ship of the mission is in and
@@ -391,10 +433,12 @@ public class BattleWatcher : MonoBehaviour
                 var (lat, lon) = w.Placed.Path[i];
                 w.Unit.setWaypointTask(new GeoPosition(lat, lon), $"Campaign {i + 1}");
             }
-            if (w.Unit is Vessel vessel)
+            // A submarine too: it starts stopped, and waypoints alone do not move it. The game's AI changes its submarines'
+            // speed as it sees fit.
+            if (w.Unit is Vessel || w.Unit is Submarine)
             {
-                var speed = new ConstantSpeed((float)w.Placed.Knots, vessel);
-                vessel.SetSpeedCommand(in speed);
+                var speed = new ConstantSpeed((float)w.Placed.Knots, w.Unit);
+                w.Unit.SetSpeedCommand(in speed);
             }
         }
         catch (Exception e)
@@ -421,11 +465,19 @@ public class BattleWatcher : MonoBehaviour
             if (w.Unit == null) continue;
             if (w.Unit.IsDestroyed) w.Sunk = true;
             var c = w.Unit.Compartments;
-            if (c != null) w.Damage = Math.Max(w.Damage, 1.0 - Math.Min(c.IntegrityPercentage, 100f - c.FloodingPercentage) / 100.0);
+            if (c != null)
+            {
+                // The game's starting value for the sum of its compartments is 1, and a whole ship's runs to thousands.
+                w.Assessed |= c._maxTotalIntegrity > 1f && c.TotalIntegrity > 1f;
+                if (w.Assessed) w.Damage = Math.Max(w.Damage, 1.0 - Math.Min(c.IntegrityPercentage, 100f - c.FloodingPercentage) / 100.0);
+            }
             // A land unit has no compartments: its damage is the share of its damage points its destroyed systems held.
             else if (w.Unit is LandUnit land && land._totalDamagePoints > 0.1f && !w.Sunk)
                 w.Damage = Math.Max(w.Damage, Math.Min(1.0, land._landUnitOverallDamage / land._totalDamagePoints));
-            w.Rounds = Rounds(w.Unit);
+            int rounds = Rounds(w.Unit);
+            if (rounds < w.Rounds) w.FiredAt = GameTime.missionElapsedTime;
+            w.Rounds = rounds;
+            w.ByClass = Magazines.Count(w.Unit);
             if (!w.Sunk && w.Unit._geoPosition != null) (w.Lat, w.Lon) = (w.Unit._geoPosition._latitude, w.Unit._geoPosition._longitude);
             if (!w.Sunk)
             {
@@ -452,34 +504,52 @@ public class BattleWatcher : MonoBehaviour
         if (c == null) return;
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
-        int seaBefore = c.SeaState;
+        var weatherBefore = c.Weather;
         // Units lost since the last step are counted against their side at once, so the campaign's accounts and the
         // war's end can follow them.
-        var lost = watched.Where(w => w.Sunk && !w.Reported).ToList();
-        foreach (var w in lost) w.Reported = true;
-        var lostIds = lost.Select(w => w.Placed.UnitId).Concat(AircraftLost(plan)).ToList();
+        var units = Pieces();
+        var lost = units.Where(g => Gone(g) && !g[0].Reported).ToList();
+        foreach (var g in lost) g[0].Reported = true;
+        var lostIds = lost.Select(g => g[0].Placed.UnitId).Concat(AircraftLost(plan)).ToList();
         if (lostIds.Count > 0) Session.RunStep("tactical lost " + string.Join(",", lostIds));
         Traffic.Report();
         if (plan.Campaign) SeaTasks.Step(c);
         // Damage and rounds of units whose state changed since the last report. The first report sends every unit.
-        var changed = watched.Where(w => !w.Sunk && w.Unit != null
-                                         && (Math.Abs(w.Damage - w.ReportedDamage) >= 0.01 || Math.Abs(w.Left - w.ReportedLeft) >= 0.001)).ToList();
+        var changed = units.Where(g => !Gone(g) && g.Any(w => w.Unit != null)
+                                       && (Math.Abs(DamageOf(g) - g[0].ReportedDamage) >= 0.01 || Math.Abs(LeftOf(g) - g[0].ReportedLeft) >= 0.001 || ClassesOf(g) != g[0].ReportedClasses)).ToList();
         if (changed.Count > 0)
         {
-            Session.RunStep("tactical state " + string.Join(" ", changed.Select(w =>
-                FormattableString.Invariant($"{w.Placed.UnitId}:{Math.Min(1, w.Damage):0.###}:{w.Left:0.###}"))));
-            foreach (var w in changed) (w.ReportedDamage, w.ReportedLeft) = (w.Damage, w.Left);
+            Session.RunStep("tactical state " + string.Join(" ", changed.Select(g =>
+                FormattableString.Invariant($"{g[0].Placed.UnitId}:{Math.Min(1, DamageOf(g)):0.###}:{LeftOf(g):0.###}") + ":" + ClassesOf(g))));
+            foreach (var g in changed) (g[0].ReportedDamage, g[0].ReportedLeft, g[0].ReportedClasses) = (DamageOf(g), LeftOf(g), ClassesOf(g));
+        }
+        var chaffChanged = units.Where(g => !Gone(g) && g[0].Unit is Vessel && Math.Abs(Magazines.ChaffShare(g[0].Unit) - g[0].ReportedChaff) >= 0.05).ToList();
+        if (chaffChanged.Count > 0)
+        {
+            Session.RunStep("tactical chaff " + string.Join(" ", chaffChanged.Select(g =>
+                FormattableString.Invariant($"{g[0].Placed.UnitId}:{Magazines.ChaffShare(g[0].Unit):0.###}"))));
+            foreach (var g in chaffChanged) g[0].ReportedChaff = Magazines.ChaffShare(g[0].Unit);
+        }
+        var subsChanged = units.Where(g => !Gone(g) && g[0].Unit is Vessel && SubsystemMask(g[0].Unit) != g[0].ReportedSubs).ToList();
+        if (subsChanged.Count > 0)
+        {
+            Session.RunStep("tactical subs " + string.Join(" ", subsChanged.Select(g => $"{g[0].Placed.UnitId}:{SubsystemMask(g[0].Unit)}")));
+            foreach (var g in subsChanged) g[0].ReportedSubs = SubsystemMask(g[0].Unit);
         }
         // Damage to national sites, as for ships.
         if (plan.Campaign) NationalSites.Report(c);
         // In war the campaign learns which of the human's ships the computer's side tracks, from the game's own sensors.
-        if (c.Phase == Phase.War) Session.RunStep(("tactical seen " + string.Join(",", SeenByComputer())).TrimEnd());
+        if (c.Phase == Phase.War) Session.RunStep(("tactical seen " + string.Join(",", SeenBy(Globals._enemyTaskforce, 1))).TrimEnd());
+        // Watched, the computer commands the defender too, and learns what that side tracks.
+        if (c.Phase == Phase.War && c.Spectate) Session.RunStep(("tactical watched " + string.Join(",", SeenBy(Globals._playerTaskforce, 2))).TrimEnd());
         // In peace the campaign learns where ships are once a game day, which keeps the save short. In war, every step.
         bool report = c.Phase != Phase.Peace || ++quietSteps >= StepsPerDay;
         if (report) quietSteps = 0;
         Session.RunStep(report ? ("tactical step " + string.Join(" ", at)).TrimEnd() : "tactical step");
-        AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+        AfterStep(c, plan, logBefore, phaseBefore, weatherBefore);
         Follow(c, plan, null);
+        // Watched, the computer gives the defender's forces new standing orders: they follow them at once.
+        if (c.Spectate && c.TakeResheeted() is { Count: > 0 } resheeted) FollowNow(resheeted);
     }
 
     /// <summary>Where and when each of the human's ships last asked to follow its standing orders.</summary>
@@ -512,7 +582,7 @@ public class BattleWatcher : MonoBehaviour
                                       && (w.Unit is Vessel || w.Unit is Submarine) && units.ContainsKey(w.Placed.UnitId)).ToList();
         bool NoWaypoints(Watched w)
         {
-            var lead = w.Unit.IsFormationWingman && w.Unit.Formation != null
+            var lead = !Formations.Steers(w.Unit) && w.Unit.Formation != null
                 ? ours.FirstOrDefault(o => o.Unit.Formation == w.Unit.Formation && !o.Unit.IsFormationWingman) ?? w : w;
             return lead.Unit.GetNumberOfWaypoints() == 0;
         }
@@ -547,49 +617,246 @@ public class BattleWatcher : MonoBehaviour
         StandingMap.Refresh();
     }
 
-    /// <summary>What follows a step of the campaign's clock in the tactical view: news, war, sea state, ships that leave
+    /// <summary>Does in the game what port or a supply ship has done in the campaign: refills a ship's weapons, as far as the
+    /// war stock went, and mends it once the work is done.</summary>
+    void Service(Campaign c)
+    {
+        foreach (var (id, mended, left) in c.TakeServiced())
+            foreach (var w in watched.Where(w => w.Placed.UnitId == id && w.Unit != null && !w.Sunk && !w.Unit.IsDestroyed))
+                try
+                {
+                    if (mended)
+                    {
+                        w.Unit.RepairAll();
+                        w.Damage = 0;
+                    }
+                    if (left != null) Magazines.Fill(w.Unit, w.StartByClass, left);
+                    w.Rounds = Rounds(w.Unit);
+                    w.ByClass = Magazines.Count(w.Unit);
+                }
+                catch (Exception e) { Entry.Log.LogWarning($"Could not service unit {id}: {e.Message}"); }
+    }
+
+    /// <summary>Returns (activeFires, activeFloodRate) on a live unit using Sea Power's actual DamageValues enums
+    /// (never _firesCount, which is the hull's total fire-slot capacity).</summary>
+    internal static (int fires, double floodRate) ActiveFireAndFlood(ObjectBase o)
+    {
+        var comp = o == null || o.IsDestroyed ? null : o.Compartments;
+        if (comp == null || comp._isSinking) return (0, 0);
+        int fires = comp._currentFires != null ? comp._currentFires.Count(f => f != DamageValues.FireType.No) : 0;
+        double floodRate = 0;
+        foreach (var sideRooms in new[] { comp._portCompartments, comp._starboardCompartments })
+            if (sideRooms != null)
+                foreach (var room in sideRooms)
+                    if (room._floodingRate > 0.001f && room.CurrentFloodingType != DamageValues.FloodingType.No)
+                        floodRate += room._floodingRate;
+        return (fires, floodRate);
+    }
+
+    /// <summary>Functional subsystem casualty bitmask for a ship: 1=Propulsion, 2=Sensors, 4=Weapons, 8=FlightDeck, 16=UnderwaterHull.</summary>
+    static int SubsystemMask(ObjectBase o)
+    {
+        if (o == null || o.IsDestroyed || o._obp == null) return 0;
+        int mask = 0;
+        if (o._obp._systems != null)
+            foreach (var sys in o._obp._systems)
+            {
+                if (sys == null || !sys.IsDestroyed) continue;
+                string n = (sys._sectionName ?? "").ToLowerInvariant();
+                if (n.Contains("prop") || n.Contains("engine") || n.Contains("boiler") || n.Contains("turbine") || n.Contains("rudder") || n.Contains("shaft"))
+                    mask |= 1;
+            }
+        var radars = o._obp._airSearchRadars.Concat(o._obp._surfaceSearchRadars).ToList();
+        if (radars.Count > 0 && radars.All(r => r == null || r.IsDestroyed)) mask |= 2;
+        if (o._obp._launcherWeapons != null && o._obp._launcherWeapons.Count > 0 && o._obp._launcherWeapons.Any(w => w != null && w.IsDestroyed)) mask |= 4;
+        if (o._obp._flightDeck != null && o._obp._flightDeck.Inoperable.Value) mask |= 8;
+        if (o.Compartments != null && o.Compartments.FloodingPercentage >= 10f) mask |= 16;
+        return mask;
+    }
+
+    /// <summary>What follows a step of the campaign's clock in the tactical view: news, war, weather, ships that leave
     /// or join, new aircraft, and new routes for the enemy's ships whose orders changed.</summary>
-    void AfterStep(Campaign c, BattlePlan plan, int logBefore, Phase phaseBefore, int seaBefore)
+    void AfterStep(Campaign c, BattlePlan plan, int logBefore, Phase phaseBefore, WeatherState weatherBefore)
     {
         News(c, logBefore, phaseBefore);
-        if (phaseBefore != Phase.War && c.Phase == Phase.War) Hostile();
-        if (c.SeaState != seaBefore && Singleton<SeaPower.Environment>.InstanceExists())
-            Singleton<SeaPower.Environment>.Instance.setSeaState(Math.Max(1, c.SeaState));
+        ApplyWeather(weatherBefore, c.Weather);
         foreach (var (u, _) in c.TacticalMineHits)
             if (watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Unit != null && !x.Sunk) is Watched w) Minefields.Explode(w.Unit);
+        Service(c);
         foreach (var u in c.TacticalDepartures) Depart(plan, u);
         foreach (var u in c.TacticalArrivals) Arrive(c, plan, u);
         LandDeliveries(c, plan);
         if (plan.Campaign) NationalSites.Sync(c, plan);
         if (plan.Campaign) Shipyard.Refresh();
-        var orders = Session.Commands.Retasked.ToList();
-        if (c.Phase == Phase.War) orders = orders.Union(FormComputer(c)).ToList();
-        foreach (var u in orders)
+        GiveOrders(c, plan);
+        // Apply 10-minute sprint-and-drift speed leg flips for live towed-array ASW hunters.
+        if (c.Phase == Phase.War)
+            foreach (var u in c.Computer.Afloat.Where(u => c.IsHunting(u) && u.Item.SonarKinds.Contains("towed")))
+            {
+                var w = watched?.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit is Vessel && !x.Sunk);
+                if (w != null && !Fighting(w))
+                {
+                    double k = KnotsFor(c, u);
+                    if (Math.Abs(w.Placed.Knots - k) >= 1.0)
+                    {
+                        w.Placed.Knots = k;
+                        var speed = new ConstantSpeed((float)k, w.Unit);
+                        w.Unit.SetSpeedCommand(in speed);
+                    }
+                }
+            }
+    }
+
+    /// <summary>Live-synchronises Sea Power's tactical atmosphere (sea state, clouds, rain/fog, wind direction) whenever
+    /// the 6-hour synoptic weather transitions.</summary>
+    static void ApplyWeather(WeatherState before, WeatherState now)
+    {
+        try
         {
-            var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
-            if (w == null) continue;
-            w.Placed.Path.Clear();
-            foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
-            if (w.Placed.Side == 2) w.Placed.Knots = Campaign.CruiseKnots(u);
-            ClearWaypoints(w.Unit);
-            w.Ordered = false;
-            Order(w);
+            if (Singleton<SeaPower.Environment>.InstanceExists())
+            {
+                var env = Singleton<SeaPower.Environment>.Instance;
+                if (now.SeaState != before.SeaState) env.setSeaState(Math.Max(1, now.SeaState));
+                if (now.Sky != before.Sky) env.setCloudsCoverage(now.Sky.ToString());
+                if (now.Obscuration != before.Obscuration)
+                {
+                    env.IsFog = now.Obscuration == WeatherObscuration.LowVis;
+                    env.IsRaining = now.Obscuration == WeatherObscuration.Rain;
+                }
+            }
+            if (now.Wind != before.Wind && Singleton<CloudsManager>.InstanceExists())
+                Singleton<CloudsManager>.Instance.CurrentWindDirection = (CloudsManager.WindDirection)(int)now.Wind;
         }
+        catch (Exception e) { Entry.Log.LogWarning($"Weather sync: {e.Message}"); }
+    }
+
+    /// <summary>The computer's ships whose new orders wait until they are out of the fight they are in.</summary>
+    readonly HashSet<int> waiting = new HashSet<int>();
+
+    /// <summary>Game seconds after a ship last fired during which it still counts as fighting. A design choice.</summary>
+    const double FightSeconds = 180;
+
+    /// <summary>Whether a ship is in a fight now: a weapon is coming at it, or it or a ship in its formation fired
+    /// lately.</summary>
+    bool Fighting(Watched w)
+    {
+        double now = GameTime.missionElapsedTime;
+        bool One(Watched x) => now - x.FiredAt < FightSeconds || x.Unit._incomingWeapons.Any(i => i != null && !i.IsDestroyed);
+        if (One(w)) return true;
+        var formation = w.Unit.Formation;
+        return formation != null && watched.Any(x => x != w && x.Unit != null && !x.Sunk && !x.Unit.IsDestroyed && x.Unit.Formation == formation && One(x));
+    }
+
+    /// <summary>
+    /// Gives the units the campaign has new orders for their routes, and has the computer's air staff plan. A ship of the
+    /// computer's in a fight fights on: its new orders wait until the fight is over, unless they are to go home.
+    /// </summary>
+    void GiveOrders(Campaign c, BattlePlan plan)
+    {
+        var orders = Session.Commands.Retasked.ToList();
+        Session.Commands.Retasked = new List<Unit>();
+        if (c.Phase == Phase.War || c.Scenario.TaskGroups) orders = orders.Union(FormSide(c, c.Computer, 2)).ToList();
+        if (c.Phase != Phase.War) waiting.Clear();
+        // Watched, the computer forms up the human's ships too.
+        if (c.Spectate && c.Scenario.TaskGroups) orders = orders.Union(FormSide(c, c.Human, 1)).ToList();
+        formedAt = elapsed;
+        foreach (var u in orders) GiveOrder(c, plan, u);
         if (c.Phase == Phase.War) EnemyAirStaff.Step(c, plan);
     }
 
-    /// <summary>Puts the computer's ships in formations by their campaign groups. Returns the ships that have begun to lead or
-    /// to sail alone, which need a route of their own.</summary>
-    List<Unit> FormComputer(Campaign c)
+    /// <summary>The game second the formations were last matched to the groups, and how often they are between the campaign's
+    /// steps, in game seconds: so ships form up soon after they clear harbour.</summary>
+    double formedAt = double.NegativeInfinity;
+    const double FormSeconds = 120;
+
+    void FormUpSoon(Campaign c)
     {
-        var units = c.Computer.Units.ToDictionary(u => u.Id);
-        var ships = watched.Where(w => w.Placed.Side == 2 && w.Unit is Vessel && !w.Sunk && !w.Unit.IsDestroyed && units.ContainsKey(w.Placed.UnitId))
+        if (watched == null || !c.Scenario.TaskGroups || c.Phase == Phase.Over || elapsed - formedAt < FormSeconds && elapsed >= formedAt) return;
+        if (!Singleton<SceneCreator>.InstanceExists(false) || !Singleton<SceneCreator>.Instance.IsLoadingDone) return;
+        // Ships still to appear would be left out, as the mission loads.
+        if (watched.Any(w => w.Unit == null && !w.Sunk) && Time.realtimeSinceStartup - missionSeenAt < 60f) return;
+        formedAt = elapsed;
+        var leading = FormSide(c, c.Computer, 2);
+        if (c.Spectate) leading.AddRange(FormSide(c, c.Human, 1));
+        foreach (var u in leading) GiveOrder(c, Plan, u);
+    }
+
+    void GiveOrder(Campaign c, BattlePlan plan, Unit u)
+    {
+        waiting.Remove(u.Id);
+        var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id && x.Placed.Leads && x.Unit != null && !x.Sunk);
+        if (w == null) return;
+        bool computer = w.Placed.Side == 2;
+        if (computer && c.Phase == Phase.War && w.Unit is Vessel && u.Destination != c.HomePort(c.Computer) && Fighting(w))
+        {
+            waiting.Add(u.Id);
+            return;
+        }
+        // Do not overwrite a carrier's wind-over-deck heading while its flight deck is actively launching or recovering.
+        if (computer && u.Item.IsCarrier && w.Unit._obp?._flightDeck is FlightDeck deck
+            && (deck.LaunchInProgress || (deck.FlightDeckTasks != null && deck.FlightDeckTasks.Count > 0)))
+        {
+            waiting.Add(u.Id);
+            return;
+        }
+        w.Placed.Path.Clear();
+        foreach (var (px, py) in c.PathOf(u)) w.Placed.Path.Add(plan.LatLonOf(px, py));
+        if (computer) w.Placed.Knots = KnotsFor(c, u);
+        ClearWaypoints(w.Unit);
+        w.Ordered = false;
+        Order(w);
+    }
+
+    /// <summary>The speed a ship of the computer's is ordered to sail at: sprint-and-drift (7.5 kn listen / 19 kn sprint)
+    /// for towed-array ASW hunters, cruising speed normally, or near top speed in a hurry.</summary>
+    static double KnotsFor(Campaign c, Unit u)
+    {
+        if (c.IsHunting(u) && u.Item.SonarKinds.Contains("towed"))
+        {
+            // 20-minute quiet listening leg (7.5 kn, optimal for 1980s towed arrays) + 10-minute sprint leg (19 kn).
+            bool drift = (c.WarMinute % 30) < 20;
+            return drift ? 7.5 : Math.Min(19.0, u.Item.TopKnots > 0 ? u.Item.TopKnots : 19.0);
+        }
+        double cruise = Campaign.CruiseKnots(u);
+        if (!c.Hurries(u)) return cruise;
+        var group = u.Group == 0 ? new List<Unit> { u } : c.Computer.Afloat.Where(v => v.Group == u.Group).ToList();
+        return Math.Max(cruise, Tuning.HurryShare * group.Min(v => v.Item.TopKnots > 0 ? v.Item.TopKnots : Campaign.CruiseKnots(v)));
+    }
+
+    /// <summary>Between steps: ships out of a fight take the orders that waited, and news from the plot or of a hit goes to the
+    /// commanders at once, who give new orders.</summary>
+    void React(Campaign c)
+    {
+        if (watched == null || c.Phase != Phase.War) return;
+        foreach (int id in waiting.ToList())
+        {
+            var w = watched.FirstOrDefault(x => x.Placed.UnitId == id && x.Unit != null && !x.Sunk);
+            var u = c.Computer.Afloat.FirstOrDefault(x => x.Id == id);
+            if (w == null || u == null) waiting.Remove(id);
+            else if (!Fighting(w)) GiveOrder(c, Plan, u);
+        }
+        string line = Reactions.News(c, elapsed, Pieces().Where(g => !Gone(g)).Select(g => (g[0].Placed.UnitId, g[0].Placed.Side, DamageOf(g))).ToList());
+        if (line == null) return;
+        int logBefore = c.Entries.Count;
+        var phaseBefore = c.Phase;
+        Session.RunStep(line);
+        News(c, logBefore, phaseBefore);
+        GiveOrders(c, Plan);
+        if (c.Spectate && c.TakeResheeted() is { Count: > 0 } resheeted) FollowNow(resheeted);
+    }
+
+    /// <summary>Puts the ships of a side the computer commands in formations by their campaign groups. Returns the ships that have begun to lead or
+    /// to sail alone, which need a route of their own.</summary>
+    List<Unit> FormSide(Campaign c, Side side, int number)
+    {
+        var units = side.Units.ToDictionary(u => u.Id);
+        var ships = watched.Where(w => w.Placed.Side == number && w.Unit is Vessel && !w.Sunk && !w.Unit.IsDestroyed && units.ContainsKey(w.Placed.UnitId))
             .Select(w => (watched: w, unit: units[w.Placed.UnitId])).ToList();
-        Formations.Match(c, ships.Select(s => (s.unit, s.watched.Unit)).ToList());
+        Formations.Match(c, side, ships.Select(s => (s.unit, s.watched.Unit)).ToList());
         var leading = new List<Unit>();
         foreach (var (w, u) in ships)
         {
-            bool leads = !w.Unit.IsFormationWingman;
+            bool leads = Formations.Steers(w.Unit);
             if (leads && !w.Placed.Leads) leading.Add(u);
             w.Placed.Leads = leads;
         }
@@ -632,8 +899,8 @@ public class BattleWatcher : MonoBehaviour
     internal static bool CanJump => Plan is { Campaign: true } && Instance is { inMission: true, watched: not null }
                                     && Session.Commands?.Campaign is Campaign { Phase: not Phase.Over, InTactical: true };
 
-    /// <summary>Whether the two sides are in contact in war now, when a jump would only stop at once.</summary>
-    internal static bool InContactNow => Session.Commands?.Campaign?.Phase == Phase.War && InContact();
+    /// <summary>Whether the player has an active engagement in war now (strictly FoW-safe: player-known contacts only).</summary>
+    internal static bool InContactNow => Session.Commands?.Campaign?.Phase == Phase.War && PlayerEngagements().Count > 0;
 
     /// <summary>
     /// Jumps time ahead by some hours, run by the campaign's rules: see Campaign.Jump. It may stop early, at a battle in
@@ -658,12 +925,31 @@ public class BattleWatcher : MonoBehaviour
     internal void Jump(int hours)
     {
         if (jumping || !CanJump || Session.Commands?.Campaign == null) return;
+        if (BlockingWeapons().Count > 0)
+        {
+            Globals._mainGameViewModel?.RaiseAlert("Campaign: Weapons in flight — let salvos resolve.");
+            return;
+        }
+        if (InContactNow)
+        {
+            Globals._mainGameViewModel?.RaiseAlert("Campaign: Active engagement — break contact or resolve fight.");
+            return;
+        }
+        // FoW-honest anti-exploit: if an undetected enemy lethal weapon is in flight, do not delete it via SceneJump.
+        if (AnyLethalWeaponInFlight())
+        {
+            Globals._mainGameViewModel?.RaiseAlert("Campaign: Contact / battle imminent — jump aborted.");
+            return;
+        }
         jumping = true;
         StartCoroutine(Frames(Jumping(hours)));
     }
 
     /// <summary>Whether a jump is under way.</summary>
     bool jumping;
+    internal bool IsJumping => jumping;
+    /// <summary>Game minutes since the two sides were last in contact.</summary>
+    internal double QuietForMinutes => QuietFor;
 
     /// <summary>Runs a jump over several frames, and ends it if it fails.</summary>
     System.Collections.IEnumerator Frames(System.Collections.IEnumerator jump)
@@ -740,7 +1026,8 @@ public class BattleWatcher : MonoBehaviour
         SyncForces(live);
         Watched LeaderOf(Watched w) =>
             units[w.Placed.UnitId].Group is int g && g > 0
-                ? live.FirstOrDefault(l => l.Placed.Leads && l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == g) : null;
+                ? live.Where(l => l.Placed.Leads && l.Placed.Side == w.Placed.Side && units[l.Placed.UnitId].Group == g)
+                    .OrderByDescending(l => l.Unit.IsFormationLeader).FirstOrDefault() : null;
         // The human's leading ships' orders: kept to give back afterwards, and reported to the rules.
         var orders = live.Where(w => w.Placed.Side == 1 && w.Placed.Leads).ToDictionary(w => w, w => ShipOrders.Keep(w.Unit, plan));
         var parts = new List<string>();
@@ -765,9 +1052,28 @@ public class BattleWatcher : MonoBehaviour
         }
         int logBefore = c.Entries.Count;
         var phaseBefore = c.Phase;
-        int seaBefore = c.SeaState;
+        var weatherBefore = c.Weather;
         // Damage the game did to national sites since the last step counts before the rules run on.
         NationalSites.Report(c);
+        // Snapshot active fires/flooding and SSK battery/snorkel states before jumping.
+        var preSnorkeling = new HashSet<int>();
+        foreach (var w in live)
+        {
+            var (fires, floodRate) = ActiveFireAndFlood(w.Unit);
+            if (fires > 0 || floodRate > 0.001)
+                parts.Add(FormattableString.Invariant($"dc{w.Placed.UnitId}:{fires}:{floodRate:0.###}"));
+            if (w.Unit is Submarine sub && units.TryGetValue(w.Placed.UnitId, out var su) && !su.Item.Nuclear)
+            {
+                float batt = sub.BatteryChargePercentage != null ? sub.BatteryChargePercentage.Value : 100f;
+                bool snork = sub.isSnorkelMastOut();
+                if (snork) preSnorkeling.Add(w.Placed.UnitId);
+                parts.Add(FormattableString.Invariant($"sub{w.Placed.UnitId}:{batt:0.#}:{(snork ? 1 : 0)}"));
+            }
+        }
+        // Sync human live tracks into rules before jumping so Campaign.Jump does not wake the player for contacts
+        // already tracked on the tactical map.
+        if (c.Phase == Phase.War)
+            Session.RunStep(("tactical watched " + string.Join(",", SeenBy(Globals._playerTaskforce, 2))).TrimEnd());
         var timer = System.Diagnostics.Stopwatch.StartNew();
         parts.AddRange(AirJump.Report(plan));
         JumpDisplay.Begin(c, orders.Keys.Select(w => new JumpDisplay.Force
@@ -795,12 +1101,19 @@ public class BattleWatcher : MonoBehaviour
             AdvanceClock(Session.Commands.Jumped);
             if (Session.Commands.Jumped > 0)
             {
-                SceneJump.Run(Session.Commands.Jumped);
+                var dcDeltas = new Dictionary<ObjectBase, double>();
+                foreach (var w in live)
+                    if (w.Unit != null && !w.Unit.IsDestroyed && c.JumpDcDamage.TryGetValue(w.Placed.UnitId, out double delta) && delta > 0.001)
+                        dcDeltas[w.Unit] = delta;
+                SceneJump.Run(c, Session.Commands.Jumped, dcDeltas);
                 Lap("civilians");
+                AirJump.KeepReady();
                 AirJump.LandAll();
-                EnemyAirStaff.Drop();
+                EnemyAirStaff.Advance(Session.Commands.Jumped * 60.0);
+                AirControl.OnJump(Session.Commands.Jumped * 60.0);
                 Lap("landing");
                 AirJump.FlyFlights(c, plan);
+                AirJump.RestoreReady(Session.Commands.Jumped * 60.0);
                 Lap("flying");
             }
 
@@ -833,24 +1146,80 @@ public class BattleWatcher : MonoBehaviour
                     if (!w.Placed.Leads) continue;
                     // The human's ship takes back the waypoints it has left, with their own orders, and its speed.
                     // One its standing orders steered has new waypoints, theirs.
-                    if (orders.TryGetValue(w, out var kept) && kept.Points.Count > 0 && !c.OnSheet(units[w.Placed.UnitId]))
+                    if (orders.TryGetValue(w, out var kept) && kept.HasWaypoints && !c.OnSheet(units[w.Placed.UnitId]))
                     {
                         w.Ordered = true;
                         kept.Restore(w.Unit, c, units[w.Placed.UnitId], plan);
+                        FaceNextWaypoint(w.Unit);
                         continue;
                     }
                     foreach (var (px, py) in c.PathOf(units[w.Placed.UnitId])) w.Placed.Path.Add(plan.LatLonOf(px, py));
                     w.Ordered = false;
                     Order(w);
+                    FaceNextWaypoint(w.Unit);
                 }
             }
+            // Place formation wingmen at their Formation station offsets around their leader (validated for sea/depth).
+            var leadersByForm = live.Where(w => !w.Sunk && w.Unit is Vessel && w.Unit.Formation != null && !w.Unit.IsFormationWingman)
+                .GroupBy(w => w.Unit.Formation).ToDictionary(g => g.Key, g => g.First());
+            foreach (var w in live.Where(w => !w.Sunk && w.Unit is Vessel && w.Unit.Formation != null && w.Unit.IsFormationWingman))
+            {
+                if (!leadersByForm.TryGetValue(w.Unit.Formation, out var lead)) continue;
+                try
+                {
+                    var station = w.Unit.Formation.GetStationForUnit(w.Unit);
+                    if (station == null || lead.Unit._geoPosition == null) continue;
+                    var offset = lead.Unit.transform.rotation * station.StationPosition;
+                    float distNm = (float)(Math.Sqrt(offset.x * offset.x + offset.z * offset.z) / 27.559496);
+                    float bearing = (float)((Math.Atan2(offset.x, offset.z) * 180.0 / Math.PI + 360.0) % 360.0);
+                    var at = distNm > 0.01f ? lead.Unit._geoPosition.GeoOffsetByDistanceOnHeading(distNm, bearing) : lead.Unit._geoPosition;
+                    var (kx, ky) = plan.KmOf(at._latitude, at._longitude);
+                    if (!Sea(kx, ky) || !Deep(at, ShipDepthM, out _)) continue;
+                    var worldPos = Utils.longLatToLocalV3(at, Globals._currentCenterTile);
+                    worldPos.y = w.Unit.transform.position.y;
+                    w.Unit.transform.position = worldPos;
+                    w.Unit.transform.rotation = lead.Unit.transform.rotation;
+                    w.Unit._geoPosition = at;
+                    (w.Lat, w.Lon) = (at._latitude, at._longitude);
+                }
+                catch (Exception e) { Entry.Log.LogWarning($"Could not place wingman {w.Placed.UnitId} on station: {e.Message}"); }
+            }
+            // Apply post-jump SSK battery charge and snorkel state without overriding non-snorkeling player depth.
+            foreach (var w in live.Where(w => !w.Sunk && w.Unit is Submarine))
+            {
+                if (!c.JumpSubBattery.TryGetValue(w.Placed.UnitId, out var sb)) continue;
+                var sub = (Submarine)w.Unit;
+                try
+                {
+                    if (sub.BatterySystem != null && sub.BatterySystem.MaxCapacity > 0f)
+                        sub.BatterySystem.CapacityLeft = Math.Clamp((float)(sb.batteryPct / 100.0), 0.05f, 1f) * sub.BatterySystem.MaxCapacity;
+                    if (preSnorkeling.Contains(w.Placed.UnitId) && !sb.snorkeling && sub.isSnorkelMastOut())
+                        sub.setSnorkelMastOutState(false);
+                    // Clamp submerged position to safe bathymetry so a sub never emerges underground in shallow straits.
+                    float seaFloor = TerrainUtils.GetRealHeightInMetersAt(sub._geoPosition);
+                    if (seaFloor > -9000f && seaFloor < -10f)
+                    {
+                        float maxDepthUnity = Math.Max(0f, (-seaFloor - 8f) * 0.01488f); // ~100ft/m safety keel clearance
+                        if (sub.transform.position.y < -maxDepthUnity)
+                        {
+                            var pos = sub.transform.position;
+                            pos.y = -maxDepthUnity;
+                            sub.transform.position = pos;
+                        }
+                    }
+                }
+                catch (Exception e) { Entry.Log.LogWarning($"Could not sync SSK {w.Placed.UnitId} battery: {e.Message}"); }
+            }
+            Physics.SyncTransforms();
+            if (Session.Commands.Jumped > 0) SceneJump.PruneStaleTracks(Session.Commands.Jumped);
             // The ships moved by the jump are checked against the game's terrain again.
             floated.Clear();
             Lap("ships");
             // Outside a jump, a ship in formation takes orders of its own again, such as to go home for fuel.
             foreach (var w in live.Where(w => w.Placed.Side == 1)) w.Placed.Leads = leading[w];
             if (c.LastJump != lastJump) JumpDisplay.End(c, hours);
-            AfterStep(c, plan, logBefore, phaseBefore, seaBefore);
+            LkpOverlay.OnJump(c);
+            AfterStep(c, plan, logBefore, phaseBefore, weatherBefore);
             Session.SaveIfDirty();
             Lap("rest");
             Entry.Log.LogInfo($"Time jump: scene, in ms: {string.Join(", ", laps)}");
@@ -863,7 +1232,8 @@ public class BattleWatcher : MonoBehaviour
     static void SyncForces(List<Watched> live)
     {
         var ours = live.Where(w => w.Placed.Side == 1 && (w.Unit is Vessel || w.Unit is Submarine)).ToList();
-        foreach (var w in ours) w.Placed.Leads = !w.Unit.IsFormationWingman;
+        bool commanded = Session.Commands?.Campaign is { Spectate: true, Scenario: { TaskGroups: true } };
+        foreach (var w in ours) w.Placed.Leads = commanded ? Formations.Steers(w.Unit) : !w.Unit.IsFormationWingman;
         var forces = ours.Where(w => w.Unit.Formation != null).GroupBy(w => w.Unit.Formation).Where(g => g.Count() > 1)
             .Select(g => string.Join(",", g.OrderByDescending(w => w.Placed.Leads).Select(w => w.Placed.UnitId)));
         Session.RunStep(("tactical forces " + string.Join(" ", forces)).TrimEnd());
@@ -916,6 +1286,19 @@ public class BattleWatcher : MonoBehaviour
         if (Singleton<DynamicSky>.InstanceExists()) Singleton<DynamicSky>.Instance.ForceUpdate();
     }
 
+    /// <summary>Orients a ship or submarine toward its first remaining waypoint, if it has one.</summary>
+    static void FaceNextWaypoint(ObjectBase unit)
+    {
+        try
+        {
+            var next = unit?._userRoot?.TaskViewModels?.Select(t => t?.Task).OfType<GoToWaypointTask>().FirstOrDefault()?._waypointGeoPos?.value;
+            if (!next.HasValue || unit._geoPosition == null) return;
+            float heading = (float)unit._geoPosition.HeadingRangeMeters(next.Value).heading;
+            unit.transform.rotation = Quaternion.Euler(0, Utils.TrueHeadingToUnityYaw(heading, unit._geoPosition), 0);
+        }
+        catch { }
+    }
+
     /// <summary>Puts a unit at a point at once, stopped, with its waypoints and route cleared. A submarine keeps its depth.</summary>
     static void MoveTo(BattlePlan plan, Watched w, double x, double y)
     {
@@ -959,9 +1342,16 @@ public class BattleWatcher : MonoBehaviour
             {
                 decks ??= Singleton<ObjectsManager>.Instance._listOfAllObjects
                     .Where(o => o is LandUnit && o != null && !o.IsDestroyed && o._obp?._flightDeck?._vehiclesOnBoard != null).Select(o => o._obp._flightDeck).ToList();
-                var deck = decks.FirstOrDefault(d => (d._baseObject._taskforce == Globals._playerTaskforce ? 1 : d._baseObject._taskforce == Globals._enemyTaskforce ? 2 : 0) == tf
+                // Its squadron's base first, then the nearest to it.
+                var home = c.HomeOfPlane(u);
+                double Far(FlightDeck d)
+                {
+                    var (x, y) = plan.KmOf(d._baseObject._geoPosition._latitude, d._baseObject._geoPosition._longitude);
+                    return home is (double hx, double hy) ? (x - hx) * (x - hx) + (y - hy) * (y - hy) : 0;
+                }
+                var deck = decks.OrderBy(Far).FirstOrDefault(d => (d._baseObject._taskforce == Globals._playerTaskforce ? 1 : d._baseObject._taskforce == Globals._enemyTaskforce ? 2 : 0) == tf
                                                      && d._vehiclesOnBoard.Any(v => v._fileName == u.Item.Key));
-                if (deck == null || !deck.AddVehicle(u.Item.Key, "Squadron1", 1, logErrors: false)) continue;
+                if (deck == null || !deck.AddVehicle(u.Item.Key, BattleMission.SquadronKey(u), 1, logErrors: false)) continue;
                 plan.Aircraft.Add(new Placed { UnitId = u.Id, Type = u.Item.Key, Side = tf });
                 Entry.Log.LogInfo($"Delivered: {u.Name} joins {deck._baseObject.getUIDAndName()}.");
             }
@@ -975,7 +1365,9 @@ public class BattleWatcher : MonoBehaviour
     List<int> AircraftLost(BattlePlan plan)
     {
         var ids = new List<int>();
-        if (aircraftLeft.Count == 0) return ids;
+        // At high speed several steps may run on one count: one count cannot confirm itself.
+        if (aircraftLeft.Count == 0 || counts == countUsed) return ids;
+        countUsed = counts;
         foreach (var type in plan.Aircraft.GroupBy(a => (a.Side, a.Type)))
         {
             var planes = type.OrderByDescending(a => a.Airborne).ToList();
@@ -990,16 +1382,23 @@ public class BattleWatcher : MonoBehaviour
         return ids;
     }
 
-    /// <summary>The war starts: the two sides become hostile, as the mission editor's relations set them.</summary>
+    /// <summary>
+    /// In war, the two sides are hostile, as the mission editor's relations set them. Checked every second, since the war
+    /// can start between the clock's steps, as when the player declares it, and a game save from peace loads neutral.
+    /// </summary>
     static void Hostile()
     {
         try
         {
-            Singleton<TaskforceManager>.Instance.Relations.Set(Globals._playerTaskforce, Globals._enemyTaskforce, RelationsState.Hostile);
+            if (!Singleton<TaskforceManager>.InstanceExists(false)) return;
+            var relations = Singleton<TaskforceManager>.Instance.Relations;
+            if (relations.Get(Globals._playerTaskforce, Globals._enemyTaskforce) == RelationsState.Hostile) return;
+            relations.Set(Globals._playerTaskforce, Globals._enemyTaskforce, RelationsState.Hostile);
+            Entry.Log.LogInfo("The war makes the two sides hostile.");
         }
         catch (Exception e)
         {
-            Entry.Log.LogError($"The war could not make the two sides hostile: {e.Message}");
+            Entry.Log.LogWarning($"The war could not make the two sides hostile: {e.Message}");
         }
     }
 
@@ -1182,7 +1581,7 @@ public class BattleWatcher : MonoBehaviour
             made._geoPosition = at;
             var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, Leads = true, Knots = Campaign.CruiseKnots(u), GoalLat = lat, GoalLon = lon };
             plan.Units.Add(placed);
-            var w = new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) };
+            var w = new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made), StartByClass = Magazines.Count(made), ByClass = Magazines.Count(made) };
             watched.Add(w);
             // A ship that enters from the map's edge, as a distant power's does after its passage, sails on for its
             // destination, such as its host port.
@@ -1200,7 +1599,7 @@ public class BattleWatcher : MonoBehaviour
     }
 
     /// <summary>A shore site that enters the tactical view: where the player placed it, or where the map puts it, made with
-    /// the game's own call for land units.</summary>
+    /// the game's own call for land units. A battery arrives whole, as the mission file places it: BattleMission.BatteryPieces.</summary>
     void ArriveSite(Campaign c, BattlePlan plan, Unit u)
     {
         try
@@ -1209,20 +1608,10 @@ public class BattleWatcher : MonoBehaviour
             var tf = side == 1 ? Globals._playerTaskforce : Globals._enemyTaskforce;
             var at = u.SitePlaced ? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon)
                 : Geography.ShoreSpot(c, u) ?? new GeoPosition(plan.LatLonOf(u.X, u.Y).lat, plan.LatLonOf(u.X, u.Y).lon);
-            // Stand it on the ground, as the game's own spawner does: the terrain height there, never below sea level.
-            // Height 0 puts a site on high ground underground.
-            float ground = TerrainUtils.GetHeightAt(at);
-            at._height = ground > 0f ? ground : 0f;
-            var objects = Singleton<ObjectsManager>.Instance;
-            var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
-            var made = objects.createLandUnit("Variant1", "default", u.Item.Key, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf);
-            if (made == null) return;
-            // The game snaps a land unit to the ground on its first frames only with a height correction set. A mission
-            // file's "low" sets it; this call does not, so set it as the game does for its own background land units.
-            made._altitudeCorrection = ObjectBase.AltitudeCorrection.Low;
-            var placed = new Placed { UnitId = u.Id, Type = u.Item.Key, Side = side, GoalLat = at._latitude, GoalLon = at._longitude };
-            plan.Units.Add(placed);
-            watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made) });
+            // It may have moved: its new spot is checked for water afresh.
+            SiteGround.Forget(u.Id);
+            ArrivePiece(plan, u, u.Item.Key, at, side, tf);
+            foreach (var (type, spot) in BattleMission.BatteryPieces(u.Item, at)) ArrivePiece(plan, u, type, spot, side, tf);
         }
         catch (Exception e)
         {
@@ -1230,21 +1619,46 @@ public class BattleWatcher : MonoBehaviour
         }
     }
 
-    /// <summary>A ship or submarine that leaves service during the tactical view, as for a refit: taken out of the scene with
-    /// the game's own call, and no longer watched, so it is not counted lost. It arrives again when it is back.</summary>
+    /// <summary>Makes one piece of a shore site at a point, and watches it under the site's unit.</summary>
+    void ArrivePiece(BattlePlan plan, Unit u, string type, GeoPosition at, int side, Taskforce tf)
+    {
+        // Stand it on the ground, as the game's own spawner does: the terrain height there, never below sea level.
+        // Height 0 puts a site on high ground underground.
+        float ground = TerrainUtils.GetHeightAt(at);
+        at._height = ground > 0f ? ground : 0f;
+        var objects = Singleton<ObjectsManager>.Instance;
+        var centre = Singleton<SceneCreator>.Instance.GeoCenterPosition;
+        var made = objects.createLandUnit("Variant1", "default", type, objects._listOfAllObjects.Count + 1, centre, at, 0, Vector3.zero, tf);
+        if (made == null)
+        {
+            Entry.Log.LogWarning($"Could not bring {type} of site {u.Id} into the tactical view.");
+            return;
+        }
+        // The game snaps a land unit to the ground on its first frames only with a height correction set. A mission
+        // file's "low" sets it; this call does not, so set it as the game does for its own background land units.
+        made._altitudeCorrection = ObjectBase.AltitudeCorrection.Low;
+        var placed = new Placed { UnitId = u.Id, Type = type, Side = side, GoalLat = at._latitude, GoalLon = at._longitude };
+        plan.Units.Add(placed);
+        watched.Add(new Watched { Placed = placed, Unit = made, StartRounds = Rounds(made), Rounds = Rounds(made), StartByClass = Magazines.Count(made), ByClass = Magazines.Count(made) });
+    }
+
+    /// <summary>A unit that leaves service during the tactical view, as a ship for a refit or a shore site that moves: every
+    /// piece of it is taken out of the scene with the game's own call, and no longer watched, so it is not counted lost. It
+    /// arrives again when it is back.</summary>
     void Depart(BattlePlan plan, Unit u)
     {
-        var w = watched.FirstOrDefault(x => x.Placed.UnitId == u.Id);
-        if (w == null) return;
-        watched.Remove(w);
-        plan.Units.Remove(w.Placed);
-        try
+        foreach (var w in watched.Where(x => x.Placed.UnitId == u.Id).ToList())
         {
-            if (w.Unit != null && !w.Unit.IsDestroyed) w.Unit.despawnObject();
-        }
-        catch (Exception e)
-        {
-            Entry.Log.LogWarning($"Could not take unit {u.Id} out of the tactical view: {e.Message}");
+            watched.Remove(w);
+            plan.Units.Remove(w.Placed);
+            try
+            {
+                if (w.Unit != null && !w.Unit.IsDestroyed) w.Unit.despawnObject();
+            }
+            catch (Exception e)
+            {
+                Entry.Log.LogWarning($"Could not take unit {u.Id} out of the tactical view: {e.Message}");
+            }
         }
     }
 
@@ -1256,29 +1670,202 @@ public class BattleWatcher : MonoBehaviour
         foreach (var task in root.TaskViewModels.Select(t => t?.Task).OfType<GoToWaypointTask>().ToList()) root.DeleteTask(task);
     }
 
-    /// <summary>The campaign ids of the human's ships and submarines the computer's task force holds a live track on.</summary>
-    IEnumerable<int> SeenByComputer()
+    /// <summary>The campaign ids of the ships, submarines and shore sites of a side, 1 the human's or 2 the computer's, that a
+    /// task force holds a live track on.</summary>
+    IEnumerable<int> SeenBy(Taskforce viewer, int side)
     {
-        var tracks = Globals._enemyTaskforce?.PlottingTable?.Vehicles;
+        var tracks = viewer?.PlottingTable?.Vehicles;
         if (tracks == null || watched == null) yield break;
-        var byObject = watched.Where(w => w.Unit != null && !w.Sunk && w.Placed.Side == 1).ToDictionary(w => w.Unit, w => w.Placed.UnitId);
+        var byObject = watched.Where(w => w.Unit != null && !w.Sunk && w.Placed.Side == side).ToDictionary(w => w.Unit, w => w.Placed.UnitId);
         foreach (var v in tracks)
             if (v?.Object != null && v.HasLiveTrack && byObject.TryGetValue(v.Object, out int id)) yield return id;
     }
 
-    /// <summary>Whether the two sides are in contact now: a weapon or air strike in flight, or a live track on an enemy ship,
-    /// submarine or land unit other than a national site.</summary>
+    /// <summary>Whether a weapon in the scene is lethal ordnance currently in flight (excludes mines, sonobuoys,
+    /// chaff, noisemakers, decoys, and fuel tanks).</summary>
+    internal static bool IsLethalInFlight(WeaponBase w, HashSet<ObjectBase> mines)
+    {
+        if (w == null || w.IsDestroyed || (mines != null && mines.Contains(w))) return false;
+        if (w._flightStage == WeaponBase.FlightStage.None) return false;
+        var t = w._ap?._type ?? Ammunition.Type.Unknown;
+        return t is not (Ammunition.Type.Noisemaker or Ammunition.Type.Chaff or Ammunition.Type.Sonobuoy
+            or Ammunition.Type.MOSS or Ammunition.Type.Fueltank or Ammunition.Type.None or Ammunition.Type.Unknown);
+    }
+
+    /// <summary>All lethal in-flight weapons visible to the player (friendly ordnance or live-tracked hostile
+    /// ordnance). FoW-safe: never exposes undetected enemy weapons.</summary>
+    internal static List<WeaponBase> BlockingWeapons()
+    {
+        var list = new List<WeaponBase>();
+        var objects = Singleton<ObjectsManager>.Instance;
+        if (objects?._listOfAllWeapons == null) return list;
+        var mines = new HashSet<ObjectBase>(objects._listOfAllMines?.Where(m => m != null) ?? Enumerable.Empty<ObjectBase>());
+        var playerTf = Globals._playerTaskforce;
+        var tracks = playerTf?.PlottingTable?.LocalVehicles;
+        foreach (var w in objects._listOfAllWeapons)
+        {
+            if (!IsLethalInFlight(w, mines)) continue;
+            if (w._taskforce == playerTf) { list.Add(w); continue; }
+            if (tracks != null && tracks.TryGetValue(w, out var v) && v != null && v.HasLiveTrack) list.Add(w);
+        }
+        return list;
+    }
+
+    /// <summary>The first lethal in-flight weapon visible to the player, or null.</summary>
+    internal static WeaponBase BlockingWeapon() => BlockingWeapons().FirstOrDefault();
+
+    /// <summary>Player-known active engagements in war (Tier 1 UI hard-block). Strictly FoW-safe: inspects only
+    /// _playerTaskforce's own strikes and live tracks. Includes:
+    /// - active player air strikes;
+    /// - live-tracked enemy ships/subs/mobile land units within weapon reach of any friendly unit (or vice versa);
+    /// - close-in live-tracked hostile ASW helicopters (&lt;= 15 km of a friendly sub) or hostile aircraft within
+    ///   intercept/SAM range (&lt;= 40 km of friendly air or SAM reach of a friendly SAM unit).</summary>
+    internal static List<(ObjectBase target, string label)> PlayerEngagements()
+    {
+        var list = new List<(ObjectBase, string)>();
+        var (engagements, _) = ClassifyPlayerContacts();
+        list.AddRange(engagements);
+        return list;
+    }
+
+    /// <summary>Player-known distant/shadowing surface or submarine contacts outside weapon reach (Tier 2 advisory).
+    /// Strictly FoW-safe.</summary>
+    internal static List<(ObjectBase target, string label)> PlayerShadows()
+    {
+        var (_, shadows) = ClassifyPlayerContacts();
+        return shadows;
+    }
+
+    static (List<(ObjectBase target, string label)> engaged, List<(ObjectBase target, string label)> shadows) ClassifyPlayerContacts()
+    {
+        var engaged = new List<(ObjectBase, string)>();
+        var shadows = new List<(ObjectBase, string)>();
+        var c = Session.Commands?.Campaign;
+        var playerTf = Globals._playerTaskforce;
+        var enemyTf = Globals._enemyTaskforce;
+        if (c == null || c.Phase != Phase.War || playerTf == null || enemyTf == null) return (engaged, shadows);
+
+        if (playerTf._airStrikes != null && playerTf._airStrikes.Count > 0)
+            engaged.Add((null, "Friendly air strike in progress"));
+
+        var tracks = playerTf.PlottingTable?.Vehicles;
+        if (tracks == null) return (engaged, shadows);
+
+        var catalogue = c.Catalogue;
+        var fixedSites = new HashSet<ObjectBase>(Instance?.watched == null || catalogue == null ? Enumerable.Empty<ObjectBase>()
+            : Instance.watched.Where(w => w.Unit != null && catalogue.Any(i => i.Key == w.Placed.Type && i.IsFixedSite)).Select(w => w.Unit));
+
+        var unitsById = c.Player.Units.Concat(c.Neighbour.Units).ToDictionary(u => u.Id);
+        var unitOfObj = new Dictionary<ObjectBase, Unit>();
+        var friendlyUnits = new List<(ObjectBase obj, Unit unit)>();
+        if (Instance?.watched != null)
+        {
+            foreach (var w in Instance.watched)
+            {
+                if (w.Sunk || w.Unit == null || w.Unit.IsDestroyed) continue;
+                if (unitsById.TryGetValue(w.Placed.UnitId, out var u) && !u.Sunk)
+                {
+                    unitOfObj[w.Unit] = u;
+                    if (w.Placed.Side == 1) friendlyUnits.Add((w.Unit, u));
+                }
+            }
+        }
+        var friendlyAir = new List<ObjectBase>();
+        var friendlySubs = new List<ObjectBase>();
+        var allUnits = Singleton<ObjectsManager>.Instance?._listOfAllUnits;
+        if (allUnits != null)
+        {
+            foreach (var o in allUnits)
+            {
+                if (o == null || o.IsDestroyed || o._taskforce != playerTf) continue;
+                if (o is Aircraft || o is Helicopter) friendlyAir.Add(o);
+                else if (o is Submarine) friendlySubs.Add(o);
+            }
+        }
+
+        const double UnitsPerKm = 27.559496 / 1.852;
+        static double KmBetween(ObjectBase a, ObjectBase b) =>
+            a?._geoPosition != null && b?._geoPosition != null ? a._geoPosition.GetDistance(b._geoPosition) / UnitsPerKm : double.PositiveInfinity;
+
+        foreach (var v in tracks)
+        {
+            var o = v?.Object;
+            if (o == null || o.IsDestroyed || o._taskforce != enemyTf || !v.HasLiveTrack) continue;
+            if (fixedSites.Contains(o) || NationalSites.IsSite(o)) continue;
+
+            string label = o is Submarine ? "Submarine contact"
+                : o is Helicopter ? "Helicopter contact"
+                : o is Aircraft ? "Air contact"
+                : "Surface contact";
+            if (o is Aircraft || o is Helicopter)
+            {
+                bool closeAir = false;
+                if (o is Helicopter && friendlySubs.Any(s => KmBetween(o, s) <= 15.0)) closeAir = true;
+                if (!closeAir && friendlyAir.Any(a => KmBetween(o, a) <= 40.0)) closeAir = true;
+                if (!closeAir)
+                {
+                    foreach (var (fo, fu) in friendlyUnits)
+                    {
+                        if (fu.RoundsOf(WeaponClass.AntiAir) <= 0) continue;
+                        double samKm = fu.Item.RangeOf(WeaponClass.AntiAir);
+                        if (samKm > 0 && KmBetween(o, fo) <= samKm) { closeAir = true; break; }
+                    }
+                }
+                if (closeAir) engaged.Add((o, label));
+                continue;
+            }
+
+            // Surface ship, submarine, or mobile land unit: engaged if within weapon reach of any friendly unit (or vice versa).
+            bool inReach = false;
+            unitOfObj.TryGetValue(o, out var eu);
+            foreach (var (fo, fu) in friendlyUnits)
+            {
+                double km = KmBetween(fo, o);
+                if (eu != null)
+                {
+                    // Temporarily test reach using actual live scene separation via range properties.
+                    double origFx = fu.X, origFy = fu.Y, origEx = eu.X, origEy = eu.Y;
+                    fu.X = 0; fu.Y = 0; eu.X = km; eu.Y = 0;
+                    bool reaches = WeaponReach.Reaches(fu, eu, tracked: true) || WeaponReach.Reaches(eu, fu, tracked: true);
+                    fu.X = origFx; fu.Y = origFy; eu.X = origEx; eu.Y = origEy;
+                    if (reaches) { inReach = true; break; }
+                }
+                else if (km <= 25.0)
+                {
+                    inReach = true;
+                    break;
+                }
+            }
+            if (inReach) engaged.Add((o, label));
+            else shadows.Add((o, label));
+        }
+        return (engaged, shadows);
+    }
+
+    /// <summary>Whether any lethal weapon (including undetected enemy ordnance) is currently in flight.</summary>
+    internal static bool AnyLethalWeaponInFlight()
+    {
+        var objects = Singleton<ObjectsManager>.Instance;
+        if (objects?._listOfAllWeapons == null) return false;
+        var mines = new HashSet<ObjectBase>(objects._listOfAllMines?.Where(m => m != null) ?? Enumerable.Empty<ObjectBase>());
+        return objects._listOfAllWeapons.Any(w => IsLethalInFlight(w, mines));
+    }
+
+    /// <summary>Whether the two sides are in contact now: a lethal weapon or air strike in flight, or a live track on an
+    /// enemy ship, submarine or land unit other than a national site.</summary>
     static bool InContact()
     {
-        // Both sides know where each other's fixed sites are, so a track on one is no contact. A weapon or strike in flight
-        // at one is, on the first test below.
+        // Both sides know where each other's fixed sites are, so a track on one is no contact. A weapon or strike in
+        // flight at one is, on the first test below.
+        var objects = Singleton<ObjectsManager>.Instance;
+        var mines = new HashSet<ObjectBase>(objects?._listOfAllMines?.Where(m => m != null) ?? Enumerable.Empty<ObjectBase>());
         var catalogue = Session.Commands?.Campaign?.Catalogue;
         var fixedSites = new HashSet<ObjectBase>(Instance?.watched == null || catalogue == null ? Enumerable.Empty<ObjectBase>()
             : Instance.watched.Where(w => w.Unit != null && catalogue.Any(i => i.Key == w.Placed.Type && i.IsFixedSite)).Select(w => w.Unit));
         foreach (var (side, enemy) in new[] { (Globals._playerTaskforce, Globals._enemyTaskforce), (Globals._enemyTaskforce, Globals._playerTaskforce) })
         {
             if (side == null) continue;
-            if (side._taskforceWeapons.Count > 0 || side._airStrikes.Count > 0) return true;
+            if (side._airStrikes.Count > 0 || side._taskforceWeapons.Any(w => w is WeaponBase wb && IsLethalInFlight(wb, mines))) return true;
             var tracks = side.PlottingTable?.Vehicles;
             if (tracks == null) continue;
             foreach (var v in tracks)
@@ -1304,7 +1891,7 @@ public class BattleWatcher : MonoBehaviour
     /// Its tooltip says what it means. It only informs: the player ends the mission when they choose.</summary>
     void OnGUI()
     {
-        if (Plan == null || !inMission || QuietFor < QuietMinutes) return;
+        if (Plan == null || Plan.Campaign || !inMission || QuietFor < QuietMinutes) return;
         float scale = Screen.height / 1080f, size = 22 * scale;
         icon ??= Ring(32);
         figure ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft };
@@ -1341,7 +1928,12 @@ public class BattleWatcher : MonoBehaviour
         return t;
     }
 
-    /// <summary>Counts each side's aircraft by type: those in the air, and those aboard its airfields and ships that still stand.</summary>
+    /// <summary>How many times the aircraft have been counted, and the count the losses were last worked out from.</summary>
+    int counts, countUsed;
+
+    /// <summary>Counts each side's aircraft by type: those in the air, and those aboard its airfields and ships that still
+    /// stand. The game takes an aircraft off its base's total as soon as it is called to launch, so those being readied, on
+    /// deck or landing are counted from the flight deck's tasks.</summary>
     void CountAircraft()
     {
         var objects = Singleton<ObjectsManager>.Instance._listOfAllObjects;
@@ -1371,10 +1963,20 @@ public class BattleWatcher : MonoBehaviour
             if (deck?._vehiclesOnBoard == null) continue;
             foreach (var v in deck._vehiclesOnBoard)
                 if (v != null && v.Numbers > 0) left[(side, v._fileName)] = left.GetValueOrDefault((side, v._fileName)) + v.Numbers;
+            var onDeck = new HashSet<ObjectBase>();
+            foreach (var t in deck.FlightDeckTasks.Concat(deck._flightDeckTasksToAdd).Where(t => t != null).Distinct())
+            {
+                if (t is PendingLaunchTask waiting && waiting.LaunchCount > 0 && waiting.VehicleType != null)
+                    left[(side, waiting.VehicleType._fileName)] = left.GetValueOrDefault((side, waiting.VehicleType._fileName)) + waiting.LaunchCount;
+                var plane = t.Vehicle;
+                if (plane == null || plane.IsDestroyed || plane._obp == null || plane is Aircraft { _isInFlight: true } || plane is Helicopter { _isInFlight: true } || !onDeck.Add(plane)) continue;
+                left[(side, plane._obp._objectIniName)] = left.GetValueOrDefault((side, plane._obp._objectIniName)) + 1;
+            }
         }
         // An empty count means the scene is going: keep the last one.
         if (left.Count == 0 && aircraftLeft.Count > 0) return;
         aircraftLeft.Clear();
+        counts++;
         foreach (var kv in left) aircraftLeft[kv.Key] = kv.Value;
         airborne.Clear();
         foreach (var kv in inAir) airborne[kv.Key] = kv.Value;
@@ -1416,19 +2018,29 @@ public class BattleWatcher : MonoBehaviour
     {
         var plan = Plan;
         EnemyAirStaff.Drop();
+        AirControl.Drop();
+        Spectator.Drop();
+        Emissions.Drop();
+        Formations.Drop();
+        HeloControl.Drop();
+        SubControl.Drop();
+        Reactions.Drop();
         Shipyard.Drop();
         var list = watched ?? new List<Watched>();
         Traffic.Drop();
         Minefields.Drop();
         JumpDisplay.Drop();
+        LkpOverlay.Drop();
         EngageErrors.Drop();
         StandingMap.Drop();
         StandingColumn.Drop();
         TerritoryTint.Drop();
+        MapAreas.Drop();
         BorderWatch.Drop();
         CivilLife.Drop();
         Plan = null;
         watched = null;
+        waiting.Clear();
         inMission = false;
 
         var parts = list.Select(w =>

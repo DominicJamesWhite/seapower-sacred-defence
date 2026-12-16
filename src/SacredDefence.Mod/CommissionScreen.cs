@@ -12,8 +12,11 @@ namespace SacredDefence.Mod;
 
 /// <summary>
 /// The setup screen's second page: the player commissions their starting navy with the money a starting fleet is worth.
-/// On the left, what the player's suppliers sell, by tab; on the right, the navy chosen, what it costs, and what it costs
-/// to run each year against the budget. START commissions it and loads the campaign. BACK returns to the first page.
+/// Laid out as the shipyard: on the left, what the player's suppliers sell, by tab, each row with its price and running
+/// cost; in the middle, Unit Details for the unit chosen, with the buttons to add or take one away; on the right, the navy
+/// chosen, what it costs, and what it costs to run each year against the budget. Above the navy, the player may start
+/// from a doctrine's fleet (StartingFleet) and change it, or start from scratch. START commissions it and loads the
+/// campaign. BACK returns to the first page.
 /// </summary>
 public sealed class CommissionScreen : Observable, IMenuSystemPage
 {
@@ -22,8 +25,41 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     public List<CommissionTab> Tabs { get; private set; }
     public List<CommissionGroup> Groups { get; private set; }
-    public List<CommissionRow> Chosen { get; private set; }
+    /// <summary>The navy chosen, by kind, as name and number.</summary>
+    public List<ChosenGroup> Chosen { get; private set; }
     public string Spent { get; private set; }
+    /// <summary>What the navy may start from: "Start from scratch", then each doctrine's fleet the player's suppliers sell,
+    /// with its bloc and cost.</summary>
+    public List<string> Fleets { get; }
+    /// <summary>The dropdown's choice: 0 starts from scratch. Choosing one replaces the navy chosen with its fleet.</summary>
+    public int FleetIndex
+    {
+        get => fleetIndex;
+        set
+        {
+            if (value == fleetIndex || value < 0 || value > fleets.Count) return;
+            fleetIndex = value;
+            counts.Clear();
+            if (value > 0)
+                foreach (var (item, count) in campaign.StartingUnits(fleets[value - 1], campaign.PlayAttacker)) counts[item] = counts.GetValueOrDefault(item) + count;
+            Changed(nameof(FleetIndex));
+            Refresh();
+        }
+    }
+
+    // Unit Details, as the shipyard's
+    public Visibility DetailVisibility { get; private set; } = Visibility.Collapsed;
+    public Visibility NoDetailVisibility => DetailVisibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+    public TextureSource DetailProfile { get; private set; }
+    public TextureSource DetailFlag { get; private set; }
+    public string DetailCost { get; private set; } = "";
+    public string DetailTitle { get; private set; } = "";
+    public string DetailClass { get; private set; } = "";
+    public List<ShipyardModel.Fact> DetailFacts { get; private set; } = new List<ShipyardModel.Fact>();
+    public string DetailCount { get; private set; } = "";
+    public ICommand AddCommand { get; }
+    public ICommand RemoveCommand { get; }
+    public ICommand ReferenceCommand { get; }
     /// <summary>Whether to leave out what suppliers refuse to sell to the player. The shipyard shares the choice.</summary>
     public bool HideRefused
     {
@@ -36,9 +72,11 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
             Refresh();
         }
     }
-    public string Left { get; private set; }
+    public string Treasury { get; private set; }
     public string Running { get; private set; }
-    public string Crew { get; private set; }
+    public double RunningShare { get; private set; }
+    public string Crews { get; private set; }
+    public double CrewShare { get; private set; }
     public string Opponent { get; private set; }
     public double SpentShare { get; private set; }
     public string Message { get; private set; } = "";
@@ -69,16 +107,26 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
 
     readonly Campaign campaign;
     readonly Dictionary<Item, int> counts = new();
+    readonly List<StartingFleet> fleets;
+    int fleetIndex;
     readonly object setup;
     int tab;
     bool starting;
+    /// <summary>The unit Unit Details shows, or null.</summary>
+    Item selected;
 
     CommissionScreen(Campaign c, object setup)
     {
         campaign = c;
         this.setup = setup;
+        fleets = c.CommissionFleets;
+        Fleets = new[] { "Start from scratch" }.Concat(fleets.Select(f =>
+            $"{f.Doctrine} ({f.Bloc}), {Campaign.Money(c.StartingUnits(f, c.PlayAttacker).Sum(u => u.item.StartCost * u.count))}")).ToList();
         BackCommand = new DelegateCommand(_ => { CloseReferences(); Singleton<MenuSystemViewModel>.Instance.CurrentWindow = setup; });
-        StartCommand = new DelegateCommand(_ => !starting && Cost <= c.CommissionMoney + 1e-6, _ => Start());
+        StartCommand = new DelegateCommand(_ => !starting && Cost <= c.CommissionMoney + 1e-6 && CrewNeeded <= c.CommissionCrews + 1e-6, _ => Start());
+        AddCommand = new DelegateCommand(_ => selected != null && c.Commissionable(selected) && Affordable(selected), _ => AddMore(selected));
+        RemoveCommand = new DelegateCommand(_ => selected != null && counts.GetValueOrDefault(selected) > 0, _ => Add(selected, -Step));
+        ReferenceCommand = new DelegateCommand(_ => selected != null, _ => OpenReference(selected));
         Refresh();
     }
 
@@ -197,13 +245,18 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         return windowStyles;
     }
 
-    double Cost => counts.Sum(kv => kv.Key.StartPrice * kv.Value);
+    double Cost => counts.Sum(kv => kv.Key.StartCost * kv.Value);
+    double CrewNeeded => counts.Sum(kv => kv.Key.Crew * kv.Value);
 
-    /// <summary>Adds Step of an item, or as many as the money left allows if that is fewer.</summary>
+    /// <summary>Whether one more of an item fits in the money and the people left.</summary>
+    bool Affordable(Item i) => i.StartCost <= campaign.CommissionMoney - Cost + 1e-6 && i.Crew <= campaign.CommissionCrews - CrewNeeded + 1e-6;
+
+    /// <summary>Adds Step of an item, or as many as the money and people left allow if that is fewer.</summary>
     void AddMore(Item i)
     {
-        double left = campaign.CommissionMoney - Cost;
-        int afford = i.StartPrice > 0 ? (int)Math.Floor((left + 1e-6) / i.StartPrice) : Step;
+        double left = campaign.CommissionMoney - Cost, people = campaign.CommissionCrews - CrewNeeded;
+        int afford = i.StartCost > 0 ? (int)Math.Floor((left + 1e-6) / i.StartCost) : Step;
+        if (i.Crew > 0) afford = Math.Min(afford, (int)Math.Floor((people + 1e-6) / i.Crew));
         Add(i, Math.Max(1, Math.Min(Step, afford)));
     }
 
@@ -217,6 +270,15 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
     /// <summary>Items are added or removed one at a time, or 5 at a time while Shift is held.</summary>
     static int Step => UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftShift) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightShift) ? 5 : 1;
 
+    /// <summary>Shows a unit in Unit Details, and its tab in the list.</summary>
+    void Select(Item i)
+    {
+        selected = i;
+        int t = Array.FindIndex(TabKinds, k => k.fits(i));
+        if (t >= 0) tab = t;
+        Refresh();
+    }
+
     void Refresh()
     {
         var c = campaign;
@@ -224,32 +286,79 @@ public sealed class CommissionScreen : Observable, IMenuSystemPage
         Tabs = TabKinds.Select((t, n) => new CommissionTab(t.name, n == tab, sale.Any(t.fits), () => { tab = n; Refresh(); })).ToList();
         double left = c.CommissionMoney - Cost;
         Groups = sale.Where(TabKinds[tab].fits).GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
-            .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice)
-                .Select(i => Row(i, i.StartPrice <= left + 1e-6)).ToList()))
+            .Select(g => new CommissionGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice).Select(Row).ToList()))
             .ToList();
         // In the order of the list of items for sale, so a row stays in its place as the number chosen changes.
-        Chosen = counts.OrderBy(kv => Names.KindOrder(kv.Key.Kind)).ThenByDescending(kv => kv.Key.StartPrice).ThenBy(kv => kv.Key.Name, StringComparer.Ordinal).Select(kv => Row(kv.Key, kv.Key.StartPrice <= left + 1e-6)).ToList();
+        Chosen = counts.Keys.GroupBy(i => i.Kind).OrderBy(g => Names.KindOrder(g.Key))
+            .Select(g => new ChosenGroup(Names.KindHeading(g.Key), g.OrderByDescending(i => i.StartPrice).ThenBy(i => i.Name, StringComparer.Ordinal)
+                .Select(i => { var it = i; return new ChosenRow(Names.ShortClass(i), $"×{counts[i]}", i == selected, () => Select(it)); }).ToList()))
+            .ToList();
         Spent = $"{Campaign.Money(Cost)} of {Campaign.Money(c.CommissionMoney)}";
         SpentShare = c.CommissionMoney > 0 ? Math.Min(1, Cost / c.CommissionMoney) : 0;
-        Left = left >= 0 ? $"{Campaign.Money(left)} left for your treasury." : $"{Campaign.Money(-left)} over";
-        double running = counts.Sum(kv => kv.Key.RunningCostAt(c.Human.PayLevel) * kv.Value);
-        Running = $"{Campaign.Money(running)} a year, of a budget of {Campaign.Money(c.Human.BudgetPerYear)}";
-        Crew = counts.Sum(kv => kv.Key.Crew * kv.Value).ToString("N0", CultureInfo.InvariantCulture);
-        Opponent = $"{c.Foe(true)} starts with a navy worth about {Campaign.Money(c.PlayAttacker ? c.Scenario.PlayerStartFleet : c.Scenario.NeighbourStartFleet)}.";
-        foreach (var name in new[] { nameof(Tabs), nameof(Groups), nameof(Chosen), nameof(Spent), nameof(SpentShare), nameof(Left), nameof(Running), nameof(Crew), nameof(Opponent) })
+        Treasury = left >= 0 ? Campaign.Money(left) : $"{Campaign.Money(-left)} over";
+        double running = counts.Sum(kv => kv.Key.RunningCostAt(c.Human.PayLevel, kv.Key.StartAge) * kv.Value);
+        Running = $"{Campaign.Money(running)}/yr of {Campaign.Money(c.Human.BudgetPerYear)}/yr";
+        RunningShare = c.Human.BudgetPerYear > 0 ? Math.Min(1, running / c.Human.BudgetPerYear) : 0;
+        Crews = $"{CrewNeeded:N0} of {c.CommissionCrews:N0}";
+        CrewShare = c.CommissionCrews > 0 ? Math.Min(1, CrewNeeded / c.CommissionCrews) : 0;
+        Opponent = $"{c.Foe(true)} · about {Campaign.Money(c.PlayAttacker ? c.Scenario.PlayerStartFleet : c.Scenario.NeighbourStartFleet)}";
+        RefreshDetail();
+        foreach (var name in new[] { nameof(Tabs), nameof(Groups), nameof(Chosen), nameof(Spent), nameof(SpentShare), nameof(Treasury), nameof(Running),
+                     nameof(RunningShare), nameof(Crews), nameof(CrewShare), nameof(Opponent), nameof(DetailVisibility), nameof(NoDetailVisibility), nameof(DetailProfile), nameof(DetailFlag),
+                     nameof(DetailCost), nameof(DetailTitle), nameof(DetailClass), nameof(DetailFacts), nameof(DetailCount) })
             Changed(name);
-        ((DelegateCommand)StartCommand).RaiseCanExecuteChanged();
+        foreach (var command in new[] { StartCommand, AddCommand, RemoveCommand, ReferenceCommand })
+            ((DelegateCommand)command).RaiseCanExecuteChanged();
     }
 
-    CommissionRow Row(Item i, bool affordable)
+    /// <summary>A unit's age when the campaign starts, at the middle of its class, or empty for a shore site.</summary>
+    static string Age(Item i) => i.FirstYear == 0 ? "" : i.StartAge < 0.5 ? "New" : i.StartAge < 1.5 ? "1 yr" : $"{i.StartAge:0} yrs";
+
+    string RunningText(Item i) => $"{Campaign.Money(i.RunningCostAt(campaign.Human.PayLevel, i.StartAge))}/yr";
+
+    CommissionRow Row(Item i)
     {
         int n = counts.GetValueOrDefault(i);
         bool sells = campaign.Commissionable(i);
-        string load = string.Join(", ", new[] { (WeaponClass.AntiShip, "anti-ship"), (WeaponClass.AntiAir, "anti-air"), (WeaponClass.AntiSub, "anti-submarine") }
-            .Where(w => i.LoadOf(w.Item1) > 0).Select(w => $"{i.LoadOf(w.Item1)} {w.Item2}"));
-        string detail = string.Join(" · ", new[] { i.Type, sells ? i.Supplier : null, sells ? null : $"{i.Supplier} refuses to sell to you", i.StartAge >= 1 ? $"{i.StartAge:0} years old" : null, i.Crew > 0 ? $"crew {i.Crew}" : null, load.Length > 0 ? load : null }.Where(s => !string.IsNullOrEmpty(s)));
-        return new CommissionRow(i.Name, detail, Campaign.Money(i.StartPrice), n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
-            affordable && sells, n > 0, sells ? 1 : 0.5, () => AddMore(i), () => Add(i, -Step), () => OpenReference(i));
+        return new CommissionRow
+        {
+            Flag = Art.Flag(i.Supplier),
+            Profile = Art.Profile(i.Key),
+            Name = Names.ShortClass(i),
+            Age = Age(i),
+            Price = Campaign.Money(i.StartCost),
+            Running = RunningText(i),
+            Count = n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "",
+            Tip = i.Name + (sells ? "" : $"\n{i.Supplier} will not sell it to you."),
+            Selected = i == selected,
+            Opacity = sells ? 1 : 0.5,
+            // A unit that costs more than the money left keeps its row, with its price dimmed.
+            PriceOpacity = Affordable(i) ? 1 : 0.4,
+            Select = new DelegateCommand(_ => Select(i)),
+        };
+    }
+
+    /// <summary>Unit Details: the unit chosen, as the shipyard shows one.</summary>
+    void RefreshDetail()
+    {
+        var i = selected;
+        DetailVisibility = i != null ? Visibility.Visible : Visibility.Collapsed;
+        if (i == null) { DetailFacts = new List<ShipyardModel.Fact>(); DetailCount = ""; return; }
+        bool sells = campaign.Commissionable(i);
+        DetailProfile = Art.Profile(i.Key);
+        DetailFlag = Art.Flag(i.Supplier);
+        DetailTitle = i.Name;
+        DetailClass = $"{Names.ShortClass(i)} class - {Names.KindName(i.Kind)}";
+        DetailCost = $"{Campaign.Money(i.StartCost)} each";
+        DetailFacts = new List<ShipyardModel.Fact>
+        {
+            new ShipyardModel.Fact { Label = "RUNNING COST", Value = $"{Campaign.Money(i.RunningCostAt(campaign.Human.PayLevel, i.StartAge))} a year" },
+            new ShipyardModel.Fact { Label = "AGE", Value = Age(i) == "" ? "-" : Age(i), Tip = i.FirstYear == 0 ? null : "The middle age of the class. An older hull costs less to buy, but the same to run." },
+            new ShipyardModel.Fact { Label = "SUPPLIER", Value = sells ? i.Supplier : $"{i.Supplier} · will not sell" },
+            new ShipyardModel.Fact { Label = "CAN ORDER MORE", Value = i.CanOrder ? "Yes" : "No", Tip = "Whether more can be ordered from the shipyard during the campaign." },
+        };
+        int n = counts.GetValueOrDefault(i);
+        DetailCount = n.ToString(CultureInfo.InvariantCulture);
     }
 
     void Start()
@@ -298,25 +407,44 @@ public sealed class CommissionGroup
     internal CommissionGroup(string heading, List<CommissionRow> rows) => (Heading, Rows) = (heading, rows);
 }
 
-/// <summary>An item to commission: its name, type, supplier and weapons, its price, and how many are chosen.</summary>
+/// <summary>A unit for sale, as the shipyard's roster shows one: flag, class name, silhouette, age, price and running cost,
+/// and how many are chosen.</summary>
 public sealed class CommissionRow
 {
+    public TextureSource Flag { get; set; }
+    public TextureSource Profile { get; set; }
+    public string Name { get; set; }
+    public string Age { get; set; }
+    public string Price { get; set; }
+    public string Running { get; set; }
+    public string Count { get; set; }
+    public string Tip { get; set; }
+    public bool Selected { get; set; }
+    /// <summary>Half for a unit its supplier will not sell, as the shipyard shows one.</summary>
+    public double Opacity { get; set; } = 1;
+    /// <summary>Dimmed for a unit that costs more than the money left.</summary>
+    public double PriceOpacity { get; set; } = 1;
+    public ICommand Select { get; set; }
+}
+
+/// <summary>The navy chosen of one kind, under its heading.</summary>
+public sealed class ChosenGroup
+{
+    public string Heading { get; }
+    public List<ChosenRow> Rows { get; }
+    internal ChosenGroup(string heading, List<ChosenRow> rows) => (Heading, Rows) = (heading, rows);
+}
+
+/// <summary>A class in the navy chosen: its name and how many.</summary>
+public sealed class ChosenRow
+{
     public string Name { get; }
-    public string Detail { get; }
-    public string Price { get; }
     public string Count { get; }
     public bool Selected { get; }
-    /// <summary>Half for an item its supplier refuses to sell, as the shipyard shows one.</summary>
-    public double Opacity { get; }
-    public ICommand AddCommand { get; }
-    public ICommand RemoveCommand { get; }
-    public ICommand ReferenceCommand { get; }
-
-    internal CommissionRow(string name, string detail, string price, string count, bool affordable, bool chosen, double opacity, Action add, Action remove, Action reference)
+    public ICommand Select { get; }
+    internal ChosenRow(string name, string count, bool selected, Action select)
     {
-        ReferenceCommand = new DelegateCommand(_ => reference());
-        (Name, Detail, Price, Count, Selected, Opacity) = (name, detail, price, count, chosen, opacity);
-        AddCommand = new DelegateCommand(_ => affordable, _ => add());
-        RemoveCommand = new DelegateCommand(_ => chosen, _ => remove());
+        (Name, Count, Selected) = (name, count, selected);
+        Select = new DelegateCommand(_ => select());
     }
 }

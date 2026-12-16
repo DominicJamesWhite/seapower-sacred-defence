@@ -17,9 +17,14 @@ static class Names
     {
         ("carrier", "Carriers", "carrier"), ("cruiser", "Cruisers", "cruiser"), ("destroyer", "Destroyers", "destroyer"),
         ("frigate", "Frigates", "frigate"), ("boat", "Missile and patrol boats", "fast attack craft"), ("sweeper", "Minesweepers", "minesweeper"),
-        ("landing", "Landing ships", "landing ship"), ("supply", "Supply ships", "supply ship"), ("submarine", "Submarines", "submarine"),
+        ("landing", "Landing ships", "landing ship"), ("supply", "Supply ships", "supply ship"), ("sealift", "Sealift ships", "sealift ship"),
+        ("auxiliary", "Auxiliaries", "auxiliary"), ("intelligence", "Intelligence ships", "intelligence ship"),
+        ("decoy", "Decoy ships", "decoy ship"), ("target", "Target craft", "target craft"),
+        ("deterrent", "Ballistic missile submarines", "ballistic missile submarine"), ("submarine", "Submarines", "submarine"),
         ("fighter", "Fighters", "fighter"), ("strike", "Strike aircraft", "strike aircraft"), ("patrol", "Patrol aircraft", "patrol aircraft"),
-        ("aew", "Airborne early warning", "early warning aircraft"), ("helicopter", "Helicopters", "helicopter"),
+        ("aew", "Airborne early warning", "early warning aircraft"), ("ew", "Jamming aircraft", "jamming aircraft"),
+        ("tanker", "Tankers", "tanker"), ("transport", "Transport aircraft", "transport aircraft"),
+        ("rescue", "Rescue aircraft", "rescue aircraft"), ("trainer", "Trainers", "trainer"), ("helicopter", "Helicopters", "helicopter"),
         ("battery", "Shore missile batteries", "shore missile battery"), ("samsite", "Surface-to-air missile sites", "surface-to-air missile site"),
         ("radar", "Radars", "radar"), ("airbase", "Airbases", "airbase"),
     };
