@@ -19,9 +19,6 @@ static class CatalogueFile
             // Unpriced items are left out. Items with no build time stay, for starting forces, but cannot be ordered.
             if (e.GetProperty("price").ValueKind == JsonValueKind.Null)
                 continue;
-            // Items no buyer can have, such as nuclear-powered vessels, are left out too.
-            if (e.TryGetProperty("for_sale", out var forSale) && forSale.ValueKind == JsonValueKind.False)
-                continue;
             var item = new Item
             {
                 Key = e.GetProperty("key").GetString(),
@@ -104,7 +101,31 @@ static class CatalogueFile
             };
             item.Stick = (int)Num(e, "stick");
             item.Nuclear = Flag(e, "nuclear");
-            item.ForSale = true;
+            item.MastRadarKm = Num(e, "mast_radar_km");
+            if (e.TryGetProperty("battery", out var bat) && bat.ValueKind == JsonValueKind.Object)
+                item.Battery = new BatteryFigures { Capacity = Num(bat, "capacity"), DischargeRate = Num(bat, "discharge_rate"), RechargeRate = Num(bat, "recharge_rate"),
+                                                    SubmergedKnots = Num(bat, "submerged_knots"), SnorkelKnots = Num(bat, "snorkel_knots"), SnorkelDb = Num(bat, "snorkel_db") };
+            item.ForSale = !(e.TryGetProperty("for_sale", out var forSale) && forSale.ValueKind == JsonValueKind.False);
+            item.LoiterKnots = Num(e, "loiter_knots");
+            item.FootprintM = Num(e, "footprint_m");
+            item.AirCapacity = (int)Num(e, "air_capacity");
+            if (e.TryGetProperty("plain_squadron", out var plain) && plain.GetString() is { Length: > 0 } key) item.PlainSquadron = key;
+            if (e.TryGetProperty("squadrons", out var squadrons) && squadrons.ValueKind == JsonValueKind.Array)
+                item.Squadrons = squadrons.EnumerateArray().Select(q => (q[0].GetString(), q[1].GetString())).ToList();
+            item.Deck = e.TryGetProperty("deck", out var deck) && deck.ValueKind == JsonValueKind.String ? deck.GetString() : "";
+            if (e.TryGetProperty("operates", out var operates) && operates.ValueKind == JsonValueKind.Array)
+                item.Operates = operates.EnumerateArray().Select(a => a.GetString()).ToList();
+            if (e.TryGetProperty("guidance", out var guidance) && guidance.ValueKind == JsonValueKind.Array)
+                item.Guidance = guidance.EnumerateArray().Select(a => a.GetString()).ToList();
+            if (e.TryGetProperty("count", out var count) && count.ValueKind == JsonValueKind.Number) item.Count = Math.Max(1, count.GetInt32());
+            var scores = e.TryGetProperty("scores", out var s) ? s : default;
+            item.Scores = new GameScores
+            {
+                Points = (int)Num(scores, "points"), AntiAir = Num(scores, "aa"), AntiSurface = Num(scores, "asuw"),
+                AntiSub = Num(scores, "asw"), Scout = Num(scores, "scout"), ElectronicWarfare = Num(scores, "ew"),
+                Land = Num(scores, "land"), Hosting = Num(scores, "hosting"),
+            };
+            item.EscortCover = Num(e, "escort_cover");
             if (e.TryGetProperty("fuel_points", out var points))
                 foreach (var point in points.EnumerateArray()) item.FuelPoints.Add((point[0].GetDouble(), point[1].GetDouble()));
             items.Add(item);

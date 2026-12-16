@@ -9,6 +9,8 @@ class Strategy
 {
     public string Name;
     public string Description;
+    /// <summary>The doctrine its starting navy is planned to (NavyDoctrine.All).</summary>
+    public string Doctrine = "Electronic missile-boat war";
     /// <summary>Kinds it buys, by weight.</summary>
     public Dictionary<string, double> Buys = new Dictionary<string, double>();
     /// <summary>Most expensive first, rather than at random.</summary>
@@ -20,15 +22,15 @@ class Strategy
     {
         new Strategy { Name = "hoard", Description = "buys nothing and keeps the money" },
         new Strategy { Name = "prestige", Description = "buys the biggest warships it can afford and meets the enemy at its objective",
-            Buys = { ["cruiser"] = 1, ["destroyer"] = 2, ["frigate"] = 2 }, Biggest = true, Forward = true },
+            Buys = { ["cruiser"] = 1, ["destroyer"] = 2, ["frigate"] = 2 }, Biggest = true, Forward = true, Doctrine = "Eastern Atlantic anti-submarine" },
         new Strategy { Name = "denial", Description = "buys missile boats, shore batteries, mines and submarines, and waits under the batteries",
-            Buys = { ["boat"] = 3, ["battery"] = 3, ["minefield"] = 2, ["submarine"] = 1 } },
+            Buys = { ["boat"] = 3, ["battery"] = 3, ["minefield"] = 2, ["submarine"] = 1 }, Doctrine = "Baltic approaches" },
         new Strategy { Name = "submarines", Description = "buys submarines and sends them to the enemy's objective",
-            Buys = { ["submarine"] = 1 } },
+            Buys = { ["submarine"] = 1 }, Doctrine = "Bastion defence" },
         new Strategy { Name = "balanced", Description = "buys a mix of frigates, boats, submarines and batteries",
             Buys = { ["frigate"] = 2, ["boat"] = 2, ["submarine"] = 1, ["battery"] = 1, ["minefield"] = 1, ["supply"] = 0.5 } },
         new Strategy { Name = "air", Description = "buys fighters, strike and patrol aircraft and anti-air sites, with a few boats",
-            Buys = { ["fighter"] = 3, ["strike"] = 3, ["patrol"] = 1, ["samsite"] = 1, ["boat"] = 1 } },
+            Buys = { ["fighter"] = 3, ["strike"] = 3, ["patrol"] = 1, ["samsite"] = 1, ["boat"] = 1 }, Doctrine = "Bastion defence" },
     };
 
     /// <summary>Spends down to a reserve of six months' running costs, up to three orders a month.</summary>
@@ -61,12 +63,11 @@ class Strategy
         }
     }
 
-    /// <summary>Places forces: shore sites, submarines and mines at the enemy's objective, surface ships where the strategy says.
+    /// <summary>Places forces: shore sites by what each is for, submarines and mines at the enemy's objective, surface ships where the strategy says.
     /// Minelayers are assigned to a minefield nearest the objective. Aircraft stay at the airbase, handed to the Air Staff.</summary>
     public void Deploy(Campaign c)
     {
-        foreach (var u in c.Player.Afloat.Where(u => u.Unplaced).ToList())
-            if (c.DefaultSiteSpot() is (double x, double y)) c.PlaceSite(u, x, y);
+        c.PlaceHumanSites();
         foreach (var u in c.Player.Afloat.Where(u => !u.Item.IsAircraft))
             c.Station(u, c.RefitDue(u) ? c.Theatre.DefenderPort
                 : u.Item.IsShore || u.Item.IsSubmarine ? c.Theatre.Objective : Forward ? c.Theatre.Objective : c.Theatre.DefenderWaters);
