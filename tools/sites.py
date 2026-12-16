@@ -7,7 +7,8 @@ folder if it is not the default. From each model it writes, as the game loads it
 - its parts: each system with an integrity, such as a hit zone or its control centre, with that integrity times its
   resilience;
 - the part each of its target points aims at, where enemies aim their weapons;
-- whether it has a radar, which anti-radiation missiles need.
+- whether it has a radar, which anti-radiation missiles need;
+- its footprint: how far the model reaches from its middle (catalogue.footprint_m).
 It prints each side's income and will, and flags any outside the bands in sites.csv.
 
 Run: python tools/sites.py
@@ -19,6 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from catalogue import footprint_m, read_ini  # noqa: E402
 from places import PLACES, cs_string  # noqa: E402
 
 OUT = HERE.parent / "src" / "SacredDefence.Rules" / "SiteData.cs"
@@ -148,13 +150,14 @@ def main():
                    f"Year = {int(r['year'] or 0)},")
         out.append(f"                       Figure = {cs_string(r['figure'])}, Source = {cs_string(r['source'])} }},")
     out += ["    };", "",
-            "    /// <summary>Each site model's damage points, parts, target points and radar, from the game's land units.</summary>",
+            "    /// <summary>Each site model's damage points, parts, target points, radar and footprint, from the game's land units.</summary>",
             "    public static readonly System.Collections.Generic.Dictionary<string, SiteModel> Models = new()",
             "    {"]
     for name in sorted(models):
         damage_points, parts, aims, radar = models[name]
         part_list = ", ".join(f"new SitePart({cs_string(n)}, {num(x)})" for n, x in parts)
-        out.append(f"        [{cs_string(name)}] = new SiteModel {{ DamagePoints = {num(damage_points)}, Radar = {'true' if radar else 'false'},")
+        out.append(f"        [{cs_string(name)}] = new SiteModel {{ DamagePoints = {num(damage_points)}, Radar = {'true' if radar else 'false'}, "
+                   f"FootprintM = {num(footprint_m(read_ini(LAND_UNITS / f'{name}.ini')))},")
         out.append(f"            Parts = new[] {{ {part_list} }},")
         out.append(f"            Aims = new int[] {{ {', '.join(str(a) for a in aims)} }} }},")
     out += ["    };", "}", ""]

@@ -99,10 +99,6 @@ Korea Strait,B,city,Fukuoka,33.5901,130.4017,0.1,0.2,warehouses_3,30,1825,,,1985
 Korea Strait,B,industry,Kitakyushu and Yawata steelworks,33.8834,130.8752,0.1,0.05,tgt_industry_buildings_2,90,730,,,1985,"1,056,402 people",https://www.wikidata.org/wiki/Q2943310,Steel city
 Korea Strait,B,power,Genkai,33.5156,129.8372,0.05,0.05,tgt_industry_buildings_1,90,730,,,1980,"1,118 MW",https://en.wikipedia.org/wiki/Genkai_Nuclear_Power_Plant,Nuclear
 Korea Strait,B,link,Kanmon bridge and tunnels,33.9619,130.9583,0.05,0.05,civ_tgt_bridge_6_part,30,365,,,1984,On the expressway from 1984,https://en.wikipedia.org/wiki/Kanmon_Bridge,Links Kyushu to Honshu
-Northern Limit Line,A,link,West Sea Barrage,38.6757,125.1764,0.1,0.2,civ_tgt_bridge_6_part,30,365,,,1986,"Under construction in 1985, finished 1986",https://en.wikipedia.org/wiki/West_Sea_Barrage,Prestige dam and locks
-Northern Limit Line,A,port,Nampo port,38.7333,125.4,0.3,0.05,warehouses_2,14,365,,yes,0,"Ships up to 20,000 t",https://en.wikipedia.org/wiki/Nampo,Largest port
-Northern Limit Line,B,city,Seoul,37.56,126.99,0.25,0.4,warehouses_3,30,1825,,,1985,"9,639,110 people",https://www.wikidata.org/wiki/Q8684,"Capital, within reach of the line"
-Northern Limit Line,B,refinery,Incheon refinery,37.5119,126.6619,0.1,0.03,tgt_refinery_small_2,120,1095,,,1969,Capacity not found,https://www.wikidata.org/wiki/Q16172824,Refinery
 La Pérouse Strait,A,city,Sapporo,43.0619,141.3544,0.15,0.2,warehouses_3,30,1825,,,1985,"1,542,979 people",https://www.wikidata.org/wiki/Q37951,Largest city in Hokkaido
 La Pérouse Strait,A,port,Tomakomai port and refinery,42.6364,141.6516,0.1,0.03,warehouses_2,14,365,,yes,1973,"140,000 barrels a day (later)",https://www.idemitsu.com/en/business/factory/hokkaido/profile,Main cargo port and refinery
 La Pérouse Strait,A,port,Kushiro fishing port,42.9858,144.3522,0.05,0.05,warehouses_1,14,365,,yes,1984,Largest fish landings in Japan,https://www.jstage.jst.go.jp/article/jgeography1889/101/1/101_1_38/_article/-char/en,Largest fish landings in Japan
@@ -148,16 +144,66 @@ Panama Canal,A,city,Panama City,8.9711,-79.5347,0.1,0.2,warehouses_3,30,1825,,,1
 Panama Canal,B,city,Cartagena,10.4,-75.5,0.1,0.2,warehouses_3,30,1825,,,1985,"554,093 people","https://en.wikipedia.org/wiki/Cartagena,_Colombia",Largest coastal city
 Panama Canal,B,refinery,Cartagena refinery,10.315,-75.4972,0.1,0.03,tgt_refinery_small_2,120,1095,,,0,"75,000 barrels a day",https://en.wikipedia.org/wiki/Cartagena_Refinery,Refinery
 Panama Canal,B,terminal,Coveñas oil terminal,9.4014,-75.68,0.15,0.02,oil_terminal_2,30,1095,,yes,1986,"225,000 barrels a day once the pipeline opened in 1986",https://en.wikipedia.org/wiki/Ca%C3%B1o_Lim%C3%B3n%E2%80%93Cove%C3%B1as_pipeline,Crude export terminal from 1986
-San Andrés,A,port,El Bluff port and fuel depot,11.9947,-83.6904,0.2,0.05,warehouses_1,14,365,,yes,1984,Mined by US forces in 1984,https://en.wikipedia.org/wiki/Bluefields,Main Caribbean port
-San Andrés,A,fuel,Puerto Cabezas port and fuel depot,14.0281,-83.3808,0.1,0.05,tgt_fueltanks_medium,21,180,,yes,1983,Fuel tanks destroyed in October 1983,https://digitallibrary.un.org/record/48846/files/S_16026-EN.pdf,"Fuel depot, burned in 1983"
-San Andrés,A,port,Corn Islands,12.167,-83.033,0.05,0.1,warehouses_1,14,365,,yes,0,Catch not found,https://en.wikipedia.org/wiki/Corn_Islands,Lobster and shrimp fishing
-San Andrés,B,city,San Andrés town,12.5478,-81.7189,0.25,0.2,civ_comm_buildings,30,1825,,,1973,"20,000 people (1973), 55,000 (1993)",https://en.wikipedia.org/wiki/San_Andr%C3%A9s_(island),The island's trade and tourism
-San Andrés,B,power,Punta Evans power station,12.5534,-81.7289,0.05,0.1,tgt_industry_buildings_1,90,730,,,0,52 MW (later),https://revistas.unal.edu.co/index.php/ccaribe/article/download/50726/51126/247816,The island's only power
-Beagle Channel,A,city,Ushuaia,-54.8072,-68.3081,0.2,0.2,civ_comm_buildings,30,1825,,,1980,"11,443 people",https://es.wikipedia.org/wiki/Ushuaia,Provincial capital and factories
-Beagle Channel,A,link,San Sebastián–Ushuaia gas line,-54.8072,-68.3081,0.1,0.05,tgt_fueltanks_small,30,365,,,1981,Capacity not found,https://es.hispanopedia.com/wiki/Gasoductos_transmagall%C3%A1nicos_de_Argentina,Gas for Ushuaia
-Beagle Channel,B,city,Puerto Williams,-54.9341,-67.6109,0.02,0.05,civ_comm_buildings,30,1825,,,1982,"1,059 people",https://en.wikipedia.org/wiki/Puerto_Williams,"A naval town of 1,000 people; below the band on purpose, so little is at stake"
 Falkland Islands,A,link,San Sebastián gas plant and the pipeline under the Strait of Magellan,-53.2991,-68.4572,0.25,0.05,tgt_fueltanks_medium,30,365,,,1978,"4,590 km, 11 million m³ a day",https://gem.wiki/San_Martin_Pipeline,Start of the gas line to Buenos Aires
 Falkland Islands,A,city,Río Gallegos,-51.6233,-69.2161,0.05,0.15,warehouses_3,30,1825,,,1980,"43,479 people",https://es.wikipedia.org/wiki/R%C3%ADo_Gallegos,Capital of Santa Cruz
 Falkland Islands,A,industry,Río Grande,-53.7833,-67.7,0.05,0.05,tgt_industry_buildings_2,90,730,,,1980,"13,211 people",https://es.wikipedia.org/wiki/R%C3%ADo_Grande_(Tierra_del_Fuego),"Factory, oil and gas town"
 Falkland Islands,B,city,Stanley,-51.695,-57.8506,0.1,0.45,civ_comm_buildings,30,1825,,,1986,"1,232 people, 65% of the islands",https://en.wikipedia.org/wiki/Demographics_of_the_Falkland_Islands,The islanders are what the war is about
 Falkland Islands,B,port,"FIPASS, Stanley",-51.6933,-57.8204,0.25,0.05,warehouses_1,14,365,,yes,1984,"Only deep-water cargo berth, from 1984",https://falklands.gov.fk/commercialservices/capital-projects?start=5,Only deep-water cargo berth
+GIUK Gap,A,terminal,Sullom Voe oil terminal,60.4590,-1.2800,0.35,0.08,oil_terminal_3,30,1095,,yes,1985,"Largest UK oil terminal in 1985",https://en.wikipedia.org/wiki/Sullom_Voe_Terminal,Major North Sea oil export terminal
+GIUK Gap,A,terminal,Flotta oil terminal,58.8380,-3.1160,0.15,0.04,oil_terminal_2,30,1095,,yes,1985,"Orkney crude terminal",https://en.wikipedia.org/wiki/Flotta_oil_terminal,North Sea crude terminal
+GIUK Gap,A,city,Inverness,57.4778,-4.2247,0.05,0.18,warehouses_3,30,1825,,,1985,"Highland regional centre",https://en.wikipedia.org/wiki/Inverness,Main city of northern Scotland
+GIUK Gap,B,city,Reykjavík,64.1466,-21.9426,0.20,0.35,warehouses_3,30,1825,,,1985,"Capital and main population centre",https://en.wikipedia.org/wiki/Reykjav%C3%ADk,Capital city
+GIUK Gap,B,port,Reykjavík port,64.1550,-21.9300,0.25,0.05,warehouses_2,14,365,,yes,1985,"Main commercial harbour",https://en.wikipedia.org/wiki/Reykjav%C3%ADk,Main import and fishing port
+GIUK Gap,B,industry,Straumsvík aluminium smelter,64.0442,-22.0231,0.15,0.05,tgt_industry_buildings_2,90,730,,yes,1985,"Opened 1969, major export earner",https://en.wikipedia.org/wiki/ISAL,Major industrial plant
+North Sea,A,terminal,St Fergus gas terminal,57.5819,-1.8364,0.25,0.08,oil_terminal_2,30,1095,,yes,1985,"Landfall for Brent and Frigg gas",https://en.wikipedia.org/wiki/St_Fergus_Gas_Terminal,Major North Sea gas landfall
+North Sea,A,port,Aberdeen harbour,57.1430,-2.0830,0.20,0.05,warehouses_2,14,365,,yes,1985,"North Sea oil support base",https://en.wikipedia.org/wiki/Port_of_Aberdeen,Main offshore supply port
+North Sea,A,city,Edinburgh,55.9533,-3.1883,0.10,0.25,warehouses_3,30,1825,,,1985,"Scottish capital",https://en.wikipedia.org/wiki/Edinburgh,Major coastal city
+North Sea,B,field,Statfjord oil field,61.2550,1.8530,0.30,0.05,civ_spar_rig,21,365,yes,yes,1985,"Largest Norwegian North Sea field",https://en.wikipedia.org/wiki/Statfjord_oil_field,Flagship offshore oil field
+North Sea,B,terminal,Kårstø gas terminal,59.2775,5.5125,0.20,0.08,oil_terminal_2,30,1095,,yes,1985,"Opened 1985 for Statpipe gas",https://en.wikipedia.org/wiki/K%C3%A5rst%C3%B8,Major gas processing terminal
+North Sea,B,city,Bergen,60.3913,5.3221,0.05,0.22,warehouses_3,30,1825,,,1985,"Second largest Norwegian city",https://en.wikipedia.org/wiki/Bergen,Major western coastal city
+Baltic Sea,A,city,Stockholm,59.3293,18.0686,0.25,0.35,warehouses_3,30,1825,,,1985,"Capital city",https://en.wikipedia.org/wiki/Stockholm,Capital and economic centre
+Baltic Sea,A,power,Oskarshamn nuclear power plant,57.4156,16.6708,0.15,0.10,tgt_industry_buildings_2,90,730,,yes,1985,"Three reactors operating in 1985",https://en.wikipedia.org/wiki/Oskarshamn_Nuclear_Power_Plant,Major coastal power plant
+Baltic Sea,A,port,Nynäshamn refinery and port,58.9030,17.9470,0.15,0.05,tgt_refinery_small_2,120,1095,,yes,1985,"Baltic oil refinery and ferry port",https://en.wikipedia.org/wiki/Nyn%C3%A4shamn,Refinery and port
+Baltic Sea,B,terminal,Ventspils oil terminal,57.4050,21.5500,0.25,0.05,oil_terminal_3,30,1095,,yes,1985,"Largest Soviet Baltic crude export port",https://en.wikipedia.org/wiki/Port_of_Ventspils,Major oil export terminal
+Baltic Sea,B,port,Klaipėda port,55.7060,21.1250,0.20,0.05,warehouses_2,14,365,,yes,1985,"Ice-free Soviet Baltic port",https://en.wikipedia.org/wiki/Port_of_Klaip%C4%97da,Major commercial port
+Baltic Sea,B,city,Kaliningrad,54.7104,20.4522,0.10,0.25,warehouses_3,30,1825,,,1985,"Oblast capital and Baltic Fleet hub",https://en.wikipedia.org/wiki/Kaliningrad,Major regional city
+Black Sea,A,terminal,Novorossiysk oil terminal,44.7160,37.8100,0.25,0.05,oil_terminal_3,30,1095,,yes,1985,"Largest Soviet Black Sea oil port",https://en.wikipedia.org/wiki/Port_of_Novorossiysk,Primary Black Sea oil export terminal
+Black Sea,A,port,Odesa port,46.4950,30.7450,0.20,0.08,warehouses_2,14,365,,yes,1985,"Largest Soviet Black Sea cargo port",https://en.wikipedia.org/wiki/Port_of_Odesa,Major commercial port
+Black Sea,A,city,Odesa,46.4825,30.7233,0.10,0.22,warehouses_3,30,1825,,,1985,"Over 1 million people",https://en.wikipedia.org/wiki/Odesa,Major coastal metropolis
+Black Sea,B,industry,Erdemir steel works,41.2750,31.4250,0.25,0.08,tgt_industry_buildings_2,90,730,,yes,1985,"Turkey's largest flat-steel plant",https://en.wikipedia.org/wiki/Erdemir,Major coastal heavy industry
+Black Sea,B,port,Samsun port,41.2980,36.3420,0.20,0.05,warehouses_2,14,365,,yes,1985,"Largest Turkish Black Sea port",https://en.wikipedia.org/wiki/Port_of_Samsun,Main Black Sea port
+Black Sea,B,city,Samsun,41.2867,36.3300,0.05,0.20,warehouses_3,30,1825,,,1985,"Largest city on the Turkish Black Sea coast",https://en.wikipedia.org/wiki/Samsun,Major regional city
+Gulf of Sidra,A,refinery,Augusta-Priolo refinery,37.1667,15.2000,0.30,0.05,tgt_refinery_small_3,120,1095,,yes,1985,"Major Sicilian petrochemical complex",https://en.wikipedia.org/wiki/Augusta,_Sicily,Major refinery complex
+Gulf of Sidra,A,port,Catania port,37.4950,15.0950,0.15,0.05,warehouses_2,14,365,,yes,1985,"Main eastern Sicily commercial port",https://en.wikipedia.org/wiki/Catania,Commercial port
+Gulf of Sidra,A,city,Catania,37.5079,15.0830,0.05,0.25,warehouses_3,30,1825,,,1985,"Second city of Sicily",https://en.wikipedia.org/wiki/Catania,Major coastal city
+Gulf of Sidra,B,city,Tripoli,32.8872,13.1913,0.15,0.35,warehouses_3,30,1825,,,1985,"Capital city",https://en.wikipedia.org/wiki/Tripoli,Capital city
+Gulf of Sidra,B,refinery,Zawiya refinery,32.7850,12.7050,0.25,0.05,tgt_refinery_small_2,120,1095,,yes,1985,"120,000 barrels a day",https://en.wikipedia.org/wiki/Zawiya,_Libya,Major coastal refinery
+Gulf of Sidra,B,port,Benghazi port,32.1167,20.0667,0.15,0.08,warehouses_2,14,365,,yes,1985,"Second largest Libyan port",https://en.wikipedia.org/wiki/Benghazi,Major port
+Sea of Japan,A,port,Vostochny and Nakhodka ports,42.7500,133.0700,0.30,0.05,warehouses_2,14,365,,yes,1985,"Largest Soviet Far East commercial ports",https://en.wikipedia.org/wiki/Vostochny_Port,Main Pacific trade gateway
+Sea of Japan,A,city,Vladivostok,43.1155,131.8855,0.15,0.30,warehouses_3,30,1825,,,1985,"Pacific Fleet headquarters and main city",https://en.wikipedia.org/wiki/Vladivostok,Major coastal city
+Sea of Japan,B,power,Kashiwazaki-Kariwa power plant,37.4283,138.6017,0.20,0.12,tgt_industry_buildings_2,90,730,,yes,1985,"First unit online 1985",https://en.wikipedia.org/wiki/Kashiwazaki-Kariwa_Nuclear_Power_Plant,Major coastal power plant
+Sea of Japan,B,port,Niigata port,37.9533,139.0706,0.20,0.05,warehouses_2,14,365,,yes,1985,"Largest Sea of Japan coast port",https://en.wikipedia.org/wiki/Niigata,Main Sea of Japan port
+Sea of Japan,B,city,Niigata,37.9162,139.0364,0.10,0.20,warehouses_3,30,1825,,,1985,"Largest city on the Sea of Japan coast",https://en.wikipedia.org/wiki/Niigata,Major regional city
+East China Sea,A,port,Shanghai port,31.3800,121.5000,0.30,0.08,warehouses_2,14,365,,yes,1985,"China's largest port",https://en.wikipedia.org/wiki/Port_of_Shanghai,Primary commercial port
+East China Sea,A,city,Shanghai,31.2304,121.4737,0.15,0.30,warehouses_3,30,1825,,,1985,"China's largest city",https://en.wikipedia.org/wiki/Shanghai,Major economic centre
+East China Sea,A,industry,Baoshan steel works,31.4100,121.4900,0.10,0.05,tgt_industry_buildings_2,90,730,,yes,1985,"Opened September 1985",https://en.wikipedia.org/wiki/Baosteel,Flagship modern steel plant
+East China Sea,B,city,Naha,26.2124,127.6809,0.15,0.30,warehouses_3,30,1825,,,1985,"Capital of Okinawa",https://en.wikipedia.org/wiki/Naha,Prefectural capital
+East China Sea,B,port,Naha port,26.2167,127.6667,0.20,0.05,warehouses_2,14,365,,yes,1985,"Main Okinawan commercial port",https://en.wikipedia.org/wiki/Naha,Main island supply port
+East China Sea,B,terminal,Nakagusuku oil terminal,26.3200,127.8400,0.15,0.05,oil_terminal_2,30,1095,,yes,1985,"Okinawa oil storage and refinery",https://en.wikipedia.org/wiki/Okinawa_Island,Island fuel terminal
+Yellow Sea,A,port,Dalian port,38.9300,121.6600,0.25,0.05,warehouses_2,14,365,,yes,1985,"Major northeastern oil and cargo port",https://en.wikipedia.org/wiki/Port_of_Dalian,Major northern port
+Yellow Sea,A,port,Qingdao port,36.0800,120.3100,0.20,0.05,warehouses_2,14,365,,yes,1985,"Major Yellow Sea port",https://en.wikipedia.org/wiki/Port_of_Qingdao,Major commercial port
+Yellow Sea,A,city,Qingdao,36.0671,120.3826,0.10,0.22,warehouses_3,30,1825,,,1985,"Major coastal city",https://en.wikipedia.org/wiki/Qingdao,Major coastal city
+Yellow Sea,B,city,Seoul,37.5600,126.9900,0.25,0.35,warehouses_3,30,1825,,,1985,"Capital city",https://en.wikipedia.org/wiki/Seoul,National capital
+Yellow Sea,B,port,Incheon port,37.4601,126.6249,0.20,0.05,warehouses_2,14,365,,yes,1985,"Main west coast port",https://en.wikipedia.org/wiki/Port_of_Incheon,Main Yellow Sea port
+Yellow Sea,B,refinery,Incheon refinery,37.5119,126.6619,0.10,0.05,tgt_refinery_small_2,120,1095,,,1969,"Coastal oil refinery",https://en.wikipedia.org/wiki/Incheon,Major refinery
+Arabian Sea,A,port,Karachi port,24.8400,66.9800,0.30,0.08,warehouses_2,14,365,,yes,1985,"Pakistan's primary seaport",https://en.wikipedia.org/wiki/Port_of_Karachi,Main maritime trade gateway
+Arabian Sea,A,city,Karachi,24.8607,67.0011,0.15,0.30,warehouses_3,30,1825,,,1985,"Pakistan's largest city and financial hub",https://en.wikipedia.org/wiki/Karachi,Largest city
+Arabian Sea,A,industry,Pakistan Steel Mills,24.8050,67.3350,0.10,0.05,tgt_industry_buildings_2,90,730,,,1985,"Completed January 1985",https://en.wikipedia.org/wiki/Pakistan_Steel_Mills,Major heavy industry
+Arabian Sea,B,field,Bombay High oil field,19.4167,71.3333,0.25,0.05,civ_spar_rig,21,365,yes,yes,1985,"India's largest offshore oil field",https://en.wikipedia.org/wiki/Mumbai_High,Primary offshore oil field
+Arabian Sea,B,port,Mumbai port,18.9500,72.8500,0.20,0.05,warehouses_2,14,365,,yes,1985,"India's busiest commercial port in 1985",https://en.wikipedia.org/wiki/Mumbai_Port,Main west coast port
+Arabian Sea,B,city,Mumbai,19.0760,72.8777,0.10,0.30,warehouses_3,30,1825,,,1985,"India's financial capital",https://en.wikipedia.org/wiki/Mumbai,Major coastal metropolis
+Coral Sea,A,port,Townsville port,-19.2500,146.8300,0.25,0.05,warehouses_2,14,365,,yes,1985,"North Queensland mineral and cargo port",https://en.wikipedia.org/wiki/Port_of_Townsville,Main north Queensland port
+Coral Sea,A,city,Townsville,-19.2590,146.8169,0.15,0.25,warehouses_3,30,1825,,,1985,"Largest city in North Queensland",https://en.wikipedia.org/wiki/Townsville,Regional centre
+Coral Sea,A,city,Cairns,-16.9186,145.7781,0.10,0.12,warehouses_3,30,1825,,,1985,"Northern Queensland port city",https://en.wikipedia.org/wiki/Cairns,Northern port city
+Coral Sea,B,city,Port Moresby,-9.4438,147.1803,0.20,0.35,warehouses_3,30,1825,,,1985,"Capital city",https://en.wikipedia.org/wiki/Port_Moresby,National capital
+Coral Sea,B,port,Port Moresby harbour,-9.4750,147.1450,0.30,0.08,warehouses_2,14,365,,yes,1985,"Main commercial harbour",https://en.wikipedia.org/wiki/Port_of_Port_Moresby,Primary import/export port

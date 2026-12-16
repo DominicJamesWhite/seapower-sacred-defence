@@ -15,7 +15,7 @@ A unit's price is its hull plus the missiles and torpedoes in its magazines. Bom
 Beyond the weapon classes it gives, from the game's files: torpedoes and anti-ship missiles apart, close-in anti-submarine
 weapons, sonar ranges and kinds, a vessel's noise, chaff, decoys, jammers and close-in weapons, the best anti-ship gun,
 a separate load for hitting land, an aircraft's bombs per pass, and nuclear power. Nuclear-powered vessels are marked
-not for sale.
+not for sale: they cannot be ordered during the campaign, but a starting navy may have them.
 
 Set SEAPOWER_DIR if the game is not in D:\\SteamLibrary\\steamapps\\common\\Sea Power.
 """
@@ -116,7 +116,9 @@ ORDER_TO_KEEL_MONTHS = 12
 # The year an aircraft's dated weapons resolve to, when its loadout gives no date of its own. A modelling choice
 # in the middle of the 1960-1985 era, towards its end so that the era's main missiles are in service.
 LOADOUT_YEAR = 1980
-AIR_KINDS = ("strike", "fighter", "patrol", "aew", "helicopter")
+AIR_KINDS = ("strike", "fighter", "patrol", "aew", "helicopter", "ew", "tanker", "transport", "rescue", "trainer")
+# Surface ships that are not warships: they sail and burn fuel as ships, but do not fight in groups.
+SUPPORT_SHIP_KINDS = ("intelligence", "sealift", "auxiliary", "decoy", "target")
 # A minefield in the model is this many of the game's one contact mine, priced as sea_mine in costs.csv.
 MINES_PER_FIELD = 50
 # Ground crew for each aircraft, counted with its aircrew. A modern US carrier air wing has about 1,500 people for
@@ -175,12 +177,135 @@ def read_ini(path):
     return sections
 
 
+# Metres to one unit of length in the game's scene, from its own distance call (Utils, 67.200066).
+METRES_PER_UNIT = 67.2
+
+
+def footprint_m(sections):
+    """How far a land unit's model reaches from its middle, in metres: the larger of
+    - the corner of a square of its BottomArea;
+    - its farthest part, such as a launcher or the end of a runway, from the positions in its file."""
+    reach = math.sqrt(_num(sections.get("General", {}).get("BottomArea", "0")) / 2)
+    for s in sections.values():
+        for key, value in s.items():
+            if re.search(r"Position\d*$", key) and value.count(",") == 2:
+                x, _, z = (_num(v) for v in value.split(","))
+                reach = max(reach, math.hypot(x, z) * METRES_PER_UNIT)
+    return round(reach)
+
+
+def squadrons(key):
+    """The game's squadrons of an aircraft type, as [key, name]: those of the type's own nation, or of any other where it
+    has none. The name is the one the game shows, less the type's, such as VF-14 'Top Hatters'. An entry with no name of its own is
+    left out, as the game uses it for plain markings."""
+    path = DATA / "aircraft" / f"{key}_squadrons.ini"
+    if not path.exists():
+        return []
+    entries = read_ini(path)
+    if "aircraft_names" not in _NAMES:
+        _NAMES["aircraft_names"] = read_ini(DATA / "language_en" / "aircraft_names.ini")
+    names = _NAMES["aircraft_names"].get(key, {})
+    plain = {names.get(k, "").split(",")[0].strip() for k in ("Default", "NatoDefault")} - {""}
+    nation = entries.get("Default", {}).get("Nation", "").strip()
+    own, others = [], []
+    for n in range(1, int(_num(entries.get("General", {}).get("NumberOfSquadrons", "0"))) + 1):
+        section = f"Squadron{n}"
+        shown = names.get(section, "").split(",")[0].strip()
+        if section not in entries or not shown or shown in plain:
+            continue
+        (own if entries[section].get("Nation", nation).strip() == nation else others).append([section, shown])
+    own, others = own or others, []
+    # The words every name of the type starts with are the type's own name, such as MiG-23MLD.
+    words = [shown.split() for _, shown in own + others] + [p.split() for p in plain if len(own + others) < 2]
+    same = 0
+    while words and all(len(w) > same and w[same] == words[0][same] for w in words):
+        same += 1
+    # Some types have names for several marks, such as P-3B and P-3C: a first word with a figure that several share.
+    firsts = collections.Counter(w[same] for w in words if len(w) > same)
+    out = []
+    for section, shown in own + others:
+        rest = shown.split()[same:]
+        if len(rest) > 1 and firsts[rest[0]] > 1 and re.match(r"[A-Za-z]+[-.]?\d", rest[0]):
+            rest = rest[1:]
+        name = " ".join(rest)
+        if name and name not in [n for _, n in out]:
+            out.append([section, name])
+    return out
+
+
+def plain_squadron(key):
+    """The game's key for a type's aircraft with no squadron named: its first, or Default where it has none."""
+    path = DATA / "aircraft" / f"{key}_squadrons.ini"
+    count = int(_num(read_ini(path).get("General", {}).get("NumberOfSquadrons", "0"))) if path.exists() else 0
+    return "Squadron1" if count > 0 else "Default"
+
+
+def guidance_units(sections, problems):
+    """The game's radar units a land launcher needs beside it to guide its missiles: for each radar its weapons name in
+    ExternalGuidingSystems, the first land unit of subtype Radar that carries it. The game links a launcher only to such
+    a radar in its own task force within ExternalGuidingSystemSearchRadius. Empty for a unit that guides its own."""
+    wanted = {n for s in sections.values() for n in s.get("ExternalGuidingSystems", "").split(",") if n}
+    found = []
+    for name in sorted(wanted):
+        for path in sorted((DATA / "land_units").glob("*.ini")):
+            other = read_ini(path)
+            if other.get("General", {}).get("LandUnitSubType") != "Radar":
+                continue
+            if any(s.get("Type") == "Radar" and s.get("SystemName") == name for s in other.values()):
+                if path.stem not in found:
+                    found.append(path.stem)
+                break
+        else:
+            problems.append(f"no radar unit carries {name}, which a launcher needs")
+    return found
+
+
 def unit_ini(key):
     for folder in ("vessels", "land_units", "aircraft"):
         path = DATA / folder / f"{key}.ini"
         if path.exists():
-            return folder, read_ini(path)
+            return folder, read_ini(path) if folder == "aircraft" else with_loadout(read_ini(path))
     raise FileNotFoundError(key)
+
+
+def chosen_loadout(sections):
+    """The fit a unit with several has in the model: the latest of its AvailableLoadouts dated no later than
+    LOADOUT_YEAR, or its earliest if all are later. A fit with no date, such as Default beside a dated Late, is the
+    base fit, in service before every dated one. A unit with no dates keeps its FallbackLoadout, or Default."""
+    systems = sections.get("WeaponSystems", {})
+    names = [n.strip() for n in systems.get("AvailableLoadouts", "").split(",") if n.strip()]
+    if not names:
+        return None
+    dated = [(int(re.sub(r"\D", "", systems[f"LoadoutDate_{n}"]) or 0) if f"LoadoutDate_{n}" in systems else 0, n) for n in names]
+    if any(f"LoadoutDate_{n}" in systems for n in names):
+        before = [d for d in dated if d[0] <= LOADOUT_YEAR]
+        return max(before)[1] if before else min(dated)[1]
+    fallback = systems.get("FallbackLoadout", "").strip()
+    return fallback if fallback in names else "Default" if "Default" in names else names[0]
+
+
+def with_loadout(sections):
+    """A unit's sections as the game fits it for its chosen loadout. Weapon systems written for one loadout, such as
+    [WeaponSystem1Default], take the place of [WeaponSystem1]; those of other loadouts go. Sensors the loadout removes
+    go too."""
+    loadout = chosen_loadout(sections)
+    if loadout is None:
+        return sections
+    names = [n.strip() for n in sections["WeaponSystems"]["AvailableLoadouts"].split(",") if n.strip()]
+    out = collections.OrderedDict()
+    for name, system in sections.items():
+        m = re.fullmatch(r"WeaponSystem(\d+)([A-Za-z_]+)", name)
+        if m and m.group(2) in names:
+            if m.group(2) == loadout:
+                out[f"WeaponSystem{m.group(1)}"] = system
+            continue
+        if name not in out:
+            out[name] = system
+    removed = sections["WeaponSystems"].get(f"{loadout}_SensorsToRemove", "")
+    for n in (x.strip() for x in removed.split(",")):
+        if n.isdigit():
+            out.pop(f"SensorSystem{n}", None)
+    return out
 
 
 _NAMES = {}
@@ -235,6 +360,58 @@ def surface_radar_km(sections):
         if sensor.get("Role") in ("Surface", "AirAndSurface"):
             best = max(best, float(re.sub(r"[^\d.]", "", sensor.get("MaxRange", "0")) or 0))
     return best
+
+
+# Sea Power's radar equation (RadarCalculator.BaseMaxDetectionRangeMeter), its wavelengths for each band (Globals) and
+# the echo of a raised submarine mast (SensorUtils.calculateTargetReflectionValue): 0.01 m² for each mast in a calm sea.
+_WAVELENGTH_M = {"VHF-Band": 1.4989623, "UHF-Band": 0.46121916, "L-Band": 0.19986163, "S-Band": 0.099930815,
+                 "C-Band": 0.049965408, "X-Band": 0.033310276, "Ku-Band": 0.019986162, "K-Band": 0.011991698,
+                 "Ka-Band": 0.0085654985}
+MAST_RCS_M2 = 0.01
+
+
+def mast_radar_km(sections):
+    """How far the unit's radars see a submarine's raised mast in a calm sea, in km: the game's radar equation,
+    (peak power × gain² × wavelength² × echo ÷ (least power it detects × (4π)³))^¼, for each radar the game lets see
+    periscopes (CanDetectPeriscope), up to its MaxRange. 0 for a unit with none."""
+    global _SENSORS
+    if _SENSORS is None:
+        _SENSORS = read_ini(DATA / "systems" / "sensors.ini")
+    floor = _num(_SENSORS.get("RCS", {}).get("MinDetectableReturnPowerRadar", "2E-14"), 2e-14) or 2e-14
+    best = 0.0
+    for name, system in sections.items():
+        if not re.fullmatch(r"SensorSystem\d+", name) or system.get("Type") != "Radar":
+            continue
+        sensor = _SENSORS.get(system.get("SystemName", ""), {})
+        if sensor.get("CanDetectPeriscope", "").lower() != "true":
+            continue
+        power, gain = _num(sensor.get("PeakPower", "0")), 10 ** (_num(sensor.get("Gain", "0")) / 10)
+        wave = _WAVELENGTH_M.get(sensor.get("Frequency", ""), 0.029979244)
+        metres = (power * 1000 * gain * gain * wave * wave * MAST_RCS_M2 / (floor * 1000 * (4 * math.pi) ** 3)) ** 0.25
+        best = max(best, min(metres / 1000, _num(sensor.get("MaxRange", "0"))))
+    return round(best, 1)
+
+
+def battery(sections):
+    """A diesel-electric submarine's battery, from its file, as Sea Power runs it (Submarine.updateCurrentPowerSystemInUse):
+    - capacity, discharge_rate and recharge_rate: the BatterySystem's figures;
+    - submerged_knots: its top speed submerged, the last of its TelegraphVelocities, or Physics MaxForwardVelocity;
+    - snorkel_knots: the fastest it may snorkel (SnorkelMastSystem MaxForwardVelocity);
+    - snorkel_db: its noise while its diesels run, the MainPowerSystem's BaseNoise if it gives one, else its own
+      BaseNoise plus the plant's AdditionalNoise.
+    None for a vessel with no battery."""
+    main, aux = sections.get("MainPowerSystem", {}), sections.get("AuxPowerSystem", {})
+    name = aux.get("UseBattery") or main.get("UseBattery")
+    if not name or name not in sections:
+        return None
+    b, physics = sections[name], sections.get("Physics", {})
+    telegraph = [_num(v) for v in physics.get("TelegraphVelocities", "").split(",") if v.strip()]
+    base = _num(sections.get("SensorData", {}).get("BaseNoise", "0"))
+    return {"capacity": _num(b.get("Capacity", "10000"), 10000), "discharge_rate": _num(b.get("DischargeRate", "1.75"), 1.75),
+            "recharge_rate": _num(b.get("RechargeRate", "1"), 1),
+            "submerged_knots": telegraph[-1] if telegraph else max(1.0, _num(physics.get("MaxForwardVelocity", "32"), 32)),
+            "snorkel_knots": _num(sections.get("SnorkelMastSystem", {}).get("MaxForwardVelocity", "0")),
+            "snorkel_db": _num(main["BaseNoise"]) if "BaseNoise" in main else base + _num(main.get("AdditionalNoise", "0"))}
 
 
 def ammo_type(ammo):
@@ -467,6 +644,122 @@ def aircraft_cruise_knots(sections):
         if "MaxSpeedAtSeaLevel" in system:
             return float(re.sub(r"[^\d.]", "", system["MaxSpeedAtSeaLevel"].split("//")[0]) or 0), True
     return 0.0, True
+
+
+def aircraft_loiter_knots(sections):
+    """An aircraft's loiter speed in knots, from the game's SpeedAndRange_Loiter (in Mach below 5, otherwise in knots).
+    The game gives loiter the same range as cruise (AircraftLoader), so an aircraft that slows to loiter stays up
+    longer on the same fuel. 0 if the game gives none, as for helicopters."""
+    loiter = sections.get("Performance", {}).get("SpeedAndRange_Loiter", "")
+    if "," not in loiter:
+        return 0.0
+    v = float(re.sub(r"[^\d.]", "", loiter.split(",")[0]) or 0)
+    return round(v * KNOTS_PER_MACH if v < 5 else v, 1)
+
+
+def carrier_operates(key):
+    """The aircraft a carrier's game file says it operates: those in its air group, its supported list and its
+    liveries, counting lines the file has commented out, which name types the deck can take but does not carry by
+    default."""
+    text = (DATA / "vessels" / f"{key}.ini").read_text(encoding="utf-8", errors="replace")
+    found = set()
+    for m in re.finditer(r"^[#;/\s]*AircraftSupported\s*=\s*([^\r\n]+)", text, re.M):
+        found.update(a.strip() for a in re.split(r"[,\s]+", m.group(1).split("//")[0]) if a.strip())
+    for m in re.finditer(r"^[#;/\s]*AircraftLivery\s*=\s*([\w.-]+)", text, re.M):
+        found.add(m.group(1))
+    for m in re.finditer(r"^[#;/\s]*([a-z]+_[\w.-]+)\s*=\s*(?:Squadron|Default)", text, re.M):
+        found.add(m.group(1))
+    return sorted(a for a in found if (DATA / "aircraft" / f"{a}.ini").exists())
+
+
+# Kinds of carrier deck, from least to most demanding: a deck takes any aircraft that needs no more than it has.
+DECKS = ("helicopter", "short", "catapult")
+
+
+def aircraft_deck(key):
+    """The deck an aircraft needs, from the UnitType in its game file: helicopter, short (VTOL, such as the Sea Harrier
+    and Yak-38) or catapult (every other aircraft)."""
+    kind = read_ini(DATA / "aircraft" / f"{key}.ini").get("General", {}).get("UnitType", "Aircraft").split("//")[0].strip()
+    return {"Helicopter": "helicopter", "VTOL": "short"}.get(kind, "catapult")
+
+
+def carrier_deck(key):
+    """A carrier's deck: the most demanding of those the aircraft it operates need."""
+    return max((aircraft_deck(a) for a in carrier_operates(key)), key=DECKS.index, default="helicopter")
+
+
+# The game's own scores for each unit, which it writes to its cache when it runs (PointValueCalculator, PointValueDump).
+CACHE = Path(os.environ.get("SEAPOWER_CACHE", Path(os.environ.get("USERPROFILE", "")) / "AppData" / "LocalLow" / "Triassic Games" / "Sea Power" / "cache"))
+SCORE_ROLES = ("aa", "asuw", "asw", "scout", "ew", "land", "hosting")
+_SCORES = None
+_AA_WEAPONS = None
+
+
+def escort_station_nm():
+    """How far the game's own battle groups place an air-defence escort from the ship it guards, in nautical miles:
+    the nearest of the AAWSlots in InstantActionConfig.ini."""
+    systems = read_ini(DATA / "InstantActionConfig.ini").get("FormationRules", {})
+    slots = [s.split(",") for s in systems.get("AAWSlots", "").split("|") if s]
+    return min(float(s[0]) for s in slots) if slots else 0.0
+
+
+def game_scores(key, aircraft, loadout=None):
+    """The game's points value and role scores for a unit, from pointvalues.csv. A ship's row is the fit the model
+    gives it, or its only row; an aircraft's is its loadouts combined at its service start. None if the game has not
+    scored it."""
+    global _SCORES
+    if _SCORES is None:
+        _SCORES = collections.defaultdict(dict)
+        path = CACHE / "pointvalues.csv"
+        if path.exists():
+            with path.open(encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    _SCORES[row["unit"]][row["loadout"]] = row
+    rows = _SCORES.get(key, {})
+    order = ("Combined@start", "Combined", "") if aircraft else (loadout or "", "", "Default")
+    row = next((rows[k] for k in order if k in rows), next(iter(rows.values()), None))
+    if row is None:
+        return None
+    return {"points": int(float(row["computedCost"])), **{r: round(float(row[r]), 2) for r in SCORE_ROLES}}
+
+
+def chord_share(range_nm, station_nm, steps=360):
+    """The share of an attack's path to a guarded ship that lies within an escort's weapon range, averaged over every
+    bearing the attack could come from, as a share of what the guarded ship's own weapon of that range would cover.
+    The escort keeps station_nm away. 1 for the guarded ship's own weapons; rises smoothly with range for an escort."""
+    if range_nm <= 0:
+        return 0.0
+    total = 0.0
+    for i in range(steps):
+        theta = math.pi * (i + 0.5) / steps
+        c, s = math.cos(theta), math.sin(theta)
+        disc = range_nm ** 2 - (station_nm * s) ** 2
+        if disc <= 0:
+            continue
+        far = station_nm * c + math.sqrt(disc)
+        near = max(0.0, station_nm * c - math.sqrt(disc))
+        total += max(0.0, far - near)
+    return total / steps / range_nm
+
+
+def escort_cover(key, carried):
+    """How much of a unit's air defence also protects a ship it escorts at the game's escort station: each anti-air
+    weapon's chord share, weighted by the kills the game gives it against missiles and aircraft (aa_weapons.csv).
+    The game lists the weapons of every fit together, so only rounds the unit's chosen fit carries count."""
+    global _AA_WEAPONS
+    if _AA_WEAPONS is None:
+        _AA_WEAPONS = collections.defaultdict(set)
+        path = CACHE / "aa_weapons.csv"
+        if path.exists():
+            with path.open(encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    _AA_WEAPONS[row["unit"]].add((row["ammo"], float(row["salvo"]) + float(row["aircraft"]), float(row["employNmi"])))
+    station = escort_station_nm()
+    weapons = {w for w in _AA_WEAPONS.get(key, set()) if w[0] in carried}
+    weight = sum(k for _, k, _ in weapons)
+    if weight <= 0:
+        return 0.0
+    return round(sum(k * chord_share(r, station) for _, k, r in weapons) / weight, 3)
 
 
 def air_radar_km(sections):
@@ -892,8 +1185,10 @@ def running_costs(catalogue, rows):
         elif r["kind"] in ("battery", "samsite", "radar", "boat", "sweeper"):
             result[k] = (n * person + SMALL_UPKEEP_SHARE * (by_key[k]["hull"] or 0), True)
         else:
-            each = per_kind.get(r["kind"])
-            if r["kind"] == "submarine" and by_key[k]["displacement"] > 3000:
+            # A ballistic-missile submarine costs as an attack submarine of its crew: none has a sourced running cost.
+            kind = "submarine" if r["kind"] == "deterrent" else r["kind"]
+            each = per_kind.get(kind)
+            if kind == "submarine" and by_key[k]["displacement"] > 3000:
                 each = max(each, min(yearly[s] for s in ships if kind_of[s] == "submarine") / n)  # none under the cheapest sourced
             cost = n * each if each else min(n * per_crew, math.exp(fit_base) * n ** fit_slope) if n else 0.0
             result[k] = (cost, True)
@@ -928,7 +1223,7 @@ def add_fuel(catalogue):
     points = collections.defaultdict(list)
     for row in read_rows("fuel.csv"):
         points[row["key"]].append([float(row["knots"]), float(row["range_nm"])])
-    surface = {"boat", "sweeper", "frigate", "destroyer", "cruiser", "carrier", "landing", "supply"}
+    surface = {"boat", "sweeper", "frigate", "destroyer", "cruiser", "carrier", "landing", "supply", *SUPPORT_SHIP_KINDS}
     for c in catalogue:
         if c["kind"] not in surface or c["key"] in NUCLEAR:
             c["fuel_points"] = []
@@ -1039,6 +1334,8 @@ def main():
             "range_km": reach,
             "guessed": sorted(_guesses(key, item, sections, guessed)),
             "surface_radar_km": surface_radar_km(sections),
+            "mast_radar_km": mast_radar_km(sections),
+            "battery": battery(sections) if folder == "vessels" else None,
             "sonar_km": sonar_km(sections),
             "seeker_km": seeker,
             "visual_id_km": visual_id_km(sections),
@@ -1062,7 +1359,22 @@ def main():
             "cruise_knots": aircraft_cruise_knots(sections)[0] if aircraft else float(item["cruise_kn"]) if item.get("cruise_kn") else 0.0,
         })
         catalogue[-1].update(extras(key, item, sections, carried, listed, count, submarine, aircraft))
-        # No nuclear-powered warship was exported between 1960 and 1985, so none is for sale to any buyer.
+        catalogue[-1]["count"] = count
+        catalogue[-1]["guidance"] = guidance_units(sections, problems) if folder == "land_units" else []
+        catalogue[-1]["footprint_m"] = footprint_m(sections) if folder == "land_units" else 0
+        catalogue[-1]["air_capacity"] = int(_num(next((s["AircraftCapacity"] for s in sections.values() if "AircraftCapacity" in s), "0"))) if folder == "land_units" else 0
+        catalogue[-1]["squadrons"] = squadrons(key) if aircraft else []
+        catalogue[-1]["plain_squadron"] = plain_squadron(key) if aircraft else ""
+        catalogue[-1]["loiter_knots"] = aircraft_loiter_knots(sections) if aircraft else 0.0
+        catalogue[-1]["operates"] = carrier_operates(key) if item["kind"] == "carrier" else []
+        catalogue[-1]["deck"] = carrier_deck(key) if item["kind"] == "carrier" else aircraft_deck(key) if aircraft else ""
+        scores = game_scores(key, aircraft, None if aircraft else chosen_loadout(read_ini(DATA / folder / f"{key}.ini")))
+        if scores is None:
+            problems.append(f"{key}: no game scores (run the game once so it writes its cache)")
+        catalogue[-1]["scores"] = scores or {"points": 0, **{r: 0.0 for r in SCORE_ROLES}}
+        catalogue[-1]["escort_cover"] = escort_cover(key, set(carried[0])) if not aircraft else 0.0
+        # No nuclear-powered warship was exported between 1960 and 1985, so none can be ordered during the campaign.
+        # A starting navy may still have one.
         catalogue[-1]["for_sale"] = not catalogue[-1]["nuclear"]
         if aircraft and aircraft_cruise_knots(sections)[1]:
             catalogue[-1]["guessed"] = sorted(set(catalogue[-1]["guessed"]) | {"cruise speed"})

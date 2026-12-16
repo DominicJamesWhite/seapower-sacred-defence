@@ -1,7 +1,8 @@
 # What a navy can buy in the model.
 # key: a vessel or land unit ini name, or minefield for 50 of the game's contact mine (sea_mine).
-# kind: boat, submarine, sweeper, frigate, destroyer, cruiser, battery or minefield at sea;
-#   landing and supply ships; strike, fighter, patrol, aew or helicopter in the air; samsite, radar or airbase on land.
+# kind: boat, submarine, deterrent, sweeper, frigate, destroyer, cruiser, battery or minefield at sea;
+#   landing, supply, sealift, auxiliary, intelligence, decoy and target ships; strike, fighter, patrol, aew, ew,
+#   tanker, transport, rescue, trainer or helicopter in the air; samsite, radar or airbase on land.
 # supplier: the nation that sells it.
 # build_months and measure: a sourced build time and what it counts. Sources: tools/research/build-times.md, and
 #   tools/research/build-times-aircraft.md for aircraft. An aircraft's time is a normal order from a running production line:
@@ -23,14 +24,16 @@
 #   Fuel for surface ships comes from tools/fuel.csv instead of endurance_days, which they still use where fuel.csv has no row.
 # endurance_measure: source, or guess where no figure was found. The guesses: Oberon 30, like the Daphne's 24 and the
 #   Type 209's 33. Adjutant and Aggressive 7, like the T-43. Jianghu I 10, like Western frigates of its size. Luda 8, like
-#   the Kashin it resembles. Landing ships 15: built for ocean passages with troops aboard.
+#   the Kashin it resembles. Landing ships 15: built for ocean passages with troops aboard. Orel 23, as the nuclear
+#   carriers. Ro-ro carrier 30, as the supply ships: a merchant hull limited by stores.
 # passes_munitions: yes for a supply ship that can pass missiles and ammunition at sea, not only fuel.
 # carrier_capable: yes for aircraft that served aboard carriers: US Navy jets, the Sea Harrier, Super Etendard and the
 #   A-4Q, and naval helicopters. Land-based types, such as USAF and RAF jets and the Mi-14, are not.
 # air_wing: for a carrier, the aircraft it normally embarks, from tools/research/carriers.md.
 # Supply ships: build times and crews from tools/research/logistics.md. Their endurance of 30 days is a guess: they carry
-#   fuel for others and so for themselves, and are limited by stores, like the Kara's stated 30 days. T2 tankers are left
-#   out because no source says they could refuel warships under way. Kilauea, Boris Chilikin and Delvar have no price yet.
+#   fuel for others and so for themselves, and are limited by stores, like the Kara's stated 30 days. The T2 tanker
+#   refuels ships at sea in the game. No source says it could pass missiles or ammunition, so passes_munitions is empty.
+#   The Delvar is a coastal lighter of 777 t deadweight, counted as one full supply ship.
 # reload_at_sea: yes where a ship's missile launchers could be refilled at sea from a supply ship: the Mk 13 (Perry) and
 #   Mk 26 (Kidd, early Ticonderoga) launchers, and Sea Dart (Type 42), which HMS Coventry took on at sea in 1982.
 #   US ships with Tartar or Terrier missiles too: tools/research/more-ships-usa.md. Every
@@ -43,6 +46,13 @@
 #   SA-2 site 60, SA-3 site 50, Hawk battery 50: fixed sites with more launchers and radars than an SA-6 battery; the SA-2 is
 #   the largest. Rapier 10: one fire unit and its crew travel in 2 Land Rovers. Radars 20: one radar running all day in shifts.
 #   Airbase 200: the people who run the base itself; each aircraft's own ground crew is counted with the aircraft.
+#   Air-defence sites, from tools/research/shore-installations.md ("Air-defence crews"), as the game models each: SA-11
+#   battalion 45 and battery 21, SA-4 battery 13, SA-5 site 347. Weak sources: SA-10 site 60, a battalion's staff from
+#   Russian course notes; Skyguard 4, the radar's crew only, as the launcher's crew was not found.
+#   Orel 2900: as the Kitty Hawk, a carrier of the same 80,000 t. Ro-ro carrier 43: the merchant crew of the Mercur, a
+#   Soviet merchant hull; the crews of its guns, missiles and flight deck are not counted.
+#   Searchmaster B and L 2: as the EMB-111, a light twin-engine patrol aircraft. Wessex HAS1 4: as the Wessex HAS3.
+#   V-19A and P-42 4: as the S-3A, whose role they take. Ko-45 (wp_taifun) 2: as the A-6E, whose role it takes.
 # mines: contact mines the ship carries on one trip, from tools/research/mines.md. A submarine carries them in place of its torpedoes.
 #   Where the source gives a range, the middle. The T-43 figure is for the Model 1908/39 moored mine. Empty means none listed or none found.
 # Fixed sites: airfield, depot and docks are a nation's own military air bases, ammunition depot and dry docks. They are
@@ -57,8 +67,11 @@
 #   their published ranges at 18 kt.
 #   Air wing: Forrestal, Kitty Hawk and America 85 (Polmar 1978). Enterprise 90 and Nimitz 89, the standard US wing.
 #   Hermes 30 and Invincible 19, as each sailed for the Falklands. 25 de Mayo 14, her A-4Qs alone. Kiev 18, as in 1975.
-#   Moskva 14 helicopters.
+#   Moskva 14 helicopters. Orel 60, its planned air group. Ro-ro carrier 10: the game file's aircraft capacity, as no
+#   source was found.
 #   Hermes and 25 de Mayo cannot be ordered: Hermes was laid down in 1944, and 25 de Mayo's price is a second-hand sale.
+#   The ro-ro carrier cannot be ordered: it was a conversion trial, with no build time. Orel is nuclear, so it is not for
+#   sale. Its build time is a guess: 84 months from keel-laying plus 12 to order it.
 #   Moskva has no price yet.
 # Anti-air sites, radars and the airbase: build times are guesses inside the ranges in tools/research/prices-weapons-2.md,
 #   which mostly come from SIPRI delivery years. The more there is to assemble and install, the later in the range:
@@ -129,7 +142,7 @@ wp_tu-22m2,Tu-22M2 missile bomber,strike,USSR,,,,AntiShip,10,,,4,source,,,,,,,,,
 wp_su-24a,Su-24 strike aircraft,strike,USSR,22,order,,AntiShip,,,,2,source,,,,,,,,,
 usn_a-6e,A-6E Intruder,strike,USA,,,,AntiShipHeavy,10,,,2,source,,,,,yes,,,,
 usn_a-7e,A-7E Corsair II,strike,USA,19,order,,Strike,12,,,1,source,,,,,yes,,,,
-ara_a-4q,A-4 Skyhawk (second-hand),strike,USA,,,,Strike,8,,,1,source,,,,,yes,,,,
+ara_a-4q,A-4 Skyhawk (second-hand),strike,USA,,,,Strike,8,,,1,source,,,,,yes,,,,,only
 raaf_f-111c,F-111C,strike,USA,59,order,,AntiShip,,,,2,source,,,,,,,,,
 fr_super_etendard,Super Étendard,strike,France,27,order,,AntiShip,12,,,1,source,,,,,yes,,,,
 raf_gr1,Harrier GR1,strike,UK,27,order,,AntiShip,,,,1,source,,,,,,,,,
@@ -360,7 +373,7 @@ knm_ffg_oslo,Oslo frigate,frigate,Norway,32,keel,,,,,,150,source,12.5,source,,,,
 knm_fs_sleipner,Sleipner corvette,frigate,Norway,27,keel,,,,,,63,source,7,guess,,,,,15,guess,,
 knm_ptg_hauk,Hauk missile boat,boat,Norway,26,order,,,,,,22,source,2,guess,,,,,15,guess,,
 knm_ptg_snogg,Snøgg missile boat,boat,Norway,22,guess,,,,,,19,source,2,guess,,,,,15,guess,,
-ara_dagger,Dagger A (second-hand),strike,Israel,,,,Strike+AirToAir,6,,,1,source,,,,,,,,,,
+ara_dagger,Dagger A (second-hand),strike,Israel,,,,Strike+AirToAir,6,,,1,source,,,,,,,,,,only
 fr_alouette_II,Alouette II,helicopter,France,12,order,,AntiShip,,,,1,source,,,,,,,,,,
 fr_alouette_III,Alouette III,helicopter,France,12,order,,AntiShip+ASW,,,,2,source,,,,,yes,,,,,
 fr_f1c,Mirage F1C,fighter,France,24,order,,AirToAir+AntiShip,,,,1,source,,,,,,,,,,
@@ -407,3 +420,129 @@ wp_su-15,Su-15,fighter,USSR,18,guess,,AirToAir,,,,1,source,,,,,,,,,,
 wp_su-24m,Su-24M,strike,USSR,12,order,,AntiShip,,,,2,source,,,,,,,,,,
 wp_tu-16,Tu-16 bomber,strike,USSR,,,,StrikeHeavy+Strike,11,,,7,source,,,,,,,,,,
 wp_yak-38,Yak-38,strike,USSR,18,guess,,Strike+AntiShip+AirToAir,12,,,1,source,,,,,yes,,,,,
+# Shore installations from tools/research/shore-installations.md.
+nv_130mm_coastal_artillery,130 mm coastal gun,battery,USSR,12,order,,,,,,11,source,,,,,,,,,,
+nv_coastal_artillery,4.5-inch coastal gun,battery,UK,12,guess,,,,,,11,guess,,,,,,,,,,
+fin_100_56_TK,100 mm turret coastal gun,battery,USSR,12,guess,,,,,,9,source,,,,,,,,,,
+swe_ersta,ERSTA 120 mm coastal gun,battery,Norway,60,order,,,,,,12,source,,,,,,,,,,
+arg_arty_mod_56,105 mm pack howitzer,battery,Spain,12,order,,,,,,7,source,,,,,,,,,,
+usa_sam_site_nike_hercules,Nike Hercules battery,samsite,USA,12,order,,,,,,109,source,,,,,,,,,,
+wp_sam_site_sa-5,SA-5 site,samsite,USSR,12,order,,,,,,347,source,,,,,,,,,,
+wp_sa-8_launcher,SA-8 vehicle,samsite,USSR,18,order,,,,,,3,source,,,,,,,,,,
+wp_sam_site_sa-11,SA-11 battalion,samsite,USSR,36,order,,,,,,45,source,,,,,,,,,,
+wp_sam_site_sa-11_small,SA-11 battery,samsite,USSR,36,order,,,,,,21,source,,,,,,,,,,
+wp_sa-13_launcher,SA-13 vehicle,samsite,USSR,12,order,,,,,,3,source,,,,,,,,,,
+nato_sam_skyguard,Skyguard missile system,samsite,Spain,12,order,,,,,,4,source,,,,,,,,,,
+wp_sam_site_sa-2_modernized,SA-2 site (modernised),samsite,USSR,18,guess,,,,,,60,guess,,,,,,,,,,
+pla_hy-1_launcher,HY-1 shore launcher,battery,China,12,order,,,,,,8,guess,,,,,,,,,,
+pla_hy-3_launcher,HY-3 shore launcher,battery,China,,,,,,,,8,guess,,,,,,,,,,
+pla_hy-4_launcher,HY-4 shore launcher,battery,China,,,,,,,,8,guess,,,,,,,,,,
+wp_asc_redut,Redut shore launcher,battery,USSR,12,order,,,,,,5,source,,,,,,,,,,
+wp_p-14_radar,P-14 radar,radar,USSR,12,order,,,,,,5,source,,,,,,,,,,
+wp_p-35_radar,P-35 radar,radar,USSR,12,order,,,,,,8,source,,,,,,,,,,
+wp_p-15_radar,P-15 radar,radar,USSR,12,order,,,,,,20,guess,,,,,,,,,,
+wp_p-18_radar,P-18 radar,radar,USSR,12,order,,,,,,7,source,,,,,,,,,,
+wp_p-19_radar,P-19 radar,radar,USSR,12,order,,,,,,20,guess,,,,,,,,,,
+wp_p-10_radar,P-10 radar,radar,USSR,12,order,,,,,,20,guess,,,,,,,,,,
+wp_son-9,SON-9 gun radar,radar,USSR,12,order,,,,,,20,guess,,,,,,,,,,
+nato_fps-20_radar,FPS-20 radar,radar,USA,12,order,,,,,,20,guess,,,,,,,,,,
+nato_fps-6_radar,FPS-6 height finder,radar,USA,12,order,,,,,,20,guess,,,,,,,,,,
+nato_tps-27_radar,TPS-27 radar,radar,USA,6,guess,,,,,,20,guess,,,,,,,,,,
+usa_radar_tps-63,TPS-63 radar,radar,USA,18,order,,,,,,20,guess,,,,,,,,,,
+wp_sam_site_sa-10,SA-10 site,samsite,USSR,12,order,,,,,,60,source,,,,,,,,,
+wp_sa-4_launcher,SA-4 battery,samsite,USSR,12,order,3,,,,,13,source,,,,,,,,,
+jsdf_sam_type81,Type 81 fire unit,samsite,Japan,10,guess,2,,,,,15,source,,,,,,,,,
+# New units that fit a kind the shop already has. Sources: tools/research/new-units.md.
+#   Classes from nations that are not among the mod's suppliers are sold by the nearest one, as the Ersta is by Norway:
+#   the Pakistani-built Delvar by China, Pakistan's main arms supplier; the Swedish Boghammar by Norway; the Brazilian
+#   EMB-111 by the USA; the Argentine Pucara by France, Argentina's main European supplier; the Australian Searchmasters
+#   by the UK; and the Italian-built Sea King by the USA, whose Sikorsky design it is.
+wp_cv_orel,Orel nuclear carrier (never built),carrier,USSR,96,guess,,,,,,2900,guess,23,guess,,,,60,14,guess,,no
+rocn_ss_hai_shih,GUPPY II submarine (Taiwanese),submarine,USA,,,,,,,40,81,source,41.7,source,,,,,10,source,,only
+ir_aor_delvar,Delvar coastal lighter,supply,China,18,order,,,,,,20,source,30,guess,,,,,9,guess,,
+usn_ao_t2,T2 tanker,supply,USA,,,,,,,,48,source,30,guess,,,,,15,source,,
+wp_ms_roro_b,Ro-ro aircraft carrier,carrier,USSR,,,,,,,,43,guess,30,guess,,,,10,20,guess,,no
+ir_fab_boghammar,Boghammar speedboat,boat,Norway,12,guess,,,,,,6,source,0.5,source,,,,,46,source,,
+ara_a-4p,A-4P Skyhawk (second-hand),strike,USA,,,,Strike+StrikeHeavy,,,,1,source,,,,,,,,,,only
+ara_b-707,Boeing 707 maritime reconnaissance,patrol,USA,18,guess,,Recon,,,,3,source,,,,,,,,,,
+ara_p-95,EMB-111 patrol aircraft,patrol,USA,12,order,,Strike+ASWBomb,,,,2,source,,,,,,,,,,
+ara_pucara,IA-58 Pucara,strike,France,12,order,,AntiShip+Strike,,,,2,source,,,,,,,,,,
+ara_s-61d,S-61D Sea King,helicopter,USA,12,order,,ASW+ASWKiller,,,,4,source,,,,,yes,,,,,
+fr_f1a,Mirage F1A,strike,France,36,order,,AntiShip+Strike,,,,1,source,,,,,,,,,,
+fr_h700,Armed HS.125-700 business jet,strike,UK,,,,AntiShip,,,,2,source,,,,,,,,,,no
+iaf_f-4e_kurnass,F-4E Kurnass,fighter,USA,12,order,,AntiShip+Strike+AirToAir,,,,2,source,,,,,,,,,,
+iaf_md500,MD 500 Lahatut,helicopter,USA,24,order,,AntiArmor,,,,2,source,,,,,,,,,,
+iqaf_md500,MD 500 (Iraqi),helicopter,USA,12,order,,CAS+Recon,,,,2,source,,,,,,,,,,
+iriaf_f-14a,F-14A Tomcat (Iranian),fighter,USA,24,order,,AirToAir+AirToAirLongRange,,,,2,source,,,,,,,,,,
+iriaf_f-4d,F-4D Phantom II (Iranian),strike,USA,12,order,,Strike+AirToAir,,,,2,source,,,,,,,,,,
+iriaf_f-4e,F-4E Phantom II (Iranian),fighter,USA,20,order,,Strike+AntiArmor+AirToAir,,,,2,source,,,,,,,,,,
+irina_sh-3d,ASH-3D Sea King,helicopter,USA,24,order,,ASW+ASWKiller,,,,4,source,,,,,yes,,,,,
+jasdf_t-2,Mitsubishi T-2,fighter,Japan,27,guess,,AirToAir,,,,2,source,,,,,,,,,,
+pla_f-5,F-5 fighter (export J-5),fighter,China,,,,AirToAir,,,,1,source,,,,,,,,,,
+pla_q-5a,Q-5A attack aircraft,strike,China,32,order,,Strike,,,,1,source,,,,,,,,,,
+raaf_searchmaster_b,Searchmaster B,patrol,UK,18,order,,Strike+ASWBomb,,,,2,guess,,,,,,,,,,
+raaf_searchmaster_l,Searchmaster L,patrol,UK,18,order,,Strike+ASWBomb,,,,2,guess,,,,,,,,,,
+rn_wessex_has1,Wessex HAS1,helicopter,UK,12,order,,Transport,,,,4,guess,,,,,yes,,,,,
+usaf_f-15a,F-15A Eagle,fighter,USA,12,order,,AirToAir,,,,1,source,,,,,,,,,,
+usmc_ah-1t,AH-1T SeaCobra,helicopter,USA,24,guess,,AntiArmor,,,,2,source,,,,,yes,,,,,
+usn_qh-50c,QH-50C DASH drone,helicopter,USA,,,,ASW+ASWKiller,,,,0,source,,,,,yes,,,,,
+usn_qh-50d,QH-50D DASH drone,helicopter,USA,,,,ASW+ASWKiller,,,,0,source,,,,,yes,,,,,
+usn_ra-3b,RA-3B Skywarrior,patrol,USA,,,,Recon,,,,3,source,,,,,yes,,,,,
+usn_ra-5c,RA-5C Vigilante,patrol,USA,24,guess,,Recon,,,,2,source,,,,,yes,,,,,
+wp_mig-25p,MiG-25P interceptor,fighter,USSR,12,order,,AirToAirIntercept,,,,1,source,,,,,,,,,,
+usn_v-19a,V-19A V/STOL patrol aircraft (never built),patrol,USA,,,,ASW+ASWKiller,,,,4,guess,,,,,yes,,,,,no
+wp_mig-23a,MiG-23A carrier fighter (never built),fighter,USSR,,,,AirToAir+StrikePrecision,,,,1,source,,,,,yes,,,,,no
+wp_mig-28,MiG-28 (fictional),fighter,USSR,,,,AirToAir+Strike,,,,1,source,,,,,,,,,,no
+wp_p-42,P-42 carrier patrol aircraft (never built),patrol,USSR,,,,ASW,,,,4,guess,,,,,yes,,,,,no
+wp_taifun,Ko-45 carrier attack aircraft (never built),strike,USSR,,,,AntiShipPrecision+Strike,,,,2,guess,,,,,yes,,,,,no
+# Units of the new kinds. Sources: tools/research/new-units.md, tools/research/shore-installations.md and docs/new-kinds.md.
+#   Nuclear submarines need no mark: tools/catalogue.py reads nuclear power from the game file and takes them off sale.
+#   Suppliers: the Belgian-built Narwal by France, Argentina's main European supplier; the Brazilian C-95 by the USA, as the
+#   EMB-111; the Australian Nomad by the UK, as the Searchmasters; the Swiss Oerlikon gun by West Germany; the Swedish
+#   Bofors gun by Norway.
+#   The Nomad and C-95 are kind strike: they carry bombs and rockets (docs/new-kinds.md).
+#   Guesses: Okean M as the Okean; Narwal's endurance as the Okean's; crews of the KA-3B and EKA-3B 3, as the A-3B; Tu-16P 6.
+#   S-60, KS-19 and 61-K guns 12 months: SIPRI's usual order-to-delivery time for Soviet systems (shore-installations.md).
+#   The single SA-5, SA-10 and SA-11 launchers are parts of sites, and the Oerlikon, Bofors and Vulcan guns have no price
+#   found, so none of these can be bought yet. The game's early-warning stations are left out: their only sensor is a lookout.
+usn_ssbn_lafayette,Lafayette submarine,deterrent,USA,35,order,,,,,,140,source,60,source,,,,,,,,
+usn_ssbn_james_madison,James Madison submarine,deterrent,USA,37,order,,,,,,140,source,60,source,,,,,,,,
+usn_ssbn_franklin,Benjamin Franklin submarine,deterrent,USA,37,order,,,,,,140,source,60,source,,,,,,,,
+wp_ssbn_yankee,Yankee I submarine,deterrent,USSR,23,keel,,,,,,114,source,70,source,,,,,,,,
+wp_ssbn_delta3,Delta III submarine,deterrent,USSR,31,keel,,,,,,130,source,80,source,,,,,,,,
+wp_agi_okean,Okean intelligence trawler,intelligence,USSR,,,,,,,,65,source,36.6,source,,,,,9,source,,
+wp_agi_okean_mod,Okean M intelligence trawler,intelligence,USSR,,,,,,,,65,guess,36.6,guess,,,,,9,guess,,
+ara_agi_narwal,Narwal intelligence trawler,intelligence,France,,,,,,,,25,source,36.6,guess,,,,,,,,no
+nv_agi_sampan,Spy sampan,intelligence,China,12,guess,,,,,,,,,,,,,,,,,
+usn_takr_algol,Algol fast sealift ship,sealift,USA,,,,,,,,42,source,30,guess,,,,,,,,only
+wp_ms_andizhan_armed,Andizhan armed cargo ship,auxiliary,USSR,,,,,,,,,,,,,,,,,,,
+wp_ms_mercur_decoy,Mercur radar decoy ship,decoy,USSR,,,,,,,,43,source,33.3,source,,,,,20,guess,,
+usn_septar_qst-35,SEPTAR Mk 35 target boat,target,USA,,,,,,,,0,source,,,,,,,,,,
+usn_septar_qst-35_small,SEPTAR Mk 35 target boat (no reflectors),target,USA,,,,,,,,0,source,,,,,,,,,,
+fab_c-95,C-95 Bandeirante,strike,USA,12,order,,Transport+Strike,,,,2,source,,,,,,,,,,
+raaf_n22,N22 Nomad,strike,UK,12,order,,Strike,,,,1,source,,,,,,,,,,
+fr_as-350,AS 350 Ecureuil,transport,France,,,,,,,,,,,,,,,,,,,
+raf_sc-7,Short Skyvan,transport,UK,,,,,,,,2,source,,,,,,,,,,
+usaf_c-130,C-130 Hercules,transport,USA,,,,Strike+Tanker,,,,5,source,,,,,,,,,,
+usaf_c-141b,C-141B Starlifter,transport,USA,,,,Transport,,,,4,source,,,,,,,,,,
+usaf_vc-137c,VC-137C presidential jet,transport,USA,,,,,,,,,,,,,,,,,,,
+usn_ch-46,CH-46 Sea Knight,transport,USA,,,,Transport,,,,4,source,,,,,yes,,,,,
+raf_victor_k2,Victor K2 tanker,tanker,UK,,,,Tanker,,,,5,source,,,,,,,,,,
+usaf_kc-10,KC-10A Extender,tanker,USA,39,order,,,,,,4,source,,,,,,,,,,
+usn_ka-3b,KA-3B Skywarrior tanker,tanker,USA,,,,Tanker,,,,3,guess,,,,,yes,,,,,
+usn_ea-6b,EA-6B Prowler,ew,USA,36,guess,,EW+SEADAdvanced,4,,,4,source,,,,,yes,,,,,
+usn_eka-3b,EKA-3B Skywarrior,ew,USA,,,,,,,,3,guess,,,,,yes,,,,,
+wp_tu-16p,Tu-16P jammer,ew,USSR,,,,EW,,,,6,guess,,,,,,,,,,
+wp_taifun_ew,Ko-45E jammer (never built),ew,USSR,,,,EW+SEAD,,,,,,,,,,yes,,,,,no
+jmsdf_us-1,US-1A rescue amphibian,rescue,Japan,,,,,,,,4,source,,,,,,,,,,
+usaf_hh-3,HH-3E rescue helicopter,rescue,USA,,,,Transport,,,,3,source,,,,,,,,,,
+wp_mig-25pu,MiG-25PU trainer,trainer,USSR,,,,,,,,2,source,,,,,,,,,,
+nato_aaa_gdf,Oerlikon 35 mm twin anti-aircraft gun,samsite,West Germany,,,,,,,,3,source,,,,,,,,,,
+wp_aaa_61K,61-K 37 mm anti-aircraft gun,samsite,USSR,12,guess,,,,,,,,,,,,,,,,,
+nv_s-60,S-60 57 mm anti-aircraft gun,samsite,USSR,12,guess,,,,,,,,,,,,,,,,,
+nv_ks-19,KS-19 100 mm anti-aircraft gun,samsite,USSR,12,guess,,,,,,,,,,,,,,,,,
+nv_bofors,Bofors 40 mm anti-aircraft gun,samsite,Norway,,,,,,,,,,,,,,,,,,,
+usa_aaa_vulcan,Vulcan 20 mm anti-aircraft gun,samsite,USA,,,,,,,,,,,,,,,,,,,
+wp_sa-5_launcher,SA-5 launcher,samsite,USSR,,,,,,,,,,,,,,,,,,,
+wp_sa-10_tel,SA-10 launcher vehicle,samsite,USSR,,,,,,,,,,,,,,,,,,,
+wp_sa-11_launcher,SA-11 launcher,samsite,USSR,,,,,,,,4,source,,,,,,,,,,

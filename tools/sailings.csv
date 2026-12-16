@@ -1,27 +1,43 @@
-place,lane,per_day,one_way,year,counts,source
+place,lane,per_day,one_way,year,counts,source,tanker_share
+# tanker_share: the share of its sailings by tankers, 0 to 1, from tools/research/tankers.md. Empty: not found.
 # Merchant sailings a day along each lane, both directions unless one_way, from tools/research/sailings.md.
 # Rule: a 1980s count of all trading ships where one exists, otherwise the recent count. Port calls become passages:
 # each call is one passage in and one out, so a day's passages are calls x 2 / 365. A lane with no row has no traffic.
-Strait of Hormuz,0,92.3,,2023,trading ships (the 1986 count is tankers only),IMF PortWatch
-Strait of Gibraltar,0,139.2,,1980,all ships seen: 5.8 an hour,"Mavor, Journal of Navigation 33(3), 1980"
-Aegean Sea,0,65.8,,1985,ships and tankers through the Bosporus: 24000 a year,"Türkiye Gazetesi, 8 August 2020 (no method given)"
-Strait of Dover,0,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978"
-Strait of Dover,1,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978"
-Danish Straits,0,52.9,,2020,all ships with AIS across the Great Belt: 19302 a year,HELCOM AIS passage lines
-Danish Straits,1,77.7,,2020,all ships with AIS across the Øresund: 28377 a year,HELCOM AIS passage lines
-Bab el-Mandeb,0,62.5,,1984,"Red Sea traffic: 1800 to 2000 a month, US estimate","Mobley, Studies in Intelligence 66(2), CIA, 2022"
-Gulf of Suez and Strait of Tiran,0,54.2,,1985,all Suez Canal transits: 19791 a year,"Suez Canal Authority, Yearly Report 2015"
-Gulf of Suez and Strait of Tiran,1,6.6,,2023,trading ship calls at Aqaba and Eilat: 1208,IMF PortWatch
-Shatt al-Arab,0,0.71,,2023,trading ship calls at Khorramshahr and Abadan: 129,IMF PortWatch
-Shatt al-Arab,1,13.7,,2023,trading ship calls at Umm Qasr: 2500,IMF PortWatch
-Gulf of Tonkin,0,22.4,,2023,"trading ship calls at Hai Phong: 8182, split evenly between the two lanes (a design choice)",IMF PortWatch
-Gulf of Tonkin,1,22.4,,2023,"trading ship calls at Hai Phong: 8182, split evenly between the two lanes (a design choice)",IMF PortWatch
-Strait of Malacca,0,140,,1978,all ships,"Malaya Law Review 20, 1978 (seen only as quoted)"
-Sulu and Celebes Seas,0,38.4,,2019,ships through the Sibutu Passage: 14000 a year,"ReCAAP ISC, 2019"
-Panama Canal,0,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985"
-Panama Canal,1,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985"
-Beagle Channel,0,0.2,,2023,trading ship calls at Ushuaia: 36,IMF PortWatch
-Gulf of Finland,0,93.6,,2020,all ships with AIS across the mouth of the gulf: 34182 a year,HELCOM AIS passage lines
-Korea Strait,0,234.1,,2023,trading ships,IMF PortWatch
-Northern Limit Line,0,46.6,,2023,trading ship calls at Incheon: 8501,IMF PortWatch
-Taiwan Strait,0,239.9,,2023,trading ships,IMF PortWatch
+# A lane whose only count is a port's calls has no row when the port is in tools/ports.csv: its ships sail to the port there.
+Strait of Hormuz,0,92.3,,2023,trading ships (the 1986 count is tankers only),IMF PortWatch,0.60
+Strait of Gibraltar,0,139.2,,1980,all ships seen: 5.8 an hour,"Mavor, Journal of Navigation 33(3), 1980",0.34
+Aegean Sea,0,65.8,,1985,ships and tankers through the Bosporus: 24000 a year,"Türkiye Gazetesi, 8 August 2020 (no method given)",0.25
+Strait of Dover,0,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978",0.37
+Strait of Dover,1,150,yes,1977,"through ships: 300 a day, half each way","Hansard, 2 August 1978",0.37
+Danish Straits,0,52.9,,2020,all ships with AIS across the Great Belt: 19302 a year,HELCOM AIS passage lines,0.40
+Danish Straits,1,77.7,,2020,all ships with AIS across the Øresund: 28377 a year,HELCOM AIS passage lines,0.23
+Bab el-Mandeb,0,62.5,,1984,"Red Sea traffic: 1800 to 2000 a month, US estimate","Mobley, Studies in Intelligence 66(2), CIA, 2022",0.35
+Gulf of Suez and Strait of Tiran,0,54.2,,1985,all Suez Canal transits: 19791 a year,"Suez Canal Authority, Yearly Report 2015",0.35
+Gulf of Suez and Strait of Tiran,1,6.6,,2023,trading ship calls at Aqaba and Eilat: 1208,IMF PortWatch,0.11
+Strait of Malacca,0,140,,1978,all ships,"Malaya Law Review 20, 1978 (seen only as quoted)",0.38
+Sulu and Celebes Seas,0,38.4,,2019,ships through the Sibutu Passage: 14000 a year,"ReCAAP ISC, 2019",
+Panama Canal,0,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985",0.16
+Panama Canal,1,15.96,,1985,"ocean-going canal transits: 11654 a year, split evenly between the two lanes (a design choice)","Panama Canal Commission, Annual Report FY1985",0.16
+Gulf of Finland,0,93.6,,2020,all ships with AIS across the mouth of the gulf: 34182 a year,HELCOM AIS passage lines,0.43
+Korea Strait,0,234.1,,2023,trading ships,IMF PortWatch,0.26
+Taiwan Strait,0,239.9,,2023,trading ships,IMF PortWatch,0.22
+Strait of Sicily,0,257.6,,2015,"all AIS ships moving faster than 4.9 knots in a box around Malta and south Sicily (35-37N, 13.3-15.5E), each ship counted once a day: about 85,000 over 330 days; upper bound, includes ferries, fishing boats and Malta port traffic","Saliba et al., Journal of Marine Science and Engineering 9(7) 762, 2021",
+Strait of Otranto,0,55,,2013,"ships in international trade on the main Adriatic route between Otranto and the north Adriatic ports: estimate of 50 to 60 a day, from about 22,000 port arrivals a year","Pomorski fakultet u Rijeci for the Croatian Ministry of Maritime Affairs, South Adriatic study v3.1, 2014",
+Florida Straits,0,26.2,,2019,"all AIS ship transits across a north-south line at 80.9W between 23.3N and 24.6N: 9,573 in the year; includes cruise ships, tugs and some fishing and pleasure craft","NOAA Office for Coastal Management, AIS Vessel Transit Counts 2019",
+Falkland Islands,0,3.0,,1983,"ships through the Strait of Magellan: 1,088 in the year","Morris, The Strait of Magellan (Martinus Nijhoff, 1989), as reviewed in Revista de Marina 1990(6)",
+La Pérouse Strait,0,12.1,,2009,AIS-equipped ships crossing the strait: 277 in June and 462 in July 2009,"Sawano, Hamada and Arola, Analysis of vessel traffic and safety assessment of the Soya Strait, WIT Transactions on the Built Environment 117, 2011",
+Spratly Islands,0,86.4,,1993,"interregional merchant ships over 1,000 DWT passing the Spratlys: 36,027 in the year (98.7 a day), less the 12.3 a day on the Palawan route, which has its own lane; excludes ferries, liners, fishing boats and warships","Noer and Gregory, Chokepoints: Maritime Economic Concerns in Southeast Asia, NDU Press / CNA, 1996, table 18",
+Spratly Islands,1,12.3,,2019,"trading ships (container, bulk, general cargo, ro-ro, tanker) through the Balabac Strait, used as a stand-in for the Palawan Passage","IMF PortWatch, daily chokepoint transit calls, Balabac Strait",0.34
+GIUK Gap,0,18.0,,1985,"North Atlantic–Norwegian Sea merchant transits","Regional estimate",0.30
+North Sea,0,85.0,,1985,"Main North Sea north–south trunk traffic","Regional estimate",0.40
+North Sea,1,45.0,,1985,"Eastern North Sea–Skagerrak trunk traffic","Regional estimate",0.35
+Baltic Sea,0,60.0,,1985,"Central Baltic main trunk route","Regional estimate",0.38
+Black Sea,0,32.0,,1985,"Bosporus to Odesa route","Regional estimate",0.25
+Black Sea,1,34.0,,1985,"Bosporus to Novorossiysk route","Regional estimate",0.45
+Gulf of Sidra,0,70.0,,1985,"Central Mediterranean trunk route","Regional estimate",0.42
+Sea of Japan,0,48.0,,1985,"Korea Strait to Tsugaru Strait traffic","Regional estimate",0.30
+East China Sea,0,110.0,,1985,"East China Sea north–south trunk traffic","Regional estimate",0.34
+Yellow Sea,0,65.0,,1985,"Southern Yellow Sea to Bohai/Dalian traffic","Regional estimate",0.28
+Yellow Sea,1,45.0,,1985,"Southern Yellow Sea to Incheon traffic","Regional estimate",0.24
+Arabian Sea,0,90.0,,1985,"Gulf of Oman to India and East Asia tanker and cargo route","Regional estimate",0.58
+Coral Sea,0,22.0,,1985,"Queensland to Papua New Guinea and Pacific shipping","Regional estimate",0.25

@@ -257,3 +257,9 @@ es_ffg_baleares,20,4500,medium,navypedia; en.wikipedia
 knm_ffg_oslo,15,4500,medium,navypedia; no.wikipedia
 knm_ptg_hauk,34,440,medium,navypedia; en.wikipedia gives 30 knots
 knm_ptg_snogg,32,550,medium,navypedia
+# New units: tools/research/new-units.md.
+wp_agi_okean,9,7900,low,modelshipgallery.com Linza page (a hobby source)
+wp_agi_okean_mod,9,7900,low,as wp_agi_okean
+usn_ao_t2,15,12600,low,en.wikipedia.org/wiki/T2_tanker (T2-SE-A1; may be statute miles)
+wp_ms_mercur_decoy,20,16000,low,"de.wikipedia.org/wiki/Mercur_(Schiffstyp); speed of the range not stated, taken as the service speed"
+ir_fab_boghammar,46,500,low,en.wikipedia; at top speed

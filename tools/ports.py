@@ -20,6 +20,11 @@ def rows():
     return list(csv.DictReader(lines))
 
 
+def share(r):
+    s = (r.get("tanker_share") or "").strip()
+    return f"{float(s)}" if s else "double.NaN"
+
+
 def main():
     names = {p["name"] for p in PLACES}
     out = [
@@ -41,7 +46,7 @@ def main():
         out.append(f"        new TradePort {{ Place = {cs_string(r['place'])}, SideA = {'true' if r['side'] == 'a' else 'false'}, "
                    f"Name = {cs_string(r['port'])}, Lat = {float(r['lat']):.4f}, Lon = {float(r['lon']):.4f}, "
                    f"CallsYear = {float(r['calls_year'])}, Year = {int(r['year'])}, "
-                   f"Counts = {cs_string(r['counts'])}, Source = {cs_string(r['source'])} }},")
+                   f"TankerShare = {share(r)}, Counts = {cs_string(r['counts'])}, Source = {cs_string(r['source'])} }},")
     out += ["    };", "}", ""]
     OUT.write_text("\n".join(out), encoding="utf-8")
     print("Wrote", OUT)

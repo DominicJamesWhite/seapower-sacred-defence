@@ -310,3 +310,70 @@ wp_su-15,1967,1979,1290,no,sourced,https://en.wikipedia.org/wiki/Sukhoi_Su-15
 wp_su-24m,1979,1993,770,yes,guess,https://en.wikipedia.org/wiki/Sukhoi_Su-24 gives the years; number is 1400 total less 500 Su-24 and 130 Su-24MR
 wp_tu-16,1954,1962,1509,no,sourced,https://en.wikipedia.org/wiki/Tupolev_Tu-16; all versions
 wp_yak-38,1976,1981,143,yes,sourced,https://en.wikipedia.org/wiki/Yakovlev_Yak-38; open because the Yak-38M followed
+wp_cv_orel,1983,1983,0,yes,guess,"never built; Project 1160 was cancelled in 1973; 1983 is the game's what-if year"
+rocn_ss_hai_shih,1945,1946,2,no,sourced,en.wikipedia.org/wiki/USS_Cutlass and USS_Tusk (US commissioning)
+ir_aor_delvar,1980,1982,7,no,sourced,"en.wikipedia.org/wiki/Delvar-class_vessel (Jane's 2015-16); globalsecurity.org gives first completion 1978"
+usn_ao_t2,1943,1945,27,no,sourced,shipscribe.com/usnaux2/AOT/AOT111.html (Mission class)
+wp_ms_roro_b,1983,1983,0,yes,guess,"Yak-38 trials on Agostinho Neto (1980 hull) in 1983; never a carrier in service"
+ir_fab_boghammar,1984,1985,50,yes,sourced,en.wikipedia.org/wiki/Boghammar (about 13 more came later through Czechoslovakia)
+ara_a-4p,1966,1970,50,no,sourced,SIPRI arms transfers register (ex-US A-4B)
+ara_b-707,1975,1975,1,no,sourced,SIPRI arms transfers register
+ara_p-95,1977,1977,10,no,guess,"en.wikipedia.org/wiki/Embraer_EMB_110_Bandeirante (10 P-95B); first year seen only in a search result, last year not found"
+ara_pucara,1975,1993,110,yes,sourced,en.wikipedia.org/wiki/FMA_IA_58_Pucará (built 1974-93)
+ara_s-61d,1972,1978,5,no,sourced,SIPRI arms transfers register
+fr_f1a,1976,1979,48,no,sourced,SIPRI; en.wikipedia.org/wiki/Dassault_Mirage_F1 (F1AZ and F1AD)
+fr_h700,1976,1984,0,yes,guess,"the armed version was never sold; the HS.125-700 was built 1976-84"
+iaf_f-4e_kurnass,1969,1976,210,no,sourced,SIPRI; 96 new and 114 second-hand
+iaf_md500,1980,1981,32,no,sourced,SIPRI arms transfers register
+iqaf_md500,1983,1986,30,yes,sourced,SIPRI arms transfers register
+iriaf_f-14a,1976,1978,79,no,sourced,SIPRI; en.wikipedia.org/wiki/Grumman_F-14_Tomcat
+iriaf_f-4d,1968,1969,32,no,sourced,SIPRI arms transfers register
+iriaf_f-4e,1971,1979,177,no,sourced,SIPRI arms transfers register
+irina_sh-3d,1976,1981,20,no,sourced,SIPRI arms transfers register
+jasdf_t-2,1975,1988,96,yes,sourced,ja.wikipedia.org/wiki/T-2_(航空機・日本)
+pla_f-5,1956,1969,767,no,sourced,en.wikipedia.org/wiki/Shenyang_J-5 (all J-5 and J-5A)
+pla_q-5a,1970,1985,600,yes,guess,"nuke.fas.org/guide/china/aircraft/q-5.htm and en.wikipedia.org/wiki/Nanchang_Q-5 give about 600 Q-5A; first flight 1 August 1970 (milavia.net); Q-5 production ran to 2012"
+raaf_searchmaster_b,1978,1979,7,no,sourced,SIPRI; en.wikipedia.org/wiki/GAF_Nomad
+raaf_searchmaster_l,1981,1982,11,no,sourced,SIPRI; en.wikipedia.org/wiki/GAF_Nomad
+rn_wessex_has1,1960,1960,140,no,guess,en.wikipedia.org/wiki/Westland_Wessex gives first year and 140; last year not found
+usaf_f-15a,1974,1979,384,no,sourced,en.wikipedia.org/wiki/McDonnell_Douglas_F-15_Eagle
+usmc_ah-1t,1977,1986,57,yes,guess,helis.com/database/model/710 gives 57; last year unconfirmed
+usn_qh-50c,1962,1965,373,no,sourced,designation-systems.net/dusrm/app4/qh-50.html
+usn_qh-50d,1966,1969,377,no,sourced,gyrodynehelicopters.com/qh-50d1.htm (US Navy aircraft; 395 in all)
+usn_ra-3b,1958,1961,30,no,guess,"en.wikipedia.org/wiki/Douglas_A-3_Skywarrior: 30 RA-3B; the last Skywarrior was delivered in January 1961; first year not seen in a source"
+usn_ra-5c,1968,1970,36,no,sourced,en.wikipedia.org/wiki/North_American_A-5_Vigilante (new-built RA-5C; conversions not counted)
+wp_mig-25p,1971,1982,460,no,sourced,en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-25
+usn_v-19a,1985,1985,0,yes,guess,"never built; Grumman Design 698, a wind-tunnel model for the Navy's Type A V/STOL"
+wp_mig-23a,1983,1983,0,yes,guess,"never built; Orel's fighter, with Orel's year"
+wp_mig-28,1985,1985,0,yes,guess,"fiction, from Top Gun (1986); taken as in service at the campaign's start"
+wp_p-42,1983,1983,0,yes,guess,"never built; design ordered 1971 and stopped 1973 (ru.wikipedia.org/wiki/П-42); Orel's year"
+wp_taifun,1983,1983,0,yes,guess,"never built; Korchagin Taifun designs of the mid-1970s (secretprojects.co.uk); Orel's year"
+usn_ssbn_lafayette,1963,1964,9,no,sourced,en.wikipedia.org/wiki/Lafayette-class_submarine
+usn_ssbn_james_madison,1964,1964,10,no,sourced,en.wikipedia.org/wiki/James_Madison-class_submarine
+usn_ssbn_franklin,1965,1967,12,no,sourced,en.wikipedia.org/wiki/Benjamin_Franklin-class_submarine
+wp_ssbn_yankee,1967,1974,34,no,sourced,nuke.fas.org/guide/russia/slbm/667A.htm (667A and 667AU)
+wp_ssbn_delta3,1976,1982,14,no,sourced,nuke.fas.org/guide/russia/slbm/667BDR.htm
+wp_agi_okean,1960,1963,15,no,sourced,"modelshipgallery.com Linza page (trawler deliveries 1960-63, 15 converted); a hobby source"
+wp_agi_okean_mod,1960,1963,15,no,guess,as wp_agi_okean; no Okean M variant found
+ara_agi_narwal,1962,1962,1,no,sourced,en.wikipedia.org/wiki/FV_Narwal
+usn_takr_algol,1972,1973,8,no,sourced,en.wikipedia.org/wiki/Algol-class_vehicle_cargo_ship (built as SL-7 container ships)
+wp_ms_andizhan_armed,1958,1960,46,no,sourced,"warshipsresearch.blogspot.com and a shipspotting caption; the count is weak"
+wp_ms_mercur_decoy,1975,1979,10,no,sourced,de.wikipedia.org/wiki/Mercur_(Schiffstyp)
+usn_septar_qst-35,1970,1978,71,no,guess,"contract years of the 48 (1970) and 23 (1978) Mk 35 boats (Maritime Reporter Oct 1970, Sep 1978); delivery years not found"
+usn_septar_qst-35_small,1970,1978,71,no,guess,as usn_septar_qst-35
+fab_c-95,1973,1990,60,yes,sourced,en.wikipedia.org/wiki/Embraer_EMB_110_Bandeirante
+raaf_n22,1975,1985,14,yes,sourced,adf-serials.com.au/raaf3/3a18 (RAAF aircraft; Nomad built to 1985)
+raf_sc-7,1963,1986,149,yes,guess,"years and count from tools/research/new-units.md; no page cited for them"
+usaf_c-130,1962,1974,389,no,sourced,man.fas.org/dod-101/sys/ac/c-130.htm (C-130E)
+usaf_c-141b,1979,1982,270,no,sourced,man.fas.org/dod-101/sys/ac/c-141.htm (conversions of 284 C-141A built 1965-68)
+usaf_vc-137c,1962,1972,2,no,guess,"years and count from tools/research/new-units.md; en.wikipedia.org/wiki/VC-137C_SAM_26000 covers the first"
+usn_ch-46,1966,1971,266,no,sourced,en.wikipedia.org/wiki/Boeing_Vertol_CH-46_Sea_Knight (CH-46D)
+raf_victor_k2,1974,1978,24,no,sourced,en.wikipedia.org/wiki/Handley_Page_Victor (conversions)
+usaf_kc-10,1981,1988,60,yes,sourced,en.wikipedia.org/wiki/McDonnell_Douglas_KC-10_Extender
+usn_ka-3b,1967,1967,85,no,guess,en.wikipedia.org/wiki/Douglas_A-3_Skywarrior gives first year and 85 converted; last year not found
+usn_ea-6b,1971,1991,170,yes,sourced,en.wikipedia.org/wiki/Northrop_Grumman_EA-6B_Prowler
+usn_eka-3b,1967,1967,34,no,guess,en.wikipedia.org/wiki/Douglas_A-3_Skywarrior gives 34 converted; years not found
+wp_taifun_ew,1983,1983,0,yes,guess,"never built; jammer version of the Korchagin Taifun designs of the mid-1970s (secretprojects.co.uk); Orel's year"
+jmsdf_us-1,1975,2005,20,yes,guess,"years and count from tools/research/new-units.md (ja.wikipedia.org/wiki/US-1)"
+usaf_hh-3,1966,1966,50,no,guess,"tools/research/new-units.md: in service from 1966, 50 CH-3E converted; last year not found"
+wp_mig-25pu,1970,1985,180,yes,guess,"tools/research/new-units.md: about 180 built 1970-85; no page cited"

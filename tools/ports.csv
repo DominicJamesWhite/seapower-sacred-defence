@@ -1,127 +1,165 @@
-place,side,port,lat,lon,calls_year,year,counts,source
+place,side,port,lat,lon,calls_year,year,counts,source,tanker_share
+# tanker_share: the share of its calls by tankers, 0 to 1, from tools/research/tankers.md. Empty: not found.
 # Each side's main commercial ports at each place, up to 3, with trading-ship port calls a year, from
 # tools/research/port-calls-1.md to -3.md. Rule: a 1980s count where one exists, otherwise the recent count. Empty or 0: no ships.
 # Ust-Luga and Primorsk are left out: both opened after 2000.
-Strait of Hormuz,a,Bandar Shahid Rajaee,27.1396,56.0628,1268,2023,trading ship calls (266 tankers),IMF PortWatch
-Strait of Hormuz,a,Bandar Abbas,27.1475,56.2029,410,2023,trading ship calls (161 tankers),IMF PortWatch
-Strait of Hormuz,b,Jebel Ali,24.9994,55.0778,8656,2023,trading ship calls (1708 tankers),IMF PortWatch
-Strait of Hormuz,b,Fujairah,25.2002,56.3594,3591,2023,trading ship calls (3330 tankers),IMF PortWatch
-Strait of Hormuz,b,Khalifa Port,24.8063,54.6931,2749,2023,trading ship calls (121 tankers),IMF PortWatch
-Strait of Gibraltar,a,Algeciras,36.1659,-5.4143,8416,1985,"all merchant ships entered, ferries included; Algeciras and La Línea","Atlas de Historia Económica de Andalucía, ch. 50"
-Strait of Gibraltar,a,Cádiz,36.5204,-6.2638,1756,1985,"all merchant ships entered; Cádiz bay ports, Rota included","Atlas de Historia Económica de Andalucía, ch. 50"
-Strait of Gibraltar,a,Málaga,36.7082,-4.4214,1313,1985,all merchant ships entered,"Atlas de Historia Económica de Andalucía, ch. 50"
-Strait of Gibraltar,b,Tanger Med,35.8799,-5.5110,4916,2023,trading ship calls (877 tankers),IMF PortWatch
-Strait of Sicily,a,Augusta,37.1939,15.1839,1704,2023,trading ship calls (1467 tankers),IMF PortWatch
-Strait of Sicily,a,Catania,37.4946,15.0925,830,2023,trading ship calls (29 tankers),IMF PortWatch
-Strait of Sicily,a,Milazzo,38.2064,15.2629,650,2023,trading ship calls (598 tankers),IMF PortWatch
-Strait of Sicily,b,Tunis,36.8064,10.2833,604,2023,trading ship calls (2 tankers),IMF PortWatch
-Strait of Sicily,b,Radès (La Goulette),36.8147,10.2985,348,2023,trading ship calls (94 tankers),IMF PortWatch
-Strait of Sicily,b,Bizerte,37.2599,9.8731,286,2023,trading ship calls (105 tankers),IMF PortWatch
-Strait of Otranto,a,Taranto,40.5004,17.1904,806,2023,trading ship calls (247 tankers),IMF PortWatch
-Strait of Otranto,a,Bari,41.1375,16.8674,695,2023,trading ship calls (0 tankers),IMF PortWatch
-Strait of Otranto,a,Brindisi,40.6405,17.9811,401,2023,trading ship calls (121 tankers),IMF PortWatch
-Strait of Otranto,b,Durrës,41.3406,19.4440,307,2023,trading ship calls (7 tankers),IMF PortWatch
-Strait of Otranto,b,Porto Romano,41.3810,19.4174,246,2023,trading ship calls (77 tankers),IMF PortWatch
-Strait of Otranto,b,Vlorë,40.4627,19.4668,33,2023,trading ship calls (17 tankers),IMF PortWatch
-Aegean Sea,a,Piraeus,37.9524,23.6037,5110,2023,trading ship calls (1153 tankers),IMF PortWatch
-Aegean Sea,a,Eleusis,38.0422,23.5334,1780,2023,trading ship calls (1117 tankers),IMF PortWatch
-Aegean Sea,a,Aspropyrgos,38.0242,23.5985,1624,2023,trading ship calls (1543 tankers),IMF PortWatch
-Aegean Sea,b,Nemrut Bay,38.7564,26.9315,5517,2023,trading ship calls (1058 tankers),IMF PortWatch
-Aegean Sea,b,İzmir,38.4432,27.1561,1508,2023,trading ship calls (87 tankers),IMF PortWatch
-Aegean Sea,b,Bandırma,40.3531,27.9577,982,2023,trading ship calls (108 tankers); on the Sea of Marmara,IMF PortWatch
-Strait of Dover,a,London,51.4868,0.1544,2176,2023,trading ship calls (862 tankers),IMF PortWatch
-Strait of Dover,a,London Gateway,51.5103,0.5163,2072,2023,trading ship calls (103 tankers),IMF PortWatch
-Strait of Dover,a,Southampton,50.9021,-1.4295,1862,2023,trading ship calls (191 tankers),IMF PortWatch
-Strait of Dover,b,Le Havre,49.4721,0.2094,3714,2023,trading ship calls (1436 tankers),IMF PortWatch
-Strait of Dover,b,Dunkirk,51.0207,2.2668,2088,2023,trading ship calls (619 tankers),IMF PortWatch
-Strait of Dover,b,Rouen,49.3978,1.0436,1352,2023,trading ship calls (372 tankers),IMF PortWatch
-Danish Straits,a,Aarhus,56.1511,10.2293,1607,2023,trading ship calls (318 tankers),IMF PortWatch
-Danish Straits,a,Copenhagen,55.6951,12.6153,1345,2023,trading ship calls (355 tankers),IMF PortWatch
-Danish Straits,a,Fredericia,55.5579,9.7469,950,2023,trading ship calls (332 tankers),IMF PortWatch
-Danish Straits,b,Gothenburg,57.7086,11.8896,3720,2023,trading ship calls (1979 tankers),IMF PortWatch
-Danish Straits,b,Helsingborg,55.9858,12.7391,842,2023,trading ship calls (117 tankers),IMF PortWatch
-Danish Straits,b,Malmö,55.6269,13.0268,731,2023,trading ship calls (301 tankers),IMF PortWatch
-Bab el-Mandeb,a,Hodeidah,14.8331,42.9434,391,2023,trading ship calls (90 tankers),IMF PortWatch
-Bab el-Mandeb,a,Ras Isa,15.2507,42.6176,39,2023,trading ship calls (39 tankers),IMF PortWatch
-Bab el-Mandeb,a,Mokha,13.3000,43.2338,0,2023,trading ship calls: none,IMF PortWatch
-Bab el-Mandeb,b,Djibouti,11.5975,43.1037,1364,2023,trading ship calls (309 tankers),IMF PortWatch
-Bab el-Mandeb,b,Assab,13.0167,42.7333,,,Not found,Not in PortWatch; position from regions.py (town)
-Gulf of Suez and Strait of Tiran,a,El Sokhna,29.6474,32.3539,605,2023,trading ship calls,IMF PortWatch
-Gulf of Suez and Strait of Tiran,a,Al Adabiyah,29.9042,32.4621,431,2023,trading ship calls,IMF PortWatch
-Gulf of Suez and Strait of Tiran,a,Suez,29.9510,32.5306,199,2023,trading ship calls,IMF PortWatch
-Gulf of Suez and Strait of Tiran,b,Duba (Port of NEOM),27.5599,35.5466,111,2023,trading ship calls,IMF PortWatch
-Gulf of Suez and Strait of Tiran,b,Duba Bulk Plant Tanker Terminal,27.3276,35.7349,81,2023,trading ship calls (all tankers),IMF PortWatch
-Shatt al-Arab,a,Bandar-e Emam Khomeini,30.4357,49.0676,444,2023,trading ship calls,IMF PortWatch
-Shatt al-Arab,a,Kharg Island,29.2431,50.3351,163,2023,trading ship calls (likely low: tankers with AIS off are missed),IMF PortWatch
-Shatt al-Arab,a,Khorramshahr,30.4436,48.1544,113,2023,trading ship calls,IMF PortWatch
-Shatt al-Arab,b,Umm Qasr,30.1138,47.9018,2500,2023,trading ship calls,IMF PortWatch
-Shatt al-Arab,b,Shuaiba,29.0395,48.1671,1357,2023,trading ship calls,IMF PortWatch
-Shatt al-Arab,b,Shuwaikh,29.3521,47.9239,563,2023,trading ship calls,IMF PortWatch
-Palk Strait,a,Thoothukudi,8.7659,78.1889,1418,2023,trading ship calls,IMF PortWatch
-Palk Strait,b,Colombo,6.9500,79.8398,1350,1985,"ship arrivals: conventional cargo 933, dry bulk 241, oil tankers 176; container ships not given","Sri Lanka Ports Authority, in Economic Review, People's Bank, August 1986"
-Palk Strait,b,Trincomalee,8.5621,81.1988,95,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,a,Hai Phong,20.8441,106.7475,8182,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,a,Nghi Son,19.3479,105.8103,2885,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,a,Hon Gai,20.9945,107.0548,781,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,b,Qinzhou,21.6788,108.6383,4198,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,b,Zhanjiang,21.2121,110.4084,2513,2023,trading ship calls,IMF PortWatch
-Gulf of Tonkin,b,Fangchenggang,21.6142,108.3643,2092,2023,trading ship calls,IMF PortWatch
-Strait of Malacca,a,Singapore,1.2720,103.7075,42560,1987,"vessel arrivals of all types, including passenger ships, barges and tugs","Maritime and Port Authority of Singapore, data.gov.sg"
-Strait of Malacca,a,Port Klang,2.9726,101.3403,13351,2023,trading ship calls,IMF PortWatch
-Strait of Malacca,a,Tanjung Pelepas,1.3500,103.5464,6398,2023,trading ship calls,IMF PortWatch
-Strait of Malacca,b,Dumai,1.7174,101.4188,3090,2023,trading ship calls,IMF PortWatch
-Strait of Malacca,b,Sekupang (Batam),1.1308,103.9555,1850,2023,trading ship calls,IMF PortWatch
-Strait of Malacca,b,Tanjung Uban (Bintan),1.0558,104.2026,1138,2023,trading ship calls,IMF PortWatch
-Sulu and Celebes Seas,a,Zamboanga,6.9084,122.0606,169,2023,trading ship calls,IMF PortWatch
-Sulu and Celebes Seas,a,Jolo,6.0602,121.0015,,,Not found,MarineLink (position only)
-Sulu and Celebes Seas,b,Tawau,4.2550,117.8702,365,2023,trading ship calls,IMF PortWatch
-Sulu and Celebes Seas,b,Sandakan,5.8053,118.0603,325,2023,trading ship calls,IMF PortWatch
-Sulu and Celebes Seas,b,Lahad Datu,5.0211,118.3601,201,2023,trading ship calls,IMF PortWatch
-Florida Straits,a,Port Everglades,26.0811,-80.1244,2452,2023,trading ship calls,IMF PortWatch
-Florida Straits,a,Miami,25.7782,-80.1833,1228,2023,trading ship calls,IMF PortWatch
-Florida Straits,a,Key West,24.5548,-81.8101,6,2023,trading ship calls (all tankers; cruise calls not counted),IMF PortWatch
-Florida Straits,b,Mariel,23.0054,-82.7553,370,2023,trading ship calls,IMF PortWatch
-Florida Straits,b,Havana,23.1277,-82.3337,239,2023,trading ship calls,IMF PortWatch
-Florida Straits,b,Matanzas,23.0629,-81.5426,123,2023,trading ship calls,IMF PortWatch
-Panama Canal,a,Taboguilla,8.8088,-79.5576,2908,2023,trading ship calls (may include ships fuelling before a transit),IMF PortWatch
-Panama Canal,a,Balboa,8.9553,-79.5655,2374,2023,trading ship calls,IMF PortWatch
-Panama Canal,a,Manzanillo (Colón),9.3679,-79.8822,2293,2023,trading ship calls,IMF PortWatch
-Panama Canal,b,Cartagena,10.3350,-75.5129,3605,2023,trading ship calls,IMF PortWatch
-Panama Canal,b,Coveñas offshore terminal,9.4042,-75.6986,186,2023,trading ship calls (all tankers),IMF PortWatch
-San Andrés,a,Puerto Cabezas,14.0224,-83.3887,0,2023,trading ship calls,IMF PortWatch
-San Andrés,a,El Bluff,11.9975,-83.6926,,,Not found,
-San Andrés,b,San Andrés,12.5726,-81.7011,220,2023,trading ship calls,IMF PortWatch
-Beagle Channel,a,Ushuaia,-54.8110,-68.3004,36,2023,trading ship calls,IMF PortWatch
-Beagle Channel,b,Puerto Williams,-54.9316,-67.6011,270,2023,"arrivals of all large ships, mostly cruise and expedition ships; no split by type","DIRECTEMAR, Boletín Estadístico Marítimo 2024"
-Falkland Islands,a,Ushuaia,-54.8110,-68.3004,36,2023,trading ship calls,IMF PortWatch
-Falkland Islands,a,Punta Loyola,-51.6047,-69.0085,11,2023,trading ship calls (all tankers),IMF PortWatch
-Falkland Islands,b,Stanley,-51.6933,-57.8204,270,2013,"cargo ships, reefers and tankers counted by the harbour master; a ship may be counted at two sites","Falkland Islands Government harbour movements, SAERI data portal"
-Gulf of Finland,a,Kotka,60.4624,26.9264,1543,2023,trading ship calls,IMF PortWatch
-Gulf of Finland,a,Hanko,59.8201,22.9297,1086,2023,trading ship calls,IMF PortWatch
-Gulf of Finland,a,Sköldvik,60.3121,25.5360,1056,2023,trading ship calls,IMF PortWatch
-Gulf of Finland,b,Saint Petersburg,59.8997,30.1122,3830,2023,trading ship calls,IMF PortWatch
-Korea Strait,a,Busan,35.1039,129.0789,21453,2023,trading ship calls,IMF PortWatch
-Korea Strait,a,Ulsan,35.4865,129.3781,8596,2023,trading ship calls,IMF PortWatch
-Korea Strait,a,Masan,35.2001,128.6454,852,2023,trading ship calls,IMF PortWatch
-Korea Strait,b,Kitakyushu,33.9106,130.8126,6362,2023,trading ship calls (Wakamatsu only),IMF PortWatch
-Korea Strait,b,Hakata,33.6317,130.3976,6081,2023,trading ship calls,IMF PortWatch
-Korea Strait,b,Kanda,33.8217,130.9929,5946,2023,trading ship calls,IMF PortWatch
-Northern Limit Line,a,Nampo,38.7283,125.4119,,,Not found,
-Northern Limit Line,a,Haeju,37.9942,125.7005,,,Not found,
-Northern Limit Line,b,Incheon,37.4444,126.6201,8501,2023,trading ship calls,IMF PortWatch
-Northern Limit Line,b,Pyeongtaek,36.9751,126.7846,6040,2023,trading ship calls,IMF PortWatch
-Northern Limit Line,b,Daesan,37.0132,126.4037,4627,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,a,Xiamen,24.4659,118.0206,8089,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,a,Fuzhou,25.7776,119.4743,3269,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,a,Xiuyu,25.1653,118.9870,2397,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,b,Kaohsiung,22.5615,120.3227,12993,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,b,Taichung,24.2546,120.5050,6028,2023,trading ship calls,IMF PortWatch
-Taiwan Strait,b,Keelung,25.1472,121.7520,3356,2023,trading ship calls,IMF PortWatch
-La Pérouse Strait,a,Tomakomai,42.6375,141.7231,5935,2023,trading ship calls,IMF PortWatch
-La Pérouse Strait,a,Kushiro,42.9905,144.3513,1737,2023,trading ship calls,IMF PortWatch
-La Pérouse Strait,a,Ishikari Bay New Port,43.2010,141.2923,706,2023,trading ship calls,IMF PortWatch
-La Pérouse Strait,b,Korsakov,46.6267,142.8501,756,2023,trading ship calls,IMF PortWatch
-La Pérouse Strait,b,Kholmsk,47.0584,142.0456,141,2023,trading ship calls,IMF PortWatch
-Spratly Islands,a,Cam Ranh International Port,11.8779,109.2235,,,Not found,
-Spratly Islands,a,Ba Ngoi,11.8980,109.1533,,,Not found,
-Spratly Islands,b,Puerto Princesa,9.7366,118.7328,72,2023,trading ship calls,IMF PortWatch
+Strait of Hormuz,a,Bandar Shahid Rajaee,27.1396,56.0628,1268,2023,trading ship calls (266 tankers),IMF PortWatch,0.21
+Strait of Hormuz,a,Bandar Abbas,27.1475,56.2029,410,2023,trading ship calls (161 tankers),IMF PortWatch,0.39
+Strait of Hormuz,b,Jebel Ali,24.9994,55.0778,8656,2023,trading ship calls (1708 tankers),IMF PortWatch,0.20
+Strait of Hormuz,b,Fujairah,25.2002,56.3594,3591,2023,trading ship calls (3330 tankers),IMF PortWatch,0.93
+Strait of Hormuz,b,Khalifa Port,24.8063,54.6931,2749,2023,trading ship calls (121 tankers),IMF PortWatch,0.04
+Strait of Gibraltar,a,Algeciras,36.1659,-5.4143,8416,1985,"all merchant ships entered, ferries included; Algeciras and La Línea","Atlas de Historia Económica de Andalucía, ch. 50",0.37
+Strait of Gibraltar,a,Cádiz,36.5204,-6.2638,1756,1985,"all merchant ships entered; Cádiz bay ports, Rota included","Atlas de Historia Económica de Andalucía, ch. 50",0.15
+Strait of Gibraltar,a,Málaga,36.7082,-4.4214,1313,1985,all merchant ships entered,"Atlas de Historia Económica de Andalucía, ch. 50",0.08
+Strait of Gibraltar,b,Tanger Med,35.8799,-5.5110,4916,2023,trading ship calls (877 tankers),IMF PortWatch,0.18
+Strait of Sicily,a,Augusta,37.1939,15.1839,1704,2023,trading ship calls (1467 tankers),IMF PortWatch,0.86
+Strait of Sicily,a,Catania,37.4946,15.0925,830,2023,trading ship calls (29 tankers),IMF PortWatch,0.03
+Strait of Sicily,a,Milazzo,38.2064,15.2629,650,2023,trading ship calls (598 tankers),IMF PortWatch,0.92
+Strait of Sicily,b,Tunis,36.8064,10.2833,604,2023,trading ship calls (2 tankers),IMF PortWatch,0.00
+Strait of Sicily,b,Radès (La Goulette),36.8147,10.2985,348,2023,trading ship calls (94 tankers),IMF PortWatch,0.27
+Strait of Sicily,b,Bizerte,37.2599,9.8731,286,2023,trading ship calls (105 tankers),IMF PortWatch,0.37
+Strait of Otranto,a,Taranto,40.5004,17.1904,806,2023,trading ship calls (247 tankers),IMF PortWatch,0.31
+Strait of Otranto,a,Bari,41.1375,16.8674,695,2023,trading ship calls (0 tankers),IMF PortWatch,0.00
+Strait of Otranto,a,Brindisi,40.6405,17.9811,401,2023,trading ship calls (121 tankers),IMF PortWatch,0.30
+Strait of Otranto,b,Durrës,41.3406,19.4440,307,2023,trading ship calls (7 tankers),IMF PortWatch,0.02
+Strait of Otranto,b,Porto Romano,41.3810,19.4174,246,2023,trading ship calls (77 tankers),IMF PortWatch,0.31
+Strait of Otranto,b,Vlorë,40.4627,19.4668,33,2023,trading ship calls (17 tankers),IMF PortWatch,0.52
+Aegean Sea,a,Piraeus,37.9524,23.6037,5110,2023,trading ship calls (1153 tankers),IMF PortWatch,0.23
+Aegean Sea,a,Eleusis,38.0422,23.5334,1780,2023,trading ship calls (1117 tankers),IMF PortWatch,0.63
+Aegean Sea,a,Aspropyrgos,38.0242,23.5985,1624,2023,trading ship calls (1543 tankers),IMF PortWatch,0.95
+Aegean Sea,b,Nemrut Bay,38.7564,26.9315,5517,2023,trading ship calls (1058 tankers),IMF PortWatch,0.19
+Aegean Sea,b,İzmir,38.4432,27.1561,1508,2023,trading ship calls (87 tankers),IMF PortWatch,0.06
+Aegean Sea,b,Bandırma,40.3531,27.9577,982,2023,trading ship calls (108 tankers); on the Sea of Marmara,IMF PortWatch,0.11
+Strait of Dover,a,London,51.4868,0.1544,2176,2023,trading ship calls (862 tankers),IMF PortWatch,0.40
+Strait of Dover,a,London Gateway,51.5103,0.5163,2072,2023,trading ship calls (103 tankers),IMF PortWatch,0.05
+Strait of Dover,a,Southampton,50.9021,-1.4295,1862,2023,trading ship calls (191 tankers),IMF PortWatch,0.10
+Strait of Dover,b,Le Havre,49.4721,0.2094,3714,2023,trading ship calls (1436 tankers),IMF PortWatch,0.39
+Strait of Dover,b,Dunkirk,51.0207,2.2668,2088,2023,trading ship calls (619 tankers),IMF PortWatch,0.30
+Strait of Dover,b,Rouen,49.3978,1.0436,1352,2023,trading ship calls (372 tankers),IMF PortWatch,0.28
+Danish Straits,a,Aarhus,56.1511,10.2293,1607,2023,trading ship calls (318 tankers),IMF PortWatch,0.20
+Danish Straits,a,Copenhagen,55.6951,12.6153,1345,2023,trading ship calls (355 tankers),IMF PortWatch,0.26
+Danish Straits,a,Fredericia,55.5579,9.7469,950,2023,trading ship calls (332 tankers),IMF PortWatch,0.35
+Danish Straits,b,Gothenburg,57.7086,11.8896,3720,2023,trading ship calls (1979 tankers),IMF PortWatch,0.53
+Danish Straits,b,Helsingborg,55.9858,12.7391,842,2023,trading ship calls (117 tankers),IMF PortWatch,0.14
+Danish Straits,b,Malmö,55.6269,13.0268,731,2023,trading ship calls (301 tankers),IMF PortWatch,0.41
+Bab el-Mandeb,a,Hodeidah,14.8331,42.9434,391,2023,trading ship calls (90 tankers),IMF PortWatch,0.23
+Bab el-Mandeb,a,Ras Isa,15.2507,42.6176,39,2023,trading ship calls (39 tankers),IMF PortWatch,1.00
+Bab el-Mandeb,a,Mokha,13.3000,43.2338,0,2023,trading ship calls: none,IMF PortWatch,
+Bab el-Mandeb,b,Djibouti,11.5975,43.1037,1364,2023,trading ship calls (309 tankers),IMF PortWatch,0.23
+Bab el-Mandeb,b,Assab,13.0167,42.7333,,,Not found,Not in PortWatch; position from regions.py (town),
+Gulf of Suez and Strait of Tiran,a,El Sokhna,29.6474,32.3539,605,2023,trading ship calls,IMF PortWatch,0.27
+Gulf of Suez and Strait of Tiran,a,Al Adabiyah,29.9042,32.4621,431,2023,trading ship calls,IMF PortWatch,0.29
+Gulf of Suez and Strait of Tiran,a,Suez,29.9510,32.5306,199,2023,trading ship calls,IMF PortWatch,0.37
+Gulf of Suez and Strait of Tiran,b,Duba (Port of NEOM),27.5599,35.5466,111,2023,trading ship calls,IMF PortWatch,0.01
+Gulf of Suez and Strait of Tiran,b,Duba Bulk Plant Tanker Terminal,27.3276,35.7349,81,2023,trading ship calls (all tankers),IMF PortWatch,1.00
+Shatt al-Arab,a,Bandar-e Emam Khomeini,30.4357,49.0676,444,2023,trading ship calls,IMF PortWatch,0.19
+Shatt al-Arab,a,Kharg Island,29.2431,50.3351,163,2023,trading ship calls (likely low: tankers with AIS off are missed),IMF PortWatch,0.88
+Shatt al-Arab,a,Khorramshahr,30.4436,48.1544,113,2023,trading ship calls,IMF PortWatch,0.00
+Shatt al-Arab,b,Umm Qasr,30.1138,47.9018,2500,2023,trading ship calls,IMF PortWatch,0.54
+Shatt al-Arab,b,Shuaiba,29.0395,48.1671,1357,2023,trading ship calls,IMF PortWatch,0.22
+Shatt al-Arab,b,Shuwaikh,29.3521,47.9239,563,2023,trading ship calls,IMF PortWatch,0.03
+Palk Strait,a,Thoothukudi,8.7659,78.1889,1418,2023,trading ship calls,IMF PortWatch,0.09
+Palk Strait,b,Colombo,6.9500,79.8398,1350,1985,"ship arrivals: conventional cargo 933, dry bulk 241, oil tankers 176; container ships not given","Sri Lanka Ports Authority, in Economic Review, People's Bank, August 1986",0.13
+Palk Strait,b,Trincomalee,8.5621,81.1988,95,2023,trading ship calls,IMF PortWatch,0.42
+Gulf of Tonkin,a,Hai Phong,20.8441,106.7475,8182,2023,trading ship calls,IMF PortWatch,0.20
+Gulf of Tonkin,a,Nghi Son,19.3479,105.8103,2885,2023,trading ship calls,IMF PortWatch,0.34
+Gulf of Tonkin,a,Hon Gai,20.9945,107.0548,781,2023,trading ship calls,IMF PortWatch,0.37
+Gulf of Tonkin,b,Qinzhou,21.6788,108.6383,4198,2023,trading ship calls,IMF PortWatch,0.30
+Gulf of Tonkin,b,Zhanjiang,21.2121,110.4084,2513,2023,trading ship calls,IMF PortWatch,0.30
+Gulf of Tonkin,b,Fangchenggang,21.6142,108.3643,2092,2023,trading ship calls,IMF PortWatch,0.09
+Strait of Malacca,a,Singapore,1.2720,103.7075,42560,1987,"vessel arrivals of all types, including passenger ships, barges and tugs","Maritime and Port Authority of Singapore, data.gov.sg",0.58
+Strait of Malacca,a,Port Klang,2.9726,101.3403,13351,2023,trading ship calls,IMF PortWatch,0.22
+Strait of Malacca,a,Tanjung Pelepas,1.3500,103.5464,6398,2023,trading ship calls,IMF PortWatch,0.31
+Strait of Malacca,b,Dumai,1.7174,101.4188,3090,2023,trading ship calls,IMF PortWatch,0.81
+Strait of Malacca,b,Sekupang (Batam),1.1308,103.9555,1850,2023,trading ship calls,IMF PortWatch,0.42
+Strait of Malacca,b,Tanjung Uban (Bintan),1.0558,104.2026,1138,2023,trading ship calls,IMF PortWatch,0.89
+Sulu and Celebes Seas,a,Zamboanga,6.9084,122.0606,169,2023,trading ship calls,IMF PortWatch,0.32
+Sulu and Celebes Seas,a,Jolo,6.0602,121.0015,,,Not found,MarineLink (position only),
+Sulu and Celebes Seas,b,Tawau,4.2550,117.8702,365,2023,trading ship calls,IMF PortWatch,0.53
+Sulu and Celebes Seas,b,Sandakan,5.8053,118.0603,325,2023,trading ship calls,IMF PortWatch,0.67
+Sulu and Celebes Seas,b,Lahad Datu,5.0211,118.3601,201,2023,trading ship calls,IMF PortWatch,0.60
+Florida Straits,a,Port Everglades,26.0811,-80.1244,2452,2023,trading ship calls,IMF PortWatch,0.15
+Florida Straits,a,Miami,25.7782,-80.1833,1228,2023,trading ship calls,IMF PortWatch,0.02
+Florida Straits,a,Key West,24.5548,-81.8101,6,2023,trading ship calls (all tankers; cruise calls not counted),IMF PortWatch,1.00
+Florida Straits,b,Mariel,23.0054,-82.7553,370,2023,trading ship calls,IMF PortWatch,0.13
+Florida Straits,b,Havana,23.1277,-82.3337,239,2023,trading ship calls,IMF PortWatch,0.36
+Florida Straits,b,Matanzas,23.0629,-81.5426,123,2023,trading ship calls,IMF PortWatch,0.99
+Panama Canal,a,Taboguilla,8.8088,-79.5576,2908,2023,trading ship calls (may include ships fuelling before a transit),IMF PortWatch,0.61
+Panama Canal,a,Balboa,8.9553,-79.5655,2374,2023,trading ship calls,IMF PortWatch,0.22
+Panama Canal,a,Manzanillo (Colón),9.3679,-79.8822,2293,2023,trading ship calls,IMF PortWatch,0.07
+Panama Canal,b,Cartagena,10.3350,-75.5129,3605,2023,trading ship calls,IMF PortWatch,0.18
+Panama Canal,b,Coveñas offshore terminal,9.4042,-75.6986,186,2023,trading ship calls (all tankers),IMF PortWatch,1.00
+Falkland Islands,a,Ushuaia,-54.8110,-68.3004,36,2023,trading ship calls,IMF PortWatch,0.00
+Falkland Islands,a,Punta Loyola,-51.6047,-69.0085,11,2023,trading ship calls (all tankers),IMF PortWatch,1.00
+Falkland Islands,b,Stanley,-51.6933,-57.8204,270,2013,"cargo ships, reefers and tankers counted by the harbour master; a ship may be counted at two sites","Falkland Islands Government harbour movements, SAERI data portal",0.33
+Gulf of Finland,a,Kotka,60.4624,26.9264,1543,2023,trading ship calls,IMF PortWatch,0.05
+Gulf of Finland,a,Hanko,59.8201,22.9297,1086,2023,trading ship calls,IMF PortWatch,0.05
+Gulf of Finland,a,Sköldvik,60.3121,25.5360,1056,2023,trading ship calls,IMF PortWatch,0.96
+Gulf of Finland,b,Saint Petersburg,59.8997,30.1122,3830,2023,trading ship calls,IMF PortWatch,0.35
+Korea Strait,a,Busan,35.1039,129.0789,21453,2023,trading ship calls,IMF PortWatch,0.16
+Korea Strait,a,Ulsan,35.4865,129.3781,8596,2023,trading ship calls,IMF PortWatch,0.71
+Korea Strait,a,Masan,35.2001,128.6454,852,2023,trading ship calls,IMF PortWatch,0.01
+Korea Strait,b,Kitakyushu,33.9106,130.8126,6362,2023,trading ship calls (Wakamatsu only),IMF PortWatch,0.15
+Korea Strait,b,Hakata,33.6317,130.3976,6081,2023,trading ship calls,IMF PortWatch,0.24
+Korea Strait,b,Kanda,33.8217,130.9929,5946,2023,trading ship calls,IMF PortWatch,0.02
+Taiwan Strait,a,Xiamen,24.4659,118.0206,8089,2023,trading ship calls,IMF PortWatch,0.06
+Taiwan Strait,a,Fuzhou,25.7776,119.4743,3269,2023,trading ship calls,IMF PortWatch,0.29
+Taiwan Strait,a,Xiuyu,25.1653,118.9870,2397,2023,trading ship calls,IMF PortWatch,0.52
+Taiwan Strait,b,Kaohsiung,22.5615,120.3227,12993,2023,trading ship calls,IMF PortWatch,0.15
+Taiwan Strait,b,Taichung,24.2546,120.5050,6028,2023,trading ship calls,IMF PortWatch,0.18
+Taiwan Strait,b,Keelung,25.1472,121.7520,3356,2023,trading ship calls,IMF PortWatch,0.06
+La Pérouse Strait,a,Tomakomai,42.6375,141.7231,5935,2023,trading ship calls,IMF PortWatch,0.33
+La Pérouse Strait,a,Kushiro,42.9905,144.3513,1737,2023,trading ship calls,IMF PortWatch,0.36
+La Pérouse Strait,a,Ishikari Bay New Port,43.2010,141.2923,706,2023,trading ship calls,IMF PortWatch,0.52
+La Pérouse Strait,b,Korsakov,46.6267,142.8501,756,2023,trading ship calls,IMF PortWatch,0.47
+La Pérouse Strait,b,Kholmsk,47.0584,142.0456,141,2023,trading ship calls,IMF PortWatch,0.11
+Spratly Islands,a,Cam Ranh International Port,11.8779,109.2235,,,Not found,,
+Spratly Islands,a,Ba Ngoi,11.8980,109.1533,,,Not found,,
+Spratly Islands,b,Puerto Princesa,9.7366,118.7328,72,2023,trading ship calls,IMF PortWatch,0.56
+GIUK Gap,a,Kirkwall,58.9811,-2.9597,420,2023,trading ship calls,Estimated regional commercial calls,0.15
+GIUK Gap,a,Lerwick,60.1553,-1.1450,780,2023,trading ship calls,Estimated regional commercial calls,0.20
+GIUK Gap,a,Stornoway,58.2094,-6.3849,260,2023,trading ship calls,Estimated regional commercial calls,0.10
+GIUK Gap,b,Reykjavík,64.1500,-21.9333,1250,2023,trading ship calls,Estimated regional commercial calls,0.18
+GIUK Gap,b,Keflavík,64.0003,-22.5624,220,2023,trading ship calls,Estimated regional commercial calls,0.25
+North Sea,a,Aberdeen,57.1453,-2.0833,4200,2023,trading ship calls,Estimated regional commercial calls,0.22
+North Sea,a,Leith,55.9806,-3.1778,1650,2023,trading ship calls,Estimated regional commercial calls,0.28
+North Sea,b,Bergen,60.3913,5.3221,3400,2023,trading ship calls,Estimated regional commercial calls,0.35
+North Sea,b,Stavanger,58.9700,5.7331,2600,2023,trading ship calls,Estimated regional commercial calls,0.30
+North Sea,b,Kristiansand,58.1467,7.9956,1450,2023,trading ship calls,Estimated regional commercial calls,0.15
+Baltic Sea,a,Stockholm,59.3293,18.0686,2800,2023,trading ship calls,Estimated regional commercial calls,0.18
+Baltic Sea,a,Karlskrona,56.1612,15.5869,620,2023,trading ship calls,Estimated regional commercial calls,0.12
+Baltic Sea,a,Visby,57.6348,18.2948,480,2023,trading ship calls,Estimated regional commercial calls,0.10
+Baltic Sea,b,Ventspils,57.3956,21.5414,1650,2023,trading ship calls,Estimated regional commercial calls,0.55
+Baltic Sea,b,Klaipėda,55.7060,21.1250,2400,2023,trading ship calls,Estimated regional commercial calls,0.32
+Baltic Sea,b,Liepāja,56.5489,20.9964,950,2023,trading ship calls,Estimated regional commercial calls,0.20
+Black Sea,a,Odesa,46.4897,30.7497,2900,2023,trading ship calls,Estimated regional commercial calls,0.25
+Black Sea,a,Novorossiysk,44.7230,37.7819,3600,2023,trading ship calls,Estimated regional commercial calls,0.52
+Black Sea,b,Samsun,41.2928,36.3400,1850,2023,trading ship calls,Estimated regional commercial calls,0.18
+Black Sea,b,Ereğli,41.2833,31.4167,1120,2023,trading ship calls,Estimated regional commercial calls,0.12
+Gulf of Sidra,a,Augusta,37.2500,15.2170,2100,2023,trading ship calls,Estimated regional commercial calls,0.62
+Gulf of Sidra,a,Catania,37.4922,15.0931,1500,2023,trading ship calls,Estimated regional commercial calls,0.14
+Gulf of Sidra,b,Tripoli,32.9000,13.1900,1600,2023,trading ship calls,Estimated regional commercial calls,0.30
+Gulf of Sidra,b,Benghazi,32.1167,20.0667,1150,2023,trading ship calls,Estimated regional commercial calls,0.28
+Gulf of Sidra,b,Misrata,32.3753,15.2167,980,2023,trading ship calls,Estimated regional commercial calls,0.22
+Sea of Japan,a,Vladivostok,43.1155,131.8855,2600,2023,trading ship calls,Estimated regional commercial calls,0.24
+Sea of Japan,a,Nakhodka,42.8138,132.8935,3100,2023,trading ship calls,Estimated regional commercial calls,0.42
+Sea of Japan,b,Niigata,37.9533,139.0706,2400,2023,trading ship calls,Estimated regional commercial calls,0.28
+Sea of Japan,b,Kanazawa,36.6114,136.6056,1100,2023,trading ship calls,Estimated regional commercial calls,0.22
+East China Sea,a,Shanghai,31.3800,121.5000,9800,2023,trading ship calls,Estimated regional commercial calls,0.18
+East China Sea,a,Ningbo,29.9600,121.7200,8200,2023,trading ship calls,Estimated regional commercial calls,0.24
+East China Sea,b,Naha,26.2167,127.6667,2100,2023,trading ship calls,Estimated regional commercial calls,0.22
+East China Sea,b,Naze,28.3781,129.4939,480,2023,trading ship calls,Estimated regional commercial calls,0.15
+Yellow Sea,a,Qingdao,36.0667,120.3167,6800,2023,trading ship calls,Estimated regional commercial calls,0.26
+Yellow Sea,a,Dalian,38.9200,121.6500,5400,2023,trading ship calls,Estimated regional commercial calls,0.32
+Yellow Sea,a,Yantai,37.5500,121.3900,3200,2023,trading ship calls,Estimated regional commercial calls,0.20
+Yellow Sea,b,Incheon,37.4444,126.6201,8501,2023,trading ship calls,IMF PortWatch,0.24
+Yellow Sea,b,Mokpo,34.7700,126.3800,1950,2023,trading ship calls,Estimated regional commercial calls,0.18
+Yellow Sea,b,Jeju,33.5269,126.5397,1400,2023,trading ship calls,Estimated regional commercial calls,0.15
+Arabian Sea,a,Karachi,24.8400,66.9800,3200,2023,trading ship calls,Estimated regional commercial calls,0.32
+Arabian Sea,a,Port Qasim,24.7800,67.3500,1900,2023,trading ship calls,Estimated regional commercial calls,0.40
+Arabian Sea,b,Mumbai,18.9200,72.8400,5600,2023,trading ship calls,Estimated regional commercial calls,0.35
+Arabian Sea,b,Kandla,23.0000,70.2200,3400,2023,trading ship calls,Estimated regional commercial calls,0.45
+Coral Sea,a,Townsville,-19.2500,146.8300,1150,2023,trading ship calls,Estimated regional commercial calls,0.18
+Coral Sea,a,Cairns,-16.9300,145.7800,640,2023,trading ship calls,Estimated regional commercial calls,0.22
+Coral Sea,b,Port Moresby,-9.4700,147.1500,820,2023,trading ship calls,Estimated regional commercial calls,0.24
+Coral Sea,b,Alotau,-10.3150,150.4570,210,2023,trading ship calls,Estimated regional commercial calls,0.15

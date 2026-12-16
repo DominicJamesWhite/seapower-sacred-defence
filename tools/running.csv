@@ -105,3 +105,12 @@ usn_fa-18a,1.833,USD,1983,air,high,$44m for 24
 usn_a-6e,2.429,USD,1983,air,high,"$34m for 14, tankers included"
 usn_e-2c,3,USD,1983,air,high,$12m for 4
 usn_s-3a,2.7,USD,1983,air,high,$27m for 10
+# Sources: tools/research/new-units.md.
+iaf_f-4e_kurnass,2710,USD,1980,hour,high,IDA 1984 cost per flying hour of the F-4E (running-costs.md)
+iriaf_f-4e,2710,USD,1980,hour,high,IDA 1984 cost per flying hour of the F-4E (running-costs.md)
+iriaf_f-4d,2660,USD,1980,hour,high,IDA 1984 cost per flying hour of the F-4D (running-costs.md)
+iriaf_f-14a,2885,USD,1980,hour,high,IDA 1984 cost per flying hour of the F-14A (running-costs.md)
+usaf_f-15a,3518,USD,1980,hour,high,IDA 1984 cost per flying hour of the F-15 (running-costs.md)
+ara_s-61d,1039,USD,1980,hour,medium,IDA 1984 cost per flying hour of the SH-3 (running-costs.md)
+irina_sh-3d,1039,USD,1980,hour,medium,IDA 1984 cost per flying hour of the SH-3 (running-costs.md)
+usaf_kc-10,14812,USD,1998,hour,low,"$21170 an hour in 2013 (Defense Media Network via en.wikipedia), moved to 1998 dollars by consumer prices"

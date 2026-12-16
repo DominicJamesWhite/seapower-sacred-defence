@@ -2463,314 +2463,6 @@
    ]
   }
  },
- "San Andrés": {
-  "Norfolk": {
-   "bloc": "West",
-   "nm": 1469,
-   "entry": [
-    14.7,
-    -82.7
-   ]
-  },
-  "San Diego": {
-   "bloc": "West",
-   "nm": 3114,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Severomorsk": {
-   "bloc": "East",
-   "nm": 5368,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Baltiysk": {
-   "bloc": "East",
-   "nm": 5272,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Sevastopol": {
-   "bloc": "East",
-   "nm": 6392,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Vladivostok": {
-   "bloc": "East",
-   "nm": 8251,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Qingdao": {
-   "bloc": "China",
-   "nm": 9105,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Zhoushan": {
-   "bloc": "China",
-   "nm": 9099,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Zhanjiang": {
-   "bloc": "China",
-   "nm": 9990,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Tacoma Boatbuilding": {
-   "bloc": "yard:USA",
-   "nm": 4300,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Vosper Thornycroft, Woolston": {
-   "bloc": "yard:UK",
-   "nm": 4456,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "CMN, Cherbourg": {
-   "bloc": "yard:France",
-   "nm": 4423,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "HDW, Kiel": {
-   "bloc": "yard:West Germany",
-   "nm": 5054,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Israel Shipyards, Haifa": {
-   "bloc": "yard:Israel",
-   "nm": 6423,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Admiralty Shipyard, Leningrad": {
-   "bloc": "yard:USSR",
-   "nm": 5718,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Jiangnan Shipyard, Shanghai": {
-   "bloc": "yard:China",
-   "nm": 9098,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Mitsubishi, Nagasaki": {
-   "bloc": "yard:Japan",
-   "nm": 8689,
-   "entry": [
-    11.5,
-    -80.1
-   ]
-  },
-  "Navy Main Yard, Horten": {
-   "bloc": "yard:Norway",
-   "nm": 4883,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  },
-  "Bazán, Ferrol": {
-   "bloc": "yard:Spain",
-   "nm": 4159,
-   "entry": [
-    14.7,
-    -80.1
-   ]
-  }
- },
- "Beagle Channel": {
-  "Norfolk": {
-   "bloc": "West",
-   "nm": 5852,
-   "entry": [
-    -54.5,
-    -68.9
-   ]
-  },
-  "San Diego": {
-   "bloc": "West",
-   "nm": 6093,
-   "entry": [
-    -54.5,
-    -68.9
-   ]
-  },
-  "Severomorsk": {
-   "bloc": "East",
-   "nm": 9071,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Baltiysk": {
-   "bloc": "East",
-   "nm": 8470,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Sevastopol": {
-   "bloc": "East",
-   "nm": 8626,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Vladivostok": {
-   "bloc": "East",
-   "nm": 10001,
-   "entry": [
-    -55.5,
-    -68.9
-   ]
-  },
-  "Qingdao": {
-   "bloc": "China",
-   "nm": 10034,
-   "entry": [
-    -55.5,
-    -68.9
-   ]
-  },
-  "Zhoushan": {
-   "bloc": "China",
-   "nm": 9691,
-   "entry": [
-    -55.5,
-    -68.9
-   ]
-  },
-  "Zhanjiang": {
-   "bloc": "China",
-   "nm": 9470,
-   "entry": [
-    -55.5,
-    -66.3
-   ]
-  },
-  "Tacoma Boatbuilding": {
-   "bloc": "yard:USA",
-   "nm": 7279,
-   "entry": [
-    -54.5,
-    -68.9
-   ]
-  },
-  "Vosper Thornycroft, Woolston": {
-   "bloc": "yard:UK",
-   "nm": 7403,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "CMN, Cherbourg": {
-   "bloc": "yard:France",
-   "nm": 7349,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "HDW, Kiel": {
-   "bloc": "yard:West Germany",
-   "nm": 8251,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Israel Shipyards, Haifa": {
-   "bloc": "yard:Israel",
-   "nm": 8657,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Admiralty Shipyard, Leningrad": {
-   "bloc": "yard:USSR",
-   "nm": 8916,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Jiangnan Shipyard, Shanghai": {
-   "bloc": "yard:China",
-   "nm": 9781,
-   "entry": [
-    -55.5,
-    -68.9
-   ]
-  },
-  "Mitsubishi, Nagasaki": {
-   "bloc": "yard:Japan",
-   "nm": 9568,
-   "entry": [
-    -55.5,
-    -68.9
-   ]
-  },
-  "Navy Main Yard, Horten": {
-   "bloc": "yard:Norway",
-   "nm": 8108,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  },
-  "Bazán, Ferrol": {
-   "bloc": "yard:Spain",
-   "nm": 6869,
-   "entry": [
-    -54.5,
-    -66.3
-   ]
-  }
- },
  "Falkland Islands": {
   "Norfolk": {
    "bloc": "West",
@@ -3233,160 +2925,6 @@
    ]
   }
  },
- "Northern Limit Line": {
-  "Norfolk": {
-   "bloc": "West",
-   "nm": 8160,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "San Diego": {
-   "bloc": "West",
-   "nm": 5847,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Severomorsk": {
-   "bloc": "East",
-   "nm": 6101,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Baltiysk": {
-   "bloc": "East",
-   "nm": 7339,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Sevastopol": {
-   "bloc": "East",
-   "nm": 8846,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Vladivostok": {
-   "bloc": "East",
-   "nm": 796,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Qingdao": {
-   "bloc": "China",
-   "nm": 215,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Zhoushan": {
-   "bloc": "China",
-   "nm": 453,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Zhanjiang": {
-   "bloc": "China",
-   "nm": 1383,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Tacoma Boatbuilding": {
-   "bloc": "yard:USA",
-   "nm": 5089,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Vosper Thornycroft, Woolston": {
-   "bloc": "yard:UK",
-   "nm": 7289,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "CMN, Cherbourg": {
-   "bloc": "yard:France",
-   "nm": 7331,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "HDW, Kiel": {
-   "bloc": "yard:West Germany",
-   "nm": 7120,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Israel Shipyards, Haifa": {
-   "bloc": "yard:Israel",
-   "nm": 7927,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Admiralty Shipyard, Leningrad": {
-   "bloc": "yard:USSR",
-   "nm": 7785,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Jiangnan Shipyard, Shanghai": {
-   "bloc": "yard:China",
-   "nm": 383,
-   "entry": [
-    36.9,
-    124.3
-   ]
-  },
-  "Mitsubishi, Nagasaki": {
-   "bloc": "yard:Japan",
-   "nm": 350,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Navy Main Yard, Horten": {
-   "bloc": "yard:Norway",
-   "nm": 6950,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  },
-  "Bazán, Ferrol": {
-   "bloc": "yard:Spain",
-   "nm": 7647,
-   "entry": [
-    36.9,
-    126.5
-   ]
-  }
- },
  "Taiwan Strait": {
   "Norfolk": {
    "bloc": "West",
@@ -3846,6 +3384,1546 @@
    "entry": [
     8.5,
     108.9
+   ]
+  }
+ },
+ "GIUK Gap": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 2583,
+   "entry": [
+    57.3,
+    -23.1
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5955,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 1009,
+   "entry": [
+    65.3,
+    -1.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 796,
+   "entry": [
+    57.7,
+    -1.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3488,
+   "entry": [
+    57.3,
+    -9.9
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 5691,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 6544,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 6539,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7429,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5150,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 507,
+   "entry": [
+    57.3,
+    -1.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 544,
+   "entry": [
+    57.3,
+    -5.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 578,
+   "entry": [
+    57.7,
+    -1.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3519,
+   "entry": [
+    57.3,
+    -9.9
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 1242,
+   "entry": [
+    57.7,
+    -1.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 6537,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6133,
+   "entry": [
+    65.3,
+    -12.3
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 418,
+   "entry": [
+    58.1,
+    -1.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 841,
+   "entry": [
+    57.3,
+    -9.9
+   ]
+  }
+ },
+ "North Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 3199,
+   "entry": [
+    60.5,
+    -3.7
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6183,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 1046,
+   "entry": [
+    61.5,
+    5.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 501,
+   "entry": [
+    57.7,
+    8.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3563,
+   "entry": [
+    55.1,
+    1.7
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 5919,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 6772,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 6766,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7657,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5378,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 351,
+   "entry": [
+    55.1,
+    1.7
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 392,
+   "entry": [
+    55.1,
+    1.7
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 282,
+   "entry": [
+    57.7,
+    8.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 3594,
+   "entry": [
+    55.1,
+    1.7
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 947,
+   "entry": [
+    57.7,
+    8.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 6765,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6361,
+   "entry": [
+    61.5,
+    -3.7
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 118,
+   "entry": [
+    58.3,
+    8.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 891,
+   "entry": [
+    55.1,
+    1.7
+   ]
+  }
+ },
+ "Baltic Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 3869,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 6726,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 1589,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 0,
+   "entry": [
+    54.7,
+    19.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 4052,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 6461,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 7315,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7309,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 8200,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5920,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 840,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 882,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 119,
+   "entry": [
+    54.3,
+    13.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 4084,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 226,
+   "entry": [
+    59.5,
+    23.3
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7308,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 6903,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 285,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1381,
+   "entry": [
+    55.3,
+    13.5
+   ]
+  }
+ },
+ "Black Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 5166,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 9223,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 4654,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 3949,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 0,
+   "entry": [
+    44.7,
+    33.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 9011,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8433,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 8050,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7303,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 8772,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 2882,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 2828,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 3730,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 795,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 4395,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 8126,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8384,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 3587,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 2340,
+   "entry": [
+    40.5,
+    28.5
+   ]
+  }
+ },
+ "Gulf of Sidra": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 4294,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 8351,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 3782,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 3077,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 736,
+   "entry": [
+    38.1,
+    21.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 8441,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 8262,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 7880,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 7132,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 7900,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 2010,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 1956,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 2858,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 686,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 3523,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 7955,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 8213,
+   "entry": [
+    32.9,
+    21.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 2715,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 1468,
+   "entry": [
+    37.3,
+    11.9
+   ]
+  }
+ },
+ "Sea of Japan": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 7148,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 4832,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5090,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 6327,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8855,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 0,
+   "entry": [
+    43.1,
+    131.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 517,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 511,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 1402,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4078,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 6278,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6319,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6109,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 7936,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 6773,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 510,
+   "entry": [
+    35.3,
+    129.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 155,
+   "entry": [
+    35.3,
+    129.9
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 5938,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 6636,
+   "entry": [
+    43.5,
+    140.5
+   ]
+  }
+ },
+ "East China Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8019,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5703,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5961,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 7198,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8075,
+   "entry": [
+    25.5,
+    119.5
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 704,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 258,
+   "entry": [
+    31.9,
+    119.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 0,
+   "entry": [
+    29.9,
+    122.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 619,
+   "entry": [
+    25.5,
+    119.5
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4949,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 7149,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 7190,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6980,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 7157,
+   "entry": [
+    25.5,
+    119.5
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7644,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 0,
+   "entry": [
+    31.3,
+    121.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 55,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6809,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 7507,
+   "entry": [
+    31.9,
+    129.5
+   ]
+  }
+ },
+ "Yellow Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 7816,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5504,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 5758,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 6995,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 8573,
+   "entry": [
+    33.1,
+    121.7
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 318,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 0,
+   "entry": [
+    36.1,
+    120.3
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 191,
+   "entry": [
+    33.1,
+    122.3
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 1110,
+   "entry": [
+    33.1,
+    121.7
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 4746,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 6946,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 6987,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6777,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 7655,
+   "entry": [
+    33.1,
+    121.7
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7441,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 107,
+   "entry": [
+    33.1,
+    121.5
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 132,
+   "entry": [
+    33.1,
+    127.5
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6606,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 7304,
+   "entry": [
+    39.1,
+    127.5
+   ]
+  }
+ },
+ "Arabian Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 8007,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 10471,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7495,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 6790,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 3657,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 5545,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 4967,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 4585,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 3837,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 9748,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 5722,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 5669,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 6571,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 2739,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 7235,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 4660,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 4918,
+   "entry": [
+    18.5,
+    72.9
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 6428,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 5181,
+   "entry": [
+    18.5,
+    62.1
+   ]
+  }
+ },
+ "Coral Sea": {
+  "Norfolk": {
+   "bloc": "West",
+   "nm": 9662,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "San Diego": {
+   "bloc": "West",
+   "nm": 5831,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Severomorsk": {
+   "bloc": "East",
+   "nm": 7604,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Baltiysk": {
+   "bloc": "East",
+   "nm": 8841,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Sevastopol": {
+   "bloc": "East",
+   "nm": 9007,
+   "entry": [
+    -9.3,
+    145.1
+   ]
+  },
+  "Vladivostok": {
+   "bloc": "East",
+   "nm": 3509,
+   "entry": [
+    -9.3,
+    149.1
+   ]
+  },
+  "Qingdao": {
+   "bloc": "China",
+   "nm": 3335,
+   "entry": [
+    -9.3,
+    149.1
+   ]
+  },
+  "Zhoushan": {
+   "bloc": "China",
+   "nm": 2954,
+   "entry": [
+    -9.3,
+    149.1
+   ]
+  },
+  "Zhanjiang": {
+   "bloc": "China",
+   "nm": 2909,
+   "entry": [
+    -9.3,
+    145.1
+   ]
+  },
+  "Tacoma Boatbuilding": {
+   "bloc": "yard:USA",
+   "nm": 5712,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Vosper Thornycroft, Woolston": {
+   "bloc": "yard:UK",
+   "nm": 8792,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "CMN, Cherbourg": {
+   "bloc": "yard:France",
+   "nm": 8834,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "HDW, Kiel": {
+   "bloc": "yard:West Germany",
+   "nm": 8623,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Israel Shipyards, Haifa": {
+   "bloc": "yard:Israel",
+   "nm": 8089,
+   "entry": [
+    -9.3,
+    145.1
+   ]
+  },
+  "Admiralty Shipyard, Leningrad": {
+   "bloc": "yard:USSR",
+   "nm": 9287,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Jiangnan Shipyard, Shanghai": {
+   "bloc": "yard:China",
+   "nm": 3050,
+   "entry": [
+    -9.3,
+    149.1
+   ]
+  },
+  "Mitsubishi, Nagasaki": {
+   "bloc": "yard:Japan",
+   "nm": 2924,
+   "entry": [
+    -9.3,
+    149.1
+   ]
+  },
+  "Navy Main Yard, Horten": {
+   "bloc": "yard:Norway",
+   "nm": 8452,
+   "entry": [
+    -9.3,
+    154.5
+   ]
+  },
+  "Bazán, Ferrol": {
+   "bloc": "yard:Spain",
+   "nm": 9150,
+   "entry": [
+    -9.3,
+    154.5
    ]
   }
  }

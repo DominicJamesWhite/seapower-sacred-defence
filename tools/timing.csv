@@ -8,9 +8,7 @@ place,kind,name,open,trip_hours,depart,weekdays,days_out,active,season_index,rat
 # season_index: Eurocontrol's 2025 seasonality index for the airport's country: the busiest month's traffic minus the
 #   quietest, each against the yearly average of 100.
 # ratio: a busy lane's traffic in its active weeks against the rest of the year.
-Northern Limit Line,airport,Gimpo,06:00-23:00,,,,,,,,"Korean AIP via Incheon and Gimpo airport pages: no movements 23:00-06:00"
 Korea Strait,airport,"Gimhae, Busan",06:00-23:00,,,,,,,,"Korean AIP: no movements 23:00-06:00"
-Northern Limit Line,airport,Incheon International,24h,,,,,,,,"Incheon International Airport, 2022"
 Korea Strait,airport,Fukuoka,07:00-22:00,,,,,,,,"Fukuoka Airport: used 07:00-22:00 for noise, 2019-2026"
 Korea Strait,airport,Tsushima,07:30-21:00,,,,,,,,"Japan AIP, 2025"
 La Pérouse Strait,airport,Wakkanai,08:30-18:30,,,,,,,,"Japan AIP, 2015-2023"
@@ -46,7 +44,6 @@ Shatt al-Arab,airport,Kuwait International,24h,,,,,,,,"Airport databases"
 Shatt al-Arab,airport,Basra International,24h,,,,,,,,"Airport databases"
 Strait of Hormuz,airport,Bandar Abbas International,24h,,,,,,,,"Airport databases"
 Falkland Islands,airport,Río Gallegos,24h,,,,,,,,"Airport databases"
-San Andrés,airport,"Gustavo Rojas Pinilla, San Andrés",24h,,,,,,,,"Airport databases"
 Strait of Sicily,fishing,Mazara del Vallo,,,,12345,,,,,"Italian decrees of 2017, 2018 and 2023: no trawling on Saturdays, Sundays or holidays"
 Strait of Dover,fishing,Boulogne-sur-Mer,,60,,,,,,,"Boulonnais au top: small boats make trips of 1-4 days (the middle is used)"
 Gulf of Suez and Strait of Tiran,fishing,Suez,,,,,,07-16..04-30,,,"Scene Now, 2024: all fishing stopped 1 May-15 July"
@@ -55,10 +52,8 @@ Palk Strait,fishing,Rameswaram,,24,,,0.4286,06-15..04-14,,,"Rameswaram trawlers 
 Gulf of Tonkin,fishing,,,12,16-19,,,,,,"Vietnamese inshore night boats leave 16:00-19:00 and are back by dawn"
 Panama Canal,fishing,Vacamonte,,120,,,,04-12..08-31;10-12..01-31,,,"FisheryProgress: trips of 5 days; ARAP: shrimp closed 1 February-11 April and 1 September-11 October"
 Falkland Islands,fishing,,,,,,,02-01..06-15;08-01..10-31,,,"MercoPress, 2018: Illex 15 February-15 June; Falklands Fisheries: Loligo February-May and August-October"
-Northern Limit Line,fishing,,,,,,,04-01..06-30;09-01..11-30,,,"Korea JoongAng Daily; Korea Times, 2026: blue crab open April-June and September-November"
 Strait of Hormuz,whale,bio_humpback_whale,,,,,,,,,"Minton et al., 2011: present all year off Oman"
 Strait of Gibraltar,whale,bio_fin_whale,,,,,,04-01..10-31,,,"Espada et al., 2025; Gauffier et al., 2018: moving west April-October"
 Strait of Sicily,whale,bio_fin_whale,,,,,,02-20..04-30,,,"Lampedusa IMMA factsheet: late February to March, tagged whales stayed to late April"
 Panama Canal,whale,bio_humpback_whale,,,,,,06-01..10-31,,,"Amrein et al., 2020: June-October"
-Beagle Channel,whale,bio_humpback_whale,,,,,,12-01..06-30,,,"Beagle Channel IMMA factsheet: December-June"
 Strait of Hormuz,lane,0,,,,,,03-06..11-05,,1.35,"ONS Data Science Campus, 2024: weekly crossings in weeks 10-44 of 2023 were 35% higher than the rest of the year"

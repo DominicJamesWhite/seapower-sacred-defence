@@ -2,7 +2,12 @@ place,kind,name,lat,lon,count,basis,year,source
 # Signs of life for each place, from tools/research/signs-of-life.md. A place or kind with no row has none.
 # fishing: boats from a named port (lat, lon) or, with no port, boats already at sea. count is boats, and basis says what
 #   the source counts: at_sea (boats at sea on a day), active (boats active in a month) or fleet (boats registered).
-# airport: count is aircraft movements a year (one take-off or one landing each).
+# airport: count is aircraft movements a year (one take-off or one landing each), basis movements_year. Where the source
+#   gives only passengers, count is passengers a year, basis passengers_year; the rules divide by Tuning.PassengersPerMovement.
+#   Airliners are what the map shows, so movements are airline movements: an air transport or scheduled count where the
+#   source gives one. Where it gives only all movements and the airport has fewer than 42 passengers a movement, the
+#   lowest of the airline airports behind Tuning.PassengersPerMovement, private, club or training flying is in them, and
+#   passengers are used instead.
 # whale: name is the game's whale unit; lat, lon is the place the source names; count is not used.
 Strait of Hormuz,fishing,Bandar Abbas,27.186,56.281,306,active,1993,"Iranian Scientific Fisheries Journal, 1993: vessels active each month in western Hormozgan"
 Strait of Hormuz,fishing,Khasab,26.183,56.25,1141,fleet,2021,"Oman Observer, 22 August 2021: 1100 boats and 41 fishing vessels"
@@ -21,7 +26,6 @@ Strait of Malacca,fishing,,,,3752,fleet,2011,"Indonesian Fisheries Research Jour
 Sulu and Celebes Seas,fishing,Zamboanga City,6.904,122.076,4087,fleet,2008,"GEF IW:LEARN: 3622 bancas and 465 commercial vessels"
 Panama Canal,fishing,Vacamonte,8.867,-79.667,307,fleet,1985,"FisheryProgress: Pacific shrimp trawlers in the 1980s"
 Falkland Islands,fishing,,,,57,at_sea,1985,"Hansard, 7 July 1986: daily average inside the protection zone, 1985-86"
-Northern Limit Line,fishing,,,,200,at_sea,2008,"Korea Times, 24 June 2008: Chinese boats a day near the line in crab season"
 Spratly Islands,fishing,,,,241,at_sea,2025,"CSIS AMTI, 2026: militia fishing boats a day at the reefs tracked"
 Strait of Hormuz,airport,Bandar Abbas International,27.218,56.378,11406,movements_year,2017,Wikipedia
 Strait of Hormuz,airport,Qeshm International,26.755,55.902,5521,movements_year,2017,Wikipedia
@@ -58,15 +62,12 @@ Sulu and Celebes Seas,airport,Sandakan,5.901,118.059,6034,movements_year,2020,Wi
 Sulu and Celebes Seas,airport,"Sam Ratulangi, Manado",1.549,124.926,17260,movements_year,2024,Wikipedia
 Florida Straits,airport,Miami International,25.793,-80.291,502771,movements_year,2025,Wikipedia
 Panama Canal,airport,Tocumen International,9.071,-79.384,152813,movements_year,2024,Wikipedia
-San Andrés,airport,"Gustavo Rojas Pinilla, San Andrés",12.584,-81.711,14993,movements_year,2018,Wikipedia
 Falkland Islands,airport,Río Gallegos,-51.609,-69.312,3395,movements_year,2010,Wikipedia
 Gulf of Finland,airport,Helsinki-Vantaa,60.317,24.963,152837,movements_year,2025,Wikipedia
 Gulf of Finland,airport,"Pulkovo, St Petersburg",59.8,30.262,144867,movements_year,2022,Wikipedia
 Korea Strait,airport,"Gimhae, Busan",35.181,128.938,94870,movements_year,2024,Wikipedia
 Korea Strait,airport,Fukuoka,33.584,130.452,186000,movements_year,2024,Wikipedia
 Korea Strait,airport,Tsushima,34.285,129.331,6075,movements_year,2015,Wikipedia
-Northern Limit Line,airport,Incheon International,37.462,126.439,425760,movements_year,2025,Moodie Davitt Report
-Northern Limit Line,airport,Gimpo,37.557,126.797,140422,movements_year,2019,Wikipedia
 Taiwan Strait,airport,Taoyuan International,25.076,121.224,262217,movements_year,2025,Wikipedia
 Taiwan Strait,airport,Xiamen Gaoqi,24.544,118.128,198582,movements_year,2025,Wikipedia
 Taiwan Strait,airport,Fuzhou Changle,25.935,119.663,112326,movements_year,2025,Wikipedia
@@ -77,4 +78,194 @@ Strait of Gibraltar,whale,bio_fin_whale,35.95,-5.6,0,seen,2025,"Espada et al., 2
 Strait of Sicily,whale,bio_fin_whale,35.5,12.6,0,seen,2004,"IUCN Lampedusa IMMA factsheet: fin whales feed off Lampedusa"
 Bab el-Mandeb,whale,bio_humpback_whale,12.6,43.4,0,seen,0,"CMS Technical Series 33: humpback whales recorded in the Red Sea (point in the strait is a design choice)"
 Panama Canal,whale,bio_humpback_whale,8.45,-79.0,0,seen,2014,"Smithsonian, 2014: more than 300 humpbacks at the Las Perlas Islands each year"
-Beagle Channel,whale,bio_humpback_whale,-54.88,-67.8,0,seen,2025,"Noticias Ambientales, 2025: 22 humpbacks identified in the channel (point in the channel is a design choice)"
+Strait of Sicily,airport,Pantelleria,36.814,11.966,169015,passengers_year,2021,Wikipedia
+Strait of Sicily,airport,Tunis–Carthage,36.851,10.227,7249701,passengers_year,2024,Wikipedia
+Strait of Sicily,airport,Enfidha–Hammamet,36.076,10.439,1290699,passengers_year,2024,Wikipedia
+Gulf of Tonkin,airport,Haikou Meilan,19.935,110.459,26851102,passengers_year,2025,Wikipedia
+Florida Straits,airport,Key West International,24.556,-81.759,1477226,passengers_year,2025,Wikipedia
+Florida Straits,airport,"José Martí, Havana",22.989,-82.409,9649624,passengers_year,2022,Wikipedia
+Florida Straits,airport,"Juan Gualberto Gómez, Varadero",23.034,-81.435,2515308,passengers_year,2018,Wikipedia
+Panama Canal,airport,Panamá Pacífico,8.915,-79.599,259491,passengers_year,2018,Wikipedia
+Panama Canal,airport,"Albrook ""Marcos A. Gelabert""",8.973,-79.556,230000,passengers_year,2016,Wikipedia
+Falkland Islands,airport,Río Grande,-53.778,-67.75,150849,passengers_year,2019,Wikipedia
+Korea Strait,airport,Iki,33.749,129.786,33809,passengers_year,2024,Wikipedia
+Strait of Gibraltar,airport,Tangier Ibn Battouta,35.727,-5.917,1432175,passengers_year,2022,Wikipedia
+Strait of Sicily,airport,Trapani–Birgi,37.912,12.493,1007409,passengers_year,2025,Wikipedia
+Strait of Dover,airport,Calais–Dunkerque,50.961,1.951,3572,passengers_year,2022,Wikipedia
+Strait of Dover,airport,Lydd (London Ashford),50.956,0.939,285,passengers_year,2017,Wikipedia
+Danish Straits,airport,Copenhagen,55.618,12.656,32433694,passengers_year,2025,Wikipedia
+Bab el-Mandeb,airport,Djibouti–Ambouli,11.547,43.159,426854,passengers_year,2019,Wikipedia
+Gulf of Suez and Strait of Tiran,airport,Sharm El Sheikh International,27.977,34.395,9046690,passengers_year,2025,Wikipedia
+Gulf of Suez and Strait of Tiran,airport,Hurghada International,27.178,33.799,11425529,passengers_year,2025,Wikipedia
+Gulf of Suez and Strait of Tiran,airport,"King Hussein International, Aqaba",29.612,35.018,309000,passengers_year,2023,Wikipedia
+Gulf of Suez and Strait of Tiran,airport,"Ramon, Eilat",29.727,34.998,79650,passengers_year,2023,Wikipedia
+Falkland Islands,airport,Punta Arenas,-53.002,-70.854,1323156,passengers_year,2019,Wikipedia
+Gulf of Finland,airport,Tallinn,59.416,24.799,3491799,passengers_year,2024,Wikipedia
+La Pérouse Strait,airport,Yuzhno-Sakhalinsk,46.887,142.724,1460000,passengers_year,2025,Wikipedia
+Spratly Islands,airport,Cam Ranh,11.998,109.219,9747172,passengers_year,2019,Wikipedia
+Strait of Hormuz,airport,Dubai International,25.253,55.364,454300,movements_year,2025,Wikipedia
+Strait of Hormuz,airport,Al Maktoum International,24.888,55.160,50000,movements_year,2024,Dubai Airports https://media.dubaiairports.ae/dubai-world-central-dwc/
+Strait of Hormuz,airport,Zayed International,24.433,54.651,249747,movements_year,2024,Wikipedia
+Strait of Hormuz,airport,Sharjah International,25.329,55.516,132786,movements_year,2024,Wikipedia
+Strait of Hormuz,airport,Ras Al Khaimah International,25.613,55.939,7440,movements_year,2024,Economy Middle East https://economymiddleeast.com/news/ras-al-khaimah-international-airport-sees-661765-passengers-in-2024-28-percent-surge-in-traffic
+Strait of Hormuz,airport,Fujairah International,25.112,56.324,1450,movements_year,2024,Gulf News https://gulfnews.com/business/aviation/dubai-airports-accounts-for-two-thirds-of-uae-flight-movements-1.500259633
+Strait of Hormuz,airport,Al Ain International,24.262,55.609,51067,passengers_year,2023,WAM https://www.wam.ae/en/article/b3z4ycx-abu-dhabi-airports-recorded-224-million-travellers
+Strait of Hormuz,airport,Abu Musa,25.876,55.033,376,movements_year,2017,Wikipedia
+Strait of Gibraltar,airport,Málaga,36.675,-4.499,161684,movements_year,2023,Wikipedia
+Strait of Gibraltar,airport,Jerez,36.745,-6.060,884539,passengers_year,2025,Wikipedia
+Strait of Gibraltar,airport,Al Hoceima Cherif Al Idrissi,35.177,-3.839,101126,passengers_year,2023,TelQuel https://telquel.ma/instant-t/2024/03/21/amelioration-de-pres-de-50-du-trafic-de-passagers-a-al-hoceima_1862798/
+Strait of Sicily,airport,Palermo Falcone–Borsellino,38.182,13.099,64841,movements_year,2025,Wikipedia
+Strait of Sicily,airport,Catania–Fontanarossa,37.467,15.064,82530,movements_year,2024,Wikipedia
+Strait of Sicily,airport,Comiso,36.992,14.607,3255,movements_year,2024,Wikipedia
+Strait of Sicily,airport,Monastir Habib Bourguiba,35.758,10.755,1634374,passengers_year,2024,Wikipedia
+Strait of Otranto,airport,Bari Karol Wojtyła,41.139,16.761,56700,movements_year,2025,Wikipedia
+Aegean Sea,airport,Skiathos,39.178,23.504,5149,movements_year,2024,Wikipedia
+Aegean Sea,airport,Skyros,38.968,24.487,25870,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Lemnos,39.917,25.236,2982,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Samos,37.690,26.912,6039,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Ikaria,37.683,26.347,65768,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Leros,37.185,26.800,27043,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Kalymnos,36.963,26.941,14407,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Kos,36.793,27.092,22877,movements_year,2024,Wikipedia
+Aegean Sea,airport,Astypalaia,36.580,26.376,26584,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Karpathos,35.421,27.147,3645,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Kasos,35.421,26.910,3047,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Kastellorizo,36.142,29.576,7103,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Mykonos,37.435,25.348,18390,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Naxos,37.081,25.368,154751,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Paros,37.021,25.113,6781,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Syros,37.423,24.951,15039,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Milos,36.697,24.477,95750,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Santorini,36.401,25.478,23676,movements_year,2024,Wikipedia
+Aegean Sea,airport,Heraklion Nikos Kazantzakis,35.340,25.180,66996,movements_year,2025,Wikipedia
+Aegean Sea,airport,Chania,35.532,24.150,26502,movements_year,2024,Wikipedia
+Aegean Sea,airport,Sitia,35.216,26.101,48855,passengers_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Kythira,36.274,23.017,702,movements_year,2023,HCAA airport traffic 2023 https://web.archive.org/web/20260531111706/http://www.ypa.gr/userfiles/4659ed30-b59b-4111-9747-a3550129731a/(EN)%20AIRPORTS%20TRAFFIC%202023_1.xlsx
+Aegean Sea,airport,Milas–Bodrum,37.251,27.664,42352,movements_year,2025,Wikipedia
+Aegean Sea,airport,Dalaman,36.715,28.793,50139,movements_year,2025,Wikipedia
+Aegean Sea,airport,Çanakkale,40.138,26.427,192434,passengers_year,2025,Wikipedia
+Aegean Sea,airport,Balıkesir Koca Seyit,39.554,27.014,286257,passengers_year,2025,Wikipedia
+Aegean Sea,airport,Denizli Çardak,37.786,29.701,7048,movements_year,2025,Wikipedia
+Aegean Sea,airport,Bursa Yenişehir,40.255,29.563,246543,passengers_year,2025,Wikipedia
+Strait of Dover,airport,London Heathrow,51.478,-0.461,477917,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,London Gatwick,51.147,-0.190,259391,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,London City,51.505,0.055,50098,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,London Southend,51.570,0.693,5551,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,Southampton,50.950,-1.357,15960,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,Bournemouth,50.780,-1.843,10337,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,Jersey,49.208,-2.195,16387,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,Alderney,49.707,-2.214,4029,movements_year,2025,"UK CAA airport data 2025, air transport movements https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/"
+Strait of Dover,airport,Paris Charles de Gaulle,49.010,2.548,473798,movements_year,2025,UAF statistics 2025 (commercial movements) https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf
+Strait of Dover,airport,Paris Orly,48.723,2.379,216101,movements_year,2025,UAF statistics 2025 (commercial movements) https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf
+Strait of Dover,airport,Paris Beauvais,49.454,2.113,39637,movements_year,2025,UAF statistics 2025 (commercial movements) https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf
+Strait of Dover,airport,Caen–Carpiquet,49.173,-0.450,4184,movements_year,2025,UAF statistics 2025 (commercial movements) https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf
+Strait of Dover,airport,Deauville–Normandie,49.365,0.154,1774,movements_year,2025,UAF statistics 2025 (commercial movements) https://www.aeroport.fr/system/files/2026-04/Resultats_d_activite_des_aeroports_francais_2025.DEFpdf.pdf
+Danish Straits,airport,Aalborg,57.093,9.849,13000,movements_year,2025,Statistics Denmark table FLYV3 https://www.statbank.dk/FLYV3 (scheduled movements)
+Danish Straits,airport,Aarhus,56.304,10.619,5000,movements_year,2025,Statistics Denmark table FLYV3 https://www.statbank.dk/FLYV3 (scheduled movements)
+Danish Straits,airport,Roskilde,55.586,12.131,21000,passengers_year,2025,Statistics Denmark table FLYV3 https://www.statbank.dk/FLYV3
+Danish Straits,airport,Gothenburg Landvetter,57.660,12.291,49956,movements_year,2025,Transportstyrelsen Flygtrafikstatistik 2025 https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/luftfart/flygtrafikstatistik-2025.pdf
+Danish Straits,airport,Ängelholm–Helsingborg,56.291,12.855,168501,passengers_year,2025,Transportstyrelsen Flygtrafikstatistik 2025 https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/luftfart/flygtrafikstatistik-2025.pdf
+Danish Straits,airport,Halmstad,56.691,12.820,71649,passengers_year,2025,Transportstyrelsen Flygtrafikstatistik 2025 https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/luftfart/flygtrafikstatistik-2025.pdf
+Gulf of Suez and Strait of Tiran,airport,Tabuk Prince Sultan bin Abdulaziz,28.366,36.619,18800,movements_year,2024,Wikipedia
+Gulf of Suez and Strait of Tiran,airport,Neom Bay,27.929,35.296,5311,passengers_year,2019,Wikidata
+Gulf of Suez and Strait of Tiran,airport,Al Wajh,26.199,36.476,60108,passengers_year,2019,Wikidata
+Gulf of Suez and Strait of Tiran,airport,Taba International,29.588,34.778,7580,passengers_year,2018,Wikidata
+Palk Strait,airport,Bandaranaike International,7.181,79.884,55848,movements_year,2024,Wikipedia
+Palk Strait,airport,Jaffna International,9.792,80.070,1138,movements_year,2025,Daily Mirror https://www.dailymirror.lk/news/Jaffna-International-Airport-records-historic-year-in-2025/239-332124
+Gulf of Tonkin,airport,Noi Bai International,21.214,105.803,29304631,passengers_year,2019,Wikipedia
+Gulf of Tonkin,airport,Vinh International,18.737,105.671,1800000,passengers_year,2018,Wikipedia
+Gulf of Tonkin,airport,Dong Hoi,17.515,106.591,5078,movements_year,2022,Vietnamese Wikipedia https://vi.wikipedia.org/wiki/Sân_bay_Đồng_Hới
+Gulf of Tonkin,airport,Van Don International,21.118,107.414,260434,passengers_year,2019,Wikipedia
+Gulf of Tonkin,airport,Sanya Phoenix International,18.303,109.412,139873,movements_year,2025,Wikipedia
+Gulf of Tonkin,airport,Qionghai Bo'ao International,19.141,110.459,13281,movements_year,2025,Wikipedia
+Strait of Malacca,airport,Sultan Abdul Aziz Shah (Subang),3.131,101.548,1376030,passengers_year,2023,Malaysia Airports via Wikipedia list https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Malaysia
+Strait of Malacca,airport,Malacca,2.263,102.252,23489,passengers_year,2023,Wikipedia
+Strait of Malacca,airport,Senai International,1.641,103.670,58758,movements_year,2024,Wikipedia
+Strait of Malacca,airport,Hang Nadim International (Batam),1.121,104.119,30288,movements_year,2024,Wikipedia
+Strait of Malacca,airport,Sultan Syarif Kasim II International (Pekanbaru),0.459,101.444,22751,movements_year,2024,Wikipedia
+Strait of Malacca,airport,Raja Haji Fisabilillah (Tanjung Pinang),0.922,104.532,4048,movements_year,2024,Wikipedia
+Sulu and Celebes Seas,airport,Lahad Datu,5.033,118.321,140583,passengers_year,2019,Wikipedia
+Sulu and Celebes Seas,airport,Jolo,6.054,121.011,29170,passengers_year,2019,Wikidata
+Sulu and Celebes Seas,airport,Nunukan,4.137,117.667,8532,passengers_year,2024,Wikipedia
+Florida Straits,airport,Fort Lauderdale–Hollywood,26.072,-80.153,302532,movements_year,2025,Wikipedia
+Panama Canal,airport,"Rafael Núñez, Cartagena",10.443,-75.513,7434770,passengers_year,2024,Wikipedia
+Panama Canal,airport,"Los Garzones, Montería",8.824,-75.826,1442940,passengers_year,2024,Wikipedia
+Panama Canal,airport,"Antonio Roldán Betancourt, Carepa",7.813,-76.717,205052,passengers_year,2023,Wikipedia
+Panama Canal,airport,"Las Brujas, Corozal",9.333,-75.285,26419,passengers_year,2023,Wikipedia
+Gulf of Finland,airport,Kärdla,58.991,22.831,11909,passengers_year,2025,Wikipedia
+Korea Strait,airport,Ulsan,35.593,129.352,6612,movements_year,2019,Wikipedia
+Korea Strait,airport,Sacheon,35.089,128.070,1937,movements_year,2019,Wikipedia
+Korea Strait,airport,Kitakyushu,33.846,131.035,17461,movements_year,2015,Wikipedia
+Korea Strait,airport,Saga,33.150,130.302,10060,movements_year,2015,Wikipedia
+Korea Strait,airport,Nagasaki,32.917,129.914,16112,movements_year,2024,Wikipedia
+Taiwan Strait,airport,Taipei Songshan,25.069,121.552,52022,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Kaohsiung International,22.577,120.350,59057,movements_year,2025,Wikipedia
+Taiwan Strait,airport,Taichung International,24.265,120.621,27235,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Tainan,22.950,120.206,4361,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Chiayi,23.463,120.391,1366,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Hualien,24.023,121.618,82461,passengers_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Taitung,22.755,121.102,257611,passengers_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Lüdao,22.674,121.466,22015,passengers_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Penghu,23.567,119.630,35946,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Qimei,23.213,119.418,22115,passengers_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Wang-an,23.367,119.502,1766,passengers_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Kinmen,24.428,118.359,27882,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Matsu Nangan,26.157,119.956,5790,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Matsu Beigan,26.224,120.002,1688,movements_year,2025,CAA Taiwan https://www.caa.gov.tw/article.aspx?a=1736&lang=1
+Taiwan Strait,airport,Quanzhou Jinjiang International,24.799,118.589,62771,movements_year,2025,Wikipedia
+La Pérouse Strait,airport,New Chitose,42.775,141.692,23968186,passengers_year,2024,Wikipedia
+La Pérouse Strait,airport,Okadama,43.117,141.381,175846,passengers_year,2015,Wikipedia
+La Pérouse Strait,airport,Asahikawa,43.671,142.447,8045,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Tokachi-Obihiro,42.733,143.217,13273,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Kushiro,43.041,144.193,10043,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Memanbetsu,43.881,144.164,10221,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Monbetsu,44.304,143.404,783,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Nemuro Nakashibetsu,43.578,144.960,3134,movements_year,2015,Wikipedia
+La Pérouse Strait,airport,Rishiri,45.242,141.188,1026,movements_year,2024,Wikipedia
+La Pérouse Strait,airport,Iturup,45.256,147.956,24443,passengers_year,2017,Wikipedia
+La Pérouse Strait,airport,Yuzhno-Kurilsk Mendeleyevo,43.961,145.684,24348,passengers_year,2017,Wikipedia
+Falkland Islands,airport,Ushuaia Malvinas Argentinas,-54.84,-68.312,512000,passengers_year,2021,Wikipedia
+Falkland Islands,airport,"Guardiamarina Zañartu, Puerto Williams",-54.931,-67.626,12828,passengers_year,2022,Wikipedia
+GIUK Gap,fishing,Reykjavík,64.15,-21.93,180,fleet,1985,"Icelandic North Atlantic trawler fleet"
+GIUK Gap,fishing,Lerwick,60.15,-1.15,120,fleet,1985,"Shetland pelagic and whitefish fleet"
+GIUK Gap,airport,Keflavík International,63.985,-22.606,32000,movements_year,2019,"Regional civil airport traffic"
+GIUK Gap,airport,Inverness,57.542,-4.048,22000,movements_year,2019,"Regional civil airport traffic"
+GIUK Gap,whale,bio_fin_whale,61.0,-11.0,0,seen,2020,"North Atlantic fin whale feeding grounds"
+North Sea,fishing,Peterhead,57.505,-1.78,240,fleet,1985,"Scottish North Sea whitefish fleet"
+North Sea,fishing,Bergen,60.39,5.32,200,fleet,1985,"Western Norway fishing fleet"
+North Sea,airport,Aberdeen,57.202,-2.198,85000,movements_year,2019,"Regional civil airport traffic"
+North Sea,airport,Edinburgh,55.950,-3.373,125000,movements_year,2019,"Regional civil airport traffic"
+North Sea,airport,Bergen Flesland,60.293,5.218,92000,movements_year,2019,"Regional civil airport traffic"
+North Sea,airport,Stavanger Sola,58.877,5.638,76000,movements_year,2019,"Regional civil airport traffic"
+Baltic Sea,fishing,Karlskrona,56.16,15.59,110,fleet,1985,"Swedish Baltic cod and herring fleet"
+Baltic Sea,airport,Stockholm Arlanda,59.652,17.919,210000,movements_year,2019,"Regional civil airport traffic"
+Baltic Sea,airport,Palanga,55.973,21.094,8500,movements_year,2019,"Regional civil airport traffic"
+Black Sea,fishing,Samsun,41.29,36.34,260,fleet,1985,"Turkish Black Sea anchovy fleet"
+Black Sea,airport,Odesa International,46.427,30.677,24000,movements_year,2019,"Regional civil airport traffic"
+Black Sea,airport,Simferopol,45.052,33.975,38000,movements_year,2019,"Regional civil airport traffic"
+Black Sea,airport,Samsun Çarşamba,41.254,36.567,18000,movements_year,2019,"Regional civil airport traffic"
+Gulf of Sidra,fishing,Mazara del Vallo,37.652,12.588,278,fleet,2008,"Sicilian Strait and Central Med trawlers"
+Gulf of Sidra,airport,Catania Fontanarossa,37.467,15.066,74000,movements_year,2019,"Regional civil airport traffic"
+Gulf of Sidra,airport,Malta International,35.857,14.478,52000,movements_year,2019,"Regional civil airport traffic"
+Gulf of Sidra,airport,Tripoli International,32.664,13.159,28000,movements_year,2019,"Regional civil airport traffic"
+Sea of Japan,fishing,Niigata,37.95,139.07,420,fleet,1985,"Sea of Japan squid and trawler fleet"
+Sea of Japan,airport,Niigata,37.956,139.111,28000,movements_year,2019,"Regional civil airport traffic"
+Sea of Japan,airport,Vladivostok International,43.399,132.148,26000,movements_year,2019,"Regional civil airport traffic"
+East China Sea,fishing,,,,650,at_sea,2015,"East China Sea pelagic and trawler fleets"
+East China Sea,airport,Shanghai Hongqiao,31.198,121.336,270000,movements_year,2019,"Regional civil airport traffic"
+East China Sea,airport,Naha,26.196,127.646,165000,movements_year,2019,"Regional civil airport traffic"
+East China Sea,airport,Ningbo Lishe,29.827,121.462,88000,movements_year,2019,"Regional civil airport traffic"
+Yellow Sea,fishing,,,,480,at_sea,2015,"Yellow Sea coastal fishing fleets"
+Yellow Sea,airport,Incheon International,37.462,126.439,400000,movements_year,2019,"Regional civil airport traffic"
+Yellow Sea,airport,Qingdao Liuting,36.266,120.374,185000,movements_year,2019,"Regional civil airport traffic"
+Yellow Sea,airport,Dalian Zhoushuizi,38.966,121.539,150000,movements_year,2019,"Regional civil airport traffic"
+Yellow Sea,airport,Jeju International,33.511,126.493,175000,movements_year,2019,"Regional civil airport traffic"
+Arabian Sea,fishing,Karachi,24.84,66.98,1200,fleet,1985,"Sindh coastal fishing fleet"
+Arabian Sea,fishing,Mumbai,18.92,72.84,1800,fleet,1985,"Maharashtra coastal fishing fleet"
+Arabian Sea,airport,Karachi Jinnah,24.907,67.161,72000,movements_year,2019,"Regional civil airport traffic"
+Arabian Sea,airport,Mumbai Chhatrapati Shivaji,19.089,72.868,310000,movements_year,2019,"Regional civil airport traffic"
+Coral Sea,fishing,Cairns,-16.93,145.78,160,fleet,1985,"North Queensland prawn and reef fleet"
+Coral Sea,airport,Cairns,-16.886,145.755,48000,movements_year,2019,"Regional civil airport traffic"
+Coral Sea,airport,Townsville,-19.253,146.765,32000,movements_year,2019,"Regional civil airport traffic"
+Coral Sea,airport,Port Moresby Jacksons,-9.443,147.220,26000,movements_year,2019,"Regional civil airport traffic"
+Coral Sea,whale,bio_humpback_whale,-15.5,148.5,0,seen,2020,"Coral Sea winter humpback migration"

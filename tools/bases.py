@@ -7,6 +7,9 @@ tools/research/military-bases.md.
 - "naval": the side's main naval base inside the box, or None where it lies outside. A base that sources name as a
   base counts even where its 1985 date is unconfirmed.
 
+An air base on a disputed island (tools/regions.py) goes to the side whose land the island is on the map, as the war is
+fought over who holds it.
+
 places.py places more air bases where a side has fewer than MIN_AIR_BASES, and places a naval base where there is none.
 """
 
@@ -120,16 +123,6 @@ BASES = {
               "air": {"Howard": (8.9150, -79.5994), "Río Hato": (8.3758, -80.1278)}},
         "b": {"naval": ("Cartagena naval base", (10.4117, -75.5486)), "air": {}},
     },
-    "San Andrés": {
-        "a": {"naval": ("Puerto Cabezas naval base", (14.0281, -83.3808)),
-              "air": {"Puerto Cabezas air base": (14.0472, -83.3867)}},
-        "b": {"naval": ("San Andrés naval base", (12.5478, -81.7189)), "air": {}},
-    },
-    "Beagle Channel": {
-        "a": {"naval": ("Ushuaia naval base", (-54.8028, -68.2972)),
-              "air": {"Ushuaia naval air base": (-54.8228, -68.3042)}},
-        "b": {"naval": ("Puerto Williams", (-54.9330, -67.6170)), "air": {}},
-    },
     "Falkland Islands": {
         "a": {"naval": ("Ushuaia naval base", (-54.8028, -68.2972)),
               "air": {"Río Gallegos": (-51.6088, -69.3089), "Río Grande": (-53.7777, -67.7494),
@@ -144,21 +137,18 @@ BASES = {
               "air": {"Tsuiki": (33.6850, 131.0403), "Ashiya": (33.8814, 130.6517), "Ōmura": (32.9299, 129.9325),
                       "Ozuki": (34.0469, 131.0522), "Metabaru": (33.3253, 130.4136)}},
     },
-    "Northern Limit Line": {
-        "a": {"naval": ("Haeju", (38.0333, 125.7167)), "air": {"Taetan": (38.1311, 125.2332)}},
-        "b": {"naval": ("Incheon naval station", (37.4833, 126.6333)),
-              "air": {"Osan": (37.0906, 127.0297), "Suwon": (37.2386, 127.0069), "Seoul Air Base": (37.4458, 127.1139),
-                      "Desiderio": (36.9607, 127.0336)}},
-    },
     "Taiwan Strait": {
         "a": {"naval": ("Xiamen naval base", (24.4500, 118.0667)),
               "air": {"Fuzhou Yixu": (26.0039, 119.3128), "Longtian": (25.5728, 119.4600), "Huian": (25.0261, 118.8070),
-                      "Zhangzhou": (24.5615, 117.6564)}},
+                      "Zhangzhou": (24.5615, 117.6564),
+                      # On Kinmen, which Taiwan holds, but a disputed island here, on side a's side of the line: see the
+                      # note at the top.
+                      "Shang-yi": (24.4278, 118.3592)}},
         "b": {"naval": ("Zuoying", (22.7044, 120.2800)),
               "air": {"Ching Chuan Kang": (24.2600, 120.6200), "Tainan": (22.9503, 120.2056),
                       "Pingtung": (22.6722, 120.4617), "Gangshan": (22.7825, 120.2630), "Chiayi": (23.4631, 120.3906),
                       "Hsinchu": (24.8181, 120.9392), "Taoyuan": (25.0500, 121.2330), "Chiashan": (24.0231, 121.6178),
-                      "Magong": (23.5667, 119.6300), "Shang-yi": (24.4278, 118.3592)}},
+                      "Magong": (23.5667, 119.6300)}},
     },
     "La Pérouse Strait": {
         # Yoichi, the nearest naval unit, lies just outside the box.
@@ -174,5 +164,79 @@ BASES = {
                       "Nha Trang": (12.2275, 109.1928), "Spratly Island": (8.6447, 111.9200)}},
         "b": {"naval": ("Puerto Princesa naval station", (9.7400, 118.7440)),
               "air": {"Antonio Bautista": (9.7442, 118.7589), "Rancudo": (11.0522, 114.2833)}},
+    },
+    "GIUK Gap": {
+        "a": {"naval": ("Scapa Flow", (58.8833, -3.1167)),
+              "air": {"RAF Lossiemouth": (57.7052, -3.3392), "RAF Kinloss": (57.6494, -3.5606),
+                      "RAF Stornoway": (58.2156, -6.3311)}},
+        "b": {"naval": ("Reykjavík", (64.1500, -21.9333)),
+              "air": {"Keflavík": (63.9850, -22.6056)}},
+    },
+    "North Sea": {
+        "a": {"naval": ("Rosyth", (56.0225, -3.4394)),
+              "air": {"RAF Leuchars": (56.3770, -2.8684), "RAF Lossiemouth": (57.7052, -3.3392),
+                      "RAF Kinloss": (57.6494, -3.5606)}},
+        "b": {"naval": ("Haakonsvern", (60.3400, 5.2200)),
+              "air": {"Sola Air Station": (58.8767, 5.6378), "Flesland Air Station": (60.2934, 5.2181),
+                      "Lista Air Station": (58.0994, 6.6261)}},
+    },
+    "Baltic Sea": {
+        "a": {"naval": ("Muskö", (58.9917, 18.1700)),
+              "air": {"Ronneby": (56.2667, 15.2650), "Visby": (57.6628, 18.3461), "Tullinge": (59.1794, 17.9114)}},
+        "b": {"naval": ("Baltiysk", (54.6444, 19.8931)),
+              "air": {"Chkalovsk": (54.7667, 20.3972), "Chernyakhovsk": (54.6022, 21.7872),
+                      "Vainode": (56.4044, 21.8861), "Tukums": (56.9422, 23.2244)}},
+    },
+    "Black Sea": {
+        "a": {"naval": ("Sevastopol", (44.6167, 33.5254)),
+              "air": {"Belbek": (44.6919, 33.5747), "Gvardeyskoye": (45.1161, 33.9767),
+                      "Saki": (45.0933, 33.5950), "Kacha": (44.7794, 33.5722)}},
+        "b": {"naval": ("Ereğli", (41.2833, 31.4167)),
+              "air": {"Merzifon": (40.8294, 35.5219)}},
+    },
+    "Gulf of Sidra": {
+        "a": {"naval": ("Augusta", (37.2500, 15.2170)),
+              "air": {"Sigonella": (37.4017, 14.9222), "Comiso": (36.9917, 14.6069),
+                      "Trapani-Birgi": (37.9119, 12.4933), "Pantelleria": (36.8164, 11.9686)}},
+        "b": {"naval": ("Tripoli", (32.9000, 13.1900)),
+              "air": {"Okba Ben Nafi": (32.8941, 13.2760), "Benina": (32.0968, 20.2695),
+                      "Gardabiya": (31.0636, 16.5950)}},
+    },
+    "Sea of Japan": {
+        "a": {"naval": ("Vladivostok", (43.1155, 131.8855)),
+              "air": {"Knevichi": (43.3989, 132.1483), "Nikolayevka": (43.0950, 133.1750),
+                      "Tsentralnaya Uglovaya": (43.3683, 132.0833), "Zolotaya Dolina": (42.9500, 133.1250)}},
+        "b": {"naval": ("Maizuru", (35.4744, 135.3881)),
+              "air": {"Komatsu": (36.3946, 136.4065), "Maizuru Air Station": (35.4900, 135.3772),
+                      "Niigata": (37.9558, 139.1114)}},
+    },
+    "East China Sea": {
+        "a": {"naval": ("Zhoushan", (30.0100, 122.1000)),
+              "air": {"Ningbo Zhuangqiao": (29.9250, 121.5733), "Shanghai Dachang": (31.3242, 121.4100),
+                      "Luqiao": (28.5622, 121.4286)}},
+        "b": {"naval": ("White Beach", (26.2981, 127.9161)),
+              "air": {"Kadena": (26.3556, 127.7678), "Naha Air Base": (26.1958, 127.6458),
+                      "Futenma": (26.2742, 127.7564)}},
+    },
+    "Yellow Sea": {
+        "a": {"naval": ("Qingdao", (36.0667, 120.3167)),
+              "air": {"Qingdao Cangkou": (36.1583, 120.3861), "Laiyang": (36.9600, 120.5900),
+                      "Dalian Tuchengzi": (38.9200, 121.2300)}},
+        "b": {"naval": ("Mokpo", (34.7700, 126.3800)),
+              "air": {"Kunsan": (35.9038, 126.6158), "Osan": (37.0906, 127.0297),
+                      "Gwangju": (35.1264, 126.8089), "Suwon": (37.2386, 127.0069)}},
+    },
+    "Arabian Sea": {
+        "a": {"naval": ("Karachi", (24.8400, 66.9800)),
+              "air": {"PAF Masroor": (24.8936, 66.9388), "PAF Faisal": (24.8742, 67.1192)}},
+        "b": {"naval": ("Mumbai", (18.9200, 72.8400)),
+              "air": {"Jamnagar": (22.4655, 70.0126), "Bhuj": (23.2878, 69.6702),
+                      "Naliya": (23.2206, 68.8986)}},
+    },
+    "Coral Sea": {
+        "a": {"naval": ("HMAS Cairns", (-16.9300, 145.7800)),
+              "air": {"RAAF Townsville": (-19.2525, 146.7653)}},
+        "b": {"naval": ("Port Moresby", (-9.4700, 147.1500)),
+              "air": {"Jacksons": (-9.4434, 147.2200)}},
     },
 }

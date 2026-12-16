@@ -116,10 +116,16 @@ _TILES = {}
 def game_height(lat, lon):
     """The height the game itself uses at a point, from its elevation tiles: above 0 is land, below 0 is sea. The tiles
     cover 20 degrees each, 2,400 by 2,400 points of 30 arc-seconds, as 16-bit numbers compressed with LZ4. The scale
-    numbers are metres."""
+    numbers are metres.
+
+    This is the nearest sample as a campaign mission draws it, on its own map projection: sample i of a tile stands
+    i / 120 degrees from the tile's west or north edge (GeoBounds.BoundsForFile in the game's code). The projection adds
+    no shift, as the game projects terrain and units alike. Checked against depths and heights the game logged on the
+    Falkland Islands, Taiwan Strait and Gulf of Finland maps. The game's older lookup, longLatToInDEMChunkPosition,
+    reads a different sample, and mission terrain does not use it."""
     import lz4.block
-    gx = (lon + 180 - 1 / 120) * 120
-    gy = (90 - lat - 1 / 120) * 120
+    gx = math.floor((lon + 180) * 120 + 0.5)
+    gy = math.floor((90 - lat) * 120 + 0.5)
     col, row = int(gx // 2400) + 1, int(gy // 2400) + 1
     key = f"y{row}x{col:02d}"
     if key not in _TILES:
@@ -216,7 +222,35 @@ def smooth_noise(seed, height, width, waves=ROUGHNESS_KM):
     return [[v / top for v in row] for row in out]
 
 
-def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
+ISLAND_KM2 = 1000  # the largest island give_islands gives whole to one side: a design choice
+
+
+def give_islands(drawn, land, around, held_points, square_of):
+    """A small island with one side's ports, air bases or national sites on it, and none of the other's, is that side's
+    whole, whichever side of the drawn line it lies: Sirri, off the Arab coast, is Iran's. held_points are those places,
+    each with its side."""
+    for side, p in held_points:
+        r0, c0 = square_of(p)
+        k = min(land, key=lambda k: (k[0] - r0) ** 2 + (k[1] - c0) ** 2, default=None)
+        if k is None or math.hypot(k[0] - r0, k[1] - c0) > 1.5:
+            continue
+        island, todo = {k}, [k]
+        while todo and len(island) * MASK_KM ** 2 <= ISLAND_KM2:
+            u = todo.pop()
+            for dr, dc in around:
+                v = (u[0] + dr, u[1] + dc)
+                if v in land and v not in island:
+                    island.add(v)
+                    todo.append(v)
+        if len(island) * MASK_KM ** 2 > ISLAND_KM2:
+            continue
+        on_it = {s for s, q in held_points if any(math.hypot(u[0] - square_of(q)[0], u[1] - square_of(q)[1]) <= 1.5 for u in island)}
+        if on_it == {side}:
+            for u in island:
+                drawn[u] = side
+
+
+def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed, held_points=()):
     """Each side's land squares, with borders that follow ridges and rivers, as if made by history rather than drawn.
 
     Every country grows over the land from where it starts, as the territories in Martin O'Leary's map generator do:
@@ -245,6 +279,7 @@ def grow_borders(raw, heights, sides, divide, south, west, kx, ky, seed):
     at = lambda r, c: (south + (r + 0.5) * MASK_KM / ky, west + (c + 0.5) * MASK_KM / kx)
     drawn = {k: owner(at(*k), sides, divide) for k in land}
     around = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+    give_islands(drawn, land, around, held_points, lambda p: ((p[0] - south) * ky / MASK_KM - 0.5, (p[1] - west) * kx / MASK_KM - 0.5))
 
     # How far each square is from each side's land, by steps across the squares, up to the band.
     def distance_from(side):
@@ -605,13 +640,35 @@ PLACED_NAVAL_FROM_KM = 8  # a placed naval base from the side's first port
 PLACED_INLAND_KM = 5  # a placed air base from the coast
 PLACED_SPACING_KM = 30  # a placed air base from any other air base
 CIVIL_SPACING_KM = 10  # a placed air base from any civil airport
+SHARED_FIELD_KM = 5  # nearer than this, an air base and a civil airport count as one field (Tuning.SharedFieldKm)
 PLACED_HEIGHT_M = 300  # the highest ground a placed air base stands on
-# The depot and dry docks stand on the side's own land within SPOT_REACH_KM of its naval base, SPOT_GAP_KM apart: the
-# docks on the shore, the depot back from it. SPOTS is the depot and the most docks a side can have
-# (Scenario.NeighbourDocks). Design choices.
-SPOT_REACH_KM = 3
-SPOT_GAP_KM = 0.3
+# The depot and dry docks stand on the side's own land within SPOT_REACH_KM of its naval base: the docks on the shore,
+# the depot back from it. Their models keep SPOT_GAP_KM of clear ground between each other, and from airfields, civil
+# airports and national sites (tools/sites.csv). They are looked for on a grid SPOT_STEP_KM across. SPOTS is the depot
+# and the most docks a side can have (Scenario.NeighbourDocks). Design choices.
+SPOT_REACH_KM = 10
+SPOT_STEP_KM = 0.3
+SPOT_GAP_KM = 0.1
 SPOTS = 7
+DEPOT_MODEL, DOCK_MODEL, AIRFIELD_MODEL = "tgt_ammo_depot_small", "nv_pt_boats_docks", "airfield_small_1"
+
+
+def model_km(name):
+    """How far a land unit's model reaches from its middle, in km."""
+    from catalogue import DATA, footprint_m, read_ini
+    return footprint_m(read_ini(DATA / "land_units" / f"{name}.ini")) / 1000
+
+
+def built_ground(place, airfields):
+    """What already stands on a place's land, as (point, reach in km): the air bases given, the civil airports and the
+    national sites."""
+    import csv
+    airfield = model_km(AIRFIELD_MODEL)
+    out = [(p, airfield) for p in airfields]
+    out += [(p, airfield) for p in civil_airports(place["name"])]
+    lines = [l for l in (REPO / "tools" / "sites.csv").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
+    out += [((float(r["lat"]), float(r["lon"])), model_km(r["model"])) for r in csv.DictReader(lines) if r["place"] == place["name"]]
+    return out
 
 
 def military(place, side):
@@ -640,33 +697,46 @@ def civil_airports(place_name):
             if r["place"] == place_name and r["kind"] == "airport"]
 
 
-def base_spots(naval, own):
+def held_points(place, sides):
+    """Each side's ports, air bases and national sites ashore, as (side, point)."""
+    import csv
+    out = [(side, p) for side, data in sides.items() for p in list(data["ports"].values()) + list(data["airfields"].values())]
+    lines = [l for l in (REPO / "tools" / "sites.csv").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
+    out += [(r["side"].lower(), (float(r["lat"]), float(r["lon"]))) for r in csv.DictReader(lines) if r["place"] == place["name"] and r["offshore"] != "yes"]
+    return out
+
+
+def base_spots(naval, own, built):
     """Points for the depot and the dry docks at a naval base, from the game's own heights: the depot first, on land
     with no sea within about 1 km, then the docks, on land at the shore. Each is the nearest such point to the naval
-    base, at least SPOT_GAP_KM from the others. own tells whether a point is the side's land."""
+    base, with its model clear of the others' and of what is built there already. own tells whether a point is the side's
+    land."""
     lat0, lon0 = naval
     kx, ky = km_per_degree(lat0)
-    n = round(SPOT_REACH_KM / SPOT_GAP_KM)
+    n = round(SPOT_REACH_KM / SPOT_STEP_KM)
+    depot, dock = model_km(DEPOT_MODEL), model_km(DOCK_MODEL)
     step = 0.9  # about the game's height spacing, in km
     land = lambda p: game_height(*p) > 0 and own(p)
     shore = lambda p: any(game_height(p[0] + a * step / ky, p[1] + b * step / kx) < 0
                           for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)
-    points = [(lat0 + i * SPOT_GAP_KM / ky, lon0 + j * SPOT_GAP_KM / kx) for i in range(-n, n + 1) for j in range(-n, n + 1)
-              if math.hypot(i, j) * SPOT_GAP_KM <= SPOT_REACH_KM]
+    points = [(lat0 + i * SPOT_STEP_KM / ky, lon0 + j * SPOT_STEP_KM / kx) for i in range(-n, n + 1) for j in range(-n, n + 1)
+              if math.hypot(i, j) * SPOT_STEP_KM <= SPOT_REACH_KM]
     points.sort(key=lambda p: math.hypot((p[0] - lat0) * ky, (p[1] - lon0) * kx))
     on_land = [p for p in points if land(p)]
-    at_shore = [p for p in on_land if shore(p)]
+    at_shore = {p for p in on_land if shore(p)}
     inland = [p for p in on_land if p not in at_shore]
-    chosen = []
-    def take(pool, count):
+    chosen, taken = [], list(built)
+    def take(pool, count, reach):
         for p in pool:
             if len(chosen) >= count:
                 return
-            if all(math.hypot((p[0] - q[0]) * ky, (p[1] - q[1]) * kx) >= SPOT_GAP_KM - 1e-6 for q in chosen):
+            if all(math.hypot((p[0] - q[0]) * ky, (p[1] - q[1]) * kx) >= reach + r + SPOT_GAP_KM for q, r in taken):
                 chosen.append(p)
-    take(inland or on_land, 1)
-    take(at_shore or on_land, SPOTS)
-    take(on_land, SPOTS)
+                taken.append((p, reach))
+    take(inland, 1, depot)
+    take(on_land, 1, depot)
+    take([p for p in on_land if p in at_shore], SPOTS, dock)
+    take(on_land, SPOTS, dock)
     return chosen
 
 
@@ -746,7 +816,8 @@ def build(place):
     rows, cols = math.ceil(height_km / MASK_KM), math.ceil(width_km / MASK_KM)
     wide_south, wide_west = south - pad * MASK_KM / ky, west - pad * MASK_KM / kx
     raw, wide_partly, wide_heights = game_mask(wide_south, wide_west, kx, ky, width_km + 2 * pad * MASK_KM, height_km + 2 * pad * MASK_KM)
-    wide_side = grow_borders(raw, wide_heights, sides, divide, wide_south, wide_west, kx, ky, place["name"])
+    wide_side = grow_borders(raw, wide_heights, sides, divide, wide_south, wide_west, kx, ky, place["name"],
+                             held_points=held_points(place, sides))
     tint = mark_waters(raw, wide_side)
     inside = lambda k: pad <= k[0] < pad + rows and pad <= k[1] < pad + cols
     mask = [row[pad:pad + cols] for row in tint[pad:pad + rows]]
@@ -814,11 +885,14 @@ def build(place):
             data["placed"].append(("naval base", "Naval base", p))
     # More air bases where the side has fewer than MIN_AIR_BASES: on its own land, PLACED_INLAND_KM inland, from 0 to
     # PLACED_HEIGHT_M high, PLACED_SPACING_KM from any other air base and CIVIL_SPACING_KM from any civil airport,
-    # nearest its naval base. Where no square meets that, as on a small island, the inland and spacing rules ease.
+    # nearest its naval base. Where no square meets that, as on a small island, the rules ease: first inland and spacing,
+    # then the distance from civil airports, down to SHARED_FIELD_KM and then to none. The game moves a civil airfield
+    # that close to an air base out of its way (Campaign.CivilFieldAt).
     civil = civil_airports(place["name"])
     for side, data in sides.items():
         naval = next(iter(data["ports"].values()))
-        for inland_km, spacing_km in ((PLACED_INLAND_KM, PLACED_SPACING_KM), (2, PLACED_SPACING_KM), (2, 15), (0, 10)):
+        for inland_km, spacing_km, civil_km in ((PLACED_INLAND_KM, PLACED_SPACING_KM, CIVIL_SPACING_KM), (2, PLACED_SPACING_KM, CIVIL_SPACING_KM),
+                                                (2, 15, CIVIL_SPACING_KM), (0, 10, CIVIL_SPACING_KM), (0, 10, SHARED_FIELD_KM), (0, 10, 0)):
             reach = math.ceil(inland_km / MASK_KM)
             while len(data["airfields"]) < MIN_AIR_BASES:
                 taken = [p for s in sides.values() for p in s["airfields"].values()]
@@ -827,7 +901,7 @@ def build(place):
                         and not any(sea_mask((k[0] + a, k[1] + b)) for a in range(-reach, reach + 1) for b in range(-reach, reach + 1)
                                     if math.hypot(a, b) * MASK_KM <= inland_km)
                         and all(km_apart(middle_of(k), p) >= spacing_km for p in taken)
-                        and all(km_apart(middle_of(k), p) >= CIVIL_SPACING_KM for p in civil)]
+                        and all(km_apart(middle_of(k), p) >= civil_km for p in civil)]
                 if not fits:
                     break
                 p = middle_of(min(fits, key=lambda k: km_apart(middle_of(k), naval)))
@@ -841,19 +915,21 @@ def build(place):
                 data["placed"].append(("air base", name, p))
 
     sites = {}
+    built = built_ground(place, [p for data in sides.values() for p in data["airfields"].values()])
     for side, data in sides.items():
         sites[side] = {
             "ports": [(name, p, nearest(p)) for name, p in data["ports"].items()],
             "airfields": [(name, p, nearest(p)) for name, p in data["airfields"].items()],
-            "spots": [(f"Spot {k + 1}", p, nearest(p)) for k, p in enumerate(base_spots(next(iter(data["ports"].values())), lambda p, s=side: side_at(p) == s))],
+            "spots": [(f"Spot {k + 1}", p, nearest(p)) for k, p in enumerate(base_spots(next(iter(data["ports"].values())), lambda p, s=side: side_at(p) == s, built))],
             "placed": data["placed"],
         }
+    from game_terrain import wet_squares
     lanes = sorted({i for lane in place["lanes"] for i in along(lane)})
     disputed = [(name, p, nearest(p)) for name, p in place["disputed"].items()]
     return {"name": place["name"], "kind": place["kind"],
             "nations": {side: NATIONS[place[side]["real"]] for side in ("a", "b")}, "cell_km": place["cell_km"], "size_km": size, "lat0": lat0, "south": south, "west": west,
             "cells": out, "sides": sites, "lanes": lanes, "disputed": disputed,
-            "mask": mask, "islets": islets(mask, partly_land), "tint": tint, "tint_pad": pad,
+            "mask": mask, "islets": islets(mask, partly_land), "wet": wet_squares(mask, [(c["lat"], c["lon"], c["x"], c["y"]) for c in out], lat0, south, west), "tint": tint, "tint_pad": pad,
             "harbours": {side: harbour(*sites[side]["ports"][0][1]) for side in ("a", "b")}}
 
 
@@ -913,7 +989,7 @@ def write(built):
             for kind in ("ports", "airfields"):
                 prop = side.upper() + ("Ports" if kind == "ports" else "Airfields")
                 items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["sides"][side][kind])
-                lines.append(f"            {prop} = new[] {{ {items} }},")
+                lines.append(f"            {prop} = new PlaceSite[] {{ {items} }},")
             items = ", ".join(f"new PlaceSite({cs_string(n)}, {f(p[0])}, {f(p[1])}, {i})" for n, p, i in b["sides"][side]["spots"])
             lines.append(f"            {side.upper()}BaseSpots = new PlaceSite[] {{ {items} }},")
         lines.append(f"            Lanes = new[] {{ {', '.join(map(str, b['lanes']))} }},")
@@ -930,17 +1006,24 @@ def write(built):
             lines.append(f"            {side.upper()}Harbour = new PlaceHarbour(new double[] {{ {flat(berths)} }}, {mid}, new double[] {{ {flat(anchorage)} }}),")
         lines.append(f"            MaskKm = {MASK_KM},")
         lines.append(f"            Islets = new int[] {{ {', '.join(map(str, b['islets']))} }},")
-        lines.append("            Mask = new[]")
-        lines.append("            {")
-        for row in b["mask"]:
-            lines.append(f'                "{row}",')
-        lines.append("            },")
+        lines.append(f"            Wet = new int[] {{ {', '.join(map(str, b['wet']))} }},")
+        def rle_mask(rows):
+            out_rows = []
+            for row in rows:
+                parts = []
+                i, n = 0, len(row)
+                while i < n:
+                    j = i + 1
+                    while j < n and row[j] == row[i]:
+                        j += 1
+                    cnt = j - i
+                    parts.append(f"{cnt}{row[i]}" if cnt > 1 else row[i])
+                    i = j
+                out_rows.append("".join(parts))
+            return "|".join(out_rows)
+        lines.append(f'            Mask = PlaceCells.DecodeMask("{rle_mask(b["mask"])}"),')
         lines.append(f"            TintPad = {b['tint_pad']},")
-        lines.append("            TintMask = new[]")
-        lines.append("            {")
-        for row in b["tint"]:
-            lines.append(f'                "{row}",')
-        lines.append("            },")
+        lines.append(f'            TintMask = PlaceCells.DecodeMask("{rle_mask(b["tint"])}"),')
         lines.append("        },")
     lines += ["    };", ""]
     lines.append("    /// <summary>Each bloc's distant power: its invented name and flag, from tools/nations.py.</summary>")
@@ -955,6 +1038,9 @@ def write(built):
 
 if __name__ == "__main__":
     import sys
+    # Names such as İzmir do not fit the Windows console's own encoding.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     built = []
     for p in PLACES:
         b = build(p)

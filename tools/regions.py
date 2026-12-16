@@ -301,42 +301,6 @@ REGIONS = [
         "disputed": {},
     },
     {
-        "name": "San Andrés",
-        "kind": "flashpoint",
-        "box": (11.4, -84.1, 14.8, -79.9),
-        # A rough median between Nicaragua and the San Andrés group, by hand; not the 2012 court line.
-        "divide": [(11.4, -82.5), (12.5, -82.4), (13.4, -82.15), (14.8, -82.0)],
-        "a": {"real": "Nicaragua",
-              # https://ports.marinelink.com/ports/port/el-bluff, /puerto-cabezas
-              "ports": {"Bluefields": (11.995, -83.6908), "Puerto Cabezas": (14.0226, -83.3819)}},
-        "b": {"real": "Colombia",
-              "ports": {"San Andrés": (12.5833, -81.70)}},  # https://ports.marinelink.com/ports/port/san-andres-coadz
-        # Colón to the Yucatán Channel, east of Providencia and between Quitasueño and Serrana, by hand from a general map.
-        "lanes": [[(11.4, -80.85), (12.0, -81.15), (12.6, -81.2), (13.3, -81.05), (13.8, -80.95), (14.3, -80.8), (14.8, -81.0)]],
-        # https://en.wikipedia.org/wiki/San_Andr%C3%A9s_(island), /Providencia_Island, /Quita_Sue%C3%B1o_Bank, /Serrana_Bank
-        "disputed": {"San Andrés": (12.5478, -81.7189), "Providencia": (13.3489, -81.3747),
-                     "Quitasueño Bank": (14.317, -81.167), "Serrana Bank": (14.333, -80.333)},
-    },
-    {
-        "name": "Beagle Channel",
-        "kind": "flashpoint",
-        "box": (-55.5, -68.9, -54.5, -66.2),
-        "cell_km": 8,  # the channel is about 5 km wide
-        # The channel's midline by hand, then points A and B of the 1984 Treaty of Peace and Friendship:
-        # https://en.wikipedia.org/wiki/Treaty_of_Peace_and_Friendship_of_1984_between_Chile_and_Argentina
-        "divide": [(-54.87, -68.9), (-54.87, -68.3), (-54.895, -67.6), (-54.92, -67.2), (-54.98, -66.95),
-                   (-55.1217, -66.4167), (-55.1833, -66.0783)],
-        "a": {"real": "Argentina",
-              "ports": {"Ushuaia": (-54.8095, -68.2835)}},  # https://ports.marinelink.com/ports/port/ushuaia
-        "b": {"real": "Chile",
-              "ports": {"Puerto Williams": (-54.933, -67.617)}},  # https://en.wikipedia.org/wiki/Puerto_Williams
-        # Along the channel through Ushuaia to the eastern entrance, by hand from a map.
-        "lanes": [[(-54.87, -68.9), (-54.86, -68.5), (-54.8095, -68.2835), (-54.86, -68.0), (-54.89, -67.6),
-                   (-54.91, -67.2), (-55.0, -66.6), (-55.1, -66.3)]],
-        # https://es.wikipedia.org/wiki/Isla_Picton, /Isla_Lennox, /Isla_Nueva
-        "disputed": {"Picton": (-55.0753, -66.8879), "Lennox": (-55.2358, -66.95), "Nueva": (-55.2325, -66.5786)},
-    },
-    {
         "name": "Falkland Islands",
         "kind": "flashpoint",
         "box": (-55.1, -69.7, -50.7, -57.3),
@@ -399,27 +363,6 @@ REGIONS = [
         "disputed": {},
     },
     {
-        "name": "Northern Limit Line",
-        "kind": "flashpoint",
-        "box": (36.9, 124.3, 38.9, 127.2),
-        # The line as mapped in OpenStreetMap, ways tagged "Northern Limit Line" from
-        # https://www.openstreetmap.org/way/367998876; along 38.05 N to the west, to Panmunjom to the east.
-        "divide": [(38.0528, 124.3), (38.0528, 124.6314), (38.0028, 124.8481), (37.9329, 124.853), (37.8769, 124.857),
-                   (37.7694, 124.8647), (37.6901, 124.9756), (37.6403, 125.0453), (37.5861, 125.2397), (37.652, 125.4234),
-                   (37.6847, 125.5147), (37.6931, 125.6647), (37.7175, 125.7481), (37.6611, 126.0147), (37.7153, 126.1092),
-                   (37.8432, 126.6895), (37.96, 126.665), (38.1, 127.2)],
-        "a": {"real": "North Korea",
-              # https://en.wikipedia.org/wiki/Nampo, /Haeju (towns)
-              "ports": {"Nampo": (38.7356, 125.4089), "Haeju": (38.0333, 125.7167)}},
-        "b": {"real": "South Korea",
-              "ports": {"Incheon": (37.4601, 126.6249)}},  # https://www.wikidata.org/wiki/Q16099490
-        # The Incheon approach, and the Nampo approach to the Taedong's mouth, both by hand.
-        "lanes": [[(36.95, 125.3), (37.1, 125.7), (37.25, 126.05), (37.35, 126.3), (37.3, 126.4), (37.38, 126.5), (37.45, 126.58)],
-                  [(37.3, 124.35), (37.7, 124.5), (38.2, 124.5), (38.5, 124.6), (38.65, 124.95)]],
-        # https://en.wikipedia.org/wiki/Yeonpyeongdo, /Baengnyeongdo
-        "disputed": {"Yeonpyeong": (37.6667, 125.6964), "Baengnyeong": (37.9667, 124.65)},
-    },
-    {
         "name": "Taiwan Strait",
         "kind": "flashpoint",
         "box": (22.3, 117.6, 26.4, 122.0),
@@ -479,5 +422,176 @@ REGIONS = [
         # https://www.wikidata.org/wiki/Q2232625, https://en.wikipedia.org/wiki/Southwest_Cay, https://www.wikidata.org/wiki/Q1005341
         "disputed": {"Spratly Island": (8.6447, 111.92), "Itu Aba": (10.3769, 114.3658), "Thitu": (11.0522, 114.2833),
                      "Southwest Cay": (11.4294, 114.3314), "Namyit": (10.1817, 114.36)},
+    },
+    {
+        "name": "GIUK Gap",
+        "kind": "chokepoint",
+        "box": (57.2, -23.2, 65.4, -1.0),
+        # Across the Iceland–Faroe–Shetland ridge by hand.
+        "divide": [(57.2, -16.0), (59.5, -13.0), (61.5, -10.0), (63.2, -7.0), (65.4, -4.0)],
+        "a": {"real": "United Kingdom",
+              # https://en.wikipedia.org/wiki/Scapa_Flow, /Stornoway, /Lerwick
+              "ports": {"Kirkwall": (58.9811, -2.9597), "Stornoway": (58.2094, -6.3849), "Lerwick": (60.1553, -1.1450)}},
+        "b": {"real": "Iceland",
+              # https://en.wikipedia.org/wiki/Reykjav%C3%ADk, /Keflav%C3%ADk, /Sey%C3%B0isfj%C3%B6r%C3%B0ur
+              "ports": {"Reykjavík": (64.1500, -21.9333), "Keflavík": (64.0003, -22.5624), "Seyðisfjörður": (65.2598, -14.0101)}},
+        # North Atlantic passage through the Faroe–Shetland Channel, by hand.
+        "lanes": [[(57.2, -11.5), (58.8, -9.0), (60.2, -6.5), (61.4, -4.0), (63.2, -2.5), (65.4, -1.5)]],
+        # https://en.wikipedia.org/wiki/Faroe_Islands
+        "disputed": {"Faroe Islands": (62.0107, -6.7741)},
+    },
+    {
+        "name": "North Sea",
+        "kind": "trade",
+        "box": (55.0, -3.8, 61.5, 8.2),
+        # Approximate UK–Norway median line along 1°–2° E, by hand.
+        "divide": [(55.0, 2.5), (56.5, 2.2), (58.0, 1.8), (59.5, 1.5), (61.5, 1.7)],
+        "a": {"real": "United Kingdom",
+              # https://en.wikipedia.org/wiki/Rosyth_Dockyard, /Port_of_Aberdeen, /Port_of_Leith
+              "ports": {"Rosyth": (56.0225, -3.4394), "Aberdeen": (57.1453, -2.0833), "Leith": (55.9806, -3.1778)}},
+        "b": {"real": "Norway",
+              # https://en.wikipedia.org/wiki/Haakonsvern, /Port_of_Stavanger, /Kristiansand
+              "ports": {"Bergen": (60.3913, 5.3221), "Stavanger": (58.9700, 5.7331), "Kristiansand": (58.1467, 7.9956)}},
+        # Main north–south North Sea trunk route and east–west Scotland–Norway crossing, by hand.
+        "lanes": [[(55.0, 1.5), (56.5, 1.8), (58.0, 2.0), (59.5, 2.5), (61.5, 3.0)],
+                  [(55.0, 4.5), (56.5, 4.2), (58.0, 4.0), (59.5, 4.2), (61.5, 4.5)]],
+        "disputed": {},
+    },
+    {
+        "name": "Baltic Sea",
+        "kind": "flashpoint",
+        "box": (54.2, 13.5, 59.6, 23.4),
+        # Mid-Baltic median line east of Gotland and Bornholm, by hand.
+        "divide": [(54.2, 16.5), (55.2, 17.5), (56.5, 19.2), (57.8, 19.8), (59.0, 20.5), (59.6, 21.0)],
+        "a": {"real": "Sweden",
+              # https://en.wikipedia.org/wiki/Musk%C3%B6_naval_base, /Karlskrona_Naval_Base, /Visby
+              "ports": {"Muskö": (58.9917, 18.1700), "Karlskrona": (56.1612, 15.5869), "Visby": (57.6348, 18.2948)}},
+        "b": {"real": "Soviet Union",
+              # https://en.wikipedia.org/wiki/Baltiysk, /Liep%C4%81ja, /Klaip%C4%97da
+              "ports": {"Baltiysk": (54.6444, 19.8931), "Liepāja": (56.5489, 20.9964), "Ventspils": (57.3956, 21.5414)}},
+        # Main Baltic Sea shipping trunk past Bornholm and Gotland, by hand.
+        "lanes": [[(54.8, 13.5), (55.2, 15.3), (56.0, 17.0), (57.2, 19.3), (58.5, 20.2), (59.6, 21.3)]],
+        # https://en.wikipedia.org/wiki/Gotland, /Bornholm
+        "disputed": {"Gotland": (57.5000, 18.5000), "Bornholm": (55.1333, 14.9167)},
+    },
+    {
+        "name": "Black Sea",
+        "kind": "flashpoint",
+        "box": (40.5, 28.5, 46.7, 39.0),
+        # Mid-Black Sea east–west median line between Crimea/Caucasus and Anatolia, by hand.
+        "divide": [(42.2, 28.5), (42.8, 30.5), (43.1, 33.0), (43.1, 35.5), (42.7, 38.0), (42.4, 39.0)],
+        "a": {"real": "Soviet Union",
+              # https://en.wikipedia.org/wiki/Sevastopol, /Port_of_Odesa, /Port_of_Novorossiysk
+              "ports": {"Sevastopol": (44.6167, 33.5254), "Odesa": (46.4897, 30.7497), "Novorossiysk": (44.7230, 37.7819)}},
+        "b": {"real": "Turkey",
+              # https://en.wikipedia.org/wiki/Karadeniz_Ere%C4%9Fli, /Port_of_Samsun, /Sinop,_Turkey
+              "ports": {"Ereğli": (41.2833, 31.4167), "Samsun": (41.2928, 36.3400), "Sinop": (42.0231, 35.1531)}},
+        # Bosporus to Odesa and Bosporus to Novorossiysk across the Black Sea, by hand.
+        "lanes": [[(41.25, 29.12), (42.3, 29.5), (43.6, 30.1), (45.0, 30.5), (46.4, 30.8)],
+                  [(41.25, 29.12), (42.0, 31.0), (42.8, 33.5), (43.6, 35.8), (44.6, 37.7)]],
+        # https://en.wikipedia.org/wiki/Snake_Island_(Ukraine)
+        "disputed": {"Snake Island": (45.2550, 30.2042)},
+    },
+    {
+        "name": "Gulf of Sidra",
+        "kind": "flashpoint",
+        "box": (31.0, 11.8, 38.2, 21.5),
+        # Mid-Central Mediterranean line south of Malta and Lampedusa, by hand.
+        "divide": [(34.7, 11.8), (34.6, 14.5), (34.5, 17.5), (34.4, 21.5)],
+        "a": {"real": "Italy",
+              # https://en.wikipedia.org/wiki/Port_of_Augusta, /Port_of_Catania, /Port_of_Messina
+              "ports": {"Augusta": (37.2500, 15.2170), "Catania": (37.4922, 15.0931), "Messina": (38.1938, 15.5540)}},
+        "b": {"real": "Libya",
+              # https://en.wikipedia.org/wiki/Port_of_Tripoli, /Port_of_Benghazi, /Misrata
+              "ports": {"Tripoli": (32.9000, 13.1900), "Benghazi": (32.1167, 20.0667), "Misrata": (32.3753, 15.2167)}},
+        # Strait of Sicily to Eastern Mediterranean trunk route past Malta, by hand.
+        "lanes": [[(36.3, 11.8), (35.9, 13.8), (35.5, 15.8), (35.1, 18.5), (34.8, 21.5)]],
+        # https://en.wikipedia.org/wiki/Lampedusa
+        "disputed": {"Lampedusa": (35.5150, 12.5800)},
+    },
+    {
+        "name": "Sea of Japan",
+        "kind": "flashpoint",
+        "box": (35.2, 129.5, 43.5, 140.5),
+        # Central Sea of Japan median line, by hand.
+        "divide": [(37.5, 129.5), (38.5, 131.5), (39.5, 134.0), (40.8, 136.5), (42.5, 138.8), (43.5, 139.8)],
+        "a": {"real": "Soviet Union",
+              # https://en.wikipedia.org/wiki/Vladivostok, /Port_of_Nakhodka
+              "ports": {"Vladivostok": (43.1155, 131.8855), "Nakhodka": (42.8138, 132.8935)}},
+        "b": {"real": "Japan",
+              # https://en.wikipedia.org/wiki/Maizuru_Naval_District, /Port_of_Niigata, /Kanazawa
+              "ports": {"Maizuru": (35.4744, 135.3881), "Niigata": (37.9533, 139.0706), "Kanazawa": (36.6114, 136.6056)}},
+        # Korea Strait to Tsugaru Strait through the Sea of Japan, by hand.
+        "lanes": [[(35.2, 130.5), (36.8, 132.5), (38.5, 135.0), (40.2, 137.8), (41.5, 140.2)]],
+        # https://en.wikipedia.org/wiki/Liancourt_Rocks, /Ulleungdo
+        "disputed": {"Liancourt Rocks": (37.2422, 131.8669), "Ulleungdo": (37.5000, 130.8667)},
+    },
+    {
+        "name": "East China Sea",
+        "kind": "flashpoint",
+        "box": (25.5, 119.5, 32.0, 129.5),
+        # Approximate median line between the Chinese mainland and the Ryukyu Islands, by hand.
+        "divide": [(25.5, 122.8), (27.0, 124.2), (28.5, 125.5), (30.0, 126.5), (32.0, 127.5)],
+        "a": {"real": "China",
+              # https://en.wikipedia.org/wiki/Zhoushan, /Port_of_Ningbo-Zhoushan, /Port_of_Shanghai
+              "ports": {"Zhoushan": (30.0100, 122.1000), "Ningbo": (29.9600, 121.7200), "Shanghai": (31.3800, 121.5000)}},
+        "b": {"real": "Japan",
+              # https://en.wikipedia.org/wiki/White_Beach_Naval_Facility, /Port_of_Naha, /Amami_%C5%8Cshima
+              "ports": {"White Beach": (26.2981, 127.9161), "Naha": (26.2167, 127.6667), "Naze": (28.3781, 129.4939)}},
+        # Shanghai/Taiwan Strait to Japan and Korea across the East China Sea, by hand.
+        "lanes": [[(25.5, 121.5), (27.2, 123.0), (29.0, 124.8), (30.5, 126.5), (32.0, 128.2)]],
+        # https://en.wikipedia.org/wiki/Senkaku_Islands
+        "disputed": {"Senkaku Islands": (25.7447, 123.4750)},
+    },
+    {
+        "name": "Yellow Sea",
+        "kind": "trade",
+        "box": (33.0, 119.0, 39.2, 127.5),
+        # Central Yellow Sea median line, by hand.
+        "divide": [(33.0, 124.0), (34.5, 123.8), (36.0, 123.6), (37.5, 123.8), (39.2, 124.2)],
+        "a": {"real": "China",
+              # https://en.wikipedia.org/wiki/Port_of_Qingdao, /Port_of_Dalian, /Yantai
+              "ports": {"Qingdao": (36.0667, 120.3167), "Dalian": (38.9200, 121.6500), "Yantai": (37.5500, 121.3900)}},
+        "b": {"real": "South Korea",
+              # https://en.wikipedia.org/wiki/Mokpo, /Port_of_Incheon, /Jeju_City
+              "ports": {"Mokpo": (34.7700, 126.3800), "Incheon": (37.4601, 126.6249), "Jeju": (33.5269, 126.5397)}},
+        # Southern Yellow Sea approach north to Bohai and Incheon, by hand.
+        "lanes": [[(33.0, 123.5), (34.8, 123.2), (36.5, 123.0), (38.0, 122.4), (38.8, 121.5)],
+                  [(33.0, 125.0), (34.5, 125.3), (36.0, 125.5), (37.2, 126.1), (37.45, 126.58)]],
+        # https://en.wikipedia.org/wiki/Baengnyeongdo
+        "disputed": {"Baengnyeong": (37.9667, 124.6500)},
+    },
+    {
+        "name": "Arabian Sea",
+        "kind": "trade",
+        "box": (18.5, 62.0, 25.6, 73.2),
+        # Sir Creek border and median line southwest into the Arabian Sea, by hand.
+        "divide": [(25.6, 70.0), (24.4, 68.8), (23.7, 68.1), (22.5, 67.2), (20.8, 65.8), (18.5, 64.0)],
+        "a": {"real": "Pakistan",
+              # https://en.wikipedia.org/wiki/Port_of_Karachi, /Gwadar_Port, /Port_Qasim
+              "ports": {"Karachi": (24.8400, 66.9800), "Gwadar": (25.1200, 62.3300), "Port Qasim": (24.7800, 67.3500)}},
+        "b": {"real": "India",
+              # https://en.wikipedia.org/wiki/Mumbai_Port, /Okha,_India, /Kandla_Port
+              "ports": {"Mumbai": (18.9200, 72.8400), "Okha": (22.4700, 69.0800), "Kandla": (23.0000, 70.2200)}},
+        # Gulf of Oman tanker route southeast across the Arabian Sea towards India and Asia, by hand.
+        "lanes": [[(24.2, 62.0), (23.2, 64.5), (21.8, 67.0), (20.2, 69.5), (18.5, 71.5)]],
+        "disputed": {},
+    },
+    {
+        "name": "Coral Sea",
+        "kind": "archipelago",
+        "box": (-19.4, 145.0, -9.2, 154.5),
+        # Coral Sea median line south of New Guinea and the Louisiades, by hand.
+        "divide": [(-12.5, 145.0), (-13.2, 147.5), (-13.8, 150.5), (-14.5, 153.0), (-15.0, 154.5)],
+        "a": {"real": "Australia",
+              # https://en.wikipedia.org/wiki/HMAS_Cairns_(naval_base), /Port_of_Townsville
+              "ports": {"Cairns": (-16.9300, 145.7800), "Townsville": (-19.2500, 146.8300)}},
+        "b": {"real": "Papua New Guinea",
+              # https://en.wikipedia.org/wiki/Port_Moresby, /Alotau
+              "ports": {"Port Moresby": (-9.4700, 147.1500), "Alotau": (-10.3150, 150.4570)}},
+        # Coral Sea route from Queensland north past the Louisiade Archipelago, by hand.
+        "lanes": [[(-19.4, 149.5), (-17.5, 150.5), (-15.0, 151.8), (-12.5, 153.2), (-9.2, 154.2)]],
+        # https://en.wikipedia.org/wiki/Tagula_Island, /Willis_Island_(Coral_Sea)
+        "disputed": {"Tagula": (-11.4833, 153.4333), "Willis Island": (-16.2881, 149.9650)},
     },
 ]
