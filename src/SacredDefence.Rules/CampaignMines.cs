@@ -101,9 +101,9 @@ public partial class Campaign
         1 - Math.Exp(-f.LaneMines * beamM / 1000 / Tuning.SweptLaneWidthKm);
 
     /// <summary>The chance a ship of this beam entering an area hits one of a side's mines there.</summary>
-    public double MineHitChance(Side owner, int area, double beamM)
+    public double MineHitChance(Side owner, int area, double beamM, bool knownOnly = false)
     {
-        double lane = FieldsOf(owner).Where(f => f.Sectors.Contains(area)).Sum(f => f.LaneMines)
+        double lane = FieldsOf(owner).Where(f => f.Sectors.Contains(area) && (f.Known || !knownOnly)).Sum(f => f.LaneMines)
                       + (owner == Player && area == imaginedArea ? imaginedLaneMines : 0);
         return 1 - Math.Exp(-lane * beamM / 1000 / Tuning.SweptLaneWidthKm);
     }
@@ -158,11 +158,34 @@ public partial class Campaign
     }
 
     /// <summary>
+    /// The ships a computer's side sends to lay its mines: only as many as lay all it has in Tuning.MineLayingTrips trips,
+    /// and none without mines. Those with mines aboard come first, then minesweepers, then boats, then larger warships,
+    /// and submarines last, so the ships worth most on patrol stay there.
+    /// </summary>
+    internal List<Unit> MinelayersFor(Side side)
+    {
+        var able = side.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft);
+        if (!Scenario.SpareMinelayers) return able.ToList();
+        static int Rank(Unit u) => u.MinesAboard > 0 ? 0 : u.Item.Kind switch { "sweeper" => 1, "boat" => 2, "frigate" => 3, "destroyer" => 4, "cruiser" => 5, _ => 6 };
+        double left = side.MinesInStock + side.Afloat.Sum(u => u.MinesAboard);
+        var chosen = new List<Unit>();
+        foreach (var u in able.Where(u => CanSail(u) && u.Crew != Crew.Reserve).OrderBy(Rank).ThenByDescending(u => u.Item.MineLoad).ThenBy(u => u.Id))
+        {
+            if (left <= 0) break;
+            chosen.Add(u);
+            left -= u.Item.MineLoad * Tuning.MineLayingTrips;
+        }
+        return chosen;
+    }
+
+    /// <summary>
     /// Minelayers assigned to a minefield shuttle while mines are in store: they embark mines at their home port, sail to
-    /// the field's middle, lay them, and come back for more. When the store is empty they return to their stations.
+    /// the field's middle, lay them, and come back for more. When the store is empty they return to their stations, and a
+    /// computer defender's go back to its other forces.
     /// </summary>
     void MinelayingOrders()
     {
+        var done = new List<Unit>();
         foreach (var side in new[] { Player, Neighbour })
             foreach (var u in side.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft && !u.Refuelling))
             {
@@ -177,6 +200,7 @@ public partial class Campaign
                 {
                     if (u.MineTarget >= 0) { u.Destination = u.Station; (u.GoX, u.GoY) = (double.NaN, double.NaN); }
                     u.MineTarget = -1;
+                    if (side == Player && ComputerDefends && Scenario.SpareMinelayers) done.Add(u);
                     continue;
                 }
                 if (u.MinesAboard == 0)
@@ -199,6 +223,7 @@ public partial class Campaign
                 u.Destination = Theatre.AreaAt(cx, cy);
                 (u.GoX, u.GoY) = (cx, cy);
             }
+        if (done.Count > 0) defender.DoneLaying(this, done);
     }
 
     /// <summary>Ships inside their field, or at its middle, with mines aboard lay them.</summary>
@@ -250,6 +275,11 @@ public partial class Campaign
     void MineCheck(Side side, Unit u, PatrolZone f)
     {
         if (rng.NextDouble() >= FieldHitChance(f, u.Item.BeamM)) return;
+        HitMine(side, u, f);
+    }
+
+    void HitMine(Side side, Unit u, PatrolZone f)
+    {
         f.Mines = Math.Max(0, f.Mines - 1);
         f.LaneMines = Math.Max(0, f.LaneMines - 1);
         f.Known = true;
@@ -257,11 +287,11 @@ public partial class Campaign
         if (played != null && played.Contains(u) && !jumping)
         {
             TacticalMineHits.Add((u, f));
-            Say(side == Human ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}." : $"An enemy ship hits a mine in {f.Name}.", LogKind.Battle, u.Zone);
+            Say(side == Human ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}." : $"An enemy ship hits a mine in {f.Name}.", LogKind.War, u.Zone);
             return;
         }
         MineDamage(side, u);
-        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)} and sinks." : $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}.", LogKind.Battle, u.Zone);
+        Say(u.Sunk ? $"{u.Name} hits a mine in {Theatre.InText(u.Zone)} and sinks." : $"{u.Name} hits a mine in {Theatre.InText(u.Zone)}.", LogKind.War, u.Zone);
     }
 
     /// <summary>A mine's damage to a ship: Tuning.MineWarhead. The rules decide mine hits, as the game's mines are only
@@ -275,16 +305,38 @@ public partial class Campaign
         side.ValueLost += u.BookValue;
     }
 
-    /// <summary>Sweepers clear the lane through the enemy fields they are in, a share of a day's work each step. A field
-    /// being swept is known to the sweeping side.</summary>
+    /// <summary>Whether a sweeper is a modern sonar minehunter (higher daily sweep rate, lower magnetic/influence risk).</summary>
+    static bool IsMinehunter(Item i)
+    {
+        string k = (i.Key + " " + i.Name).ToLowerInvariant();
+        return k.Contains("hunt") || k.Contains("tripartite") || k.Contains("sonya")
+            || k.Contains("avenger") || k.Contains("lerici") || k.Contains("alkmaar") || i.SonarActiveKm >= 2;
+    }
+
+    /// <summary>Sweepers clear the lane through the enemy fields they are in, a share of a day's work each step.
+    /// Minehunters clear ~7 mines/day vs ~4.5/day for older mechanical/influence sweepers, and face a low daily
+    /// operational attrition rate (3% of FieldHitChance/day for GRP/wooden hunters, 8% for steel sweepers).</summary>
     void Sweep(double share)
     {
+        if (Rough) return;
         foreach (var (owner, f) in Minefields.ToList())
         {
-            int sweepers = Enemy(owner).Afloat.Count(s => s.Item.IsSweeper && (Inside(f, s.X, s.Y) || f.Sectors.Contains(s.Zone)));
-            if (sweepers == 0 || f.LaneMines <= 0) continue;
+            var sweeperSide = Enemy(owner);
+            var active = sweeperSide.Afloat.Where(s => s.Item.IsSweeper && !s.Sunk && (Inside(f, s.X, s.Y) || f.Sectors.Contains(s.Zone))).ToList();
+            if (active.Count == 0 || f.LaneMines <= 0) continue;
             f.Known = true;
-            double cleared = Math.Min(f.LaneMines, sweepers * Tuning.SweptPerDay * share);
+            double danger = f.Sectors.Count == 0 ? 0 : f.Sectors.Max(a => Threat(owner, sweeperSide, a));
+            double suppress = Math.Exp(-danger / Tuning.ControlThreat);
+            double dailyCapacity = 0;
+            foreach (var s in active)
+            {
+                bool hunter = IsMinehunter(s.Item);
+                dailyCapacity += (hunter ? 7.0 : Tuning.SweptPerDay) * s.Readiness;
+                // Daily operational attrition (direct HitMine call — no double-roll!).
+                double risk = FieldHitChance(f, s.Item.BeamM) * (hunter ? 0.03 : 0.08) * share;
+                if (risk > 0 && rng.NextDouble() < risk) HitMine(sweeperSide, s, f);
+            }
+            double cleared = Math.Min(f.LaneMines, dailyCapacity * share * suppress);
             f.LaneMines -= cleared;
             f.Mines = Math.Max(0, f.Mines - cleared);
         }
@@ -332,9 +384,17 @@ public partial class Campaign
             for (int i = 1; i < pts.Length; i++)
             {
                 double ex = pts[i].x - pts[i - 1].x, ey = pts[i].y - pts[i - 1].y;
-                int samples = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(ex * ex + ey * ey) / 0.5));
-                if (!Enumerable.Range(0, samples + 1).Any(k => Inside(f, pts[i - 1].x + ex * k / samples, pts[i - 1].y + ey * k / samples)))
-                    continue;
+                double len = Math.Sqrt(ex * ex + ey * ey);
+                // 5 nm shipping corridor (+/- 2.5 nm = 4.63 km perpendicular to lane centerline).
+                double nx = len > 1e-6 ? -ey / len * 4.63 : 0, ny = len > 1e-6 ? ex / len * 4.63 : 0;
+                int samples = Math.Max(1, (int)Math.Ceiling(len / 0.5));
+                bool hit = false;
+                for (int k = 0; k <= samples && !hit; k++)
+                {
+                    double px = pts[i - 1].x + ex * k / samples, py = pts[i - 1].y + ey * k / samples;
+                    hit = Inside(f, px, py) || Inside(f, px + nx, py + ny) || Inside(f, px - nx, py - ny);
+                }
+                if (!hit) continue;
                 perDay += lane.PerDay;
                 if (lane.PerDay > busiest) (busiest, dx, dy) = (lane.PerDay, ex, ey);
                 break;
@@ -398,7 +458,7 @@ public partial class Campaign
                 Say(side == Human ? $"{Plural(here, "merchant ship")} hit mines in {f.Name}." : $"{Plural(here, "merchant ship")} hit mines in {Theatre.InText(area)}.",
                     LogKind.War, area);
             }
-            MerchantHit(side, hits);
+            MerchantHit(side, Trade.Through, hits);
             double declared = TradeLostTo(side, declaredOnly: true);
             if (declared > 0) Blame(side, declared * Tuning.MiningIllwillPerDay);
         }
@@ -438,7 +498,7 @@ public partial class Campaign
     void ComputerLaysMines()
     {
         if (PlayAttacker || Neighbour.MinesInStock <= 0 || FieldsOf(Neighbour).Any()) return;
-        var layers = Neighbour.Afloat.Where(u => u.Item.MineLoad > 0 && !u.Item.IsAircraft).ToList();
+        var layers = MinelayersFor(Neighbour);
         if (layers.Count == 0) return;
         int area = Theatre.Route(PlanArea, Theatre.DefenderPort).Where(CanMine).DefaultIfEmpty(-1).First();
         if (area < 0 || NewMinefield(Neighbour, SquareIn(area), null, out int id, new List<int> { area }) != null) return;

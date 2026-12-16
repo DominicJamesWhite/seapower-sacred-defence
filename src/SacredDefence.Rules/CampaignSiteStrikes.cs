@@ -150,9 +150,21 @@ public partial class Campaign
     /// that could be warned.</summary>
     readonly Dictionary<Site, int> liveAirRaids = new();
 
-    /// <summary>The human's sites the computer's aircraft are raiding now in the tactical view.</summary>
-    public IEnumerable<Site> SitesUnderAirRaid() =>
-        Phase == Phase.War ? liveAirRaids.Where(r => r.Value >= WarMinute && MayAttackSite(Computer, r.Key)).Select(r => r.Key).ToList() : new List<Site>();
+    /// <summary>The enemy's sites that a side run by the computer is raiding by air now in the tactical view.</summary>
+    public IEnumerable<Site> SitesUnderAirRaid(Side side) =>
+        Phase == Phase.War ? liveAirRaids.Where(r => r.Value >= WarMinute && MayAttackSite(side, r.Key)).Select(r => r.Key).ToList() : new List<Site>();
+
+    /// <summary>In a watched campaign, the defender's own commander of raids: the war minute of its next, its boldness, and
+    /// its dice, so the attacker's draws are not shifted.</summary>
+    int watchedRaidFrom = -1;
+    double watchedBoldness;
+    Random watchedDice;
+
+    void DrawWatchedAdmiral()
+    {
+        watchedDice = new Random(unchecked(Seed * 40692 ^ 0x2c9d7));
+        watchedBoldness = watchedDice.NextDouble();
+    }
 
     /// <summary>
     /// Each step of war: the human's raid orders end once the ship has other orders or the site is destroyed. In a time
@@ -187,20 +199,19 @@ public partial class Campaign
     double RaidGetsThrough(Site s, int planes, double fromX, double fromY, double seen = 1)
     {
         if (planes <= 0) return 1;
-        double fighters = AirSurvival(planes, Computer, s.Owner, Theatre.AreaAt(s.X, s.Y));
+        double fighters = AirSurvival(planes, Enemy(s.Owner), s.Owner, Theatre.AreaAt(s.X, s.Y), Seen(Enemy(s.Owner), Theatre.AreaAt(s.X, s.Y)));
         double kills = DefendersOnPath(s, fromX, fromY).Sum(d =>
             Math.Min(d.RoundsOf(WeaponClass.AntiAir), (d.Item.LoadOf(WeaponClass.AntiAir) >= Tuning.LargeMagazine ? Tuning.SamChannelsLarge : Tuning.SamChannelsSmall)
                                                        * Tuning.SamsPerAircraft) * Tuning.SamKillAircraftChance * d.Readiness) * seen;
-        return fighters * Math.Max(0, 1 - kills / planes);
+        return fighters * Math.Exp(-kills / Math.Max(1, planes * fighters));
     }
 
     /// <summary>The error of the computer's staff in judging a site's cover, drawn once for each raid it plans: a
     /// log-normal factor with the spread of Tuning.NeighbourIntelError, the same error it plans the war with. It uses
-    /// the admiral's dice, so the campaign's other draws are not shifted.</summary>
-    double RaidCoverError()
+    /// its admiral's dice, so the campaign's other draws are not shifted.</summary>
+    double RaidCoverError(Random dice)
     {
-        if (staffDice == null) DrawAdmiral();
-        double u1 = 1 - staffDice.NextDouble(), u2 = staffDice.NextDouble();
+        double u1 = 1 - dice.NextDouble(), u2 = dice.NextDouble();
         return Math.Exp(Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2) * Tuning.NeighbourIntelError);
     }
 
@@ -216,9 +227,13 @@ public partial class Campaign
             if (siteRaidCeasefires != Ceasefires)
             {
                 siteRaidCeasefires = Ceasefires;
-                siteRaidFrom = -1;
+                siteRaidFrom = watchedRaidFrom = -1;
             }
-            if (WarMinute % 60 == 0) SiteRaidOrders();
+            if (WarMinute % 60 == 0)
+            {
+                SiteRaidOrders(Computer);
+                if (Spectate) SiteRaidOrders(Human);
+            }
             RaidsStep();
         }
         else if (Phase == Phase.Ceasefire)
@@ -235,7 +250,8 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// Every hour of war, the computer's raids on the human's sites:
+    /// Every hour of war, the raids on its enemy's sites of a side the computer runs: the human's opponent, and in a
+    /// watched campaign the defender too, on the same terms as a computer defender:
     /// <list type="bullet">
     /// <item>Each raid waits at home until it sets out. Its aircraft then fly at the site, with escorts if there are
     /// fighters to spare, and its ships sail to their launch point. The game fires. In the tactical view the game flies the
@@ -243,26 +259,29 @@ public partial class Campaign
     /// <item>The ships turn for home as other raids do: at a loss of strength, fuel or weapons, a while after reaching their
     /// point, after Tuning.OperationHours, or once the site is destroyed or no longer open.</item>
     /// <item>With no raid on a site planned or out, once the gap its boldness sets has passed, it plans one against the
-    /// human's open site most worth it that it has aircraft or ships to hit and reach: its value left, times the share of
+    /// enemy's open site most worth it that it has aircraft or ships to hit and reach: its value left, times the share of
     /// a raid's aircraft it expects to get past the site's defences, with its staff's error (RaidGetsThrough). Ships go from those free in port,
     /// as for other raids, and missile boats from wherever they are. Only an attacker sends ships: the computer defender
     /// keeps its ships for its own waters.</item>
     /// </list>
     /// </summary>
-    void SiteRaidOrders()
+    void SiteRaidOrders(Side computer)
     {
+        bool watched = computer != Computer;
         if (staffDice == null) DrawAdmiral();
-        var computer = Computer;
-        foreach (var o in Operations.Where(o => o.Kind == OperationKind.SiteRaid).ToList()) RunSiteRaid(o);
+        if (watched && watchedDice == null) DrawWatchedAdmiral();
+        foreach (var o in Operations.Where(o => o.Kind == OperationKind.SiteRaid && o.By == computer).ToList()) RunSiteRaid(o);
 
-        double gap = 60 * Between(Tuning.SiteRaidGapHours.most, Tuning.SiteRaidGapHours.least, Boldness);
-        if (siteRaidFrom < 0) siteRaidFrom = WarMinute + (int)(gap / 2);
-        if (WarMinute < siteRaidFrom || Operations.Any(o => o.Kind == OperationKind.SiteRaid)) return;
+        double gap = 60 * Between(Tuning.SiteRaidGapHours.most, Tuning.SiteRaidGapHours.least, watched ? watchedBoldness : Boldness);
+        ref int next = ref siteRaidFrom;
+        if (watched) next = ref watchedRaidFrom;
+        if (next < 0) next = WarMinute + (int)(gap / 2);
+        if (WarMinute < next || Operations.Any(o => o.Kind == OperationKind.SiteRaid && o.By == computer)) return;
         var (hx, hy) = Theatre.Middle(HomePort(computer));
         // Its staff judge the sites' cover with an error drawn for this plan, so a site whose cover moved in late can catch
         // a raid that expected it to be bare.
-        double seen = RaidCoverError();
-        var targets = SitesOf(Human).Where(s => MayAttackSite(computer, s) && s.Health >= Tuning.SiteRaidLeastHealth)
+        double seen = RaidCoverError(watched ? watchedDice : staffDice);
+        var targets = SitesOf(Enemy(computer)).Where(s => MayAttackSite(computer, s) && s.Health >= Tuning.SiteRaidLeastHealth)
             .OrderByDescending(s => s.Value * s.Health * RaidGetsThrough(s, Tuning.SiteRaidPlanes, hx, hy, seen)).ThenBy(s => s.Id).ToList();
         if (targets.Count == 0) return;
 
@@ -290,22 +309,22 @@ public partial class Campaign
             if (point is (double px, double py) && Reachable(Theatre.AreaAt(px, py)))
             {
                 double room = spare;
-                ships = Take(able.Where(u => HasFuelFor(u, Theatre.AreaAt(px, py))), Tuning.RaidShips, ref room);
+                ships = Take(able.Where(u => HasFuelFor(u, Theatre.AreaAt(px, py))), ConceptOf(computer).RaidShips, ref room);
                 // A raid by sea needs two ships at least, as other raids do.
                 if (ships.Count < 2) ships.Clear();
             }
             if (planes.Count == 0 && ships.Count == 0) continue;
-            PlanSiteRaid(s, ships, planes, point);
-            siteRaidFrom = WarMinute + (int)gap;
+            PlanSiteRaid(computer, s, ships, planes, point);
+            next = WarMinute + (int)gap;
             return;
         }
     }
 
-    void PlanSiteRaid(Site s, List<Unit> ships, List<Unit> planes, (double x, double y)? point)
+    void PlanSiteRaid(Side by, Site s, List<Unit> ships, List<Unit> planes, (double x, double y)? point)
     {
         var o = new Operation
         {
-            Kind = OperationKind.SiteRaid, Site = s, Ships = ships, Planes = planes, Began = WarMinute,
+            Kind = OperationKind.SiteRaid, By = by, Site = s, Ships = ships, Planes = planes, Began = WarMinute,
             Sails = WarMinute + Tuning.SiteRaidPrepareHours * 60, Target = Theatre.AreaAt(s.X, s.Y),
         };
         if (ships.Count > 0 && point is (double x, double y))
@@ -317,7 +336,7 @@ public partial class Campaign
         foreach (var u in ships)
         {
             LeaveGroup(u);
-            Send(u, HomePort(Computer));
+            Send(u, HomePort(by));
             sortie.Remove(u);
         }
         DrawWarnings(o, o.Sails + (int)(60 * SiteRaidHours(o)));
@@ -330,13 +349,13 @@ public partial class Campaign
         double hours = double.MaxValue;
         if (o.Planes.Count > 0)
         {
-            var (bx, by) = Theatre.Middle(HomePort(Computer));
+            var (bx, by) = Theatre.Middle(HomePort(o.By));
             double knots = o.Planes.Min(u => u.Item.CruiseKnots > 0 ? u.Item.CruiseKnots : Tuning.TypicalTransitKnots);
             hours = KmTo(bx, by, o.Site) / (knots * Tuning.KmPerNauticalMile);
         }
         if (o.Ships.Count > 0 && !double.IsNaN(o.LaunchX))
         {
-            var (hx, hy) = Theatre.Middle(HomePort(Computer));
+            var (hx, hy) = Theatre.Middle(HomePort(o.By));
             double km = Theatre.Nav()?.KmBySea(o.LaunchX, o.LaunchY, hx, hy) ?? Math.Sqrt(Math.Pow(o.LaunchX - hx, 2) + Math.Pow(o.LaunchY - hy, 2));
             hours = Math.Min(hours, km / (o.Ships.Min(OwnKnots) * Tuning.KmPerNauticalMile));
         }
@@ -346,7 +365,7 @@ public partial class Campaign
     /// <summary>One hour of a raid on a site: it waits, sets out, runs, turns for home or ends.</summary>
     void RunSiteRaid(Operation o)
     {
-        var computer = Computer;
+        var computer = o.By;
         int home = HomePort(computer);
         o.Ships.RemoveAll(u => u.Retired);
         o.Planes.RemoveAll(u => u.Sunk || u.Retired);
@@ -406,11 +425,11 @@ public partial class Campaign
     /// <summary>Why a raid on a site turns for home now, or null.</summary>
     string SiteRaidTurns(Operation o, List<Unit> left)
     {
-        if (o.Site.Destroyed || !MayAttackSite(Computer, o.Site)) return "done";
+        if (o.Site.Destroyed || !MayAttackSite(o.By, o.Site)) return "done";
         double full = o.Ships.Sum(u => u.HitPoints);
         if (left.Sum(u => u.HitPoints - u.Damage) < Tuning.RaidBreakOff * full) return "strength";
         if (left.Any(u => u.Refuelling)) return "fuel";
-        if (left.Average(WeaponsLeft) < Tuning.RaidWeapons) return "weapons";
+        if (left.Average(MainWeaponsLeft) < Tuning.RaidWeapons) return "weapons";
         if (o.Reached < 0 && left.Any(u => InReach(u, o.Site))) o.Reached = WarMinute;
         if (o.Reached >= 0 && WarMinute - o.Reached >= Tuning.RaidStayHours * 60) return "time";
         return WarMinute - o.Sails >= Tuning.OperationHours * 60 ? "late" : null;

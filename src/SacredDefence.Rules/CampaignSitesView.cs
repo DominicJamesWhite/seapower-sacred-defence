@@ -118,7 +118,7 @@ public partial class Campaign
         cover.AirDefence = defenders.Where(u => u.Item.IsSamSite).ToList();
         cover.Ships = defenders.Where(u => u.Item.IsSurface).ToList();
         var bases = new Dictionary<int, int>();
-        foreach (var u in s.Owner.Afloat.Where(u => u.Item.Kind == "fighter" && u.Crew != Crew.None && u.Crew != Crew.Reserve))
+        foreach (var u in s.Owner.Afloat.Where(u => u.Item.IsAircraft && u.Item.LoadOf(WeaponClass.AntiAir) > 0 && u.Crew != Crew.None && u.Crew != Crew.Reserve))
         {
             var reach = AirBases(s.Owner, u).Where(b => Math.Sqrt(Math.Pow(Theatre.Areas[b].X - s.X, 2) + Math.Pow(Theatre.Areas[b].Y - s.Y, 2)) <= u.Item.RadiusKm).ToList();
             if (reach.Count > 0) bases[reach[0]] = bases.GetValueOrDefault(reach[0]) + 1;

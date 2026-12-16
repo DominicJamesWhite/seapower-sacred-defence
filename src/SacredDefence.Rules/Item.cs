@@ -43,6 +43,11 @@ public class Item
     public Dictionary<WeaponClass, double> RangeKm = new Dictionary<WeaponClass, double>();
     /// <summary>Range of its longest radar that can see ships, in km, as the game gives it. 0 if it has none.</summary>
     public double SurfaceRadarKm;
+    /// <summary>How far its radars see a submarine's raised mast in a calm sea, in km: the game's radar equation against
+    /// the game's echo of 0.01 m² for a mast, for radars the game lets see periscopes. 0 if it has none.</summary>
+    public double MastRadarKm;
+    /// <summary>A diesel-electric submarine's battery, as the game gives it. Null for a vessel with none.</summary>
+    public BatteryFigures Battery;
     /// <summary>The longest active or passive range of the unit's sonars, in km, from the game's sensors.ini.</summary>
     public double SonarKm;
     /// <summary>The longest seeker range of its anti-ship missiles, in km, from the game's weapon files. 0 for bombs only.</summary>
@@ -68,13 +73,71 @@ public class Item
     public double BeamM;
     /// <summary>For a land unit, the game's damage points: the warhead power that destroys it. 0 for others.</summary>
     public double DamagePoints;
+    /// <summary>For a land unit, how far its game model reaches from its middle, in metres: one launcher of a battery the
+    /// mod lays out piece by piece. 0 for others.</summary>
+    public double FootprintM;
+    /// <summary>For an airfield, the most aircraft the game lets it hold. It drops any more.</summary>
+    public int AirCapacity;
+    /// <summary>For an aircraft type, the game's own squadrons of it: each one's key in the game, which sets its markings, and
+    /// its name. Those of the type's own nation come first.</summary>
+    public List<(string key, string name)> Squadrons = new List<(string, string)>();
+    /// <summary>The game's key for aircraft of the type in no named squadron.</summary>
+    public string PlainSquadron = "Squadron1";
     /// <summary>People it needs: its crew, and for an aircraft its ground crew too.</summary>
     public int Crew;
+    /// <summary>A submarine's speed on station, in knots: Tuning.DieselStationKnots for a diesel boat, where it snorkels
+    /// least, otherwise Tuning.SubQuietKnots.</summary>
+    public double QuietKnots => !Nuclear && Battery != null ? Tuning.DieselStationKnots : Tuning.SubQuietKnots;
     /// <summary>Yearly cost to run with a full crew at a rich country's pay, in millions of today's dollars, and how much of
     /// that is pay.</summary>
     public double RunningCost, Pay;
     /// <summary>Yearly cost to run for a side whose pay is this share of a rich country's. See Side.PayLevel.</summary>
     public double RunningCostAt(double payLevel) => RunningCost - Pay * (1 - payLevel);
+    /// <summary>Yearly cost to run one of an age: Tuning.AgeRunningGrowth more or less for each year past or short of half
+    /// its life.</summary>
+    public double RunningCostAt(double payLevel, double ageYears) =>
+        RunningCostAt(payLevel) * Math.Pow(1 + Tuning.AgeRunningGrowth, ageYears - Campaign.ServiceLifeYears(this) / 2);
+    /// <summary>The readiness one of an age can reach: Tuning.OldReadinessLossPerYear less for each year past its life.</summary>
+    public double ReadinessAt(double ageYears) =>
+        Math.Max(0, 1 - Tuning.OldReadinessLossPerYear * Math.Max(0, ageYears - Campaign.ServiceLifeYears(this)));
+    /// <summary>
+    /// The service one of an age has left, as a share of a new one's, with each year discounted at
+    /// Tuning.ServiceDiscountRate: (1 - e^(-r × years left)) ÷ (1 - e^(-r × life)). Years left come from a Weibull
+    /// survival curve with mean equal to the class's life and shape Tuning.RetirementShape, so an old unit still has a few
+    /// years and the share never reaches zero.
+    /// </summary>
+    public double ServiceLeftAt(double ageYears)
+    {
+        double life = Campaign.ServiceLifeYears(this), r = Tuning.ServiceDiscountRate;
+        return (1 - Math.Exp(-r * YearsLeftAt(ageYears, life))) / (1 - Math.Exp(-r * life));
+    }
+
+    /// <summary>Expected years left for a unit of an age on a Weibull curve of mean life: the area under the survival
+    /// curve past its age, over the share that survive to it.</summary>
+    static double YearsLeftAt(double age, double life)
+    {
+        double k = Tuning.RetirementShape, scale = life / Gamma(1 + 1 / k), a = Math.Pow(age / scale, k);
+        // S(age + u) ÷ S(age) by Simpson's rule out to 10 scales, where it is too small to matter.
+        const int steps = 400;
+        double h = 10 * scale / steps, sum = 0;
+        for (int j = 0; j <= steps; j++)
+        {
+            double f = Math.Exp(a - Math.Pow((age + j * h) / scale, k));
+            sum += f * (j == 0 || j == steps ? 1 : j % 2 == 1 ? 4 : 2);
+        }
+        return sum * h / 3;
+    }
+
+    /// <summary>The gamma function, by Lanczos's approximation.</summary>
+    static double Gamma(double x)
+    {
+        double[] g = { 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+                       12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7 };
+        x -= 1;
+        double sum = 0.99999999999980993, t = x + 7.5;
+        for (int j = 0; j < g.Length; j++) sum += g[j] / (x + j + 1);
+        return Math.Sqrt(2 * Math.PI) * Math.Pow(t, x + 0.5) * Math.Exp(-t) * sum;
+    }
     /// <summary>Days it can stay away from port without supply, for a ship whose fuel is not counted.</summary>
     public double EnduranceDays;
     /// <summary>For a surface ship: published ranges in nautical miles at set speeds in knots, slowest first. Empty for
@@ -123,24 +186,88 @@ public class Item
     public int Stick;
     /// <summary>A vessel driven by a reactor, from its game file.</summary>
     public bool Nuclear;
-    /// <summary>Whether any buyer can have it. False for nuclear-powered vessels: none was exported between 1960 and
-    /// 1985. The catalogue files leave out items not for sale.</summary>
-    public bool ForSale = true;
 
-    public bool IsSubmarine => Kind == "submarine";
+    /// <summary>
+    /// Hours a diesel-electric submarine runs on a full battery at that speed, as Sea Power drains it
+    /// (Submarine.updateCurrentPowerSystemInUse): range in nautical miles = capacity ÷ speed × top speed ×
+    /// (top speed ÷ speed)^(1 ÷ discharge rate) ÷ 1000, over the speed, with the speed rounded to a whole knot. A Kobben
+    /// runs 1.2 hours at 17 knots, 57 hours at 4 and 368 at 2. Infinite for a vessel with no battery, or stopped.
+    /// </summary>
+    public double BatteryHours(double knots)
+    {
+        var b = Battery;
+        double v = Math.Round(Math.Abs(knots));
+        if (b == null || v <= 0 || b.Capacity <= 0) return double.PositiveInfinity;
+        double top = b.SubmergedKnots > 0 ? b.SubmergedKnots : TopKnots;
+        return b.Capacity / v * top * Math.Pow(top / v, 1 / b.DischargeRate) / 1000 / v;
+    }
+
+    /// <summary>Hours it snorkels to fill a flat battery. The game charges at the recharge rate each second, doubled at
+    /// Standard speed or slower, which covers every speed the game lets a submarine snorkel at. A Kobben takes 2.3 hours.</summary>
+    public double ChargeHours => Battery == null || Battery.RechargeRate <= 0 ? 0 : Battery.Capacity / (2 * Battery.RechargeRate) / 3600;
+
+    /// <summary>
+    /// The share of its time a diesel-electric submarine going at that speed spends snorkelling. The game's submarines
+    /// run their battery down and snorkel until it is full again, so the share is the charge hours over the battery and
+    /// charge hours together. A Kobben snorkels under 1% of the time at 2 knots, 4% at 4 and 21% at 8. 0 for a nuclear
+    /// submarine or one with no battery.
+    /// </summary>
+    public double SnorkelShare(double knots)
+    {
+        if (Battery == null || Nuclear) return 0;
+        double battery = BatteryHours(knots), charge = ChargeHours;
+        return double.IsInfinity(battery) || charge <= 0 ? 0 : charge / (battery + charge);
+    }
+    /// <summary>Whether it can be ordered or bought second-hand during the campaign. False for nuclear-powered vessels:
+    /// none was exported between 1960 and 1985. A starting navy may still have one, as it stands for decades of buying.</summary>
+    public bool ForSale = true;
+    /// <summary>Speed on station, in knots. The game gives loiter the same range as cruise, so time on station is the
+    /// range over this speed.</summary>
+    public double LoiterKnots;
+    /// <summary>Speed over a patrol station, in knots: the loiter speed, or the cruising speed if the game gives none, as
+    /// for helicopters.</summary>
+    public double StationKnots => LoiterKnots > 0 ? LoiterKnots : CruiseKnots > 0 ? CruiseKnots : Tuning.TypicalTransitKnots;
+    /// <summary>For a carrier: the aircraft its game file says it operates.</summary>
+    public List<string> Operates = new List<string>();
+    /// <summary>Game units one item stands for, such as the launchers of a battery (tools/items.csv, count).</summary>
+    public int Count = 1;
+    /// <summary>For a launcher that cannot guide its own missiles: the game's radar units it needs within half a nautical
+    /// mile, in its own task force, to fire.</summary>
+    public List<string> Guidance = new List<string>();
+    /// <summary>For a carrier, its deck; for a carrier aircraft, the deck it needs: helicopter, short (VTOL) or catapult,
+    /// from the game's files. A carrier's deck is the most demanding its own aircraft need.</summary>
+    public string Deck = "";
+    static readonly string[] Decks = { "helicopter", "short", "catapult" };
+    /// <summary>Whether a carrier's deck can take this aircraft: it needs no more than the deck has.</summary>
+    public bool FitsDeck(Item carrier) => DeckRank <= carrier.DeckRank;
+    /// <summary>How demanding its deck is: 0 for helicopter, 1 for short, 2 for catapult.</summary>
+    public int DeckRank => Array.IndexOf(Decks, Deck);
+    /// <summary>The game's own capability scores for it.</summary>
+    public GameScores Scores = new GameScores();
+    /// <summary>For a ship: how much of its air defence also guards a ship it escorts from the game's escort station, 0 to
+    /// 1. Each anti-air weapon covers part of an attack's path to the guarded ship, averaged over bearings, as a share of
+    /// what the same weapon would cover aboard that ship; the shares are weighted by each weapon's kills. Multiply by
+    /// the anti-air score for the protection an escort gives.</summary>
+    public double EscortCover;
+
+    /// <summary>Submarines, including ballistic missile submarines.</summary>
+    public bool IsSubmarine => Kind is "submarine" or "deterrent";
+    public bool IsDeterrent => Kind == "deterrent";
     public bool IsBattery => Kind == "battery";
     public bool IsMinefield => Kind == "minefield";
     public bool IsSweeper => Kind == "sweeper";
-    /// <summary>Surface ships, including boats and sweepers.</summary>
-    public bool IsSurface => Kind is "boat" or "sweeper" or "frigate" or "destroyer" or "cruiser" or "carrier" or "landing" or "supply";
+    /// <summary>Surface ships, including boats, sweepers and support ships.</summary>
+    public bool IsSurface => IsWarship || Kind is "sweeper" or "landing" or "supply" or "intelligence" or "sealift" or "auxiliary" or "decoy" or "target";
     public bool IsCarrier => Kind == "carrier";
     /// <summary>Somewhere aircraft fly from: a bought airbase, or one of the nation's own air bases.</summary>
     public bool IsAirbase => Kind is "airbase" or "airfield";
     public bool IsSupply => Kind == "supply";
     public bool IsLanding => Kind == "landing";
-    /// <summary>Surface ships that fight: not sweepers or landing ships.</summary>
-    public bool IsWarship => IsSurface && !IsSweeper && !IsLanding && !IsSupply;
-    public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter";
+    /// <summary>Surface ships that fight: not sweepers, landing ships or support ships.</summary>
+    public bool IsWarship => Kind is "boat" or "frigate" or "destroyer" or "cruiser" or "carrier";
+    public bool IsAircraft => Kind is "strike" or "fighter" or "patrol" or "aew" or "helicopter" or "ew" or "tanker" or "transport" or "rescue" or "trainer";
+    /// <summary>Helicopters of any kind, including transport and rescue helicopters, from the game's type.</summary>
+    public bool IsRotary => IsAircraft && (Kind == "helicopter" || (Type ?? "").Contains("Helicopter"));
     public bool IsSamSite => Kind == "samsite";
     public bool IsRadarSite => Kind == "radar";
     public bool IsDepot => Kind == "depot";
@@ -149,9 +276,15 @@ public class Item
     /// dry docks.</summary>
     public bool IsFixedSite => Kind is "airfield" or "depot" or "docks";
     /// <summary>Things that stand on land: shore batteries, anti-air sites, radars, airbases and the fixed sites.</summary>
+    /// <summary>A shore site built into the ground where it stands, which cannot move once placed: a gun turret on a
+    /// concrete base or in a fort, or a gun in a revetment (tools/research/shore-installations.md).</summary>
+    public bool Emplaced => Key is "fin_100_56_TK" or "swe_ersta" or "nv_130mm_coastal_artillery";
     public bool IsShore => IsBattery || IsSamSite || IsRadarSite || IsAirbase || IsFixedSite;
-    /// <summary>Whether it can be ordered: it needs a sourced or marked build time.</summary>
-    public bool CanOrder => BuildMonths > 0 && InProduction;
+    /// <summary>A class that was never built: the game's what-ifs and fictions. tools/ages.csv gives it a year but none
+    /// built.</summary>
+    public bool WhatIf => FirstYear > 0 && Built == 0;
+    /// <summary>Whether it can be ordered: it needs a sourced or marked build time, and must be for sale.</summary>
+    public bool CanOrder => BuildMonths > 0 && InProduction && ForSale;
 
     /// <summary>Ages of the newest and the oldest of the class when the campaign starts, in years, and the middle.</summary>
     public double YoungestAge => FirstYear == 0 ? 0 : Math.Max(0, Tuning.StartYear - LastYear);
@@ -160,7 +293,10 @@ public class Item
 
     /// <summary>The share of its value the hull or airframe loses each year.</summary>
     double LossPerYear => !IsAircraft ? Tuning.ShipLossPerYear
-        : Type == "Bomber" || Kind is "patrol" or "aew" ? Tuning.LargeAircraftLossPerYear : Tuning.AircraftLossPerYear;
+        : IsLargeAircraft ? Tuning.LargeAircraftLossPerYear : Tuning.AircraftLossPerYear;
+
+    /// <summary>Bombers, patrol and early-warning aircraft, which serve and lose value as large aircraft do.</summary>
+    public bool IsLargeAircraft => IsAircraft && (Type == "Bomber" || Kind is "patrol" or "aew");
 
     /// <summary>What one of an age is worth, in millions of today's dollars: the hull loses the same share of its value
     /// every year, and the weapons aboard none. A price that is already a second-hand one does not fall.</summary>
@@ -170,8 +306,14 @@ public class Item
     /// <summary>What one costs in a starting navy, at the middle age of its class.</summary>
     public double StartPrice => ValueAt(StartAge);
 
-    /// <summary>The most of it one starting navy may have: as many as were built, if no more are being.</summary>
-    public int MostAtStart => InProduction || Built <= 0 ? int.MaxValue : Built;
+    /// <summary>What its war stock costs on the first day: Tuning.StartingStockReloads refills of its magazines, at new
+    /// prices.</summary>
+    public double StartStockPrice => Tuning.StartingStockReloads
+        * (LoadOf(WeaponClass.AntiShip) * RoundPriceOf(WeaponClass.AntiShip) + LoadOf(WeaponClass.AntiAir) * RoundPriceOf(WeaponClass.AntiAir)
+           + LoadOf(WeaponClass.AntiSub) * RoundPriceOf(WeaponClass.AntiSub));
+
+    /// <summary>What one costs a starting navy: its price at the middle age of its class, and its war stock.</summary>
+    public double StartCost => StartPrice + StartStockPrice;
 
     /// <summary>How far it flies to attack or search and still come home, in km.</summary>
     public double RadiusKm => CruiseRangeKm * Tuning.RadiusShareOfRange;
@@ -180,6 +322,13 @@ public class Item
     public double WarheadOf(WeaponClass c) => Warhead.TryGetValue(c, out var w) ? w : 0;
     public double RangeOf(WeaponClass c) => RangeKm.TryGetValue(c, out var r) ? r : 0;
     public double RoundPriceOf(WeaponClass c) => RoundPrice.TryGetValue(c, out var p) ? p : 0;
+}
+
+/// <summary>Scores from the game's own point-value calculator, read from its cache.</summary>
+public class GameScores
+{
+    public int Points;
+    public double AntiAir, AntiSurface, AntiSub, Scout, ElectronicWarfare, Land, Hosting;
 }
 
 /// <summary>Rounds of one kind an item carries, from the load that has the most of them. Figures the game does not
@@ -272,4 +421,21 @@ public class LandLoad
     public int Stick;
     /// <summary>For an aircraft: the game's stock loadout these rounds come from.</summary>
     public string Loadout = "";
+}
+
+/// <summary>A diesel-electric submarine's battery and snorkel, from its game file.</summary>
+public class BatteryFigures
+{
+    /// <summary>Capacity, in the game's units: a thousand of them carry it one nautical mile at top submerged speed.</summary>
+    public double Capacity;
+    /// <summary>DischargeRate: lower values give more range at low speed.</summary>
+    public double DischargeRate;
+    /// <summary>RechargeRate: capacity regained each second while snorkelling, doubled at Standard speed or slower.</summary>
+    public double RechargeRate;
+    /// <summary>Top speed submerged, in knots.</summary>
+    public double SubmergedKnots;
+    /// <summary>The fastest it may snorkel, in knots.</summary>
+    public double SnorkelKnots;
+    /// <summary>Its noise while its diesels run, in dB at 1 m. A Kobben's 151 against 128 on its battery.</summary>
+    public double SnorkelDb;
 }

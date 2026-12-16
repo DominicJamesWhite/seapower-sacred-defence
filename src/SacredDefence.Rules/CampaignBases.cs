@@ -171,12 +171,14 @@ public partial class Campaign
         return BerthFor(u);
     }
 
-    /// <summary>Whether a supply ship can refuel and rearm a ship: on a real map, within Sea Power's supply range of it;
-    /// otherwise in the same area.</summary>
+    /// <summary>Whether a supply ship can refuel and rearm a ship: on a real map, within Sea Power's supply range of it
+    /// (or within 3.5 nm for ships sailing in the same task group/formation); otherwise in the same area.</summary>
     public bool Alongside(Unit supply, Unit u)
     {
         if (Theatre.Nav() == null) return supply.Zone == u.Zone;
-        return Math.Sqrt((u.X - supply.X) * (u.X - supply.X) + (u.Y - supply.Y) * (u.Y - supply.Y)) <= Tuning.SupplyRangeNm * Tuning.KmPerNauticalMile;
+        bool sameGroup = (supply.Group > 0 && supply.Group == u.Group) || (supply.TaskGroup != null && supply.TaskGroup == u.TaskGroup);
+        double rangeNm = sameGroup ? Math.Max(Tuning.SupplyRangeNm, 3.5) : Tuning.SupplyRangeNm;
+        return Math.Sqrt((u.X - supply.X) * (u.X - supply.X) + (u.Y - supply.Y) * (u.Y - supply.Y)) <= rangeNm * Tuning.KmPerNauticalMile;
     }
 
     /// <summary>The friendly port fewest areas away.</summary>
@@ -253,7 +255,9 @@ public partial class Campaign
         return false;
     }
 
-    /// <summary>Puts carrier aircraft aboard carriers with room, and loses those whose carrier has sunk.</summary>
+    /// <summary>Puts carrier aircraft aboard carriers with room whose deck can take them, and loses those whose carrier
+    /// has sunk. Carriers with the simplest decks fill first, each with the most demanding aircraft it can take, so
+    /// helicopters do not use room that only a catapult deck has.</summary>
     void AssignCarriers(Side side)
     {
         var carriers = side.Units.Where(c => c.Item.IsCarrier).ToList();
@@ -268,10 +272,10 @@ public partial class Campaign
                 if (side == Human) Say($"{u.Name} is lost with {carrier.Name}.", LogKind.Battle, carrier.Zone);
             }
         }
-        foreach (var carrier in carriers.Where(c => !c.Sunk && !c.Retired && c.Crew != Crew.None && !c.InRefit))
+        foreach (var carrier in carriers.Where(c => !c.Sunk && !c.Retired && c.Crew != Crew.None && !c.InRefit).OrderBy(c => c.Item.DeckRank))
         {
             int room = carrier.Item.AirWing - side.Afloat.Count(u => u.CarrierId == carrier.Id);
-            foreach (var u in side.Afloat.Where(u => u.Item.CarrierCapable && u.CarrierId == 0).Take(Math.Max(0, room)))
+            foreach (var u in side.Afloat.Where(u => u.Item.CarrierCapable && u.Item.IsAircraft && u.CarrierId == 0 && u.Item.FitsDeck(carrier.Item)).OrderByDescending(u => u.Item.DeckRank).ToList().Take(Math.Max(0, room)))
                 u.CarrierId = carrier.Id;
         }
     }

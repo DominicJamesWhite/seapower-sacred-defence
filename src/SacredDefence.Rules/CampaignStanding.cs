@@ -132,6 +132,8 @@ public class JumpReport
     /// <summary>What ended it: the ship hit, or the enemy unit seen, if any, and where.</summary>
     public Unit StopUnit;
     public double StopX = double.NaN, StopY = double.NaN;
+    /// <summary>Short location or unit label for stops without a StopUnit/StopSite (e.g. AirContact, SeaTask).</summary>
+    public string StopLabel;
     public double TreasuryBefore, TreasuryAfter;
     /// <summary>The human side's own standing at home as the jump began and ended, from 0 to 1: the attacker's will to
     /// fight when the human attacks, the government's support when it defends.</summary>
@@ -180,6 +182,20 @@ public partial class Campaign
 
     /// <summary>The last time jump, or null before the first.</summary>
     public JumpReport LastJump { get; private set; }
+
+    /// <summary>The human's ships the computer gave new standing orders while watched (Spectate), not yet taken by the mod.</summary>
+    readonly List<Unit> resheeted = new List<Unit>();
+
+    internal void Resheeted(IEnumerable<Unit> ships) => resheeted.AddRange(ships);
+
+    /// <summary>The ids of the human's ships the computer gave new standing orders since the last call, so the tactical view
+    /// can have them follow at once.</summary>
+    public List<int> TakeResheeted()
+    {
+        var ids = resheeted.Where(u => !u.Sunk).Select(u => u.Id).Distinct().ToList();
+        resheeted.Clear();
+        return ids;
+    }
 
     /// <summary>Whether the sheets steered a ship in the last jump, so its waypoints from before it no longer hold.</summary>
     public bool OnSheet(Unit u) => onSheet.Contains(u);
@@ -333,6 +349,8 @@ public partial class Campaign
     /// </summary>
     public void TakeFormations(List<List<int>> formations)
     {
+        // Watched, the computer forms the human's ships up itself: FormWatched.
+        if (Spectate && Scenario.TaskGroups) return;
         var byId = Human.Afloat.Where(Groupable).ToDictionary(u => u.Id);
         var sets = formations.Select(f => f.Where(byId.ContainsKey).Select(id => byId[id]).ToList()).Where(f => f.Count > 1).ToList();
         var grouped = new HashSet<Unit>(sets.SelectMany(f => f));
@@ -439,13 +457,18 @@ public partial class Campaign
             FollowStanding(force => force.Any(given.Contains) && force.Where(played.Contains).All(given.Contains));
         }
         finally { followingLive = false; }
+        FormWatched();
         foreach (var u in given.Where(u => u.Standing != null && forces.Contains(u.Standing)))
             if (PathOf(u).Count > 0) moved.Add(u);
         return moved;
     }
 
     /// <summary>The human's forces follow their sheets, every hour of a jump in war and every step of one in peace.</summary>
-    void FollowStanding() => FollowStanding(null);
+    void FollowStanding()
+    {
+        FollowStanding(null);
+        FormWatched();
+    }
 
     void FollowStanding(Func<List<Unit>, bool> only)
     {
@@ -461,6 +484,9 @@ public partial class Campaign
             if (own > 0) Note(JumpEventKind.TookOver, ships);
             onSheet.UnionWith(ships);
             double knots = ships.Min(OwnKnots);
+            // Submarines at their patrol go slowly, to hear and not be heard.
+            if (o.Task == StandingTask.Patrol && !o.GoingHome && ships.All(u => u.Item.IsSubmarine && KmTo(u, o.X, o.Y) <= o.RadiusKm * 1.5 + 5))
+                knots = Math.Min(knots, Tuning.SubPatrolKnots);
             foreach (var u in ships) u.OrderedKnots = knots;
 
             if (o.Task == StandingTask.Port)

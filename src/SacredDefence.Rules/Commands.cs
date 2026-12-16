@@ -143,6 +143,9 @@ public class Commands
   zone sectors|rename|delete|parent <id> ...   change a patrol zone; parent takes a group, or 0
   minefield <units|-> <lat:lon> <lat:lon> <lat:lon> ...   mark a minefield by its corners and give it minelayers
   declarefield <id>     declare a minefield, so merchant ships keep away
+  blockade              declare a blockade of the enemy's ports
+  exclusion             declare an exclusion zone: the lanes are closed to all but your own trade
+  trade                 merchant sailings of each kind: normal a day, share that sails, kept away by hits
   zones                 list your patrol zones
   assign <units> <zone id>   assign ships or aircraft to a patrol zone
   airstaff <aircraft>   hand aircraft to the Air Staff, which chooses their missions
@@ -528,8 +531,16 @@ public class Commands
             case "declarefield":
                 Out(c.DeclareMinefield(c.Human, int.Parse(w[1])) ?? "Minefield declared.");
                 break;
-            case "closelanes":
-                Out(c.CloseLanes(c.Human) ?? "The shipping lanes are closed.");
+            case "trade":
+                foreach (var t in new[] { Trade.Through, Trade.Defender, Trade.Attacker })
+                    Out(System.FormattableString.Invariant($"  {t,-9} {c.TradePerDay(t),7:0.0} a day   sails {c.SailingShareOf(t),4:P0}   declarations {c.StoppedShare(t),4:P0}   hits {c.Deterred[(int)t],4:P0}"));
+                Out($"  Declared: you {c.ClosureBy(c.Human)}, enemy {c.ClosureBy(c.Computer)}. Trade income lost: you {c.TradeIncomeLost(c.Human):P0}, enemy {c.TradeIncomeLost(c.Computer):P0}.");
+                break;
+            case "blockade":
+                Out(c.Declare(c.Human, Closure.Blockade) ?? "Blockade declared.");
+                break;
+            case "exclusion":
+                Out(c.Declare(c.Human, Closure.Exclusion) ?? "Exclusion zone declared.");
                 break;
             case "reservists":
                 Out(c.RecallReservists(c.Human) ?? $"Reservists recalled. They report in {Tuning.ReservistDays} days.");
@@ -625,14 +636,25 @@ public class Commands
                         c.TacticalLost(w[2].Split(',').Select(int.Parse));
                         break;
                     case "state":
-                        // Damage and rounds left of units in the tactical view, as id:damage share:rounds left share.
+                        // Damage and rounds left of units in the tactical view, as id:damage share:rounds left share, then
+                        // the share left of those against ships, aircraft and submarines. Older saves have only the first.
                         c.TacticalState(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
-                            double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
+                            Enumerable.Range(0, 3).Select(k => Num(p.Length > 5 ? p[3 + k] : p[2])).ToArray())).ToList());
+                        break;
+                    case "chaff":
+                        c.TacticalChaff(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), Num(p[1]))));
+                        break;
+                    case "dc":
+                        c.TacticalDc(int.Parse(w[2]), w.Skip(3).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), Num(p[1]), Num(p[2]))));
+                        break;
+                    case "subs":
+                        c.TacticalSubsystems(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]), int.Parse(p[1]))));
                         break;
                     case "merchanthit":
-                        // Merchant ships hit in the game by one side's forces: "human" or "computer", then how many.
-                        c.MerchantHit(w[2] == "human" ? c.Human : c.Computer, int.Parse(w[3]));
+                        // Merchant ships hit in the game by one side's forces: "human" or "computer", whose trade they
+                        // were (through, defender, attacker or intruder), then how many.
+                        c.MerchantHit(w[2] == "human" ? c.Human : c.Computer, (Trade)Enum.Parse(typeof(Trade), w[3], true), int.Parse(w[4]));
                         break;
                     case "distress":
                         // A distress call placed in the game: its number, x km, y km and the vessel's name, or "none".
@@ -664,6 +686,13 @@ public class Commands
                         // The human's units the computer's side tracks in the game, by id, with commas.
                         c.TacticalSeen(w.Length > 2 ? w[2].Split(',').Select(int.Parse) : Enumerable.Empty<int>());
                         break;
+                    case "watched":
+                        // In a watched campaign, the computer's units the human's side tracks in the game, by id, with commas.
+                        c.TacticalSeenByHuman(w.Length > 2 ? w[2].Split(',').Select(int.Parse) : Enumerable.Empty<int>());
+                        break;
+                    case "airground":
+                        if (w.Length > 2) c.TacticalAirGround(w[2].Split(',').Select(int.Parse));
+                        break;
                     case "jump":
                     {
                         // Time jumped from the game: the minutes, then each ship's id:x km:y km, and for a ship with orders
@@ -680,7 +709,7 @@ public class Commands
                             var p = t.Split(';', StringSplitOptions.RemoveEmptyEntries);
                             return Enumerable.Range(0, p.Length / 2).Select(i => (D(p[2 * i]), D(p[2 * i + 1]))).ToList();
                         }
-                        var ships = w.Skip(3).Where(t => !t.StartsWith("a")).Select(t => t.Split(':')).Select(p =>
+                        var ships = w.Skip(3).Where(t => !t.StartsWith("a") && !t.StartsWith("dc") && !t.StartsWith("sub")).Select(t => t.Split(':')).Select(p =>
                         {
                             var s = new ShipInGame { Id = int.Parse(p[0]), X = D(p[1]), Y = D(p[2]) };
                             if (p.Length > 4 && !double.IsNaN(D(p[3])))
@@ -691,7 +720,26 @@ public class Commands
                             if (p.Length > 5) s.Knots = D(p[5]);
                             return s;
                         }).ToList();
-                        var air = w.Skip(3).Where(t => t.StartsWith("a")).Select(t => t.Substring(1).Split(':')).Select(p =>
+                        var shipsById = ships.ToDictionary(s => s.Id);
+                        foreach (var t in w.Skip(3).Where(t => t.StartsWith("dc")))
+                        {
+                            var p = t.Substring(2).Split(':');
+                            if (p.Length >= 3 && shipsById.TryGetValue(int.Parse(p[0]), out var s))
+                            {
+                                s.Fire = D(p[1]);
+                                s.FloodRate = D(p[2]);
+                            }
+                        }
+                        foreach (var t in w.Skip(3).Where(t => t.StartsWith("sub")))
+                        {
+                            var p = t.Substring(3).Split(':');
+                            if (p.Length >= 3 && shipsById.TryGetValue(int.Parse(p[0]), out var s))
+                            {
+                                s.BatteryPct = D(p[1]);
+                                s.Snorkeling = p[2] == "1";
+                            }
+                        }
+                        var air = w.Skip(3).Where(t => t.StartsWith("a") && !t.StartsWith("ah") && !t.StartsWith("aa")).Select(t => t.Substring(1).Split(':')).Select(p =>
                         {
                             var a = new AircraftInGame
                             {
@@ -706,6 +754,22 @@ public class Commands
                             if (!double.IsNaN(D(p[4])) && !double.IsNaN(D(p[5]))) a.Route.Add((D(p[4]), D(p[5])));
                             return a;
                         }).ToList();
+                        var airByRef = air.Where(a => a.Ref >= 0).ToDictionary(a => a.Ref);
+                        foreach (var t in w.Skip(3).Where(t => t.StartsWith("ah")))
+                        {
+                            var p = t.Substring(2).Split(':');
+                            if (p.Length >= 2 && airByRef.TryGetValue(int.Parse(p[0]), out var a)) a.HomeId = int.Parse(p[1]);
+                        }
+                        foreach (var t in w.Skip(3).Where(t => t.StartsWith("aa")))
+                        {
+                            var p = t.Substring(2).Split(':');
+                            if (p.Length >= 4 && airByRef.TryGetValue(int.Parse(p[0]), out var a))
+                            {
+                                a.AnchorUnitId = int.Parse(p[1]);
+                                a.AnchorDx = D(p[2]);
+                                a.AnchorDy = D(p[3]);
+                            }
+                        }
                         Jumped = c.Jump(int.Parse(w[2]), ships, air);
                         Retasked = new List<Unit>();
                         if (c.LastJump != null && FightRequested == null) JumpSummary(c.LastJump);
@@ -724,6 +788,11 @@ public class Commands
                         Retasked = c.FollowLive(w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
                             double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
                             double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture))).ToList());
+                        break;
+                    case "react":
+                        // Written by the mod between steps, when there is news: what each side run by the computer tracks, as
+                        // side (1 the human's, 2 the computer's):id of the enemy unit:x km:y km.
+                        Retasked = c.TacticalReact(w.Skip(2).Select(t => t.Split(':')).Select(p => (p[0] == "2", int.Parse(p[1]), Num(p[2]), Num(p[3]))).ToList());
                         break;
                     case "step":
                         var at = w.Skip(2).Select(t => t.Split(':')).Select(p => (int.Parse(p[0]),
@@ -755,8 +824,8 @@ public class Commands
 
     static double Num(string t) => double.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The shop in the order "buy" numbers it, from 1.</summary>
-    public List<Item> ShopList() => c.Catalogue.Where(i => !i.IsFixedSite).OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
+    /// <summary>The shop in the order "buy" numbers it, from 1: what can be bought during the campaign.</summary>
+    public List<Item> ShopList() => c.Catalogue.Where(i => !i.IsFixedSite && i.ForSale).OrderBy(i => i.Kind).ThenBy(i => i.Price).ToList();
 
     void Shop()
     {
@@ -766,7 +835,7 @@ public class Commands
         {
             string guess = i.Guessed.Count > 0 ? "  (guessed: " + string.Join(", ", i.Guessed) + ")" : "";
             string refuse = c.Human.WillSell(i) ? "" : "  REFUSES";
-            Out($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{Campaign.Money(i.RunningCostAt(c.Human.PayLevel)),9}{i.Crew,6}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
+            Out($"{n++,3} {i.Name,-30}{Campaign.Money(i.Price),9}{Campaign.Money(i.RunningCostAt(c.Human.PayLevel, 0)),9}{i.Crew,6}{(i.CanOrder ? i.BuildMonths.ToString() : "none"),8}{i.LoadOf(WeaponClass.AntiShip),11}{i.LoadOf(WeaponClass.AntiAir),10}  {i.Supplier}{refuse}{guess}");
         }
     }
 
@@ -881,7 +950,7 @@ public class Commands
 
     void Summary()
     {
-        if (c.PlayAttacker) Out($"\n{c.Foe(true)}'s defence was \"{c.DefenderDoctrine}\".");
+        if (c.PlayAttacker) Out($"\n{c.Foe(true)}'s doctrine was \"{c.Doctrine}\".");
         else
         {
             Out($"\n{c.Foe(true)}'s doctrine was \"{c.Doctrine}\", buying from {string.Join(", ", c.NeighbourBloc)}.");

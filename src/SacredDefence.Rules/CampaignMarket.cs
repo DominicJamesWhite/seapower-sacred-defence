@@ -73,7 +73,7 @@ public partial class Campaign
     double YearsIn => Today / 360.0;
 
     /// <summary>Whether a hull may be offered second-hand: the class is old enough by now.</summary>
-    bool Offerable(Item i) => i.SecondHand != "no" && i.FirstYear > 0 && Tuning.StartYear + YearsIn - i.FirstYear >= Tuning.UsedMinAgeYears;
+    bool Offerable(Item i) => i.ForSale && i.SecondHand != "no" && i.FirstYear > 0 && Tuning.StartYear + YearsIn - i.FirstYear >= Tuning.UsedMinAgeYears;
 
     /// <summary>A year's offers: up to a few hulls from each supplier. The USSR and China never sold a carrier in this era.</summary>
     void NewOffers()
@@ -160,18 +160,18 @@ public partial class Campaign
         }
     }
 
-    /// <summary>The neighbour buys a used hull from its bloc when one is cheapest for its age: a chance each month. Like a
-    /// new unit, it must be one the neighbour could run and crew.</summary>
+    /// <summary>The neighbour buys a used hull from its bloc: a chance each month. It takes the offer its fleet planner
+    /// values most for its price, if any adds worth. Like a new unit, it must be one the neighbour could run and crew.</summary>
     void NeighbourBuysUsed()
     {
         if (marketRng == null || marketRng.NextDouble() >= Tuning.NeighbourUsedChance) return;
         double reserve = Neighbour.BudgetPerYear * Tuning.NeighbourReserveShare;
         var best = Offers.Where(o => NeighbourBloc.Contains(o.Item.Supplier) && Neighbour.WillSell(o.Item)
-                                     && (!o.Item.IsLanding || WantsLandingShips)
                                      && Sustainable(Neighbour, o.Item, 1, YearlyIncome(Neighbour)))
             .Select(o => (o, t: TermsFor(Neighbour, o)))
             .Where(x => (x.t.Credit ? x.t.MonthlyPayment : x.t.Price) <= Neighbour.Treasury - reserve)
-            .OrderBy(x => x.t.Price / x.o.Item.ValueAt(x.o.AgeYears)).FirstOrDefault();
+            .Select(x => (x.o, x.t, gain: PlanGainPerMillion(Neighbour, x.o.Item, x.t.Price, x.o.AgeYears)))
+            .Where(x => x.gain > 0).OrderByDescending(x => x.gain).ThenBy(x => x.o.Id).FirstOrDefault();
         if (best.o == null) return;
         BuyUsed(Neighbour, best.o.Id);
     }

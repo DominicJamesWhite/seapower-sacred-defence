@@ -30,14 +30,21 @@ public static class SeaTemperature
         ["Sulu and Celebes Seas"] = (28.1, 28.8),     // Zamboanga
         ["Florida Straits"] = (23.7, 30.4),           // Key West, converted from °F
         ["Panama Canal"] = (27.3, 28.7),              // Colón
-        ["San Andrés"] = (28, 30),                    // seatemperature.net, 2023–2026
-        ["Beagle Channel"] = (9.1, 5.1),              // Ushuaia
         ["Falkland Islands"] = (10.2, 4.7),           // Stanley
         ["Gulf of Finland"] = (0.3, 17.5),            // Helsinki
         ["Korea Strait"] = (13.5, 26.8),              // Busan
-        ["Northern Limit Line"] = (3.2, 25.9),        // Incheon
         ["Taiwan Strait"] = (15.2, 28.3),             // Xiamen
         ["La Pérouse Strait"] = (2.9, 21.2),          // Wakkanai
+        ["GIUK Gap"] = (5.0, 11.5),                   // Reykjavík / Faroe Islands
+        ["North Sea"] = (6.0, 15.0),                  // Aberdeen / Bergen
+        ["Baltic Sea"] = (1.5, 17.5),                 // Visby
+        ["Black Sea"] = (7.5, 24.5),                  // Sevastopol / Samsun
+        ["Gulf of Sidra"] = (15.5, 26.8),             // Tripoli / Augusta
+        ["Sea of Japan"] = (4.5, 23.0),               // Niigata / Vladivostok
+        ["East China Sea"] = (18.5, 28.5),            // Naha / Zhoushan
+        ["Yellow Sea"] = (4.5, 25.5),                 // Qingdao / Incheon
+        ["Arabian Sea"] = (23.5, 28.0),               // Karachi / Mumbai
+        ["Coral Sea"] = (28.5, 24.0),                 // Cairns / Port Moresby
     };
 
     /// <summary>The sea's temperature at a place on a date, or NaN if there is no figure. A cosine through the two sourced
@@ -62,5 +69,22 @@ public static class SeaTemperature
         if (celsius > 4.4) return 1;
         if (celsius > 0.3) return 0.5;
         return 0.25;
+    }
+
+    /// <summary>
+    /// Seasonal thermocline (sonic layer) strength (0 to 1) and depth in metres, derived from this place's seasonal SST
+    /// curve, local water depth, and sea-state mixing. Shallow waters (&lt;80 m) have no effective below-layer refuge.
+    /// </summary>
+    public static (double strength, double depthM) Layer(string place, DateTime when, double waterDepthM, int seaState)
+    {
+        if (waterDepthM < 80) return (0, 0);
+        double sst = At(place, when);
+        if (double.IsNaN(sst)) sst = 15.0;
+        // Stratification strengthens as surface water warms above deep ~4–10°C water; rough seas mix the upper layer.
+        double raw = Math.Clamp((sst - 6.0) / 22.0, 0.10, 0.90);
+        double mix = seaState >= 7 ? 0.35 : seaState >= 6 ? 0.50 : seaState == 5 ? 0.80 : 1.0;
+        double strength = raw * mix;
+        double depthM = Math.Clamp(125.0 - strength * 75.0, 35.0, Math.Min(140.0, waterDepthM * 0.5));
+        return (strength, depthM);
     }
 }

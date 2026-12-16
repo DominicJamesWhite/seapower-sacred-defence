@@ -92,7 +92,7 @@ public partial class Campaign
         double now = NowMinutes;
         string stop = null;
         if (OpenDistress is Distress open && now >= open.DueMinute) CloseDistress(open, timedOut: true);
-        if (TaskRng.NextDouble() < minutes / (Tuning.DistressDaysApart * Tuning.MinutesPerDay) && OpenDistress == null)
+        if (TaskRng.NextDouble() < minutes / (365.0 / Tuning.DistressCallsPerYear * Tuning.MinutesPerDay) && OpenDistress == null)
         {
             double sea = SeaTemperature.At(Theatre.Place?.Name, Now);
             double survive = SeaTemperature.SurvivalHours(sea);

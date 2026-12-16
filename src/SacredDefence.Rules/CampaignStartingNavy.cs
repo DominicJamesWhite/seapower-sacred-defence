@@ -5,26 +5,29 @@ using System.Linq;
 namespace SacredDefence;
 
 /// <summary>
-/// The two navies on the first day, in a campaign started from the setup screen.
+/// The two navies on the first day. Both come from the hand-made fleets (StartingFleet): each doctrine has a fleet at
+/// each starting value, from each bloc.
 /// <list type="bullet">
-/// <item>The human commissions its own starting navy, with the money a random fleet would have been worth: the
-/// "commission" command, once, before the first day. Money not spent goes into the treasury.</item>
-/// <item>The computer picks a doctrine its suppliers and money allow, and fills the doctrine's roles in order, each as
-/// one or two classes in series.</item>
+/// <item>The computer follows the doctrine chosen at setup, or one drawn from those with a fleet its suppliers sell. It
+/// takes that doctrine's fleet at its starting value, from the bloc it gets on with best. Money the fleet does not cost
+/// goes into its treasury.</item>
+/// <item>The human commissions its own starting navy with the money it has for one: the "commission" command, once,
+/// before the first day. It may start from any fleet its suppliers sell (CommissionFleets) and change it, or start from
+/// nothing. Money not spent goes into the treasury.</item>
 /// </list>
-/// Saves from before this keep their random fleets: Scenario.OwnFleet is off for them.
 /// </summary>
 public partial class Campaign
 {
     /// <summary>The human has still to commission its starting navy, and the money it has for it.</summary>
     public bool Commissioning { get; private set; }
     public double CommissionMoney { get; private set; }
-    /// <summary>The doctrine the computer's starting fleet was built to, or null for a random fleet.</summary>
+    /// <summary>The doctrine the computer's navy is built to.</summary>
     public NavyDoctrine ComputerDoctrine { get; private set; }
-
-    /// <summary>Most of one class a starting navy has: 12 ships, or 4 of the air arm's units of aircraft. A design choice,
-    /// so a role with plenty of money buys a second class rather than a swarm of the first.</summary>
-    const int MostShipsOfClass = 12, MostAircraftUnitsOfClass = 4;
+    /// <summary>The doctrine whose fleet the human's starting navy is most like, by the value of the classes they share, or
+    /// null before it commissions one.</summary>
+    public string HumanDoctrine { get; private set; }
+    /// <summary>The hand-made fleet the computer's navy started from, or null if none was found.</summary>
+    public StartingFleet ComputerFleet { get; private set; }
 
     /// <summary>What the human may commission at the start: from any supplier that will sell to it, never mines. A supplier it is cool with may stop spare parts in war, as in the shop.</summary>
     public bool Commissionable(Item i) => CommissionListed(i) && Human.WillSell(i);
@@ -32,99 +35,123 @@ public partial class Campaign
     /// <summary>What the commissioning page lists: everything the human could commission if its supplier would sell to it.</summary>
     public bool CommissionListed(Item i) => i.Supplier != Suppliers.Local && !i.IsMinefield && i.SecondHand != "only" && !i.IsFixedSite;
 
-    /// <summary>Both starting navies in a campaign from the setup screen: the computer's by doctrine, the human's left to it.</summary>
+    /// <summary>The fleets the human may start from: those at its starting value whose every class its suppliers sell, by
+    /// doctrine, then by bloc.</summary>
+    public List<StartingFleet> CommissionFleets => StartingFleet.At(StartingFleet.ValueFor(CommissionMoney))
+        .Where(f => !f.IsLandingGroup && Sells(f, Commissionable))
+        .OrderBy(f => Array.FindIndex(NavyDoctrine.All, d => d.Name == f.Doctrine))
+        .ThenBy(f => Array.IndexOf(StartingFleet.Blocs, f.Bloc))
+        .ToList();
+
+    /// <summary>A fleet's classes and how many, as this campaign's catalogue has them. A class not in it, such as one
+    /// never built in a campaign without them, is left out.</summary>
+    public List<(Item item, int count)> UnitsOf(StartingFleet fleet) => fleet.Units
+        .Select(u => (item: Catalogue.FirstOrDefault(i => i.Key == u.key), u.count))
+        .Where(u => u.item != null && u.count > 0)
+        .ToList();
+
+    /// <summary>A fleet's classes as a side starts with them. An attacker whose fleet's landing ships carry fewer troops
+    /// than the landing group of its bloc and value also gets that group, so it can take ground.</summary>
+    public List<(Item item, int count)> StartingUnits(StartingFleet fleet, bool attacker)
+    {
+        var units = UnitsOf(fleet);
+        if (attacker && StartingFleet.Find(StartingFleet.LandingGroup, fleet.Bloc, fleet.Value) is StartingFleet landing)
+        {
+            var group = UnitsOf(landing);
+            if (units.Sum(u => u.item.Troops * u.count) < group.Sum(u => u.item.Troops * u.count)) units.AddRange(group);
+        }
+        return units;
+    }
+
+    /// <summary>Whether a side may have every class of a fleet.</summary>
+    bool Sells(StartingFleet fleet, Func<Item, bool> allowed) =>
+        fleet.Units.All(u => Catalogue.FirstOrDefault(i => i.Key == u.key) is Item i && allowed(i));
+
+    /// <summary>The computer navy's doctrine. A doctrine chosen at setup holds even if the navy's suppliers sell none of
+    /// its fleets: it takes what they do sell of the nearest one.</summary>
+    void ChooseComputerDoctrine(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)
+    {
+        var allowed = PlayAttacker ? playerAllowed : neighbourAllowed;
+        double value = StartingFleet.ValueFor(PlayAttacker ? Scenario.PlayerStartFleet : Scenario.NeighbourStartFleet);
+        ComputerDoctrine = NavyDoctrine.Named(Scenario.Doctrine) ?? DrawDoctrine(allowed, value);
+        Doctrine = ComputerDoctrine.Name;
+    }
+
+    /// <summary>A doctrine drawn at random from those with a fleet at the starting value that the navy's suppliers sell
+    /// whole. If there is none, any doctrine may be drawn.</summary>
+    NavyDoctrine DrawDoctrine(Func<Item, bool> allowed, double value)
+    {
+        var fit = NavyDoctrine.All.Where(d => StartingFleet.At(value).Any(f => f.Doctrine == d.Name && Sells(f, allowed))).ToArray();
+        var from = fit.Length > 0 ? fit : NavyDoctrine.All;
+        return from[rng.Next(from.Length)];
+    }
+
+    /// <summary>
+    /// The fleet of a doctrine a side starts from. Of the fleets at its starting value that its suppliers sell whole, it
+    /// takes the one from the bloc it gets on with best, by its relations with the fleet's suppliers; a tie is drawn. If
+    /// its suppliers sell none whole, it takes the one with most of its value for sale. Null if the doctrine has no fleet
+    /// at that value.
+    /// </summary>
+    StartingFleet ChooseFleet(Side side, NavyDoctrine doctrine, Func<Item, bool> allowed, double value)
+    {
+        var versions = StartingFleet.At(value).Where(f => f.Doctrine == doctrine.Name).ToList();
+        if (versions.Count == 0) return null;
+        var whole = versions.Where(f => Sells(f, allowed)).ToList();
+        if (whole.Count == 0)
+            return versions.OrderByDescending(f => UnitsOf(f).Where(u => allowed(u.item)).Sum(u => u.item.StartCost * u.count)).First();
+        double Liking(StartingFleet f) => UnitsOf(f).Select(u => side.RelationWith(u.item.Supplier)).DefaultIfEmpty(0).Average();
+        double best = whole.Max(Liking);
+        var liked = whole.Where(f => Liking(f) >= best - 1e-9).ToList();
+        return liked[rng.Next(liked.Count)];
+    }
+
+    /// <summary>A fleet's units that a side may have, in the fleet's order, as many as fit in the money and people given.
+    /// A fleet made for the starting value fits whole; this guards one changed by hand.</summary>
+    List<(Item item, int count)> Fitted(StartingFleet fleet, bool attacker, Func<Item, bool> allowed, double money, double crews)
+    {
+        var list = new List<(Item item, int count)>();
+        if (fleet == null) return list;
+        foreach (var (item, count) in StartingUnits(fleet, attacker))
+        {
+            if (!allowed(item)) continue;
+            int n = count;
+            if (item.StartCost > 0) n = Math.Min(n, (int)Math.Floor((money + 1e-6) / item.StartCost));
+            if (item.Crew > 0) n = Math.Min(n, (int)Math.Floor((crews + 1e-6) / item.Crew));
+            if (n <= 0) continue;
+            list.Add((item, n));
+            money -= item.StartCost * n;
+            crews -= item.Crew * n;
+        }
+        return list;
+    }
+
+    /// <summary>Both starting navies: the computer's from its doctrine's fleet, the human's left to it.</summary>
     void StartingNavies(Func<Item, bool> playerAllowed, Func<Item, bool> neighbourAllowed)
     {
-        var (computerValue, computerAllowed, computerPort) = PlayAttacker
+        var (value, allowed, port) = PlayAttacker
             ? (Scenario.PlayerStartFleet, playerAllowed, Theatre.DefenderPort)
             : (Scenario.NeighbourStartFleet, neighbourAllowed, Theatre.AttackerPort);
-        NavyDoctrine doctrine;
-        if (PlayAttacker) doctrine = NavyDoctrine.Defender.First(d => d.Name == DefenderDoctrine);
-        else
+        ComputerFleet = ChooseFleet(Computer, ComputerDoctrine, allowed, StartingFleet.ValueFor(value));
+        double money = value;
+        foreach (var (item, count) in Fitted(ComputerFleet, !PlayAttacker, allowed, value, CrewPool(Computer) - Assigned(Computer)))
         {
-            // Open doctrines: those whose core role the navy can afford from its suppliers.
-            var open = NavyDoctrine.Attacker.Where(d => Catalogue.Any(i => computerAllowed(i) && d.Roles[0].Fits(i)
-                                                                         && i.StartPrice <= d.Roles[0].Share * computerValue
-                                                                         && i.RunningCostAt(Neighbour.PayLevel) <= Tuning.StartRunningShareMax * Scenario.NeighbourBudget / 2)).ToList();
-            doctrine = open.Count > 0 ? open[rng.Next(open.Count)] : NavyDoctrine.Attacker.Last();
-            if (Scenario.Doctrine != null) doctrine = open.FirstOrDefault(d => d.Name == Scenario.Doctrine) ?? doctrine;
-            // A neighbour that plans to land gives a tenth of its money to landing ships, taken from every other role alike.
-            if (WantsLandingShips)
-                doctrine = new NavyDoctrine(doctrine.Name, doctrine.Roles
-                    .Select(r => new NavyRole(r.Name, r.Share * 0.9, r.Fits, r.Prefer, r.AirWing)).Append(NavyDoctrine.Landing(0.10)).ToArray());
-            Doctrine = doctrine.Name;
-            doctrineWeights = doctrine.KindWeights(Catalogue.Where(computerAllowed));
+            for (int k = 0; k < count; k++) StartLife(AddUnit(Computer, item, 1.0, port), starting: true);
+            money -= item.StartCost * count;
         }
-        ComputerDoctrine = doctrine;
-        BuildToDoctrine(Computer, doctrine, computerValue, computerAllowed, computerPort);
+        Computer.Treasury += Math.Max(0, money);
         Commissioning = true;
         CommissionMoney = PlayAttacker ? Scenario.NeighbourStartFleet : Scenario.PlayerStartFleet;
     }
 
-    /// <summary>
-    /// Fills a doctrine's roles in order. Each role has its share of the money and whatever the roles before it left. It
-    /// picks a class at random from its two best that it can afford, or from its three dearest if it prefers none, buys
-    /// as many as the money and the class limit allow, then a second class with what is left. Carrier aircraft fill only
-    /// the room in the carriers bought. The fleet must cost no more to run than a share of the yearly budget, divided
-    /// between the roles as the money is, though the first role may have one unit that takes up to half of it all. Money left at the end tops up the classes bought, and the rest goes into the treasury.
-    /// </summary>
-    void BuildToDoctrine(Side side, NavyDoctrine doctrine, double value, Func<Item, bool> allowed, int port)
+    /// <summary>The human's starting navy from a doctrine's fleet, for the console app's scripted strategies: the fleet
+    /// its suppliers sell from the bloc it gets on with best, cut to its money and people. Empty for a name that is no
+    /// doctrine.</summary>
+    public List<(Item item, int count)> FleetNavy(string doctrineName)
     {
-        double carry = 0, runCarry = 0;
-        double runTotal = Tuning.StartRunningShareMax * side.BudgetPerYear;
-        int wingRoom = 0;
-        foreach (var role in doctrine.Roles)
-        {
-            double money = role.Share * value + carry, run = role.Share * runTotal + runCarry;
-            bool core = role == doctrine.Roles[0];
-            bool CanRun(Item i) => i.RunningCostAt(side.PayLevel) <= run || (core && !side.Units.Any() && i.RunningCostAt(side.PayLevel) <= runTotal / 2);
-            var used = new HashSet<Item>();
-            for (int cls = 0; cls < 2; cls++)
-            {
-                var options = Catalogue.Where(i => allowed(i) && role.Fits(i) && i.StartPrice <= money && CanRun(i) && !used.Contains(i)).ToList();
-                if (role.AirWing && wingRoom <= 0) options.Clear();
-                if (options.Count == 0) break;
-                options = role.Prefer != null
-                    ? options.OrderByDescending(role.Prefer).ThenBy(i => i.Key).Take(2).ToList()
-                    : options.OrderByDescending(i => i.StartPrice).ThenBy(i => i.Key).Take(3).ToList();
-                var item = options[rng.Next(options.Count)];
-                used.Add(item);
-                int n = (int)(money / item.StartPrice);
-                if (item.IsAircraft)
-                {
-                    int size = OrderSize(item);
-                    n = Math.Min(n >= size ? n / size * size : n, size * MostAircraftUnitsOfClass);
-                }
-                else n = Math.Min(n, MostShipsOfClass);
-                n = Math.Min(n, item.MostAtStart);
-                if (item.RunningCostAt(side.PayLevel) > 0) n = Math.Min(n, Math.Max(1, (int)(run / item.RunningCostAt(side.PayLevel))));
-                if (role.AirWing) n = Math.Min(n, wingRoom);
-                for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
-                money -= n * item.StartPrice;
-                run -= n * item.RunningCostAt(side.PayLevel);
-                if (role.AirWing) wingRoom -= n;
-                if (item.IsCarrier) wingRoom += n * item.AirWing;
-            }
-            carry = money;
-            runCarry = run;
-        }
-        // What the class limits left over tops up the classes already bought, dearest first, one ship or one unit of
-        // aircraft each round, so the navy is worth what it should be. Carrier aircraft stay within their room.
-        var classes = side.Units.Select(u => u.Item).Distinct().Where(i => !i.CarrierCapable || !i.IsAircraft).OrderByDescending(i => i.StartPrice).ToList();
-        for (bool added = true; added && classes.Count > 0;)
-        {
-            added = false;
-            foreach (var item in classes)
-            {
-                int n = item.IsAircraft ? OrderSize(item) : 1;
-                if (n * item.StartPrice > carry || n * item.RunningCostAt(side.PayLevel) > runCarry || side.Units.Count(u => u.Item == item) + n > item.MostAtStart) continue;
-                for (int k = 0; k < n; k++) StartLife(AddUnit(side, item, 1.0, port), starting: true);
-                carry -= n * item.StartPrice;
-                runCarry -= n * item.RunningCostAt(side.PayLevel);
-                added = true;
-            }
-        }
-        side.Treasury += carry;
+        var doctrine = NavyDoctrine.Named(doctrineName);
+        if (doctrine == null) return new List<(Item, int)>();
+        var fleet = ChooseFleet(Human, doctrine, Commissionable, StartingFleet.ValueFor(CommissionMoney));
+        return Fitted(fleet, PlayAttacker, Commissionable, CommissionMoney, CommissionCrews);
     }
 
     /// <summary>The human commissions its starting navy: each item and how many. Returns why not, or null.</summary>
@@ -133,14 +160,21 @@ public partial class Campaign
         if (!Commissioning) return "The starting navy is already commissioned.";
         var list = choices.Where(c => c.count > 0).ToList();
         if (list.Any(c => !Commissionable(c.item))) return "Something chosen is not for sale to you.";
-        double cost = list.Sum(c => c.item.StartPrice * c.count);
+        double cost = list.Sum(c => c.item.StartCost * c.count);
         if (cost > CommissionMoney + 1e-6) return $"That costs {Money(cost)}; you have {Money(CommissionMoney)}.";
+        double crews = list.Sum(c => c.item.Crew * c.count);
+        if (crews > CommissionCrews + 1e-6) return $"That needs {crews:N0} crew; you have {CommissionCrews:N0}.";
+        double Alike(StartingFleet f) => UnitsOf(f).Sum(u => u.item.StartCost * Math.Min(u.count, list.Where(c => c.item == u.item).Sum(c => c.count)));
+        HumanDoctrine = StartingFleet.At(StartingFleet.ValueFor(CommissionMoney)).Where(f => !f.IsLandingGroup && Alike(f) > 0)
+            .OrderByDescending(Alike).Select(f => f.Doctrine).FirstOrDefault();
         int port = HomePort(Human);
         foreach (var (item, count) in list)
             for (int k = 0; k < count; k++) Place(AddStarting(Human, item, port));
+        StandAircraft(Human);
         // One budget: what the navy did not cost is the first money in the treasury.
         Human.Treasury += Math.Max(0, CommissionMoney - cost);
         Commissioning = false;
+        OrganiseAll();
         StartCrews(Human);
         StartStocks(Human);
         Say($"Your navy: {Human.Afloat.Count(u => !u.Item.IsFixedSite)} ships, aircraft and shore sites, worth {Money(Human.FleetValue)}. In hand: {Money(Human.Treasury)}. Budget {Money(Human.BudgetPerYear)} a year.");

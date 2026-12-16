@@ -82,13 +82,19 @@ public partial class Campaign
     }
 
     /// <summary>
-    /// Puts each land-based aircraft on the ground at an air base. One already at a base stays there, even while it is
+    /// Puts each land-based aircraft on the ground at an air base: at its squadron's home (StandSquadrons), or in saves from
+    /// before squadrons, as follows. One already at a base stays there, even while it is
     /// out of action: it cannot take off until the base is mended. One with no base, or that has landed in another
     /// area, goes to a base in action in its area if there is one, else to the base in action with the fewest aircraft.
     /// </summary>
     void StandAircraft(Side side)
     {
         if (!HasOwnAirBases(side)) return;
+        if (Scenario.Squadrons)
+        {
+            StandSquadrons(side);
+            return;
+        }
         var bases = side.Afloat.Where(b => b.Item.IsAirbase && !SiteAway(b)).ToList();
         var byId = bases.ToDictionary(b => b.Id);
         var count = bases.ToDictionary(b => b.Id, b => 0);

@@ -10,6 +10,10 @@ namespace SacredDefence;
 public partial class Campaign
 {
     public bool PlayAttacker => Scenario.PlayAttacker;
+    /// <summary>Whether the computer plays both sides: see Scenario.Spectate. The human's side is the defender.</summary>
+    public bool Spectate => Scenario.Spectate && !Scenario.PlayAttacker;
+    /// <summary>Whether the computer runs the defender: when the human attacks, or watches.</summary>
+    bool ComputerDefends => PlayAttacker || Spectate;
     /// <summary>The side the human plays, and the side the computer plays.</summary>
     public Side Human => PlayAttacker ? Neighbour : Player;
     public Side Computer => PlayAttacker ? Player : Neighbour;
@@ -18,9 +22,6 @@ public partial class Campaign
 
     /// <summary>The side a unit belongs to.</summary>
     public Side SideOf(Unit u) => Player.Units.Contains(u) ? Player : Neighbour;
-
-    /// <summary>The strategy the computer's defender plays, when the human attacks.</summary>
-    public string DefenderDoctrine => defender.Name;
 
     /// <summary>The human's side's budget a year: the defender's, with any extra it has won, or the attacker's fixed one.</summary>
     public double HumanBudget => PlayAttacker ? Neighbour.BudgetPerYear : PlayerBudget;

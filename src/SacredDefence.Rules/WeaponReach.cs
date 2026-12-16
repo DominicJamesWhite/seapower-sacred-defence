@@ -42,7 +42,7 @@ public static class WeaponReach
     /// <item>anti-ship missiles at a tracked ship within their range;</item>
     /// <item>land-attack rounds at a tracked shore site within their range;</item>
     /// <item>torpedoes at a ship within their run, which a submarine may also find by its own sonar;</item>
-    /// <item>a warship's guns at a tracked ship within their range;</item>
+    /// <item>a warship's or a coastal battery's guns at a tracked ship within their range;</item>
     /// <item>anti-submarine weapons, or a submarine's torpedoes, at a tracked submarine within reach.</item>
     /// </list>
     /// </summary>
@@ -58,8 +58,12 @@ public static class WeaponReach
         if (!target.Item.IsSurface) return false;
         if (tracked && MissilesLeft(shooter) > 0 && km <= MissileRange(i)) return true;
         if (TorpedoesLeft(shooter) > 0 && km <= i.Torpedo.RangeKm && (tracked || i.IsSubmarine && km <= HearsKm(shooter, target))) return true;
-        return tracked && i.IsWarship && i.Gun.Power > 0 && km <= i.Gun.RangeKm;
+        return tracked && FiresGuns(i) && km <= i.Gun.RangeKm;
     }
+
+    /// <summary>Whether a class fires its guns at ships: a warship, or a coastal battery, with a gun the game lets hit a
+    /// ship.</summary>
+    public static bool FiresGuns(Item i) => (i.IsWarship || i.IsBattery) && i.Gun.Power > 0;
 
     /// <summary>How far a unit can attack a submarine it knows of, in km: the longest of its anti-submarine weapons' reach
     /// and its sonar, as it can close in on a contact. 0 with no anti-submarine weapon.</summary>
@@ -77,33 +81,58 @@ public static class WeaponReach
     // ---------- Sonar ----------
 
     /// <summary>
-    /// How far a unit hears another by its own sonar, in km. A sonar's rated passive range holds against a target as loud
-    /// as Tuning.SonarReferenceDb, and grows or shrinks with the target's noise as sound spreads, 20 dB for each tenfold
-    /// distance. A submarine also sees ships through its periscope. A surface ship may also search with active sonar,
-    /// whose echo does not depend on noise.
+    /// How far a unit hears another by its own sonar, in km. Applies spherical spreading, direct-path vs. deep-water
+    /// convergence zone caps (matching FleetReach), seasonal thermocline cross-layer attenuation (12 dB passive / 24 dB
+    /// two-way active for hull sonars; VDS/towed exempt), towed-array flow-noise degradation above 10 knots, and
+    /// sea-state ambient noise floor (+2 dB per SS above 3).
     /// </summary>
-    public static double HearsKm(Unit listener, Unit target, double knots = double.NaN)
+    public static double HearsKm(Unit listener, Unit target, double knots = double.NaN, bool snorkelling = false,
+        double depthM = 500, double layerStrength = 0, int seaState = 2, double listenerKnots = double.NaN)
     {
         var i = listener.Item;
-        if (double.IsNaN(knots)) knots = target.Item.IsSubmarine ? Tuning.SubQuietKnots : Campaign.CruiseKnots(target);
+        if (double.IsNaN(knots)) knots = target.Item.IsSubmarine ? target.Item.QuietKnots : Campaign.CruiseKnots(target);
         var n = target.Item.Noise;
-        double db = n.BaseDb > 0 ? n.BaseDb + n.FlowDbPerKnot * knots : Tuning.SonarReferenceDb;
-        double passive = i.SonarPassiveKm * Math.Pow(10, (db - Tuning.SonarReferenceDb) / 20);
+        var b = target.Item.Battery;
+        double db = snorkelling && b != null && b.SnorkelDb > 0 ? b.SnorkelDb + n.FlowDbPerKnot * Math.Min(knots, b.SnorkelKnots > 0 ? b.SnorkelKnots : knots)
+            : n.BaseDb > 0 ? n.BaseDb + n.FlowDbPerKnot * knots : Tuning.SonarReferenceDb;
+        // Ambient sea-state noise floor degrades passive detection in rough seas.
+        double ambientPenalty = Math.Max(0, seaState - 3) * 2.0;
+        bool hasBelowLayer = i.SonarKinds.Contains("vds") || i.SonarKinds.Contains("towed");
+        bool hasTowed = i.SonarKinds.Contains("towed");
+        // Flow noise blinds 1980s towed arrays above ~10 knots (optimal listening is 6–9 kn).
+        double flowPenalty = hasTowed && !double.IsNaN(listenerKnots) && listenerKnots > 10 ? (listenerKnots - 10) * 1.5 : 0;
+        // Cross-layer attenuation when a surface hull sonar listens for a below-layer submarine.
+        bool crossLayer = !i.IsSubmarine && target.Item.IsSubmarine && !snorkelling && layerStrength > 0 && !hasBelowLayer;
+        double passiveLayerLoss = crossLayer ? 12.0 * layerStrength : 0;
+        double passive = i.SonarPassiveKm * Math.Pow(10, (db - Tuning.SonarReferenceDb - ambientPenalty - flowPenalty - passiveLayerLoss) / 20);
+        // Physical acoustic propagation cap: direct path (~18.5 km) in shallow/medium water, CZ (~55 km) only in deep water (>=2000 m).
+        double maxAcousticKm = depthM >= 2000.0 ? Tuning.ConvergenceZoneKm : Tuning.DirectPathKm;
+        if (i.SonarPassiveKm > 0) passive = Math.Min(passive, maxAcousticKm);
         double km = i.IsSubmarine ? Math.Max(passive, target.Item.IsSurface ? Tuning.SubmarineHorizonKm : 0) : passive;
-        if (!i.IsSubmarine) km = Math.Max(km, i.SonarActiveKm);
+        if (!i.IsSubmarine && i.SonarActiveKm > 0)
+        {
+            // Two-way active sonar loses roughly 2x (~24 dB) across a strong summer thermocline.
+            double activeLayerLoss = crossLayer ? 24.0 * layerStrength : 0;
+            double active = Math.Min(i.SonarActiveKm * Math.Pow(10, -activeLayerLoss / 20), Tuning.DirectPathKm);
+            km = Math.Max(km, active);
+        }
         return km;
     }
 
     /// <summary>
-    /// The chance a unit's sonar finds a submarine in one try: its readiness times a best chance, times
-    /// 1 - exp(-r / Tuning.SonarMarginScale), where r is how far it hears the submarine over how far away the submarine
-    /// is. A sonar that hears a Foxtrot at 10 times its distance finds it at nearly the best chance; one that only just
-    /// reaches it, at 39% of it.
+    /// The chance a unit's sonar finds a submarine in one try, incorporating local water depth, thermocline layer,
+    /// sea state, and hunter listening speed.
     /// </summary>
-    public static double FindChance(Unit hunter, Unit sub, double knots, double chance)
+    public static double FindChance(Unit hunter, Unit sub, double knots, double chance,
+        double depthM = 500, double layerStrength = 0, int seaState = 2, double hunterKnots = double.NaN)
     {
-        double reach = HearsKm(hunter, sub, knots), km = Math.Max(Km(hunter, sub), 0.1);
-        if (reach <= 0) return 0;
-        return hunter.Readiness * chance * (1 - Math.Exp(-reach / km / Tuning.SonarMarginScale));
+        double km = Math.Max(Km(hunter, sub), 0.1);
+        double Try(bool snorkelling)
+        {
+            double reach = HearsKm(hunter, sub, knots, snorkelling, depthM, layerStrength, seaState, hunterKnots);
+            return reach <= 0 ? 0 : hunter.Readiness * chance * (1 - Math.Exp(-reach / km / Tuning.SonarMarginScale));
+        }
+        double share = sub.Item.SnorkelShare(knots);
+        return (1 - share) * Try(false) + (share > 0 ? share * Try(true) : 0);
     }
 }

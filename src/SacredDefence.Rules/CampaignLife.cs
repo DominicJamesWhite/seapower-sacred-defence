@@ -19,7 +19,8 @@ public class Life
     public LifeKind Kind;
     /// <summary>Where it is. A fishing row with no port has no position: its boats are already at sea.</summary>
     public double Lat, Lon;
-    /// <summary>Fishing: boats, as Basis says. Airport: aircraft movements a year.</summary>
+    /// <summary>Fishing: boats, as Basis says. Airport: aircraft movements a year, or passengers a year where Basis is
+    /// passengers_year.</summary>
     public double Count;
     public int Year;
 
@@ -31,8 +32,8 @@ public class Life
     /// <summary>Fishing boats on the map at once, before war cuts them.</summary>
     public int MapBoats => Math.Min(Tuning.MapBoatsPerPort, (int)Math.Ceiling(BoatsAtSea / Tuning.BoatsPerMapBoat));
 
-    /// <summary>Airliners on the map a day, arriving and leaving together, before war cuts them.</summary>
-    public double MapFlightsPerDay => Count / 365 / Tuning.MovementsPerMapFlight;
+    /// <summary>An airport's aircraft movements a year: as its source gives them, or from its passengers.</summary>
+    public double MovementsPerYear => Basis == "passengers_year" ? Count / Tuning.PassengersPerMovement : Count;
 
     /// <summary>Whether boats fish, or whales are there, on this date.</summary>
     public bool InSeason(DateTime t) => Timing.InRanges(Active, t);

@@ -341,9 +341,9 @@ public partial class Campaign
         {
             bool fits = z.Type switch
             {
-                ZoneType.CombatAirPatrol => u.Item.Kind == "fighter",
+                ZoneType.CombatAirPatrol => u.Item.IsAircraft && u.Item.LoadOf(WeaponClass.AntiAir) > 0,
                 ZoneType.MaritimePatrol => Searcher(u),
-                ZoneType.AntiSurface => AttacksShips(u) || u.Item.Kind == "fighter",
+                ZoneType.AntiSurface => AttacksShips(u) || u.Item.LoadOf(WeaponClass.AntiAir) > 0,
                 _ => false,
             };
             if (!fits) return $"Can not assign {u.Name} to {z.Name}. Type mismatch.";
@@ -480,7 +480,7 @@ public partial class Campaign
                         if (value > bestValue && strikers.Any(u => Reaches(side, u, s))) { best = s; bestValue = value; }
                     }
                     if (best < 0) break;
-                    Launch(side, Mission.Strike, best, planes.Where(u => (strikers.Contains(u) || u.Item.Kind == "fighter") && Reaches(side, u, best)).ToList());
+                    Launch(side, Mission.Strike, best, planes.Where(u => (strikers.Contains(u) || AirFighter(u)) && Reaches(side, u, best)).ToList());
                     break;
                 }
             }
@@ -510,7 +510,7 @@ public partial class Campaign
         var ready = Grounded(Human).Where(planes.Contains).Where(u => Reaches(Human, u, zone)).ToList();
         var strikers = ready.Where(u => AttacksShips(u) && u.RoundsOf(WeaponClass.AntiShip) > 0).ToList();
         if (strikers.Count == 0) return "None of those aircraft is ready, armed against ships and in reach.";
-        var go = ready.Where(u => strikers.Contains(u) || u.Item.Kind == "fighter").ToList();
+        var go = ready.Where(u => strikers.Contains(u) || AirFighter(u)).ToList();
         Launch(Human, Mission.Strike, zone, go);
         sent = go.Count;
         return null;

@@ -15,6 +15,9 @@ public class Site
     public Side Owner;
     /// <summary>Where it stands, in km on the theatre's map.</summary>
     public double X, Y;
+    /// <summary>Where its model stands in the tactical view, in km on the map: its place, or beside it where something else
+    /// stands there (Campaign.StandNationalSites).</summary>
+    public double StandX, StandY;
     /// <summary>Km from it to the sea: 0 at the waterline or offshore.</summary>
     public double SeaKm;
     /// <summary>Its model's parts and damage points: see SiteModel.</summary>
@@ -156,7 +159,7 @@ public partial class Campaign
             var model = row.Parts;
             var s = new Site
             {
-                Id = id++, Row = row, Owner = owner, X = x, Y = y,
+                Id = id++, Row = row, Owner = owner, X = x, Y = y, StandX = x, StandY = y,
                 SeaKm = row.Waterline || row.Offshore || nav == null ? 0 : nav.KmToSea(x, y),
                 Model = model, PartDamage = new double[model.Parts.Length], PartLost = new bool[model.Parts.Length],
             };
@@ -341,10 +344,12 @@ public partial class Campaign
     /// <item>A bold attacking admiral climbs to rung 2 by itself once its will falls below a half.</item>
     /// <item>In a ceasefire it steps down one rung after the human does.</item>
     /// </list>
+    /// Watched (Spectate), the human's side is the computer's too: it matches a higher rung of the attacker's the same day.
     /// </summary>
     void ComputerRung()
     {
         var computer = Computer;
+        if (Spectate && Phase == Phase.War && RungOf(Human) < RungOf(computer)) SetRungOf(Human, RungOf(computer));
         if (RungOf(computer) < RungOf(Human))
         {
             ScheduleMatch();
@@ -511,7 +516,7 @@ public partial class Campaign
     }
 
     /// <summary>Each day of war, the defender's support wears down with the income its sites have lost.</summary>
-    void SupportWears() => Support -= (1 - SiteIncomeShare(Player)) * Tuning.SupportWearPerIncomeLost;
+    void SupportWears() => Support -= (1 - SiteIncomeShare(Player) + TradeIncomeLost(Player)) * Tuning.SupportWearPerIncomeLost;
 
     // ---------- What can hit a site ----------
 

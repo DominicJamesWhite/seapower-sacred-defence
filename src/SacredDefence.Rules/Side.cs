@@ -23,9 +23,14 @@ public class Side
     /// <summary>What its people cost, as a share of a rich country's pay.</summary>
     public double PayLevel = 1;
     public List<Unit> Units = new List<Unit>();
+    /// <summary>Its aircraft squadrons: Campaign.FormSquadrons.</summary>
+    public List<Squadron> Squadrons = new List<Squadron>();
     public List<Order> Orders = new List<Order>();
     /// <summary>Minefields bought and not yet laid.</summary>
     public int MinesInStock;
+    /// <summary>Pier-side naval fuel reserves (0 to 1 of 14-day wartime capacity): DFM for ships, JP-5 for aircraft/CVNs.
+    /// Replenished daily from intact national refineries/fuel depots (Rung 2), with an emergency civil rationing floor.</summary>
+    public double DfmReserve = 1.0, Jp5Reserve = 1.0;
     /// <summary>Patrol zones: areas where assigned ships and aircraft patrol, strike, guard or lay mines.</summary>
     public List<PatrolZone> PatrolZones = new List<PatrolZone>();
     public int NextPatrolZone = 1;
@@ -51,6 +56,12 @@ public class Side
     /// <summary>For the computer: the unit it is saving for, how many, and the month it chose it, or null.</summary>
     public Item Plan;
     public int PlanCount, PlanMonth;
+    /// <summary>For the computer: what it sees of the human raises its needs for air cover, anti-submarine forces (both
+    /// as game scores) and minefields to sweep. See Campaign.React.</summary>
+    public double ReactAir, ReactAsw, ReactMines;
+    /// <summary>For the computer: how strong it judges the human's defences, as a multiple of their true strength. Drawn
+    /// each month with its usual intelligence error. See Campaign.React.</summary>
+    public double SeenDefence = 1;
     /// <summary>For the computer: units past their life that its orders will replace, retired when each order arrives.</summary>
     public Dictionary<Order, Unit> Replaces = new Dictionary<Order, Unit>();
     /// <summary>Credit for used ships, paid monthly.</summary>

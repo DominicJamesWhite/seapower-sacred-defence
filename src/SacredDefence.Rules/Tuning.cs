@@ -18,11 +18,16 @@ public static class Tuning
 
     // ---------- People ----------
 
-    /// <summary>Trained people beyond the starting fleet's crews on the first day, as a share of those crews. A choice.</summary>
-    public const double StartingSpareCrewShare = 0.1;
-    /// <summary>People trained each year beyond those who leave, as a share of the starting fleet's crews. A choice: the pace
-    /// at which a navy can grow.</summary>
-    public const double IntakeShareOfStartingCrews = 0.10;
+    /// <summary>Yearly naval budget, in millions of today's dollars, for each person a navy keeps at pay level 1: the median
+    /// defence spending per serviceman of 10 rich nations in 1979, $42,300, times 4.65 for today's dollars (Military
+    /// Balance 1979-80; tools/research/manpower-and-surplus.md). A side's pay level scales it.</summary>
+    public const double SpendPerPerson = 0.197;
+    /// <summary>Share of a navy's people who serve in crews, the rest ashore: the US Navy's sea-to-shore rotation of about
+    /// 3 years to 2 (CBO, early 1980s; low confidence). No figure was found for a whole navy.</summary>
+    public const double SeaGoingShare = 0.6;
+    /// <summary>People trained each year beyond those who leave, as a share of the crew pool. A choice: the pace at which a
+    /// navy can grow.</summary>
+    public const double IntakeShareOfPool = 0.10;
     /// <summary>Share of a sunk unit's crew lost with it. A guess from the Falklands: about 30% on the Belgrano, 7% on Sheffield
     /// and Coventry, 12% on Ardent.</summary>
     public const double CrewLostWhenSunk = 0.1;
@@ -43,15 +48,20 @@ public static class Tuning
     public const int RefitIntervalDays = 4 * 360, RefitDays = 360;
     /// <summary>Readiness lost for each year a refit is overdue. A choice.</summary>
     public const double OverdueReadinessLossPerYear = 0.2;
-    /// <summary>What the smaller country, the defender, pays its people, as a share of the larger power's pay. The middle
-    /// price level of countries with under half the US income per head was 44% of the US level in 1990 (World Bank, worked
-    /// out: tools/research/running-costs.md). That pay follows the cost of living is a choice.</summary>
+    /// <summary>What a small country pays its people, as a share of a rich country's pay. The middle price level of
+    /// countries with under half the US income per head was 44% of the US level in 1990 (World Bank, worked out:
+    /// tools/research/running-costs.md). That pay follows the cost of living is a choice.</summary>
     public const double SmallCountryPayLevel = 0.44;
+    /// <summary>A navy whose starting fleet is this or less, in millions, belongs to a small country and pays its wages,
+    /// whichever side it is on. A design choice.</summary>
+    public const double SmallNavyFleet = 1500;
+    /// <summary>The share of a rich country's pay a navy pays, by its starting fleet.</summary>
+    public static double PayLevelFor(double startFleet) => startFleet <= SmallNavyFleet ? SmallCountryPayLevel : 1;
     /// <summary>Service lives in years. Ships 30: hull and machinery (CBO, 1981). Small craft 23: Osa boats built 1960 to
-    /// 1973 were mostly gone by about 1990 (worked out, middle of 17 to 30). Aircraft 15: the US planning figure (CBO, 1982).</summary>
-    public const double ShipLifeYears = 30, SmallCraftLifeYears = 23, AircraftLifeYears = 15;
-    /// <summary>The fewest years a unit bought old still serves. A guess.</summary>
-    public const double MinLifeLeftYears = 5;
+    /// 1973 were mostly gone by about 1990 (worked out, middle of 17 to 30). Aircraft 15: the US planning figure (CBO, 1982).
+    /// Bombers, patrol and early-warning aircraft 30: the Tu-16's median life of about 26 years, from the share still held
+    /// in 1979, times 1.15 for the mean (tools/research/manpower-and-surplus.md).</summary>
+    public const double ShipLifeYears = 30, SmallCraftLifeYears = 23, AircraftLifeYears = 15, LargeAircraftLifeYears = 30;
     /// <summary>The computer's starting fleet costs at most this share of its yearly budget to run, so a fleet of cheap old
     /// ships does not bankrupt it. A design choice.</summary>
     public const double StartRunningShareMax = 0.6;
@@ -233,27 +243,94 @@ public static class Tuning
     /// <summary>Hours the computer defender keeps its ships out after it last tracked a landing ship, before they go back
     /// to their stations. A design choice.</summary>
     public const int DefenderGiveUpHours = 6;
-    /// <summary>The computer defender's ships sail out against a force of warships when they are worth at least this
-    /// share of it, and it is within this many areas of the objective or of their port. Design choices.</summary>
-    public const double SortieOdds = 0.8;
-    public const int SortieSteps = 1;
+    /// <summary>The computer defender meets warships within this many km of the objective, its home waters or its port, and
+    /// the attacker's main force leaves its goal by as many to meet a ship it has seen. A Harpoon's reach: from there a
+    /// ship can fire on the place itself.</summary>
+    public const double SortieKm = 120;
+    /// <summary>How near its own lanes and waters a navy's unseen ships are taken to be, in km. A design choice.</summary>
+    public const double LikelyKm = 60;
+    /// <summary>How far from a port a submarine barrier lies, in km, at most this share of the way to the enemy's port.
+    /// Design choices.</summary>
+    public const double BarrierKm = 80, BarrierShare = 0.4;
+
+    /// <summary>The speed submarines sail round their patrol at, in knots. A design choice: slow enough to listen, fast enough
+    /// to cover ground.</summary>
+    public const double SubPatrolKnots = 6;
+
+    // ---------- The war staff (docs/war-staff.md) ----------
+
+    /// <summary>Hours between the attacker's reviews of its plan, and the days of loss it expects an advance to cost before
+    /// it decides. Design choices.</summary>
+    public const int ReviewHours = 6, AdvanceDays = 3;
+    /// <summary>Minutes between reviews when news comes in. A design choice.</summary>
+    public const int NewsReviewMinutes = 30;
+    /// <summary>How near a submarine's last known place a hunter slows down to listen, and how near enemy warships make a
+    /// ship hurry home, in km. A ship in a hurry sails at this share of its top speed. Design choices.</summary>
+    public const double HuntSlowKm = 25, HurryHomeKm = 100, HurryShare = 0.9;
+    /// <summary>The share of the enemy's surface fleet, by hit points, the attacker wants to have seen in a day before it
+    /// moves on from finding it. A design choice.</summary>
+    public const double FindShare = 0.5;
+    /// <summary>The share of itself a force may expect to lose in a day where it waits. A design choice.</summary>
+    public const double StandOffLoss = 0.05;
+    /// <summary>How much of the odds it asks a commander gives up when out of time, and how pressed it must be to commit its
+    /// reserve: see Urgency. Design choices.</summary>
+    public const double UrgentOddsCut = 0.5, CommitReserveAt = 0.5;
+    /// <summary>How far a strike plan's main force goes from the defender's waters after ships it has seen, in km. A design
+    /// choice: about 7 hours at 15 knots.</summary>
+    public const double StrikeLeashKm = 200;
+    /// <summary>The share of their strike aircraft's radius that carriers keep within, so strikes have fuel to form up and
+    /// fight. A design choice.</summary>
+    public const double CarrierReachShare = 0.7;
+    /// <summary>The fewest ships that sail as a force of their own: fewer join the carriers, or wait in port for more. A
+    /// design choice.</summary>
+    public const int ReinforceShips = 3;
+    /// <summary>Hunts for submarines: how many at once, how far ships go, and how old a trail they follow, in hours. Design
+    /// choices.</summary>
+    public const int HuntsAtOnce = 2, HuntHours = 3;
+    public const double HuntKm = 150;
+    /// <summary>How much more danger than control allows a commander out of time accepts for its landing ships. A design
+    /// choice.</summary>
+    public const double LandingChance = 4;
+    /// <summary>The share of its usual odds a defender asks against landing ships on their way. A design choice.</summary>
+    public const double LandingOddsShare = 0.4;
+    /// <summary>What a side's staff learn from a fight: the least share of a force, lost or expected lost, that teaches
+    /// anything, and the most their error can grow to, either way. Design choices.</summary>
+    public const double LessonLeast = 0.05, LessonMost = 4;
+    /// <summary>Submarines a defender sends against a force it has seen, and the share of them it sends against a landing.
+    /// Design choices.</summary>
+    public const int SubmarinesPerThreat = 2;
+    public const double SubmarinesPerLanding = 0.5;
+    /// <summary>The most aircraft the air staff thinks of sending, before its concept's mass: twice the 100 of a Soviet strike
+    /// on a carrier group (tools/research/navy-doctrines.md).</summary>
+    public const int StrikeMostPlanes = 200;
+    /// <summary>The share of its strike arm in reach that a side sends at least, when a target calls for more aircraft than
+    /// it could ever send. A design choice.</summary>
+    public const double StrikeArmShare = 0.7;
+    /// <summary>The hours of the night that raids by boat aim to arrive in. A design choice: about nightfall and dawn at
+    /// middle latitudes, whatever the season.</summary>
+    public static readonly (int from, int to) NightHours = (20, 5);
+
     /// <summary>The computer attacker's main force gathers until this share of it, by strength, is there, or for these
     /// hours at most. Design choices.</summary>
     public const double GatheredShare = 0.8;
     public const int GatherHours = 24;
-    /// <summary>One in this many of its frigates, destroyers and cruisers escorts its carriers and supply ships, and as many
-    /// its landing ships, up to MaxEscorts for each. Design choices.</summary>
+    /// <summary>One in this many of its frigates, destroyers and cruisers escorts its landing ships, and as many its supply
+    /// ships if it has no carrier, up to MaxEscorts for each. Carriers' screens are in WarConcept. Design choices.</summary>
     public const int WarshipsPerEscort = 4, MaxEscorts = 4;
     /// <summary>The computer's ships form groups of up to this many. A ship joins a group within the first distance of its
     /// leader, and leaves it beyond the second, in km. Design choices.</summary>
     public const int GroupSize = 8;
     public const double GroupKm = 40, GroupLostKm = 80;
+    /// <summary>How far apart the computer's task groups stand when several are sent to one place, in km: far enough to be
+    /// groups of their own, near enough for their missiles to cover each other. A design choice.</summary>
+    public const double GroupApartKm = 18;
     /// <summary>The attacking admiral's raids and probes: see CampaignOperations. All are design choices.
     /// <list type="bullet">
     /// <item>The hours the main force waits before it attacks, from the least patient admiral to the most, and the share of
     /// that for a plan of strikes, whose time is short.</item>
     /// <item>The hours between raids, from the boldest admiral to the least, and between probes.</item>
-    /// <item>The share of the fleet that may be out on them, from the least bold to the boldest, and the most ships in each.</item>
+    /// <item>The share of the fleet that may be out on them, from the least bold to the boldest, and the most ships in a
+    /// probe. A raid's are in WarConcept.</item>
     /// <item>The hours each stays at its target, and the most it may be out before it turns for home.</item>
     /// <item>The share of strength or weapons left below which it turns for home, and how near a probe must be to what it
     /// sees.</item>
@@ -261,10 +338,10 @@ public static class Tuning
     /// </list></summary>
     public static readonly (double least, double most) MainWaitHours = (12, 96), RaidGapHours = (36, 120), RaidShare = (0.3, 0.5);
     public const double StrikeWaitShare = 0.5, RaidBreakOff = 0.6, RaidWeapons = 0.4, ProbeSeenKm = 100, OperationFuel = 2.5;
-    public const int ProbeGapHours = 48, RaidShips = 4, ProbeShips = 2, RaidStayHours = 8, ProbeStayHours = 6, OperationHours = 96;
-    /// <summary>The computer attacker's submarines patrol areas within this many of its goal or of the defender's waters. A
-    /// design choice.</summary>
-    public const int SubmarineSpreadSteps = 2;
+    public const int ProbeGapHours = 48, ProbeShips = 2, RaidStayHours = 8, ProbeStayHours = 6, OperationHours = 96;
+    /// <summary>The computer's submarines patrol areas within this many km of the place they are sent to: its goal or the
+    /// defender's waters for the attacker, the objective or a port for the defender. A design choice.</summary>
+    public const double SubmarineSpreadKm = 120;
 
     /// <summary>The step a time jump in peace runs in, in minutes: two hours. Nothing happens between ships in peace, but
     /// ships burn fuel: a short step keeps a fast boat from burning past its reserve within one step. A design choice.</summary>
@@ -342,7 +419,8 @@ public static class Tuning
     /// <summary>Torpedoes a submarine fires in one attack, and the chance each hits.</summary>
     public const int TorpedoesPerAttack = 4;
     public const double TorpedoHitChance = 0.4;
-    /// <summary>Chance an enemy force finds a submarine: 1 - exp(-anti-submarine rounds / this).</summary>
+    /// <summary>Chance an enemy force finds a submarine: 1 - exp(-hunting / this), where hunting adds up the game's
+    /// anti-submarine scores of its hunters (see Campaign.Hunting). A Knox frigate scores 24.</summary>
     public const double SubDetectScale = 30;
     /// <summary>The noise, in dB at 1 m, against which a sonar's rated passive range holds. A choice: a warship at low
     /// speed, such as a Knox (145 dB at rest) or a Foxtrot snorkelling.</summary>
@@ -353,8 +431,12 @@ public static class Tuning
     /// <summary>Chance a sonar at full readiness finds a submarine within its reach in one 10-minute step of searching. A
     /// choice: a submarine well within a sonar's reach is found in about 3 hours on average.</summary>
     public const double SonarSearchChance = 0.05;
-    /// <summary>A submarine's speed on station, in knots: slow, to stay quiet. A choice.</summary>
+    /// <summary>A nuclear submarine's speed on station, in knots: slow, to stay quiet. A choice.</summary>
     public const double SubQuietKnots = 5;
+    /// <summary>A diesel submarine's speed on station, in knots: the speed at which it snorkels least. A Kobben at 2
+    /// knots snorkels under 1% of the time, at 5 knots 11 times as long. Snorkel boats crept at 2 to 3 knots on battery
+    /// in 1944 (OEG Report 51). A choice (tools/research/patrol-exposure.md).</summary>
+    public const double DieselStationKnots = 2;
     /// <summary>Ships of one side within this many km of a unit in a fight join it: a group in formation. A choice: ships
     /// in a group stand 2 nm apart in the tactical view.</summary>
     public const double FormationKm = 10;
@@ -508,7 +590,7 @@ public static class Tuning
     /// choice: imposed ceasefires froze the result of limited wars, or pushed the side seen as the aggressor to give way,
     /// as at Suez in 1956.</summary>
     public const int CeasefiresToEndWar = 2;
-    /// <summary>The share of sailings a closure of the lanes keeps away: 154 ships crossed the Strait of Hormuz in March 2026,
+    /// <summary>The share of the sailings it covers that a declared blockade or exclusion zone keeps away: 154 ships crossed the Strait of Hormuz in March 2026,
     /// after Iran declared it closed, about 5% of normal. tools/research/merchant-traffic.md.</summary>
     public const double ClosureStops = 0.95;
     /// <summary>The share of sailings each merchant ship hit keeps away, and the days for that fear to halve. Choices: no
@@ -517,9 +599,31 @@ public static class Tuning
     public const double DeterredPerHit = 0.01, DeterredHalfLifeDays = 30;
     /// <summary>How much each supplier's view of a side falls for each merchant ship its forces hit. A choice.</summary>
     public const double MerchantHitIllwill = 0.02;
-    /// <summary>Real merchant sailings each merchant ship on the map stands for. A choice, so the busiest lanes do not fill
-    /// the game with ships and slow it: Hormuz, at 92 a day, shows about 5 at sea at once.</summary>
-    public const double MerchantSailingsPerShip = 20;
+    /// <summary>The share of MerchantHitIllwill a hit on the enemy's trade costs under the side's own declared blockade or
+    /// exclusion zone, and a hit on an intruder in its exclusion zone. The law of blockade allows force against a ship
+    /// that runs a declared, effective blockade (San Remo Manual, 1994). Plain starting values.</summary>
+    public const double BlockadeHitBlame = 0.25, IntruderHitBlame = 0.5;
+    /// <summary>How much outside powers weigh the two sides' own trade that does not sail, against through traffic, which
+    /// is theirs. A plain starting value.</summary>
+    public const double BelligerentTradePressure = 0.5;
+    /// <summary>The share of a side's income that comes with its trade: lost in step with the share of its trade that does
+    /// not sail. A plain starting value.</summary>
+    public const double TradeIncomeShare = 0.5;
+    /// <summary>How much the attacker's will falls each day for all its income lost, as SupportWearPerIncomeLost does the
+    /// defender's support. A plain starting value.</summary>
+    public const double WillWearPerIncomeLost = 0.01;
+    /// <summary>The share of the merchant ships trading with a side that fly its own flag. The rest fly foreign flags,
+    /// many of them flags of convenience: in 1985 Liberia held about 14% of world tonnage and Panama about 10%. A plain
+    /// starting value.</summary>
+    public const double OwnFlagTradeShare = 0.5;
+    /// <summary>The most merchant ships at sea at once on the map in a normal day of trade, so the busiest places do not
+    /// fill the game with ships and slow it. Below it each map ship is one real ship. A choice: about what the busiest
+    /// place, the Strait of Malacca, showed when each map ship stood for 20 sailings.</summary>
+    public const double MerchantShipsAtSeaMost = 15;
+    /// <summary>The fewest merchant ships at sea at once on a map while trade sails, however thin its real traffic. A
+    /// quieter map shows all its ships more often, each lane and port in its real share. A design choice: every map shows
+    /// some shipping.</summary>
+    public const double MerchantShipsAtSeaLeast = 1;
     /// <summary>Share of a fishing fleet at sea on a day, where a source counts only the fleet. A design choice: no source
     /// gives it.</summary>
     public const double FleetAtSeaShare = 0.5;
@@ -531,8 +635,17 @@ public static class Tuning
     /// <summary>A fishing trip's length where no source gives one: steaming out, fishing and steaming home. A design
     /// choice: small-scale fishing is defined as trips of under 24 hours.</summary>
     public const double DefaultTripHours = 12;
-    /// <summary>Real aircraft movements each airliner on the map stands for. A design choice, as for merchant ships.</summary>
-    public const double MovementsPerMapFlight = 20;
+    /// <summary>Airliners in the air over the map at once, on average, on the busiest maps. A map whose real airliners
+    /// in the air are fewer shows them all; a busier one shows each airliner for several real ones. A design choice, as
+    /// for merchant ships.</summary>
+    public const double AirlinersInAirMost = 8;
+    /// <summary>The fewest airliners an hour a map shows, all its airports and airways together, however quiet it is. A
+    /// quieter map shows all its flights more often, each in its real share. A design choice: every map shows some air
+    /// traffic.</summary>
+    public const double AirlinersPerHourLeast = 1;
+    /// <summary>Passengers for each aircraft movement, for an airport whose source counts only passengers: the median of
+    /// the 24 airports in tools/research/signs-of-life.md whose sources give both, from 42 (Chios) to 182 (Taoyuan).</summary>
+    public const double PassengersPerMovement = 126;
     /// <summary>Share of civil flights that still fly in war. Dubai International, which normally handles about 1,200 flights
     /// a day, handled 22 on 2 March 2026 during the Gulf war (Airnav Radar, 2026).</summary>
     public const double WarFlightShare = 22.0 / 1200;
@@ -563,6 +676,10 @@ public static class Tuning
     /// <summary>A side controls an area while the damage it could do there in a day, in hit points, is at least this, and the
     /// enemy's is less. Half a hit point is enough to disable a small warship.</summary>
     public const double ControlThreat = 0.5;
+    /// <summary>The share of a side's ships in an area that the enemy must be able to destroy in a day to deny it control. A
+    /// design choice, the same as StandOffLoss: a fleet controls water where it expects to lose no more than it would
+    /// accept while waiting.</summary>
+    public const double ControlLoss = 0.05;
     /// <summary>Hours of sailing at cruising speed within which a ship or submarine counts towards control of an area it is
     /// not in. A choice: the six hours between battles, so a ship can answer a threat before the next.</summary>
     public const double ReachHours = 6;
@@ -604,9 +721,11 @@ public static class Tuning
 
     // ---------- Peacetime tasks: rescue, probes and shadowing (tools/research/peacetime-tasks.md) ----------
 
-    /// <summary>Days between distress calls on the map, on average. A design choice: no source gives a rate for one sea
-    /// area. For scale, HM Coastguard handled 4,879 incidents round the whole UK in 1984, most of them small craft.</summary>
-    public const double DistressDaysApart = 5;
+    /// <summary>Vessels that sink on the map in a year of peace, on average, each a distress call. US fishing fleets lost
+    /// 216 of about 31,000 vessels a year in 1982-87 (tools/research/peacetime-tasks.md). At that rate, the fishing fleets
+    /// counted for 16 of the places (tools/life.csv) lose from 0.1 to 150 a year, with a median of 3. One rate for every
+    /// place is a design choice: the largest fleets are mostly small boats inshore, no work for a navy.</summary>
+    public const double DistressCallsPerYear = 3;
     /// <summary>Hours until the coast guard reaches a distress call: Transport Canada gives its rescue response to a distress
     /// beacon as 90 minutes to 2 hours (TP 13822, 2003). The upper end is used everywhere.</summary>
     public const double CoastGuardHours = 2;
@@ -645,16 +764,112 @@ public static class Tuning
     public const int PlanWaitMonths = 24;
     /// <summary>Orders the computer may place in one month. A choice.</summary>
     public const int ComputerOrdersPerMonth = 3;
-    /// <summary>The dearest single order the computer plans, as a share of its yearly income. A choice: paid over the
-    /// build time, one year's budget is the most a navy commits to one ship.</summary>
-    public const double MostBudgetForOneOrder = 1.0;
+
+    // ---------- The computer's fleet planner (FleetPlanner, FleetNeeds) ----------
+
+    /// <summary>How steeply the worth of a need or an arm rises as it is covered: 1 - e^(-this × share covered). At 2, a
+    /// need half met has 63% of the worth of one fully met, and one fully met 86%. A choice.</summary>
+    public const double PlanCurve = 2;
+    /// <summary>Hits that put a warship out of action: 1.8, from the anti-ship missile record (tools/research/navy-doctrines.md).
+    /// Counted in hits of a P-15 Termit's warhead.</summary>
+    public const double HitsPerShip = 1.8;
+    /// <summary>The raid the documented carrier and surface groups were built to meet: 100 aircraft, as Soviet naval
+    /// aviation planned, here Tu-16K missile bombers.</summary>
+    public const double ReferenceRaid = 100;
+    /// <summary>The share of its money a starting navy spends before it may keep the rest to save for a dearer purchase.
+    /// A design choice.</summary>
+    public const double StartSpendShare = 0.8;
+    /// <summary>Budget steps at which the planner builds a planned enemy's navy: each step is this many times the last, so
+    /// monthly buying reuses one already built. A plain starting value.</summary>
+    public const double PlannedEnemyStep = 1.25;
+    /// <summary>Escorts for each convoy of 40 to 60 ships (CBO 1977, tools/research/navy-doctrines.md).</summary>
+    public const double EscortsPerConvoy = 14;
+    /// <summary>Guns in a coastal battery: "a battery is usually 4 guns or launchers" (tools/research/coastal-defence.md);
+    /// Soviet 130 mm batteries had 4 (tools/research/shore-installations.md).</summary>
+    public const double GunsPerBattery = 4;
+    /// <summary>The distance from a home port to the station of a coastal submarine, in km: its home approaches. A plain
+    /// starting value.</summary>
+    public const double HomeWatersKm = 100;
+    /// <summary>How far one campaign's taste for a class can raise or lower its worth to its arm, so navies of one
+    /// doctrine differ. A choice.</summary>
+    public const double ClassTaste = 0.15;
+    /// <summary>Minesweepers a navy keeps before it sees any mines in its way: a couple, as a design choice. Navies of
+    /// 1960–85 kept from 0.2 to 0.8 for each fast attack boat or submarine, the most where they faced Soviet mines
+    /// (tools/research/coastal-defence.md).</summary>
+    public const double PeaceSweepers = 2;
+    /// <summary>Days the computer plans for its sweepers to clear the mines in its way, once it holds the sea: it buys
+    /// enough sweepers to clear them in this time at Tuning.SweptPerDay each. Wonsan, October 1950: 15 days from the start
+    /// of sweeping to a channel for large ships (tools/research/mines.md).</summary>
+    public const double SweepDays = 15;
+    /// <summary>Distance of a carrier's fighters from it, in nautical miles: the game's CAP stations
+    /// (InstantActionConfig.ini, [FormationRules]).</summary>
+    public const double CarrierCapNm = 50;
+    /// <summary>Share of the way a raised need moves each month towards what the computer sees of the human. A choice:
+    /// slow, so orders do not flip from month to month.</summary>
+    public const double ReactionPerMonth = 0.1;
     /// <summary>A side in deficit cuts crews until it would repay the deficit in this many years. A choice.</summary>
     public const double DeficitRepayYears = 2;
-    /// <summary>Running cost added for each year a unit serves past its planned life, as a share. A guess: old hulls and
-    /// airframes need more yard work and spares each year.</summary>
-    public const double OldRunningCostPerYear = 0.05;
+    /// <summary>Growth in running cost for each year of a unit's age, from half its life: a sourced running cost is taken
+    /// as the cost at mid-life, a design choice. 2% a year: the CBO found US aircraft operating costs grew 1% to 3% a year
+    /// with age (2001), and 2% to 4% after allowing for budget growth (2018). No figure was found for ships; they use the
+    /// same (tools/research/force-mix-costs.md).</summary>
+    public const double AgeRunningGrowth = 0.02;
     /// <summary>Readiness target lost for each year a unit serves past its planned life, as a share. A guess.</summary>
     public const double OldReadinessLossPerYear = 0.05;
+    /// <summary>Real discount rate a year on the service a unit gives: 10%, the rate US defence investments used from
+    /// 1972 (OMB Circular A-94).</summary>
+    public const double ServiceDiscountRate = 0.10;
+    /// <summary>Shape of the Weibull curve for when units retire. 1.4: retirements spread widely around the planned life
+    /// rather than bunching at it; fits of military and civil fleets fall between 1.1 and 1.6 (low confidence,
+    /// tools/research/manpower-and-surplus.md).</summary>
+    public const double RetirementShape = 1.4;
+    /// <summary>Aircraft in the raid a planner weighs a strike aircraft in: about 100 bombers against each US carrier,
+    /// as Soviet naval aviation planned (Tokarev, 2014).</summary>
+    public const double ReferenceAirRaid = 100;
+    /// <summary>How far sound reaches a deep submarine by the direct path, in km: 10 nautical miles. A design choice,
+    /// guided by the 5 nautical miles or less that surface sonars heard by it (Proceedings, 1981)
+    /// (tools/research/submarine-attack.md).</summary>
+    public const double DirectPathKm = 18.5;
+    /// <summary>Days a ship back from patrol waits in port to refill: half a day on average, as the war rules refill ships
+    /// in port at midnight.</summary>
+    public const double RefillWaitDays = 0.5;
+    /// <summary>Distance of the first convergence zone, in km, where sound that dived deep comes back to the surface: about
+    /// 50 to 55 km (FAS).</summary>
+    public const double ConvergenceZoneKm = 55;
+    /// <summary>Sea depth, in metres, at which a convergence zone forms, and the spread of the smooth step about it. A
+    /// convergence zone needs water deep enough for sound to turn back up: about 370 m below the depth where sound is
+    /// fastest (FAS). The figures are a design choice.</summary>
+    public const double ConvergenceDepthM = 2000, ConvergenceDepthSpreadM = 300;
+    /// <summary>The lowest and highest charge a diesel submarine's battery holds as it patrols: the game's submarines start
+    /// snorkelling below a quarter of a full charge and stop when it is full (Submarine.cs).</summary>
+    public const double SnorkelAtCharge = 0.25, FullCharge = 1;
+    /// <summary>Search speed of a dipping-sonar helicopter, in km/h: one dip about every 20 minutes, 5 km apart. A design
+    /// choice.</summary>
+    public const double DippingSearchKmh = 15;
+    /// <summary>Radius of a carrier group's inner and middle anti-submarine zones, in km: helicopters out to 37 km, and
+    /// fixed-wing aircraft out to 140 km (Siegrist, Submarine Review, 1990, on Soviet views of US groups).</summary>
+    public const double InnerAswZoneKm = 37, MiddleAswZoneKm = 140;
+    /// <summary>Share of a group's anti-submarine aircraft in the air and searching at once. A design choice: no source
+    /// was found.</summary>
+    public const double AswAirborneShare = 0.25;
+    /// <summary>Hours a submarine that must surface to fire missiles stays up: about 30 minutes, while its missiles fly and
+    /// take their mid-course correction, as the Echo II did.</summary>
+    public const double SurfacedLaunchHours = 0.5;
+    /// <summary>Submarines that must surface to fire their anti-ship missiles: the Echo II with its P-6.</summary>
+    public static readonly System.Collections.Generic.HashSet<string> SurfacedLaunch = new System.Collections.Generic.HashSet<string> { "wp_ssgn_echo2" };
+    /// <summary>Shore batteries a defender wants for each 100 km of its coast: 1.45, the middle of the 1.2 to 1.7 that
+    /// Yugoslavia, Albania, Sweden and Norway held, one every 60 to 85 km (tools/research/coastal-defence.md).</summary>
+    public const double BatteriesPer100KmCoast = 1.45;
+    /// <summary>Fast attack boats a defender wants for its coast: scale × coast km ^ power, a fit to 13 navies from Iraq
+    /// in 1980 (12 boats, 58 km) to Norway in 1981 (39 boats, 3,419 km). Boats grow slowly with the coast: about 15 for
+    /// 50 km and 30 for 3,000 km (tools/research/coastal-defence.md).</summary>
+    public const double CoastBoatsScale = 7.27, CoastBoatsPower = 0.178;
+    /// <summary>Trips the planner counts on a navy's minelayers making to lay its mines: mines past what its minelayers
+    /// carry in this many trips add nothing. A design choice: about a week's laying when war starts within days.</summary>
+    public const double MineLayingTrips = 4;
+    /// <summary>Ships, boats or submarines in the raid a planner weighs a striker from the sea in: 3, as the P-4 boats
+    /// that attacked Maddox on 2 August 1964 and the Frunze group's 3 ships. A design choice.</summary>
+    public const double ReferenceSurfaceRaid = 3;
 
     /// <summary>Fuel and munitions in tonnes that supply ships carry for others, by catalogue key. Sacramento: 177,000
     /// barrels (about 24,000 t) and 2,150 t of munitions (US Navy fact file). Kilauea: 6,000 t of munitions (FAS). Boris
@@ -681,9 +896,57 @@ public static class Tuning
     /// <summary>Tonnes of supply-ship cargo one missile or torpedo takes, with its container. A guess: a Harpoon weighs
     /// 0.69 t.</summary>
     public const double TonnesPerRound = 1;
-    /// <summary>How far apart the computer stands shore sites placed at one spot, in km: the 1.5 km the mod already
-    /// keeps between national sites that share a point (NationalSites.SpreadKm), so models do not overlap.</summary>
+    /// <summary>How far apart the computer stood shore sites placed at one spot, in km, in saves from before
+    /// Scenario.SpacedSites.</summary>
     public const double ComputerSiteSpacingKm = 1.5;
+    /// <summary>Aircraft in a squadron of a type with no sourced unit size, by kind. The sourced ones run from 8 to 12 for
+    /// fighters and strike aircraft, with 18 for the Japanese F-1, 10 and 11 for bombers, 9 for the P-3C, 6 and 9 for
+    /// helicopters, and 4 for the E-2C and EA-6B (tools/items.csv). Design choices from those.</summary>
+    public const int FighterSquadron = 12, BomberSquadron = 10, PatrolSquadron = 9, HelicopterSquadron = 8, SupportSquadron = 4;
+    /// <summary>Squadrons of one type that share an air base, as a wing or a Soviet regiment of three does. A design
+    /// choice.</summary>
+    public const int SquadronsPerWing = 3;
+    /// <summary>How far a national site moves at a time, in km, where something else stands at its place. A design
+    /// choice.</summary>
+    public const double SiteSpreadKm = 1.5;
+    /// <summary>How far a battery's other launchers and its radar stand from its first launcher, in km: 0.05 nm. The game
+    /// links a launcher to a guidance radar within 0.5 nm.</summary>
+    public const double BatteryRingKm = 0.0926;
+    /// <summary>A civil airport this near a side's airfield, in km, shares it in life. Its civil airfield stands
+    /// CivilFieldOffsetKm away instead, inland. Design choices.</summary>
+    public const double SharedFieldKm = 5, CivilFieldOffsetKm = 6;
+    /// <summary>Clear ground the computer leaves between its shore sites and anything else, in km, where there is room. A
+    /// design choice.</summary>
+    public const double SiteGapKm = 0.5;
+    /// <summary>How far apart a computer's anti-air sites stand from each other: this share of the shorter one's missile
+    /// range, and at most AntiAirApartKm. Their cover overlaps, but one raid does not find them all together. Design
+    /// choices.</summary>
+    public const double AntiAirApartShare = 0.25, AntiAirApartKm = 10;
+    /// <summary>How far apart a computer's shore batteries stand from each other, in km, where there is room: half a Soviet
+    /// coastal missile regiment's area, which was up to 20 to 40 km wide (coastal-defence.md). A design choice.</summary>
+    public const double BatteryApartKm = 15;
+    /// <summary>Launchers in a shore missile battery, all at one firing position: Iran ordered its Silkworms as 12
+    /// batteries of 4 launchers (tools/research/coastal-defence.md). Coastal guns stand GunsPerBattery together.</summary>
+    public const int LaunchersPerBattery = 4;
+    /// <summary>How far each launcher or gun of a battery stands from the middle of its position, east or west and north or
+    /// south, in km: so 0.4 km from the next. A design choice.</summary>
+    public const double LauncherOffsetKm = 0.2;
+    /// <summary>What the water a computer's shore batteries watch is worth: the approaches to its naval base, to each other
+    /// port, each area of the war's objective, and each area of a shipping lane. Soviet coastal missiles defended "the
+    /// approaches which led to major harbors and naval bases" (coastal-defence.md). The weights are design choices.</summary>
+    public const double WatchNavalBase = 4, WatchPort = 2, WatchObjective = 2, WatchLane = 0.5;
+    /// <summary>The approaches to a port, in km from it, and how far apart the points that stand for them lie. Design
+    /// choices.</summary>
+    public const double ApproachFromKm = 8, ApproachToKm = 35, ApproachStepKm = 6;
+    /// <summary>The share of its range a shore battery is counted on to cover, so a ship at the edge cannot step out of
+    /// reach at once. A design choice.</summary>
+    public const double BatteryReachShare = 0.8;
+    /// <summary>A battery on an island smaller than this, in km², is cut off and easily found, so a position there is worth
+    /// SmallIslandShare of one on the mainland, unless one of the side's ports is on the island. Design choices.</summary>
+    public const double SmallIslandKm2 = 100, SmallIslandShare = 0.4;
+    /// <summary>How far apart a computer's bought airbases stand from any air base, and from any civil airport, in km: the
+    /// spacing tools/places.py gives the air bases it places. Design choices.</summary>
+    public const double AirbaseApartKm = 30, AirbaseFromAirportKm = 10;
     /// <summary>How far ahead the mod looks for a computer aircraft about to enter closed airspace, in seconds of flight:
     /// a design choice, about the time a fast jet takes to turn round, so it turns back near the border.</summary>
     public const double BorderLookAheadAirSeconds = 60;

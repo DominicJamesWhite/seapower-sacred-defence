@@ -10,7 +10,8 @@ public class Area
     public string Name;
     /// <summary>The middle of the area, in km from the map's corner.</summary>
     public double X, Y;
-    /// <summary>The areas a ship can sail to in a day.</summary>
+    /// <summary>The areas next to it. On a real map they are 8 to 50 km away, an hour or two's sailing; on a map made by hand,
+    /// about a day's.</summary>
     public List<int> Links = new List<int>();
     /// <summary>Whether the defender's coast or islands border it, so its shore sites can stand there, and the same for the
     /// attacker's.</summary>
@@ -25,7 +26,7 @@ public class Area
 }
 
 /// <summary>
-/// The sea areas a war is fought over. Ships sail one area a day along the links between areas. Aircraft reach any area
+/// The sea areas a war is fought over. Ships sail along the links between areas. Aircraft reach any area
 /// whose middle is within their radius. Positions and links are modelling choices for each map, sized on real places.
 /// </summary>
 public class Theatre
@@ -110,6 +111,16 @@ public class Theatre
         return All.Select(make => make()).FirstOrDefault(t => t.Name == name);
     }
 
+    /// <summary>The area of a disputed place: its own, or if a home port shares that, the nearest area that is no port. A
+    /// landing there has to put to sea, and a fleet can tell a landing from ships in harbour.</summary>
+    int OutOfPort(PlaceSite site)
+    {
+        if (!IsPort(site.Cell)) return site.Cell;
+        double across = Math.Cos(site.Lat * Math.PI / 180);
+        double Far(int a) => Math.Pow(Place.Cells[a].Lat - site.Lat, 2) + Math.Pow((Place.Cells[a].Lon - site.Lon) * across, 2);
+        return Enumerable.Range(0, Areas.Count).Where(a => !IsPort(a) && Steps(site.Cell, a) < 1000).OrderBy(Far).ThenBy(a => a).DefaultIfEmpty(site.Cell).First();
+    }
+
     /// <summary>The names of every real place a campaign can be fought in.</summary>
     public static IEnumerable<string> Places => PlaceData.All.Select(p => p.Name);
 
@@ -138,14 +149,14 @@ public class Theatre
         if (place.Disputed.Length > 0)
         {
             plans.Add(Plan.Land);
-            t.Objective = place.Disputed[0].Cell;
+            t.Objective = t.OutOfPort(place.Disputed[0]);
             t.ObjectiveName = place.Disputed[0].Name;
             t.ObjectiveAreas = place.Disputed.Select(d => d.Cell).Distinct().ToList();
         }
         else if (place.Lanes.Length > 0)
         {
             plans.Add(Plan.Blockade);
-            t.Objective = place.Lanes
+            t.Objective = place.Lanes.Where(i => !t.IsPort(i)).DefaultIfEmpty(place.Lanes[0])
                 .OrderBy(i => t.Steps(i, t.AttackerPort) + t.Steps(i, t.DefenderPort))
                 .ThenBy(i => t.Areas[i].Links.Count)
                 .First();
@@ -290,6 +301,27 @@ public class Theatre
         return towards[to] = (next, steps);
     }
 
+    /// <summary>
+    /// The narrowest stretch of sea a ship must cross going from one area to another, in km: the areas the same number of
+    /// steps out from the start, as many steps as the end or fewer, their widths added. The narrowest of these rings is
+    /// where a line of submarines can bar the way. The end's own width when the two are the same area or have no route.
+    /// </summary>
+    public double NarrowestKm(int from, int to)
+    {
+        var steps = TowardsTable(from).steps;
+        int d = from == to ? 0 : steps[to];
+        if (d <= 0) return Areas[to].WidthKm;
+        double narrowest = double.PositiveInfinity;
+        for (int k = 1; k <= d; k++)
+        {
+            double width = 0;
+            for (int a = 0; a < Areas.Count; a++)
+                if (steps[a] == k && IsSea(a)) width += Areas[a].WidthKm;
+            narrowest = Math.Min(narrowest, width);
+        }
+        return narrowest;
+    }
+
     /// <summary>The areas passed through on the shortest route, not counting the start.</summary>
     public List<int> Route(int from, int to)
     {
@@ -376,6 +408,18 @@ public class Theatre
         var c = Place.Cells[0];
         return ((lon - c.Lon) * kx + c.X, (lat - c.Lat) * ky + c.Y);
     }
+
+    /// <summary>Whether a point lies on the map of a real place: inside the box tools/places.py drew it in, which its sea
+    /// and land mask covers from the south-west corner.</summary>
+    public bool OnMap(double lat, double lon)
+    {
+        if (Place?.Mask == null || Place.Mask.Length == 0) return false;
+        var (x, y) = KmOf(lat, lon);
+        return x >= 0 && y >= 0 && x <= Place.Mask[0].Length * Place.MaskKm && y <= Place.Mask.Length * Place.MaskKm;
+    }
+
+    /// <summary>Whether a point in km is inside a real place's box.</summary>
+    public bool OnMapKm(double x, double y) => Place?.Mask is { Length: > 0 } mask && x >= 0 && y >= 0 && x <= mask[0].Length * Place.MaskKm && y <= mask.Length * Place.MaskKm;
 
     /// <summary>A point in km on the map of a real place, as latitude and longitude.</summary>
     public (double lat, double lon) LatLonOf(double x, double y)

@@ -42,13 +42,19 @@ public partial class Campaign
         return Spare(side) + meanwhile - ordered >= item.Crew * count;
     }
 
-    /// <summary>Sets the pool at the start: the starting fleet's crews and a margin, and the yearly intake.</summary>
+    /// <summary>People a side has for crews on the first day: as many as its yearly budget keeps, at
+    /// Tuning.SpendPerPerson each scaled by its pay level, times the share who serve in crews.</summary>
+    public static double CrewPool(Side side) => side.BudgetPerYear / (Tuning.SpendPerPerson * side.PayLevel) * Tuning.SeaGoingShare;
+
+    /// <summary>People the human has for the crews of the navy it commissions.</summary>
+    public double CommissionCrews => CrewPool(Human) - Assigned(Human);
+
+    /// <summary>Sets the pool at the start, and the yearly intake. A starting navy draws its crews from it.</summary>
     void StartCrews(Side side)
     {
-        double crews = Assigned(side);
-        side.Trained = crews * (1 + Tuning.StartingSpareCrewShare);
-        side.Intake = crews * Tuning.IntakeShareOfStartingCrews;
-        side.StartingCrews = crews;
+        side.Trained = CrewPool(side);
+        side.Intake = side.Trained * Tuning.IntakeShareOfPool;
+        side.StartingCrews = Assigned(side);
     }
 
     /// <summary>The best crew level a new or laid-up unit can have from the people free.</summary>

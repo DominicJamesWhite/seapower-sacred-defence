@@ -153,7 +153,7 @@ public partial class Campaign
     }
 
     /// <summary>The share of outside pressure for a ceasefire added each day of war now, from 0 to 1.</summary>
-    public double PressurePerDay => ((1 - SailingShare) + Tuning.RungPressure[TopRung]) / Tuning.DaysToCeasefire;
+    public double PressurePerDay => (TradeNotSailing + Tuning.RungPressure[TopRung]) / Tuning.DaysToCeasefire;
 
     /// <summary>Each month in peace, the human is told when the warning level changes.</summary>
     void NoteWarning()

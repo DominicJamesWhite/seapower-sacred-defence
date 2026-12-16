@@ -96,6 +96,8 @@ public class SiteModel
     public double DamagePoints;
     /// <summary>Whether it has a radar, which anti-radiation missiles home on.</summary>
     public bool Radar;
+    /// <summary>How far it reaches from its middle, in metres.</summary>
+    public double FootprintM;
     public SitePart[] Parts = Array.Empty<SitePart>();
     /// <summary>The part each of its target points aims at, by index into Parts: where weapons fired at it strike. Empty
     /// where the model has none; any part may then be struck.</summary>

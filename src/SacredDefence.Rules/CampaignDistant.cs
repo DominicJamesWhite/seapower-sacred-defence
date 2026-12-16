@@ -22,7 +22,8 @@ public partial class Campaign
     /// <summary>Whether the opponent is a distant power.</summary>
     public bool Distant => Theatre.EntryArea >= 0;
 
-    /// <summary>The distant power's bloc: West, East or China. Null for a neighbour.</summary>
+    /// <summary>The distant power's home: West, East or China. The Chinese power buys from the East. Null for a
+    /// neighbour.</summary>
     public string DistantBloc;
 
     /// <summary>The distant powers that may come to a place. Against a human defender, the bloc that leans against the
@@ -53,7 +54,7 @@ public partial class Campaign
         Theatre.DistantHome = home.Name;
         Theatre.EntryArea = home.Cell;
         Theatre.PassageDays = PassageDaysFor(home.Nm);
-        NeighbourBloc = Suppliers.Blocs[home.Bloc == "East" ? 0 : home.Bloc == "West" ? 1 : 2];
+        NeighbourBloc = home.Bloc == "West" ? Suppliers.West : Suppliers.East;
     }
 
     /// <summary>Each home base's position, from tools/passages.py, which gives each one's source.</summary>
@@ -73,7 +74,7 @@ public partial class Campaign
     /// </summary>
     int FerryDays(Item item)
     {
-        if (item.Kind == "helicopter" || item.CruiseKnots <= 0 || item.CruiseRangeKm <= 0) return Theatre.PassageDays;
+        if (item.IsRotary || item.CruiseKnots <= 0 || item.CruiseRangeKm <= 0) return Theatre.PassageDays;
         var cells = Theatre.Place?.Cells;
         if (cells == null || cells.Length == 0 || !HomeBases.TryGetValue(Theatre.DistantHome ?? "", out var home)) return Theatre.PassageDays;
         double km = GreatCircleKm(home.lat, home.lon, cells.Average(c => c.Lat), cells.Average(c => c.Lon));

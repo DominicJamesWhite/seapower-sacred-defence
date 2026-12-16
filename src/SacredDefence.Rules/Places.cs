@@ -142,8 +142,38 @@ public class PlaceCells
     /// the place's box to their own borders. For the map's tint, and for where shore sites may stand.</summary>
     public string[] TintMask;
     public int TintPad;
+
+    /// <summary>Expands a run-length-encoded mask from PlaceData.cs: rows separated by '|', each run written as count
+    /// (omitted when 1) followed by the mask character.</summary>
+    public static string[] DecodeMask(string rle)
+    {
+        var parts = rle.Split('|');
+        var rows = new string[parts.Length];
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < parts.Length; i++)
+        {
+            sb.Clear();
+            var p = parts[i];
+            int count = 0;
+            for (int j = 0; j < p.Length; j++)
+            {
+                char c = p[j];
+                if (c >= '0' && c <= '9') count = count * 10 + (c - '0');
+                else
+                {
+                    sb.Append(c, count == 0 ? 1 : count);
+                    count = 0;
+                }
+            }
+            rows[i] = sb.ToString();
+        }
+        return rows;
+    }
     /// <summary>Squares of the mask marked sea that hold a small island, as row * columns + column: tools/places.py.</summary>
     public int[] Islets = System.Array.Empty<int>();
+    /// <summary>Squares of the sides' land by the sea that are under water at their middle as a mission draws the ground,
+    /// as row * columns + column: tools/game_terrain.py. The computer stands no shore site there.</summary>
+    public int[] Wet = System.Array.Empty<int>();
 
     /// <summary>The place with one coast as the player's, the defender's, and the other as the attacker's.</summary>
     public PlaceCells For(bool playerIsA)

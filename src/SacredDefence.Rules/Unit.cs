@@ -17,6 +17,9 @@ public class Unit
     public double Readiness;
     /// <summary>Hits taken, in hit points. The unit sinks when this reaches its hit points.</summary>
     public double Damage;
+    /// <summary>Repairs done so far, in hit points, on a ship in the tactical view, which keeps its damage until they are
+    /// finished: see Campaign.Mend.</summary>
+    public double Mended;
     public bool Sunk;
     /// <summary>The zone it is in, as an index into the theatre's zones.</summary>
     public int Zone;
@@ -47,6 +50,20 @@ public class Unit
     public bool Refuelling;
     /// <summary>For a ship whose fuel is counted: the share of a full load left, from 0 to 1.</summary>
     public double Fuel = 1;
+    /// <summary>Share of chaff countermeasure rounds remaining (0 to 1). Tracked separately from torpedo decoys.</summary>
+    public double ChaffLeft = 1;
+    /// <summary>Whether this unit carries chaff and is running critically low (&lt;25%).</summary>
+    public bool LowChaff => Item.SoftKill.Chaff > 0 && ChaffLeft < 0.25;
+    /// <summary>Minimum damage floor from jump-time DC resolution so TacticalState does not overwrite surviving DC damage.</summary>
+    public double DcDamageFloor;
+    /// <summary>Bitmask of functional subsystem casualties reported from Sea Power:
+    /// 1=Propulsion, 2=Sensors, 4=Weapons, 8=FlightDeck, 16=UnderwaterHull.</summary>
+    public int SubsystemMask;
+    public bool PropulsionDamaged => (SubsystemMask & 1) != 0;
+    public bool SensorsDamaged => (SubsystemMask & 2) != 0;
+    public bool WeaponsDamaged => (SubsystemMask & 4) != 0;
+    public bool FlightDeckDamaged => (SubsystemMask & 8) != 0;
+    public bool UnderwaterHullHit => (SubsystemMask & 16) != 0;
     /// <summary>Left service at the end of its life.</summary>
     public bool Retired;
     /// <summary>On a long passage: the area it is bound for and the days left. Its zone is the theatre's passage meanwhile.</summary>
@@ -60,6 +77,8 @@ public class Unit
     public string SiteName;
     /// <summary>For an aircraft based on land: the Id of the air base it stands at, or 0 for none.</summary>
     public int AtSite;
+    /// <summary>For an aircraft: the squadron it serves in, or null.</summary>
+    public Squadron Squadron;
     /// <summary>For a fixed site in the tactical view: the damage the game has done to it there so far, in hit points.
     /// Each report adds only what is new, so a site already damaged when the scene opened keeps that damage.</summary>
     public double SceneHit;
@@ -85,6 +104,9 @@ public class Unit
 
     /// <summary>The player's task force or submarine group it belongs to, or 0 for none: then it is unassigned.</summary>
     public int Group;
+    /// <summary>For a surface ship of the computer's: the task group it serves in for good, or null. Group is the formation it
+    /// sails in now.</summary>
+    public TaskGroup TaskGroup;
     /// <summary>For aircraft: fit to fly today.</summary>
     public bool AvailableToday = true;
     /// <summary>For aircraft: the flight it is in while airborne, and the war minute it can fly again after landing.</summary>
@@ -207,7 +229,7 @@ public class Unit
 
     /// <summary>Yearly running cost at its crew level, higher for each year past its life. A laid-up unit costs what one in
     /// reserve does.</summary>
-    public double RunningCostPerYear => Item.IsFixedSite ? 0 : Item.RunningCostAt(PayLevel) * (1 + YearsPastLife * Tuning.OldRunningCostPerYear) * Crew switch
+    public double RunningCostPerYear => Item.IsFixedSite ? 0 : Item.RunningCostAt(PayLevel) * Math.Pow(1 + Tuning.AgeRunningGrowth, AgeYears - LifeYears / 2) * Crew switch
     {
         Crew.Full => 1.0,
         Crew.Reduced => Tuning.ReducedCrewShare,

@@ -13,6 +13,8 @@ public enum OperationKind
     Probe,
     /// <summary>Ships, boats or aircraft fire on one of the enemy's national sites, and come home: see SiteRaidOrders.</summary>
     SiteRaid,
+    /// <summary>Light warships or boats patrol enemy trade approaches under a blockade or exclusion zone.</summary>
+    CommerceRaid,
 }
 
 /// <summary>A small operation beside the main force: its ships, where they go, and when they come back.</summary>
@@ -30,6 +32,8 @@ public class Operation
     /// the point at sea its ships fire from, in km on the theatre's map. The operation is planned at Began, and its ships
     /// and aircraft wait at home until Sails.</summary>
     public Site Site;
+    /// <summary>For a raid on a site: the side whose raid it is. The computer's, or in a watched campaign either.</summary>
+    public Side By;
     public List<Unit> Planes = new List<Unit>();
     public int Sails = -1;
     public bool Sailed;
@@ -39,9 +43,10 @@ public class Operation
 /// <summary>
 /// The computer attacker's commander: what it does with its fleet beside its plan.
 /// <list type="bullet">
-/// <item>It waits before the main attack, as after each ceasefire, for a time that depends on its patience. Meanwhile it
-/// probes.</item>
-/// <item>It raids with part of its fleet: while the main force waits or mends, and beside it.</item>
+/// <item>It looks for the enemy before the main attack, as after each ceasefire, until it has seen enough or its patience
+/// runs out: see Review. Meanwhile it probes.</item>
+/// <item>It raids with part of its fleet what it has seen and can beat: while the main force waits or mends, and beside
+/// it.</item>
 /// <item>A raid turns for home when its weapons run down, when it has lost strength, or after a time on the spot. A probe
 /// turns for home once it has seen something.</item>
 /// </list>
@@ -80,6 +85,11 @@ public partial class Campaign
     {
         if (operationsCeasefires == Ceasefires) return;
         operationsCeasefires = Ceasefires;
+        Enter(WarPhase.Find);
+        sortie.Clear();
+        phaseLost = Neighbour.ValueLost;
+        reviewMinute = -1;
+        goalArea = -1;
         mainFrom = WarMinute + (int)(60 * Between(Tuning.MainWaitHours.least, Tuning.MainWaitHours.most, Patience)
                                         * (WarPlan == Plan.Strike ? Tuning.StrikeWaitShare : 1));
         probeFrom = WarMinute;
@@ -101,13 +111,11 @@ public partial class Campaign
             {
                 Operations.Remove(o);
                 PastOperations.Add(o);
-                // Once a probe is over, the attack need wait no longer.
-                if (o.Kind == OperationKind.Probe) mainFrom = Math.Min(mainFrom, WarMinute);
                 continue;
             }
             if (o.Turned < 0 && TurnsBack(o, left) is string why) (o.Turned, o.Why) = (WarMinute, why);
             foreach (var u in left.Where(CanSail)) Send(u, o.Turned >= 0 || !Fit(u) ? Theatre.AttackerPort : o.Target);
-            FormUp(Neighbour, left.Where(CanSail), o.Kind == OperationKind.Raid ? "Raid" : "Probe");
+            FormUp(Neighbour, left.Where(CanSail), o.Kind == OperationKind.Raid ? "Raid" : o.Kind == OperationKind.CommerceRaid ? "Raider" : "Probe");
             foreach (var u in left.Where(u => !CanSail(u))) LeaveGroup(u);
         }
 
@@ -130,14 +138,44 @@ public partial class Campaign
         }
         if (WarMinute >= raidFrom && !Operations.Any(o => o.Kind == OperationKind.Raid))
         {
-            var best = seen.Where(c => Reachable(c.Zone)).GroupBy(c => c.Zone).OrderByDescending(g => g.Sum(c => c.Unit.Item.Price)).FirstOrDefault();
-            int target = best?.Key ?? (staffDice.Next(2) == 0 ? Theatre.DefenderWaters : Theatre.Objective);
-            var ships = Reachable(target) ? Take(free.Where(u => HasFuelFor(u, target)), Tuning.RaidShips, ref spare) : new List<Unit>();
+            var concept = ConceptOf(Neighbour);
+            // The area most worth it, by the value seen there and the odds for the ships that would go. Ports are too well
+            // guarded. With nothing it can beat, no raid sails: probes go on looking.
+            var ships = new List<Unit>();
+            int target = -1;
+            double best = 0;
+            foreach (var g in seen.Where(c => !Theatre.IsPort(c.Zone) && Reachable(c.Zone)).GroupBy(c => c.Zone).OrderBy(g => g.Key))
+            {
+                double room = spare;
+                var party = Take(free.Where(u => HasFuelFor(u, g.Key)), concept.RaidShips, ref room);
+                if (party.Count < 2) continue;
+                double odds = Assess(Neighbour, g.Key, party).Odds;
+                if (odds < Asked(concept.WithdrawOdds)) continue;
+                double worth = g.Sum(c => c.Unit.Item.Price) * Math.Min(2, odds);
+                if (worth > best) (best, target, ships) = (worth, g.Key, party);
+            }
+            if (ships.Count > 0 && concept.NightRaids && !ArrivesInDark(ships, target)) ships.Clear();
+            if (ships.Count > 0) spare -= ships.Sum(u => u.HitPoints);
             // With too few ships ready, it looks again the next hour.
             if (ships.Count >= 2)
             {
                 Sail(OperationKind.Raid, target, ships);
                 raidFrom = WarMinute + (int)(60 * Between(Tuning.RaidGapHours.most, Tuning.RaidGapHours.least, Boldness));
+            }
+            // Under a blockade or exclusion zone, if no warship raid launched, dispatch 2 light raiders to patrol trade lanes.
+            else if (ClosureBy(Neighbour) != Closure.None && !Operations.Any(o => o.Kind == OperationKind.CommerceRaid))
+            {
+                int tradeArea = Theatre.SeaAreas.Where(a => !Theatre.IsPort(a) && Theatre.Areas[a].Trade && MayAttack(Neighbour, a) && Reachable(a))
+                    .OrderBy(a => Theatre.Steps(Theatre.AttackerPort, a)).DefaultIfEmpty(-1).First();
+                if (tradeArea >= 0)
+                {
+                    var light = Take(free.Where(u => u.Item.Kind is "boat" or "frigate" or "corvette" && HasFuelFor(u, tradeArea)), 2, ref spare);
+                    if (light.Count >= 2)
+                    {
+                        Sail(OperationKind.CommerceRaid, tradeArea, light);
+                        raidFrom = WarMinute + (int)(60 * Between(Tuning.RaidGapHours.most, Tuning.RaidGapHours.least, Boldness));
+                    }
+                }
             }
         }
         void Sail(OperationKind kind, int target, List<Unit> ships)
@@ -148,6 +186,13 @@ public partial class Campaign
         }
     }
 
+    /// <summary>Whether ships that sail now reach an area in astronomical darkness.</summary>
+    bool ArrivesInDark(List<Unit> ships, int area)
+    {
+        double hours = Theatre.DistanceKm(Theatre.AttackerPort, area) / (ships.Min(OwnKnots) * Tuning.KmPerNauticalMile);
+        return IsDarkAt(Now.AddHours(hours));
+    }
+
     /// <summary>The attacker's ships free to go on a raid or probe, fastest first, and the strength, in hit points, that may
     /// still go: only part of the fleet goes, never so much that the main attack is spoiled.</summary>
     List<Unit> RaidPool(List<Unit> fleet, out double spare)
@@ -156,7 +201,7 @@ public partial class Campaign
         spare = whole * Between(Tuning.RaidShare.least, Tuning.RaidShare.most, Boldness)
                 - Operations.SelectMany(o => o.Ships).Where(u => !u.Sunk).Sum(u => u.HitPoints);
         return fleet.Where(u => u.Item.IsWarship && u.Zone == Theatre.AttackerPort && CanSail(u) && Fit(u) && !InOperation(u)
-                                && jobs.GetValueOrDefault(u, JobOf(u)) is FleetJob.Main or FleetJob.Boats
+                                && !hunters.ContainsKey(u) && JobNow(u) is FleetJob.Main or FleetJob.Boats
                                 && !(Rough && u.Item.Kind == "boat") && FuelShare(u) is not < 0.8 && WeaponsLeft(u) >= Tuning.ReturnAbove
                                 && u.RoundsOf(WeaponClass.AntiShip) > 0)
             .OrderByDescending(OwnKnots).ThenBy(u => u.Id).ToList();
@@ -200,7 +245,7 @@ public partial class Campaign
         double full = o.Ships.Sum(u => u.HitPoints);
         if (left.Sum(u => u.HitPoints - u.Damage) < Tuning.RaidBreakOff * full) return "strength";
         if (left.Any(u => u.Refuelling)) return "fuel";
-        if (left.Average(WeaponsLeft) < Tuning.RaidWeapons) return "weapons";
+        if (left.Average(MainWeaponsLeft) < Tuning.RaidWeapons) return "weapons";
         if (o.Reached < 0 && left.Any(u => u.Zone == o.Target)) o.Reached = WarMinute;
         if (o.Kind == OperationKind.Probe && left.Any(u => ContactsOf(Neighbour).Any(c => !c.Unit.Item.IsAircraft && WarMinute - c.Minute <= 60 && KmApart(c.Unit, u) <= Tuning.ProbeSeenKm)))
             return "contact";

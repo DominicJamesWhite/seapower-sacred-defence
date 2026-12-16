@@ -10,8 +10,9 @@ public class Contact
     public Unit Unit;
     public int Zone;
     public double X, Y;
-    /// <summary>The war minute it was last seen.</summary>
+    /// <summary>The war minute it was last seen, and the share of its strength it had then.</summary>
     public int Minute;
+    public double Strength = 1;
 }
 
 /// <summary>
@@ -71,6 +72,7 @@ public partial class Campaign
         if (Phase == Phase.War) WarStep();
         SiteStep();
         WarMinute += Tuning.StepMinutes;
+        SyncWeather();
         return true;
     }
 
@@ -101,6 +103,8 @@ public partial class Campaign
     {
         played = TacticalForces();
         TacticalBattle = battle;
+        rearmedInView.Clear();
+        mendedInView.Clear();
         tacticalBase = played.ToDictionary(u => u, u => new Dictionary<WeaponClass, int>(u.Rounds));
     }
 
@@ -112,10 +116,59 @@ public partial class Campaign
         tacticalBase != null && tacticalBase.TryGetValue(u, out var r) ? r.GetValueOrDefault(c) : u.RoundsOf(c);
 
     /// <summary>
-    /// Damage and rounds left, as the tactical view reports them while it runs. The tactical view is right for the units
-    /// in it: its damage and rounds replace the campaign's.
+    /// Damage and the share left of each kind of round, in WeaponClass's order, as the tactical view reports them while it
+    /// runs. The tactical view is right for the units in it: its damage and rounds replace the campaign's.
     /// </summary>
-    public void TacticalState(IEnumerable<(int id, double damage, double roundsLeft)> states)
+    Random dcRng;
+    Random DcRng => dcRng ??= new Random(Seed ^ 0xDC01);
+
+    /// <summary>Deterministic jump-time damage control resolution for ships that jumped with active fire or flooding.
+    /// Scaled by jumped minutes and preserved via DcDamageFloor so TacticalState does not erase surviving DC damage.</summary>
+    public void TacticalDc(int minutes, IEnumerable<(int id, double fire, double floodRate)> active)
+    {
+        if (played == null || minutes <= 0) return;
+        double scale = Math.Clamp(minutes / 180.0, 0.25, 1.0);
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, fire, floodRate) in active)
+        {
+            if (!byId.TryGetValue(id, out var u) || u.Sunk || (fire <= 0 && floodRate <= 0)) continue;
+            double hullLeft = Math.Clamp(1.0 - u.Damage / Math.Max(1.0, u.HitPoints), 0.1, 1.0);
+            double dcCap = Math.Clamp(u.Readiness * hullLeft * (u.Crew == Crew.Reduced ? 0.5 : 1.0), 0.15, 1.0);
+            double variance = 0.75 + DcRng.NextDouble() * 0.5;
+            double extraHp = u.HitPoints * Math.Min(0.65, (fire * 0.14 + floodRate * 0.35) / dcCap * variance * scale);
+            u.Damage += extraHp;
+            u.DcDamageFloor = Math.Max(u.DcDamageFloor, u.Damage);
+            var owner = Player.Units.Contains(u) ? Player : Neighbour;
+            if (u.Damage >= u.HitPoints)
+            {
+                u.Sunk = true;
+                owner.ValueLost += u.BookValue;
+                Say($"{u.Name} succumbed to fires and flooding during damage control.", LogKind.War, u.Zone);
+            }
+            else if (owner == Human && extraHp >= u.HitPoints * 0.05)
+                Say($"{u.Name} brought fires and flooding under control after taking further damage ({1 - u.Strength:P0} total).", LogKind.War, u.Zone);
+        }
+    }
+
+    /// <summary>Updates functional subsystem casualty bitmasks reported from Sea Power.</summary>
+    public void TacticalSubsystems(IEnumerable<(int id, int mask)> list)
+    {
+        if (played == null) return;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, mask) in list)
+            if (byId.TryGetValue(id, out var u) && !u.Sunk) u.SubsystemMask = mask;
+    }
+
+    /// <summary>The tactical view reports chaff countermeasure shares for ships whose chaff changed.</summary>
+    public void TacticalChaff(IEnumerable<(int id, double share)> list)
+    {
+        if (played == null) return;
+        var byId = played.ToDictionary(u => u.Id);
+        foreach (var (id, share) in list)
+            if (byId.TryGetValue(id, out var u) && !u.Sunk) u.ChaffLeft = Math.Clamp(share, 0, 1);
+    }
+
+    public void TacticalState(IEnumerable<(int id, double damage, double[] left)> states)
     {
         if (played == null) return;
         var byId = played.ToDictionary(u => u.Id);
@@ -132,10 +185,48 @@ public partial class Campaign
                 // The game destroys aircraft on a wrecked airfield itself, and reports them lost.
                 SiteDamaged(u, before);
             }
-            else u.Damage = Math.Clamp(damage, 0, 1) * u.HitPoints;
+            else u.Damage = Math.Max(u.DcDamageFloor, Math.Clamp(damage, 0, 1) * u.HitPoints);
+            if (u.Damage > before) u.Mended = 0;
             foreach (WeaponClass cls in Enum.GetValues(typeof(WeaponClass)))
-                if (u.Item.LoadOf(cls) > 0) u.Rounds[cls] = (int)Math.Round(BaseRoundsOf(u, cls) * Math.Clamp(left, 0, 1));
+                if (u.Item.LoadOf(cls) > 0) u.Rounds[cls] = (int)Math.Round(BaseRoundsOf(u, cls) * Math.Clamp(left[(int)cls], 0, 1));
         }
+    }
+
+    /// <summary>Units in the tactical view that port or a supply ship has rearmed, and those it has mended, since the last
+    /// step or jump began. The mod does the same to them in the game: see TakeServiced.</summary>
+    readonly HashSet<Unit> rearmedInView = new HashSet<Unit>(), mendedInView = new HashSet<Unit>();
+
+    /// <summary>The units serviced, each with whether it was mended and the share of each kind of round it now holds, in
+    /// WeaponClass's order, or null if it took none. Each is given once.</summary>
+    public List<(int id, bool mended, double[] left)> TakeServiced()
+    {
+        var classes = (WeaponClass[])Enum.GetValues(typeof(WeaponClass));
+        var list = rearmedInView.Union(mendedInView).Where(u => !u.Sunk).OrderBy(u => u.Id).Select(u => (u.Id, mendedInView.Contains(u),
+            rearmedInView.Contains(u) ? classes.Select(c => u.Item.LoadOf(c) > 0 ? (double)u.RoundsOf(c) / u.Item.LoadOf(c) : 1).ToArray() : null)).ToList();
+        rearmedInView.Clear();
+        mendedInView.Clear();
+        return list;
+    }
+
+    /// <summary>A unit has taken rounds. In the tactical view, its shares are from then on of a full load.</summary>
+    void NoteRearmed(Unit u)
+    {
+        if (played == null || !played.Contains(u)) return;
+        rearmedInView.Add(u);
+        if (tacticalBase == null || !tacticalBase.TryGetValue(u, out var full)) return;
+        foreach (WeaponClass c in Enum.GetValues(typeof(WeaponClass)))
+            if (u.Item.LoadOf(c) > 0) full[c] = u.Item.LoadOf(c);
+    }
+
+    /// <summary>Mends some of a ship's damage, in hit points. The game can only mend a ship whole, so one in the tactical view
+    /// keeps its damage until the work is done.</summary>
+    void Mend(Unit u, double hitPoints)
+    {
+        if (played == null || !played.Contains(u)) { u.Damage = Math.Max(0, u.Damage - hitPoints); return; }
+        u.Mended += hitPoints;
+        if (u.Mended < u.Damage) return;
+        u.Damage = u.Mended = 0;
+        mendedInView.Add(u);
     }
 
     /// <summary>Minutes of the tactical view's time since the last month of peace ended.</summary>
@@ -189,6 +280,8 @@ public partial class Campaign
         TacticalMineHits = new List<(Unit, PatrolZone)>();
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();
+        rearmedInView.Clear();
+        mendedInView.Clear();
         if (played == null || Phase == Phase.Over) return changed;
         var byId = played.ToDictionary(u => u.Id);
         double stepHours = Tuning.StepMinutes / 60.0;
@@ -228,7 +321,7 @@ public partial class Campaign
                     AttackerOrders();
                     LandingOrders();
                 }
-                else DefenderOrders();
+                if (ComputerDefends) DefenderOrders();
                 JoinOrders();
                 PatrolOrders();
                 MinelayingOrders();
@@ -240,6 +333,7 @@ public partial class Campaign
             FuelOrders(Neighbour);
             Sweep((double)Tuning.StepMinutes / Tuning.MinutesPerDay);
             LayMines();
+            StepLanding(hours);
         }
         if (AtWar) SiteStep();
         if (AtWar) WarMinute += Tuning.StepMinutes;
@@ -248,6 +342,8 @@ public partial class Campaign
             PeaceStep(Tuning.StepMinutes);
             PeaceTasks(Tuning.StepMinutes);
         }
+        SyncWeather();
+        FormWatched();
         changed.AddRange(TakeTaskRetasked());
         changed.AddRange(sentHome.Where(u => u.Refuelling && !u.Sunk && played.Contains(u)));
         foreach (var (u, goal) in homeward)
@@ -315,17 +411,43 @@ public partial class Campaign
     /// </list>
     /// Returns the minutes jumped.
     /// </summary>
+    /// <summary>Extra DC damage share (extraHp / HitPoints) accrued during the last jump, by unit id, for localized
+    /// compartment sync in Sea Power.</summary>
+    public readonly Dictionary<int, double> JumpDcDamage = new Dictionary<int, double>();
+    /// <summary>Post-jump battery % and snorkel state for diesel-electric submarines, by unit id.</summary>
+    public readonly Dictionary<int, (double batteryPct, bool snorkeling)> JumpSubBattery = new Dictionary<int, (double, bool)>();
+    /// <summary>Diesel-electric submarines snorkeling on the current jump step (incurring indiscretion risk).</summary>
+    readonly HashSet<int> snorkelingNow = new HashSet<int>();
+
     public int Jump(int minutes, IEnumerable<ShipInGame> positions, IEnumerable<AircraftInGame> air = null)
     {
         TacticalArrivals = new List<Unit>();
         TacticalDepartures = new List<Unit>();
         if (played == null || Phase == Phase.Over) return 0;
+        rearmedInView.Clear();
+        mendedInView.Clear();
+        JumpDcDamage.Clear();
+        JumpSubBattery.Clear();
+        snorkelingNow.Clear();
         var byId = played.ToDictionary(u => u.Id);
         ownOrders.Clear();
         onSheet.Clear();
+        // Precompute deterministic 3-hour DC damage budgets for ships entering the jump with active fire/flooding.
+        var dcBudgets = new List<(Unit unit, double totalExtraHp, double appliedHp)>();
+        var subStates = new List<(Unit unit, double battery, bool snorkeling)>();
         foreach (var s in positions)
         {
             if (!byId.TryGetValue(s.Id, out var u) || u.Sunk || !(u.Item.IsSurface || u.Item.IsSubmarine)) continue;
+            if (u.Item.IsSubmarine && !u.Item.Nuclear && !double.IsNaN(s.BatteryPct))
+                subStates.Add((u, Math.Clamp(s.BatteryPct, 5.0, 100.0), s.Snorkeling));
+            if (s.Fire > 0 || s.FloodRate > 0)
+            {
+                double hullLeft = Math.Clamp(1.0 - u.Damage / Math.Max(1.0, u.HitPoints), 0.1, 1.0);
+                double dcCap = Math.Clamp(u.Readiness * hullLeft * (u.Crew == Crew.Reduced ? 0.5 : 1.0), 0.15, 1.0);
+                double variance = 0.75 + DcRng.NextDouble() * 0.5;
+                double totalExtraHp = u.HitPoints * Math.Min(0.65, (s.Fire * 0.14 + s.FloodRate * 0.35) / dcCap * variance);
+                dcBudgets.Add((u, totalExtraHp, 0));
+            }
             (u.X, u.Y) = (s.X, s.Y);
             u.Zone = u.PlacedIn = Theatre.AreaAt(s.X, s.Y);
             if (!Human.Units.Contains(u)) continue;
@@ -365,6 +487,9 @@ public partial class Campaign
         var wasJumping = jumping;
         jumping = true;
         airStop = null;
+        airStopX = double.NaN;
+        airStopY = double.NaN;
+        airStopWhere = null;
         StartReport(minutes);
         if (air != null) AirFromGame(air);
         int done = 0;
@@ -377,8 +502,62 @@ public partial class Campaign
                 // In war a jump runs in the war's ten-minute steps, to find contact. In peace nothing happens between ships,
                 // so it runs a day at a time.
                 // While a probe sails for the defender's waters, the steps are short, so the jump stops near their edge.
-                // A jump in peace stops at a set outbreak.
-                step = AtWar ? Tuning.StepMinutes : Math.Max(1, Math.Min(Math.Min(ProbeSailing ? 30 : Tuning.PeaceJumpMinutes, minutes - done), MinutesToOutbreak));
+                // A jump in peace stops at a set outbreak or an open distress deadline.
+                int toDistress = OpenDistress is Distress od && od.DueMinute > NowMinutes
+                    ? Math.Max(1, (int)Math.Ceiling(od.DueMinute - NowMinutes))
+                    : int.MaxValue;
+                step = AtWar ? Tuning.StepMinutes : Math.Max(1, Math.Min(Math.Min(Math.Min(ProbeSailing ? 30 : Tuning.PeaceJumpMinutes, minutes - done), MinutesToOutbreak), toDistress));
+                // Update SSK battery and snorkeling state for this step; snorkeling boats incur indiscretion risk in SearchSubmarines.
+                snorkelingNow.Clear();
+                if (subStates.Count > 0)
+                {
+                    double subHrs = step / 60.0;
+                    for (int i = 0; i < subStates.Count; i++)
+                    {
+                        var (su, batt, snork) = subStates[i];
+                        if (su.Sunk) continue;
+                        double k = su.Zone == su.Destination ? Math.Max(2.0, su.Item.QuietKnots) : Math.Max(4.0, Knots(su));
+                        if (snork)
+                        {
+                            batt = Math.Min(95.0, batt + 25.0 * subHrs);
+                            if (batt >= 90.0) snork = false;
+                        }
+                        else
+                        {
+                            batt = Math.Max(10.0, batt - (0.8 + 0.06 * k * k) * subHrs);
+                            if (batt <= 30.0) snork = true;
+                        }
+                        if (snork) snorkelingNow.Add(su.Id);
+                        subStates[i] = (su, batt, snork);
+                    }
+                }
+                // Resolve active DC incrementally over the first 180 minutes of the jump so doomed ships stop sailing
+                // when they succumb, without falsely waking the player on minor incremental DC damage.
+                Unit dcSunk = null;
+                if (dcBudgets.Count > 0 && done < 180)
+                {
+                    int dcMins = Math.Min(step, 180 - done);
+                    for (int i = dcBudgets.Count - 1; i >= 0; i--)
+                    {
+                        var (du, totalExtra, applied) = dcBudgets[i];
+                        if (du.Sunk) { dcBudgets.RemoveAt(i); continue; }
+                        double slice = totalExtra * (dcMins / 180.0);
+                        du.Damage += slice;
+                        du.DcDamageFloor = Math.Max(du.DcDamageFloor, du.Damage);
+                        applied += slice;
+                        JumpDcDamage[du.Id] = JumpDcDamage.GetValueOrDefault(du.Id) + slice / Math.Max(1.0, du.HitPoints);
+                        if (du.Damage >= du.HitPoints)
+                        {
+                            du.Sunk = true;
+                            var owner = Player.Units.Contains(du) ? Player : Neighbour;
+                            owner.ValueLost += du.BookValue;
+                            Say($"{du.Name} succumbed to fires and flooding during damage control.", LogKind.War, du.Zone);
+                            if (owner == Human && dcSunk == null) dcSunk = du;
+                            dcBudgets.RemoveAt(i);
+                        }
+                        else dcBudgets[i] = (du, totalExtra, applied);
+                    }
+                }
                 if (AtWar)
                 {
                     if (WarMinute % Tuning.MinutesPerDay == 0 && WarMinute != lastMidnight)
@@ -397,12 +576,13 @@ public partial class Campaign
                             AttackerOrders();
                             LandingOrders();
                         }
-                        else DefenderOrders();
+                        if (ComputerDefends) DefenderOrders();
                         JoinOrders();
                         PatrolOrders();
                         MinelayingOrders();
                     }
-                    if (WarMinute % 60 == 0) FollowStanding();
+                    StepLanding(Tuning.StepMinutes / 60.0);
+        if (WarMinute % 60 == 0) FollowStanding();
                     double hours = Tuning.StepMinutes / 60.0, share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
                     var hurt = Human.Afloat.Where(u => !u.Item.IsAircraft && !u.Sunk).ToDictionary(u => u, u => u.Damage);
                     var siteHealth = SitesOf(Human).ToDictionary(s => s, s => s.Health);
@@ -423,10 +603,10 @@ public partial class Campaign
                     AirStep();
                     SiteStep();
                     WarMinute += Tuning.StepMinutes;
-                    // The jump stops, in this order, when one of the human's ships is hit, as by a mine; when the human
+                    // The jump stops, in this order, when one of the human's ships is hit, as by a mine (or sinks to DC); when the human
                     // first tracks an enemy ship; or at a battle with a unit not in contact as the jump began, as when an
                     // unseen submarine fires. The battle is fought in the game.
-                    var hit = hurt.Keys.FirstOrDefault(u => u.Sunk || u.Damage > hurt[u] + 1e-9);
+                    var hit = dcSunk ?? hurt.Keys.FirstOrDefault(u => u.Sunk || u.Damage > hurt[u] + 1e-9);
                     var seen = war ? Computer.Afloat.FirstOrDefault(u => (u.Item.IsSurface || u.Item.IsSubmarine) && !trackedAtStart.Contains(u) && Tracked(Human, u)) : null;
                     var fresh = fights.FirstOrDefault(e => e.Units.Any(u => !standing.Contains(u)));
                     // An enemy ship come to fire on one of the human's sites: the game fights it.
@@ -466,6 +646,11 @@ public partial class Campaign
                         LastJump.StopUnit = what ?? fresh?.Units.FirstOrDefault(u => Computer.Units.Contains(u) && Tracked(Human, u));
                         if (what != null) (LastJump.StopX, LastJump.StopY) = (what.X, what.Y);
                         else if (fresh != null) (LastJump.StopX, LastJump.StopY) = (fresh.X, fresh.Y);
+                        else if (airStop != null)
+                        {
+                            (LastJump.StopX, LastJump.StopY) = (airStopX, airStopY);
+                            LastJump.StopLabel = airStopWhere;
+                        }
                         if (hit != null)
                             Say($"{hit.Name} {(hit.Sunk ? "lost" : "hit")} near {Theatre.Zones[Theatre.AreaAt(hit.X, hit.Y)]}. {Jumped(done)}", LogKind.War, hit.Zone);
                         else if (seen != null)
@@ -474,6 +659,17 @@ public partial class Campaign
                             Say($"Contact near {Theatre.Zones[fresh.Zone]}. {Jumped(done)}", LogKind.War, fresh.Zone);
                         else
                             Say($"{airStop} {Jumped(done)}", LogKind.Battle);
+                        break;
+                    }
+                    if (OpenDistress is Distress warOd && !warOd.Closed && NowMinutes >= warOd.DueMinute)
+                    {
+                        CloseDistress(warOd, timedOut: true);
+                        done += Tuning.StepMinutes;
+                        LastJump.Stop = JumpStop.SeaTask;
+                        LastJump.StopX = warOd.X;
+                        LastJump.StopY = warOd.Y;
+                        LastJump.StopLabel = warOd.Name;
+                        Say($"Distress call closed ({warOd.Name}). {Jumped(done)}", LogKind.Sea);
                         break;
                     }
                 }
@@ -486,10 +682,24 @@ public partial class Campaign
                     jumpMinute = done + step;
                     NoteChanges();
                     // A distress call, a probe setting out or one reaching the defender's waters stops the jump.
+                    if (dcSunk != null)
+                    {
+                        done += step;
+                        LastJump.Stop = JumpStop.Hit;
+                        LastJump.StopUnit = dcSunk;
+                        (LastJump.StopX, LastJump.StopY) = (dcSunk.X, dcSunk.Y);
+                        break;
+                    }
                     if (Phase == startPhase && (PeaceTasks(step) ?? ProbeArrived()) is string why)
                     {
                         done += step;
                         LastJump.Stop = JumpStop.SeaTask;
+                        if (OpenDistress is Distress odStop && !double.IsNaN(odStop.X))
+                        {
+                            LastJump.StopX = odStop.X;
+                            LastJump.StopY = odStop.Y;
+                            LastJump.StopLabel = odStop.Name;
+                        }
                         Say($"{why} {Jumped(done)}", LogKind.Sea);
                         break;
                     }
@@ -498,6 +708,15 @@ public partial class Campaign
         }
         finally
         {
+            snorkelingNow.Clear();
+            foreach (var (su, batt, snork) in subStates)
+                if (!su.Sunk) JumpSubBattery[su.Id] = (batt, snork);
+            if (done > 0)
+                foreach (var (du, _, applied) in dcBudgets)
+                    if (!du.Sunk && Human.Units.Contains(du) && applied >= du.HitPoints * 0.05)
+                        Say(done >= 180
+                            ? $"{du.Name} brought fires and flooding under control after taking further damage ({1 - du.Strength:P0} total)."
+                            : $"{du.Name} took further fire/flooding damage while fighting casualties ({1 - du.Strength:P0} total).", LogKind.War, du.Zone);
             jumping = wasJumping;
             foreach (var u in played) u.OrderedKnots = double.NaN;
             // Arrived, sunk and withdrawn ships are noted too when the last step changed the phase.
@@ -526,10 +745,10 @@ public partial class Campaign
         FuelOrders(Neighbour);
         int day = Tuning.MinutesPerDay, before = PeaceMinute;
         PeaceMinute += minutes;
+        SyncWeather();
         if (Outbreak()) return;
         for (int days = PeaceMinute / day - before / day; days > 0; days--)
         {
-            if (Scenario.PeaceWeather) DrawWeather();
             SupplyOrders(Player);
             SupplyOrders(Neighbour);
             foreach (var side in new[] { Player, Neighbour })
@@ -563,6 +782,7 @@ public partial class Campaign
         var before = enemy.ToDictionary(u => u, u => (u.Destination, u.GoX, u.GoY, u.FleetKnots, u.Group));
         PeaceMinute %= Tuning.MinutesPerDay;
         MonthAccounts();
+        SyncWeather(log: false);
         SyncPlayed();
         foreach (var u in enemy)
         {
@@ -590,6 +810,7 @@ public partial class Campaign
     void WarStep()
     {
         double share = (double)Tuning.StepMinutes / Tuning.MinutesPerDay;
+        StepLanding(Tuning.StepMinutes / 60.0);
         if (WarMinute % 60 == 0)
         {
             Reembark();
@@ -598,7 +819,7 @@ public partial class Campaign
                 AttackerOrders();
                 LandingOrders();
             }
-            else DefenderOrders();
+            if (ComputerDefends) DefenderOrders();
             JoinOrders();
             PatrolOrders();
             MinelayingOrders();
@@ -626,9 +847,10 @@ public partial class Campaign
         WarDay++;
         foreach (var side in new[] { Player, Neighbour })
         {
-            // Each side's income falls with the income its damaged sites no longer bring in; the defender's also with its trade.
+            // Each side's income falls with the income its damaged sites no longer bring in, and with its trade that does not
+            // sail; the defender's also while the attacker controls its trade's way.
             side.Treasury += (side == Player ? PlayerBudget : side.BudgetPerYear) * Tuning.WarBudgetFactor / 365 * SiteIncomeShare(side)
-                             * (side == Player ? TradeShare * (1 - (1 - SailingShare) * Tuning.BlockadeIncomeLoss) : 1);
+                             * (1 - TradeIncomeLost(side)) * (side == Player ? TradeShare : 1);
             PayRunning(side, 1.0 / 365);
             DriftReadiness(side, 1.0 / 30);
             if (WarDay % 30 == 0) { Deliver(side, 1); DeliverStock(side, 1); PayDebts(side); FitCosts(side); if (side == Computer) PlaceComputerSites(); }
@@ -637,7 +859,7 @@ public partial class Campaign
             AircraftAvailability(side);
         }
         if (!PlayAttacker && WarDay % 30 == 0) NeighbourBuys();
-        if (PlayAttacker)
+        if (ComputerDefends)
         {
             if (WarDay % 30 == 0) defender.Deploy(this);
             defender.Air(this);
@@ -650,7 +872,7 @@ public partial class Campaign
             foreach (var side in new[] { Player, Neighbour })
             {
                 Repair(side, anywhere: true);
-                foreach (var u in side.Afloat) { u.DaysAtSea = 0; u.Fuel = 1; Rearm(side, u); }
+                foreach (var u in side.Afloat) { u.DaysAtSea = 0; u.Fuel = 1; u.ChaffLeft = 1; Rearm(side, u); }
             }
             if (--CeasefireDaysLeft > 0) return;
             Phase = Phase.War;
@@ -689,7 +911,8 @@ public partial class Campaign
         // day's end in the will its damaged economic sites take (SiteWillLoss), which repairs give back.
         Will -= (Tuning.WillLossPerDay + (Neighbour.ValueLost - lostBeforeToday) / Math.Max(1, resolveAtWarStart * 2))
                 * (WarPlan == Plan.Strike ? Tuning.StrikeWillFactor : 1)
-                + SiteWillLoss - siteLostBeforeToday;
+                + SiteWillLoss - siteLostBeforeToday
+                + TradeIncomeLost(Neighbour) * Tuning.WillWearPerIncomeLost;
         siteLostBeforeToday = SiteWillLoss;
 
         if (met) End(false, $"{how} You have lost the war.", $"{how} You have won the war.");
@@ -876,7 +1099,9 @@ public partial class Campaign
             }
             if (!passage && u.Zone == u.Destination && Math.Abs(u.X - goX) + Math.Abs(u.Y - goY) < 0.01) return 0;
             if (!passage && Rough && u.Item.Kind == "boat") return 0;
-            double km = Knots(u) * Tuning.KmPerNauticalMile * hours;
+            double speedFactor = (!passage && SeaState == 5 && u.Item.Kind == "boat" ? 0.75 : 1.0)
+                * (u.PropulsionDamaged ? 0.5 : 1.0);
+            double km = Knots(u) * speedFactor * Tuning.KmPerNauticalMile * hours;
             if (!passage && Theatre.Nav() is Navigation nav) return Sail(side, u, nav, goX, goY, km);
             for (int legs = 0; km > 1e-6 && legs < 20 && !u.Sunk; legs++)
             {
@@ -987,6 +1212,8 @@ public partial class Campaign
             var f = u.Flight;
             double km = f.FuelLeft * 2 * f.Planes.Min(p => p.Item.RadiusKm);
             lines.Add($"{km / (f.Knots * Tuning.KmPerNauticalMile) * 60:0} min at {f.Knots:0} kn");
+            double loiter = f.Planes.Min(p => p.Item.StationKnots);
+            if (loiter < f.Knots) lines.Add($"{km / (loiter * Tuning.KmPerNauticalMile) * 60:0} min at {loiter:0} kn");
         }
         else if (Fuel.Burns(u.Item))
         {
@@ -1093,17 +1320,19 @@ public partial class Campaign
     {
         if (u.Item.IsAircraft) return u.Item.SurfaceRadarKm > 0 ? Math.Min(u.Item.SurfaceRadarKm, Tuning.AircraftHorizonKm) : Tuning.AircraftEyeKm;
         if (u.Item.IsSubmarine) return Math.Max(Tuning.SubmarineHorizonKm, u.Item.SonarPassiveKm);
-        return Math.Min(u.Item.SurfaceRadarKm, u.Item.IsShore ? Tuning.ShoreHorizonKm : Tuning.ShipHorizonKm);
+        double reach = Math.Min(u.Item.SurfaceRadarKm, u.Item.IsShore ? Tuning.ShoreHorizonKm : Tuning.ShipHorizonKm);
+        return u.SensorsDamaged ? reach * 0.5 : reach;
     }
 
     /// <summary>
     /// A side looks for the enemy's surface ships. Every ship, submarine and shore site it has, and every flight in the air,
     /// searches from where it is, out to its reach. Each step, an enemy ship within a searcher's reach is seen with the
     /// searcher's readiness as the chance. The defender's coast watchers also report ships off its coast, with a chance a day
-    /// spread over the day's steps.
+    /// spread over the day's steps. Diesel submarines' masts are searched for apart (SearchMasts).
     /// </summary>
     void Search(Side side, Side enemy, double share)
     {
+        SearchMasts(side, enemy);
         var targets = enemy.Afloat.Where(u => u.Item.IsSurface && Theatre.IsSea(u.Zone)).ToList();
         if (targets.Count == 0) return;
         var eyes = new List<(double x, double y, double reach, double chance)>();
@@ -1116,7 +1345,8 @@ public partial class Campaign
         foreach (var f in Flights.Where(f => f.Side == side))
             foreach (var plane in f.Planes.Where(p => !p.Sunk))
                 eyes.Add((f.X, f.Y, Reach(plane), plane.Readiness));
-        double coastMiss = Math.Pow(1 - Tuning.CoastWatchChance, share);
+        double coastChance = IsDarkOrPoorVis ? Tuning.CoastWatchChance * 0.5 : Tuning.CoastWatchChance;
+        double coastMiss = Math.Pow(1 - coastChance, share);
         foreach (var t in targets)
         {
             double miss = 1;
@@ -1128,9 +1358,43 @@ public partial class Campaign
     }
 
     /// <summary>
+    /// A side looks for the enemy's diesel submarines' masts this step. A submarine snorkels for the share of its time its
+    /// speed calls for (Item.SnorkelShare), and creeps on station at Item.QuietKnots. Each ship and each aircraft in the
+    /// air whose radar the game lets see periscopes sweeps a lane twice its reach against a mast (Item.MastRadarKm)
+    /// wide, cut by the sea's clutter (MastClutter), at its search speed, across the area it is in. It finds a
+    /// snorkelling submarine in that area with chance 1 - e^(-snorkel share × area swept ÷ the area's size × its
+    /// readiness), the same rate the planner foresees (Planning.PatrolSurvival).
+    /// </summary>
+    void SearchMasts(Side side, Side enemy)
+    {
+        var targets = enemy.Afloat.Where(u => u.Item.IsSubmarine && u.Item.Battery != null && !u.Item.Nuclear && !u.Sunk
+                                              && Theatre.IsSea(u.Zone) && u.ArrivesDay <= Today).ToList();
+        if (targets.Count == 0) return;
+        double hours = Tuning.StepMinutes / 60.0, clutter = MastClutter(SeaState);
+        // Each eye: the area it searches and the km² it sweeps this step, times its readiness.
+        var eyes = new List<(int zone, double swept)>();
+        foreach (var u in side.Afloat.Where(u => !u.Item.IsAircraft && u.Item.MastRadarKm > 0 && Theatre.IsSea(u.Zone)
+                                                 && u.Crew != Crew.None && u.Readiness > 0))
+            eyes.Add((u.Zone, 2 * u.Item.MastRadarKm * clutter * u.Item.CruiseKnots * Tuning.KmPerNauticalMile * hours * u.Readiness));
+        foreach (var f in Flights.Where(f => f.Side == side))
+            foreach (var plane in f.Planes.Where(p => !p.Sunk && p.Item.MastRadarKm > 0))
+                eyes.Add((f.Zone, 2 * plane.Item.MastRadarKm * clutter * plane.Item.StationKnots * Tuning.KmPerNauticalMile * hours * plane.Readiness));
+        if (eyes.Count == 0) return;
+        foreach (var t in targets)
+        {
+            double share = t.Item.SnorkelShare(t.Zone == t.Destination ? t.Item.QuietKnots : Knots(t));
+            if (share <= 0) continue;
+            double size = Math.Max(1, Theatre.Areas[t.Zone].WidthKm * Theatre.Areas[t.Zone].WidthKm);
+            double swept = eyes.Where(e => e.zone == t.Zone).Sum(e => e.swept);
+            if (swept > 0 && rng.NextDouble() < 1 - Math.Exp(-share * swept / size)) Spot(side, new[] { t });
+        }
+    }
+
+    /// <summary>
     /// A side listens for the enemy's submarines at sea, every step of war away from the tactical view, where the game's
     /// sensors do this. Each of its ships and submarines with a sonar listens: see WeaponReach.HearsKm. A ship also searches with
-    /// active sonar. A submarine on station creeps at Tuning.SubQuietKnots; one on its way is louder, at its transit speed.
+    /// active sonar. A submarine on station creeps at Item.QuietKnots; one on its way is louder, at its transit speed.
+    /// A diesel submarine is louder still for the share of the time it snorkels (WeaponReach.FindChance).
     /// Each step, each listener finds an enemy submarine with Tuning.SonarSearchChance times its readiness as the chance,
     /// less as the submarine lies further beyond its hearing. Aircraft hunt submarines in the air staff's rules.
     /// </summary>
@@ -1142,8 +1406,29 @@ public partial class Campaign
                                           && Theatre.IsSea(u.Zone) && u.Crew != Crew.None && !u.InRefit && u.Readiness > 0 && u.ArrivesDay <= Today).ToList();
         foreach (var t in targets)
         {
-            double knots = t.Zone == t.Destination ? Tuning.SubQuietKnots : Knots(t), miss = 1;
-            foreach (var u in ears) miss *= 1 - WeaponReach.FindChance(u, t, knots, Tuning.SonarSearchChance);
+            double depthM = Theatre.Areas[t.Zone].DepthM;
+            var (layerStrength, _) = SeaTemperature.Layer(Theatre.Place?.Name, Now, depthM, SeaState);
+            bool snork = snorkelingNow.Contains(t.Id);
+            double knots = t.Zone == t.Destination ? t.Item.QuietKnots : Knots(t), miss = 1;
+            if (snork) knots = Math.Max(knots, 12.0); // Diesel snorkeling is acoustically loud.
+            foreach (var u in ears)
+            {
+                miss *= 1 - WeaponReach.FindChance(u, t, knots, Tuning.SonarSearchChance, depthM, layerStrength, SeaState, Knots(u));
+                // Radar detection of an exposed snorkel mast by nearby surface ships (clutter-degraded in rough seas).
+                if (snork && u.Item.IsSurface && u.Item.MastRadarKm > 0)
+                {
+                    double dx = u.X - t.X, dy = u.Y - t.Y;
+                    double reach = u.Item.MastRadarKm * (SeaState >= 5 ? 0.7 : 1.0);
+                    if (dx * dx + dy * dy <= reach * reach) miss *= 1 - Math.Clamp(0.25 * u.Readiness, 0.05, 0.35);
+                }
+            }
+            if (snork)
+            {
+                // Airborne maritime patrol / ASW flights in the area have a radar find chance against a snorkel mast.
+                foreach (var f in Flights)
+                    if (f.Side == side && Theatre.AreaAt(f.X, f.Y) == t.Zone && f.Mission == Mission.Patrol)
+                        miss *= 1 - 0.18;
+            }
             if (miss < 1 && rng.NextDouble() >= miss) Spot(side, new[] { t });
         }
     }
@@ -1161,7 +1446,7 @@ public partial class Campaign
         foreach (var u in units)
         {
             if (!seen.TryGetValue(u, out var c)) seen[u] = c = new Contact { Unit = u };
-            (c.Zone, c.X, c.Y, c.Minute) = (u.Zone, u.X, u.Y, WarMinute);
+            (c.Zone, c.X, c.Y, c.Minute, c.Strength) = (u.Zone, u.X, u.Y, WarMinute, u.Strength);
         }
     }
 
@@ -1184,11 +1469,11 @@ public partial class Campaign
     /// <summary>The war minute each unit last fought, as the game reports it.</summary>
     readonly Dictionary<Unit, int> lastFought = new Dictionary<Unit, int>();
 
-    /// <summary>Whether a unit can open fire: it has anti-ship rounds, a warship's gun or anti-submarine weapons, a crew,
+    /// <summary>Whether a unit can open fire: it has anti-ship rounds, a warship's or coastal battery's gun or anti-submarine weapons, a crew,
     /// and is not sheltering or held back.</summary>
     bool CanOpenFire(Side side, Unit u) =>
         (u.Item.IsSurface || u.Item.IsBattery || u.Item.IsSubmarine) && Theatre.IsSea(u.Zone)
-        && (u.RoundsOf(WeaponClass.AntiShip) > 0 || u.Item.IsWarship && u.Item.Gun.Power > 0 || WeaponReach.AntiSubReach(u) > 0)
+        && (u.RoundsOf(WeaponClass.AntiShip) > 0 || WeaponReach.FiresGuns(u.Item) || WeaponReach.AntiSubReach(u) > 0)
         && u.Crew != Crew.None && !u.InRefit && !(Rough && u.Item.Kind == "boat");
 
     /// <summary>Units that can take part in a battle: ships, submarines and shore sites at sea, not on passage.</summary>

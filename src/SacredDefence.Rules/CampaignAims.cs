@@ -56,15 +56,28 @@ public partial class Campaign
         [Aim.Punish] = "to punish you",
     };
 
-    /// <summary>Chooses the attacker's aim and plan: an aim whose plans the theatre allows, and the landing ships exist for.</summary>
+    /// <summary>
+    /// Chooses the attacker's aim and plan: an aim whose plans the theatre allows, and the landing ships exist for. A
+    /// landing's chance is what its doctrine's concept gives it (WarConcept.LandingWill), against 1 for a blockade or a
+    /// strike. An aim's chance is that of its likeliest plan.
+    /// </summary>
     void ChooseAim()
     {
         bool canLand = Catalogue.Any(i => i.Kind == "landing" && i.Troops > 0 && NeighbourBloc.Contains(i.Supplier));
         var plans = Theatre.Plans.Where(p => p != Plan.Land || canLand).ToList();
+        double Chance(Plan p) => p == Plan.Land && !PlayAttacker && ComputerDoctrine != null ? WarConcept.Of(ComputerDoctrine.Name).LandingWill : 1;
         var aims = PlansFor.Where(a => a.Value.Any(plans.Contains)).Select(a => a.Key).ToList();
-        WarAim = aims[rng.Next(aims.Count)];
-        var allowed = PlansFor[WarAim].Where(plans.Contains).ToList();
-        WarPlan = allowed[rng.Next(allowed.Count)];
+        WarAim = Draw(aims, a => PlansFor[a].Where(plans.Contains).Max(Chance));
+        WarPlan = Draw(PlansFor[WarAim].Where(plans.Contains).ToList(), Chance);
+    }
+
+    /// <summary>One of a list, each drawn with a chance in proportion to its weight.</summary>
+    T Draw<T>(List<T> options, Func<T, double> weight)
+    {
+        double roll = rng.NextDouble() * options.Sum(weight);
+        foreach (var o in options)
+            if ((roll -= weight(o)) < 0) return o;
+        return options[options.Count - 1];
     }
 
     public string AimDescription => string.Format((PlayAttacker ? OwnAimText : AimText)[WarAim], Theatre.ObjectiveLabel);
@@ -121,21 +134,15 @@ public partial class Campaign
     /// <summary>Troops the attacker must land: three for each defender, the old rule of thumb for an attack.</summary>
     public int TroopsNeeded => Scenario.Garrison * Tuning.AttackerTroopsPerDefender;
 
-    /// <summary>Whether the attacker still wants landing ships: until it can lift a margin over the troops it needs.</summary>
-    bool WantsLandingShips => WarPlan == Plan.Land
-        && Neighbour.Afloat.Concat(Neighbour.Orders.Select(o => new Unit(0, o.Item, 0, 0))).Where(u => u.Item.IsLanding).Sum(u => u.Item.Troops)
-           < TroopsNeeded * Tuning.LandingLiftMargin;
-
     /// <summary>Landing ships back in the attacker's port take on troops again, whoever gives their orders.</summary>
     void Reembark() => unloaded.RemoveWhere(s => s.Zone == Theatre.AttackerPort);
 
-    /// <summary>Moves the attacker's landing ships: into the landing area once the player no longer controls it, home to
-    /// embark more troops after they unload. Their escorts sail with them, and stay out while any is out.</summary>
+    /// <summary>Moves the attacker's landing ships: into the landing area once the main force has it in hand (LandingClear),
+    /// home to embark more troops after they unload. Their escorts sail with them, and stay out while any is out.</summary>
     void LandingOrders()
     {
         int area = LandingArea;
-        bool safe = Controls.GetValueOrDefault(area) != Control.Player
-                    && Neighbour.Afloat.Any(u => u.Zone == area && u.Item.IsSurface && !u.Item.IsLanding);
+        bool safe = WarPlan == Plan.Land && LandingClear(Neighbour.Afloat.Any(u => u.Item.IsLanding && u.Destination == area && u.Zone != Theatre.AttackerPort));
         bool needed = WarPlan == Plan.Land && Landed < TroopsNeeded;
         var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && CanSail(u)).ToList();
         foreach (var ship in ships) Send(ship, unloaded.Contains(ship) || !safe || !needed ? Theatre.AttackerPort : area);
@@ -146,20 +153,52 @@ public partial class Campaign
         foreach (var u in Neighbour.Afloat.Where(u => u.Item.IsLanding && !CanSail(u))) LeaveGroup(u);
     }
 
-    /// <summary>Landing ships in the landing area put their troops ashore, but only while the attacker controls the waters
-    /// there alone.</summary>
-    void Land()
+    /// <summary>Continuous debarkation progress (0 to 1) per landing ship currently unloading in the landing area.</summary>
+    readonly Dictionary<Unit, double> debarkProgress = new Dictionary<Unit, double>();
+
+    /// <summary>
+    /// Continuous 10-minute step amphibious debarkation: landing ships inside the landing area unload over ~3.5 hours
+    /// while the attacker controls the waters alone and seas are calm enough (!Rough). Gun-armed escorts on station
+    /// provide Naval Gunfire Support (NGFS) suppression, accelerating debarkation by up to 40%.
+    /// </summary>
+    void StepLanding(double hours)
     {
+        if (hours <= 0 || WarPlan != Plan.Land) return;
         int area = LandingArea;
-        if (WarPlan != Plan.Land || Rough || Controls.GetValueOrDefault(area) != Control.Neighbour) return;
+        // Clear progress for any landing ship that sunk or retreated out of the landing area.
+        foreach (var gone in debarkProgress.Keys.Where(s => s.Sunk || s.Zone != area).ToList())
+            debarkProgress.Remove(gone);
+        if (Rough || Controls.GetValueOrDefault(area) != Control.Neighbour) return;
         var ships = Neighbour.Afloat.Where(u => u.Item.IsLanding && u.Zone == area && !unloaded.Contains(u)).ToList();
         if (ships.Count == 0) return;
-        int troops = ships.Sum(s => (int)(s.Item.Troops * s.Strength));
+        // NGFS suppression from fit, gun-armed escorts on station speeds beachhead debarkation (up to +40%).
+        int gunEscorts = Neighbour.Afloat.Count(u => u.Item.IsWarship && u.Zone == area && !u.Sunk && !u.WeaponsDamaged && u.Strength > 0.5 && WeaponReach.FiresGuns(u.Item));
+        double ngfsBoost = 1.0 + Math.Min(0.40, gunEscorts * 0.12);
+        double step = (hours / 3.5) * ngfsBoost;
+        var started = ships.Where(s => !debarkProgress.ContainsKey(s)).ToList();
+        if (started.Count > 0)
+        {
+            string ngfs = gunEscorts > 0 ? $" under naval gunfire support from {gunEscorts} escort(s)" : "";
+            Say(View($"{started.Count} enemy landing ship(s) begin unloading at {LandingLabel}{ngfs}.",
+                $"{started.Count} of your landing ship(s) begin unloading at {LandingLabel}{ngfs}."), LogKind.War, area);
+        }
+        var finished = new List<Unit>();
+        foreach (var s in ships)
+        {
+            double p = debarkProgress.GetValueOrDefault(s, 0) + step;
+            debarkProgress[s] = p;
+            if (p >= 1.0) finished.Add(s);
+        }
+        if (finished.Count == 0) return;
+        int troops = finished.Sum(s => (int)(s.Item.Troops * s.Strength));
         Landed += troops;
-        unloaded.UnionWith(ships);
-        Say(View($"{ships.Count} enemy landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.",
-            $"{ships.Count} of your landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} you need are ashore."), LogKind.War, area);
+        unloaded.UnionWith(finished);
+        foreach (var s in finished) debarkProgress.Remove(s);
+        Say(View($"{finished.Count} enemy landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} it needs are ashore.",
+            $"{finished.Count} of your landing ships put {troops} troops ashore on {LandingLabel}. {Landed:N0} of the {TroopsNeeded:N0} you need are ashore."), LogKind.War, area);
     }
+
+    void Land() { }
 
     /// <summary>Troops ashore wear down each day the attacker does not control the waters off them alone: they are cut off
     /// from supply.</summary>
